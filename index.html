@@ -62,7 +62,7 @@ const W=48,H=32,KEY='pixelfarm';
 // 名称, 种子价, 售价, 生长天数, 季节(0春1夏2秋), 颜色
 const CROPS=[['胡萝卜',20,38,3,[0,2],'#f08a24'],['土豆',30,60,4,[0,2],'#c9a26b'],['番茄',45,95,5,[1],'#e0452f'],['玉米',55,120,6,[1],'#f2d23c'],['草莓',80,165,6,[0],'#f0395f'],['南瓜',90,210,8,[2],'#e87912'],['水稻',35,75,5,[1,2],'#d8cf72'],['向日葵',40,82,5,[1],'#ffcf1a']];
 const SE=['春','夏','秋','冬'],WE=['晴','阴','雨','暴雨','雪'],TOOLS=['手','锄头','水壶','种子','斧头','镐子','鱼竿'];
-const fresh=()=>({v:1,x:8*16,y:8*16,gold:300,sta:100,day:1,min:360,w:0,tool:0,seed:0,seeds:[6,0,0,0,0,0,0,0],bag:{},soil:{},gone:{},tools:{},tutorial:0,village:0,seasonChoice:-1});
+const fresh=()=>({v:1,x:8*16+8,y:12*16+8,gold:300,sta:100,day:1,min:360,w:0,tool:0,seed:0,seeds:[6,0,0,0,0,0,0,0],bag:{},soil:{},gone:{},tools:{},tutorial:0,village:0,seasonChoice:-1});
 let G=fresh(),canSave=true,face=[0,1],jx=0,jy=0,msgT=0,open=false;
 const map=[];
 for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
@@ -78,9 +78,14 @@ for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
  map[y][x]=t}}
 function house(x,y,door){for(let i=0;i<4;i++)for(let j=0;j<3;j++)map[y+j][x+i]='wall';map[y+2][x+1]=door}
 house(6,3,'home');for(let y=6;y<=8;y++)for(let x=6;x<=8;x++)map[y][x]='g';house(25,6,'shop');house(31,6,'house');house(16,4,'house');house(33,2,'house');house(26,1,'house');house(17,9,'house');house(27,13,'house');for(const [x,y] of [[25,9],[31,9],[16,7],[33,5],[26,4],[27,16]])for(let i=0;i<4;i++)map[y][x+i]='g';
+// 养殖场：家南边围栏草场（内场 x3-15,y8-10，栅栏门在北 7,7 与南 8,11）
+const RANCH={x0:2,y0:7,x1:16,y1:11,gates:[[7,7],[8,11]]};
+for(let y=RANCH.y0;y<=RANCH.y1;y++)for(let x=RANCH.x0;x<=RANCH.x1;x++)
+ map[y][x]=(x===RANCH.x0||x===RANCH.x1||y===RANCH.y0||y===RANCH.y1)?'fence':'ranch';
+for(const [gx,gy] of RANCH.gates)map[gy][gx]='ranch';
 const at=(x,y)=>(map[y]||[])[x]||'tree';
 const built=(x,y)=>{for(const h of ['coop','barn']){if(!G[h])continue;const [bx,by]=buildPosOf(h);if(x>=bx&&x<bx+2&&y>=by&&y<by+2)return h}return 0};
-let solid=(x,y)=>{if(built(x,y))return true;const t=at(x,y);if(['tree','rock','ore'].includes(t))return !G.gone[x+','+y];return ['water','wall','home','shop','house'].includes(t)};
+let solid=(x,y)=>{if(built(x,y))return true;const t=at(x,y);if(['tree','rock','ore'].includes(t))return !G.gone[x+','+y];return ['water','wall','home','shop','house','fence'].includes(t)};
 function say(s){msg.textContent=s;msg.style.display='block';msgT=2.2}
 const sum=s=>{let h=5;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const pack=()=>{const d=JSON.stringify(G);return JSON.stringify({d,s:sum(d)})};
@@ -129,8 +134,8 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
  if(Q.innerHTML)P.insertAdjacentHTML('beforeend','<br>'+Q.innerHTML+'<br>');
  if(document.fullscreenEnabled){const b=document.createElement('button');b.textContent=document.fullscreenElement?'退出全屏':'全屏游玩';b.onclick=async()=>{close();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){say('当前浏览器未打开全屏')}};P.insertBefore(b,m)}
  
- P.insertAdjacentHTML('beforeend','左上:家和牧场　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞')}
-const COL={water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
+ P.insertAdjacentHTML('beforeend','左上:家和养殖场（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞')}
+const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3;
 let VW=380,VH=180,camX=null,camY=0,walk=0,swing=0,lx=0,ly=0,bits=[];
 // 按浏览器真正可见的区域布置控件。窄屏工具条另起一行。
@@ -232,7 +237,7 @@ function draw(){const tx0=Math.max(-VW*.19,Math.min(W*16-VW*.81,G.x-VW/2)),ty0=M
  const [cx,cy]=cam(),s=season(),t0=performance.now(),grass=['#74b556','#55a040','#b5a04a','#dde7ee'][s],dk=['#5e9c45','#428530','#98843a','#c3d2de'][s];
  ctx.setTransform(2,0,0,2,0,0);
  for(let y=cy>>4;y<=(cy+VH)>>4;y++)for(let x=cx>>4;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx,py=y*16-cy,h=((x*37+y*91)%23+23)%23,obj=['tree','rock','ore'].includes(t),cave=obj&&x>40&&y>17,base=obj?(cave?COL.cave:grass):COL[t]||grass;
-  const kind=base==grass?'g':t=='path'||t=='plaza'||t=='cave'||t=='field'?t:t=='wall'||t=='home'||t=='shop'||t=='house'?'g':0;
+  const kind=base==grass||t=='ranch'?'g':t=='path'||t=='plaza'||t=='cave'||t=='field'?t:t=='wall'||t=='home'||t=='shop'||t=='house'?'g':0;
   if(kind)blit(ground(kind,s,h%4,kind=='g'?grass:base),px,py,16.5,16.5);else R2(base,px,py,16.5,16.5);
   if(base==grass){if(h==3&&s<2){oval(s?'#ffe36b':'#ffb3cf',px+8,py+8,2,2);R2('#fff',px+7.5,py+7.5,1,1)}}
   if(t=='water'){if(s===3){R2('#a9dfff75',px,py,16,16);if(at(x-1,y)!=='water')R2('#efffff',px,py,5,16);if(at(x+1,y)!=='water')R2('#efffff',px+12,py,4,16)}const w=(t0/90+h*3)%20;R2('#ffffff55',px+w-4,py+5+h%5,5,.5);R2('#2f6da855',px+16-w,py+12,4,1);if(at(x-1,y)!='water')R2('#d8c48a',px,py,2,16.5);if(at(x+1,y)!='water')R2('#d8c48a',px+14,py,2,16.5)}
@@ -256,7 +261,7 @@ function sky(){const [,]=cam(),t=performance.now(),dark=Math.max(0,Math.min(1,(G
 let last=0,uiT=0,autoT=0;
 function frame(now){requestAnimationFrame(frame);if(now-last<14)return;const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!open){if(jx||jy){face=Math.abs(jx)>Math.abs(jy)?[Math.sign(jx),0]:[0,Math.sign(jy)];
-   const free=(x,y)=>!npcBlocks(x,y)&&![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((x+a)/16),Math.floor((y+b)/16)));
+   const free=(x,y)=>!npcBlocks(x,y)&&!animalBlocks(x,y)&&![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((x+a)/16),Math.floor((y+b)/16)));
    const nx=G.x+jx*80*dt,ny=G.y+jy*80*dt;if(free(nx,G.y))G.x=nx;if(free(G.x,ny))G.y=ny}
   G.min+=dt*2;if(G.min>=1440){G.sta=Math.max(0,G.sta-dt*.02);if(!G.allNightWarned){G.allNightWarned=1;say('已经过午夜了，可以通宵，但体力消耗变快，记得吃东西或睡觉')}}
   if((autoT+=dt)>10){autoT=0;save()}}
@@ -294,13 +299,16 @@ const baseDay=nextDay;nextDay=function(){baseDay();for(const a of animals()){con
    if(h=='pet'&&a.pet&&a.love>=30&&Math.random()<.3){const g=a.t==5?'小鱼':'木材';add(g,a.t==5?1:4);say(AN[a.t][0]+'给你带回了'+g)}}
   else a.love=Math.max(0,a.love-5);a.fed=a.pet=false}save()};
 const baseDraw=draw;draw=function(){baseDraw();const [cx,cy]=cam();
- for(const a of animals()){const pet=AN[a.t][2]=='pet';const [hbx,hby]=pet?[6,6]:buildPosOf(AN[a.t][2]);
-  const x0=hbx*16-24,x1=hbx*16+56,y0=hby*16+34,y1=hby*16+78;
-  if(!a.x){a.x=x0+Math.random()*(x1-x0);a.y=y0+Math.random()*(y1-y0)}
-  if(!open){if(Math.random()<.02){a.dx=(Math.random()*3|0)-1;a.dy=(Math.random()*3|0)-1}a.x=Math.max(x0,Math.min(x1,a.x+(a.dx||0)*.3));a.y=Math.max(y0,Math.min(y1,a.y+(a.dy||0)*.3))}
-  const big=AN[a.t][2]=='barn',s=(big?12:8)-(!pet&&a.age<AN[a.t][3]?3:0),px=a.x-cx|0,py=a.y-cy|0;
-  oval('#0003',px,py+4,s/2+1,1.5);const bob=Math.sin(performance.now()/300+a.t)*.5;oval(AN[a.t][7],px,py-1+bob,s/2+1,s*.4);oval(AN[a.t][7],px+s/2,py-s/2+bob,3,3);R2('#222',px+s/2,py-s/2-3,1,1);R2('#c87a20',px-2,py+2,.5,3);R2('#c87a20',px+1.5,py+2,.5,3);if(a.t<2){oval('#0002',px-1,py-1+bob,s*.3,s*.2);R2('#e0452f',px+s/2-1,py-s/2-4+bob,2,1.5);R2('#f0a020',px+s/2+2.5,py-s/2+bob,2,1)}if(a.t==2)R2('#333',px-3,py-4,4,4);
-  if(a.ready)R2('#ffd400',px-2,py-s-5,5,5);else if(!a.fed)R2('#e33',px-1,py-s-4,3,3)}};
+ for(const a of animals()){updateAnimal(a);
+  const pet=AN[a.t][2]=='pet',big=AN[a.t][2]=='barn',s=(big?12:8)-(!pet&&a.age<AN[a.t][3]?3:0),px=a.x-cx,py=a.y-cy;
+  oval('#0003',px,py+4,s/2+1,1.5);const bob=a.moving?-Math.abs(Math.sin(a.step||0))*.9:Math.sin(performance.now()/700+(a.seed||0))*.35;
+  oval(AN[a.t][7],px,py-1+bob,s/2+1,s*.4);oval(AN[a.t][7],px+s/2,py-s/2+bob,3,3);R2('#222',px+s/2,py-s/2-3+bob,1,1);
+  const leg=a.moving?Math.sin(a.step||0)*1.6:0;R2('#c87a20',px-2+leg,py+2,.5,3);R2('#c87a20',px+1.5-leg,py+2,.5,3);
+  if(a.t<2){oval('#0002',px-1,py-1+bob,s*.3,s*.2);R2('#e0452f',px+s/2-1,py-s/2-4+bob,2,1.5);R2('#f0a020',px+s/2+2.5,py-s/2+bob,2,1)}
+  if(a.t===7){R2(AN[a.t][7],px+s/2-2,py-s/2-7+bob,1.6,5);R2('#ff9ecb',px+s/2-1.6,py-s/2-6+bob,.8,3.5);R2(AN[a.t][7],px+s/2+.6,py-s/2-7+bob,1.6,5);R2('#ff9ecb',px+s/2+1,py-s/2-6+bob,.8,3.5)}
+  if(a.t==2)R2('#333',px-3,py-4+bob,4,4);
+  if(a.ready)R2(a.q>=2?'#ffd400':a.q===1?'#ffe9a0':'#fff2cc',px-2,py-s-5,5,5);else if(!a.fed&&AN[a.t][2]!='pet')R2('#e33',px-1,py-s-4,3,3);
+  if(a.clean!=null&&a.clean<35)R2('#8a6a40',px+3,py-s-4,3,3)}};
 // 村民：名字,性格台词,衣服色,最爱,[清晨与傍晚/雨天住处, 白天, 下午]
 const NPC=[
 ['阿梅',['早呀！地要勤浇水。','看到你的田，我就想起年轻时候。'],'#d9546b','草莓',[[29,10],[24,11],[28,22]]],
@@ -612,7 +620,7 @@ function keycap(x,y,w,h,label,fn,color=mint){
 }
 function chime(...notes){if(live())notes.forEach((f,i)=>tone(f,f*1.01,.17,'triangle',.18,i*.085))}
 function enterScene(paint,tap,autoClose=true){
- close();stop();release();open=true;msg.style.display='none';anim=null;
+ close();stop();release();open=true;msg.style.display='none';anim=null;J.style.visibility='hidden';A.style.visibility='hidden';
  if(scene)scene.node.remove();
  const node=document.createElement('div'),cv=document.createElement('canvas');
  node.className='stage';cv.width=1152;cv.height=576;node.appendChild(cv);document.body.appendChild(node);
@@ -2324,7 +2332,10 @@ function room(host=-1){
   const cand=Object.keys(r.items).map(Number);if(guest)cand.push(26);
   for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i));if(d<best){best=d;near=i}}
   roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
-  if(P.style.display!=='block'){A.textContent=roomActionLabel;J.style.zIndex=9;A.style.zIndex=9;J.style.transform='scale(.78)';J.style.transformOrigin='bottom left';A.style.transform='scale(.78)';A.style.transformOrigin='bottom right'}
+  if(P.style.display!=='block'){A.textContent=roomActionLabel;J.style.zIndex=9;A.style.zIndex=9;
+   const vw=innerWidth||800,vh=innerHeight||400,asz=Math.max(54,Math.min(72,vh*.19,vw*.16)),jsz=Math.max(76,Math.min(104,vh*.3,vw*.24));
+   Object.assign(A.style,{visibility:'visible',transform:'none',width:asz+'px',height:asz+'px',left:(vw-asz-6)+'px',top:(vh-asz-6)+'px',fontSize:'13px'});
+   Object.assign(J.style,{visibility:'visible',transform:'none',width:jsz+'px',height:jsz+'px',left:'6px',top:(vh-jsz-6)+'px'})}
   rect(0,0,384,192,'#281f36');box(3,3,248,165,'#975745','#f2b879');
   for(let i=0;i<24;i++){rect(6+i*10,6,9,40,i%2?'#d88857':'#cb7d51');rect(6+i*10,7,1,38,'#f0ae73')}
   rect(5,39,244,8,'#7a433b');rect(5,41,244,2,'#f6b273');
@@ -2360,24 +2371,24 @@ function room(host=-1){
    box(28,118,196,34,'#fff6dcf2','#ac613c');
    txt(note,126,135,9,'#5a3a28','center',188)
   }
-  txt(guest&&host===5?'村长办公室':who(guest?host:-1)+'的小屋',257,14,10,sun,'left',94);
-  const btn=(i,label,fn,color)=>keycap(256+i%2*62,30+Math.floor(i/2)*31,59,26,label,fn,color);
+  txt(guest&&host===5?'村长办公室':who(guest?host:-1)+'的小屋',257,12,10,sun,'left',94);
+  const btn=(i,label,fn,color)=>keycap(256+i%2*62,24+Math.floor(i/2)*23,59,20,label,fn,color);
   if(guest){
-   txt(sleeping?'💤 '+who(host)+'睡着啦':!present?who(host)+'出门啦':host===5?'村里的事都在这儿办':'今天来串门啦',316,55,10,cream);
+   txt(sleeping?'💤 '+who(host)+'睡着啦':!present?who(host)+'出门啦':host===5?'村里的事都在这儿办':'今天来串门啦',316,34,10,cream);
    if(host===5){
-    if(present)keycap(258,66,116,25,'和村长聊天',()=>leave(()=>talk(host)),rose);
-    else keycap(258,66,116,25,'📝 看村长的字条',()=>showNote(awayNote(host)),rose);
-    keycap(258,95,116,25,'🏛 村庄事务',()=>{if(present)leave(chiefPanel);else showNote(sleeping?'村长睡着了，事务明天再办（6:00–22:00 在办公室）':'村长不在，事务等他回来再办（清晨/傍晚在办公室）')},sun);
-    keycap(258,124,116,25,'回自己家',()=>leave(()=>room()),mint);
-    keycap(258,153,116,25,'出门',exitHome,cream)
+    if(present)keycap(258,44,116,23,'和村长聊天',()=>leave(()=>talk(host)),rose);
+    else keycap(258,44,116,23,'📝 看村长的字条',()=>showNote(awayNote(host)),rose);
+    keycap(258,71,116,23,'🏛 村庄事务',()=>{if(present)leave(chiefPanel);else showNote(sleeping?'村长睡着了，事务明天再办（6:00–22:00 在办公室）':'村长不在，事务等他回来再办（清晨/傍晚在办公室）')},sun);
+    keycap(258,98,116,23,'回自己家',()=>leave(()=>room()),mint);
+    keycap(258,125,116,23,'出门',exitHome,cream)
    }else if(present){
-    keycap(258,78,116,27,'和'+who(host)+'聊天',()=>leave(()=>talk(host)),rose);
-    keycap(258,113,116,27,'回自己家',()=>leave(()=>room()),sun);
-    keycap(258,148,116,27,'出门',exitHome,cream)
+    keycap(258,48,116,25,'和'+who(host)+'聊天',()=>leave(()=>talk(host)),rose);
+    keycap(258,79,116,25,'回自己家',()=>leave(()=>room()),sun);
+    keycap(258,110,116,25,'出门',exitHome,cream)
    }else{
-    keycap(258,78,116,27,sleeping?'📝 看字条（轻声）':'📝 看字条',()=>showNote(awayNote(host)),rose);
-    keycap(258,113,116,27,'回自己家',()=>leave(()=>room()),sun);
-    keycap(258,148,116,27,'出门',exitHome,cream)
+    keycap(258,48,116,25,sleeping?'📝 看字条（轻声）':'📝 看字条',()=>showNote(awayNote(host)),rose);
+    keycap(258,79,116,25,'回自己家',()=>leave(()=>room()),sun);
+    keycap(258,110,116,25,'出门',exitHome,cream)
    }
   }else if(mode==='walk'){
    btn(0,'摆放',()=>change('place'));btn(1,'移动',()=>change('move'));btn(2,'收起',()=>change('pack'));btn(3,'地板',()=>change('floor'));
@@ -2477,7 +2488,7 @@ function travel(){
  ['我的小屋',room],['雪灯谷',snowValley],...NPC.map((_,i)=>['找'+who(i),()=>visit(i)]),
 ['河湾钓鱼',()=>go(37,19,1,0)],
  ['杂货店街机 · 三消 / 连连看',()=>go(28,10,0,-1)],['矿井入口',()=>go(43,22,0,-1)],
- ['回农场',()=>go(7,6,0,-1)],['返回菜单',menu]])
+ ['🐄 养殖场（围栏草场）',()=>go(8,12,0,-1)],['回农场',()=>go(7,6,0,-1)],['返回菜单',menu]])
 }
 // 商店门前的机台、旧矿站和轨道
 function landmarks(){
@@ -3122,7 +3133,8 @@ function buildValid(h,x,y){
  const doorFronts=[[7,6],[26,9],[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]];
  for(let tx=x;tx<x+2;tx++)for(let ty=y;ty<y+2;ty++){
   const k=tx+','+ty;
-  if(at(tx,ty)!=='g')return '只能放在草地上（不压路/水/田/已有建筑）';
+  if(at(tx,ty)!=='g'&&at(tx,ty)!=='ranch')return '只能放在草地/养殖场草场上（不压路/水/田/围栏/已有建筑）';
+  if(RANCH_FAC[tx+','+ty])return '这里有养殖场设施（食槽/水槽等）';
   if(G.soil[k])return '这里种着作物';
   if(deco()[k])return '这里有你布置的装饰';
   const other=built(tx,ty);
@@ -3186,7 +3198,7 @@ setTimeout(syncBuildSigns,0);
 
 // ===== 第二批：菜单收纳、自由四季、广场基础设施、通宵结算 =====
 function notesBackup(){
- panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动，早起型深夜睡觉别打扰（村民列表可看）。<br>· 消消乐无尽是肉鸽构筑：攒分数选增益三选一，道具在棋盘下方/右侧。',[
+ panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动，早起型深夜睡觉别打扰（村民列表可看）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、动物状态在菜单「养殖场」看，鸡舍/畜棚可放进草场。<br>· 消消乐无尽是肉鸽构筑：攒分数选增益三选一，道具在棋盘下方/右侧。',[
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
   ['📤 导出存档（备份）',()=>{panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
@@ -3342,6 +3354,289 @@ draw=function(){
 };
 function line2(x,y,u,v,col){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
 function box2(x,y,w,h,bg,line){R2(line,x-1,y-1,w+2,h+2);R2(bg,x,y,w,h)}
+
+// ===== 第三批：圆形按钮不挡选项 + 养殖场专区与畜牧深化 =====
+// 兔子加入动物表（鸡舍住，产兔毛）
+AN.push(['兔',400,'coop',4,'兔毛',90,3,'#f2e6f5']);PRICE['兔毛']=90;PRICE['优质鸡蛋']=60;PRICE['金鸡蛋']=180;PRICE['优质牛奶']=220;PRICE['金牛奶']=420;
+const RANCH_FAC={'4,8':'🍽 食槽','6,8':'💧 水槽','10,8':'🌾 干草堆','13,10':'🟤 泥塘','4,10':'🏖 沙浴区','15,8':'🌳 遮阳树'};
+const AN_NAMES=['团团','雪球','豆豆','奶糖','布丁','可可','年糕','小满','阿福','圆圆','毛毛','星星','乐乐','安安','糖糖','贝贝'];
+const ranchLv=()=>G.ranchLv||0;
+const ranchCap=h=>4+ranchLv()*2;
+function animalName(a){if(!a.name)a.name=AN_NAMES[(animals().indexOf(a)*5+a.t*3)%AN_NAMES.length];return a.name}
+function migrateAnimals(){for(const a of animals()){if(a.clean==null)a.clean=80;if(a.love==null)a.love=0;if(a.age==null)a.age=0;animalName(a)}}
+function animalBlocks(x,y){return animals().some(a=>a.x&&Math.hypot(a.x-x,a.y-(y+2))<9)}
+function penFor(h){
+ const [bx,by]=buildPosOf(h);
+ if(bx>=2&&bx<=16&&by>=5&&by<=8)return {ranch:true,x0:3,x1:15,y0:8,y1:10,gate:[8,11]};
+ // 建筑搬到别处：自动在其周围生成一圈围栏（6x6，栅栏门在南边）
+ return {ranch:false,x0:bx-1,x1:bx+2,y0:by+2,y1:by+5,fx0:bx-2,fx1:bx+3,fy0:by-1,fy1:by+6,gate:[bx,by+6],bx,by};
+}
+function penFenceTiles(){
+ const tiles=new Set();
+ for(const h of ['coop','barn']){
+  if(!G[h])continue;const pen=penFor(h);if(pen.ranch)continue;
+  for(let y=pen.fy0;y<=pen.fy1;y++)for(let x=pen.fx0;x<=pen.fx1;x++){
+   if(x!==pen.fx0&&x!==pen.fx1&&y!==pen.fy0&&y!==pen.fy1)continue;
+   if(x===pen.gate[0]&&y===pen.gate[1])continue;
+   if(built(x,y))continue;
+   if(!['g','ranch'].includes(at(x,y)))continue;
+   if(RANCH_FAC[x+','+y])continue;
+   tiles.add(x+','+y);
+  }
+ }
+ return tiles;
+}
+function ranchBounds(a){
+ const h=AN[a.t][2];
+ if(h==='pet')return [6*16-20,6*16+40,6*16+36,6*16+76];
+ const pen=penFor(h);
+ return [pen.x0*16+8,pen.x1*16+8,pen.y0*16+9,pen.y1*16+9];
+}
+let animalLastT=0;
+function updateAnimal(a){
+ migrateAnimals();
+ const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-animalLastT)/1000)||.016);
+ const [x0,x1,y0,y1]=ranchBounds(a);
+ const m=clockMin(),night=m>=1260||m<330,rain=G.w>=2;
+ const freeRoam=(a.love||0)>=100&&AN[a.t][2]!=='pet'&&!night&&!rain;
+ if(!a.x||(!freeRoam&&(a.x<x0-40||a.x>x1+40||a.y<y0-40||a.y>y1+40))){a.x=(x0+x1)/2+(Math.random()-.5)*30;a.y=(y0+y1)/2+(Math.random()-.5)*14;a.tx=null}
+ if(open||scene){a.moving=false;return}
+ a.pause=(a.pause||0)-dt;
+ if(a.tx==null&&a.pause<=0){
+  if(night||rain){const h=AN[a.t][2];if(h==='pet'){a.tx=7*16+8;a.ty=6*16+10}else{const [bx,by]=buildPosOf(h);a.tx=Math.max(x0,Math.min(x1,bx*16+16+(Math.random()-.5)*16));a.ty=Math.max(y0,Math.min(y1,by*16+40))}}
+  else if(freeRoam){
+   const pd=Math.hypot(a.x-G.x,a.y-G.y);
+   if(pd>56){a.tx=G.x+(Math.random()-.5)*36;a.ty=G.y+14+(Math.random()-.5)*24} // 跟随玩家
+   else{a.tx=G.x+(Math.random()-.5)*150;a.ty=G.y+(Math.random()-.5)*110} // 在玩家附近散步
+   a.tx=Math.max(24,Math.min(W*16-24,a.tx));a.ty=Math.max(24,Math.min(H*16-24,a.ty));
+  }
+  else{a.tx=x0+Math.random()*(x1-x0);a.ty=y0+Math.random()*(y1-y0)}
+ }
+ a.moving=false;
+ if(a.tx!=null){
+  const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=((freeRoam?30:AN[a.t][2]==='barn'?13:17))*dt;
+  if(d<2){a.tx=null;a.pause=night?6:1.5+Math.random()*3.5}
+  else{
+   let mx=dx/d*sp,my=dy/d*sp;
+   const pd=Math.hypot(a.x-G.x,a.y-G.y);
+   if(pd<18&&pd>0){mx+=(a.x-G.x)/pd*sp*.9;my+=(a.y-G.y)/pd*sp*.9} // 躲开玩家不穿模
+   const nx=freeRoam?Math.max(20,Math.min(W*16-20,a.x+mx)):Math.max(x0,Math.min(x1,a.x+mx));
+   const ny=freeRoam?Math.max(20,Math.min(H*16-20,a.y+my)):Math.max(y0,Math.min(y1,a.y+my));
+   const tx2=Math.floor(nx/16),ty2=Math.floor(ny/16);
+   const blockedTile=RANCH_FAC[tx2+','+ty2]||built(tx2,ty2)||((freeRoam||night||rain)?(solid(tx2,ty2)&&at(tx2,ty2)!=='fence'&&!penFenceTiles().has(tx2+','+ty2)):solid(tx2,ty2));
+   if(!blockedTile){a.x=nx;a.y=ny;a.moving=true;a.step=(a.step||0)+Math.hypot(mx,my)*.55}
+   else{a.tx=null;a.pause=.6}
+  }
+ }
+}
+setInterval(()=>{animalLastT=performance.now()},50);
+// 设施与围栏碰撞
+const solidBatch3=solid;
+solid=(x,y)=>!!RANCH_FAC[x+','+y]||penFenceTiles().has(x+','+y)||solidBatch3(x,y);
+// 养殖场绘制：围栏、栅栏门、设施、名牌
+const drawBatch3=draw;
+draw=function(){
+ drawBatch3();
+ const [cx,cy]=cam(),t=performance.now()/1000,s=season();
+ const P2=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
+ // 内场草地花纹
+ for(let ty=8;ty<=10;ty++)for(let tx=3;tx<=15;tx++){const [x,y]=P2(tx,ty);if(x<-20||x>VW+20||y<-20||y>VH+20)continue;
+  R2(s===3?'#eef4f8':'#9ed873',x-8,y-8,16,16);
+  if((tx*7+ty*13)%5===0){R2('#7cbf52',x-4,y+2,1,3);R2('#7cbf52',x+3,y-3,1,3)}
+  if((tx+ty)%7===0&&s<3)oval(['#ffb3cf','#ffe36b','#fff'][tx%3],x+4,y+4,1.6,1.6)}
+ // 围栏
+ for(let ty=RANCH.y0;ty<=RANCH.y1;ty++)for(let tx=RANCH.x0;tx<=RANCH.x1;tx++){
+  if(at(tx,ty)!=='fence')continue;const [x,y]=P2(tx,ty);if(x<-20||x>VW+20||y<-24||y>VH+20)continue;
+  R2('#6b4423',x-8,y-3,16,2.4);R2('#8a5a30',x-8,y+2,16,2.4);
+  R2('#a8763f',x-6,y-7,3,15);R2('#c99a5a',x-6,y-7,3,2);R2('#a8763f',x+3,y-7,3,15);R2('#c99a5a',x+3,y-7,3,2)}
+ for(const [gx,gy] of RANCH.gates){const [x,y]=P2(gx,gy);
+  R2('#c9a86a',x-8,y-2,16,10);R2('#a8763f',x-8,y-4,2.4,12);R2('#a8763f',x+5.6,y-4,2.4,12);
+  ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5a3a1a';ctx.fillText('栅栏门',x,y+13)}
+ // 设施
+ {const [x,y]=P2(4,8);R2('#6b4423',x-9,y-1,18,6);R2('#e8c25a',x-8,y-4,16,4);for(let j=0;j<5;j++)R2('#fff0a0',x-7+j*3.4,y-5+(j%2),2.4,1.4)}
+ {const [x,y]=P2(6,8);R2('#5a6b7a',x-9,y-1,18,6);R2('#3f86c9',x-8,y-4,16,4);R2('#bfe8ff',x-6+Math.sin(t*2)*2,y-3,5,1.2)}
+ {const [x,y]=P2(10,8);oval('#d9a83c',x,y+1,10,6);oval('#e8c25a',x,y-2,8,5);for(let j=0;j<6;j++)R2('#fff0a0',x-6+j*2.4,y-4+(j%3),2,1)}
+ {const [x,y]=P2(13,10);oval('#7a5230',x,y+2,11,5);oval('#96683c',x-2,y+1,7,3.4);oval('#b98a5a',x+3+Math.sin(t*1.6)*1.5,y+2,3,1.4)}
+ {const [x,y]=P2(4,10);oval('#e8d29a',x,y+2,10,5);oval('#f5e6b8',x,y+1,7,3.4)}
+ {const [x,y]=P2(15,8);R2('#6b4423',x-2,y-2,4,11);oval(s===2?'#d8842f':s===3?'#bcd4cf':'#3f913d',x,y-9,11,8);oval(s===2?'#efb14a':s===3?'#f4fbff':'#63b04a',x-3,y-11,7,5)}
+ // 建筑自动围栏（搬到养殖场外时生成，含栅栏门、食槽、干草）
+ for(const k of penFenceTiles()){const [tx,ty]=k.split(',').map(Number);const [x,y]=P2(tx,ty);if(x<-20||x>VW+20||y<-24||y>VH+20)continue;
+  R2('#6b4423',x-8,y-3,16,2.4);R2('#8a5a30',x-8,y+2,16,2.4);R2('#a8763f',x-6,y-7,3,15);R2('#c99a5a',x-6,y-7,3,2);R2('#a8763f',x+3,y-7,3,15)}
+ for(const h of ['coop','barn']){if(!G[h])continue;const pen=penFor(h);if(pen.ranch)continue;
+  const [gx,gy]=P2(pen.gate[0],pen.gate[1]);R2('#c9a86a',gx-8,gy-2,16,10);R2('#a8763f',gx-8,gy-4,2.4,12);R2('#a8763f',gx+5.6,gy-4,2.4,12);
+  const [tx2,ty2]=P2(pen.x0,pen.y0);R2('#6b4423',tx2-8,ty2,15,5);R2('#e8c25a',tx2-7,ty2-3,13,3.4);
+  const [hx2,hy2]=P2(pen.x1,pen.y1);oval('#e8c25a',hx2,hy2+1,8,4.6)}
+ // 满好感动物头顶名字
+ for(const a of animals())if(a.x&&(a.love||0)>=100){const x=a.x-cx,y=a.y-cy-16;ctx.font='bold 7px sans-serif';ctx.textAlign='center';
+  const nm='💗'+animalName(a);R2('#2b160fb8',x-nm.length*4-3,y-6,nm.length*8+6,10);ctx.fillStyle='#ffe9f2';ctx.fillText(nm,x,y+1.5)}
+ // 名牌
+ {const [x,y]=P2(9,7);ctx.font='bold 8px sans-serif';ctx.textAlign='center';
+  R2('#2b160f',x-33,y-17,66,13);R2('#4d7a35',x-32,y-16,64,11);ctx.fillStyle='#fff';
+  ctx.fillText('🐄 养殖场 Lv'+ranchLv(),x,y-7.5)}
+ if(ranchLv()>=1){const [x,y]=P2(12,8);R2('#5a6b7a',x-6,y-9,12,12);R2('#e8c25a',x-4,y-7,8,5);ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('自动喂食',x,y+9)}
+ if(ranchLv()>=2)for(const [tx,ty] of [[3,8],[15,10]]){const [x,y]=P2(tx,ty);R2('#4a3526',x-1,y-8,2,13);oval('#ffb36b55',x,y-9,9,7);oval('#ffd86b',x,y-9,2.4,2.4)}
+};
+// 动物状态/照顾面板（覆盖旧 care）
+const TREATS=['胡萝卜','玉米','南瓜','草莓','向日葵'];
+function animalStatus(a){
+ const [n,,h,grow,prod,,every]=AN[a.t];
+ const stage=h==='pet'?'陪伴伙伴':a.age<grow?'幼崽 '+a.age+'/'+grow+'天':'成年';
+ const prodTxt=!prod?'':a.ready?' · 🎁'+prod+'可收取'+(a.q>=2?'（金品质）':a.q===1?'（优质）':''):' · '+prod+'还需'+Math.max(0,every-(a.cd||0))+'天';
+ return animalName(a)+'（'+n+'）· '+stage+' · 好感'+Math.min(100,a.love||0)+' · '+(a.fed?'吃饱了':'饿着')+' · 清洁'+Math.round(a.clean==null?80:a.clean)+prodTxt;
+}
+care=function(a){
+ migrateAnimals();
+ const [n,,h,grow,prod]=AN[a.t],list=[];
+ if(h!=='pet'&&!a.fed){
+  list.push(['喂饲料（需'+need(a)+'，有'+(G.feed||0)+'）',()=>{if(!feed(a))say('饲料不够，去养殖场面板或商店买');save();care(a)}]);
+  if((G.feed2||0)>0)list.push(['喂高级饲料（有'+G.feed2+'，好感+品质↑）',()=>{G.feed2--;a.fed=true;a.treat=G.day;a.love=Math.min(100,(a.love||0)+6);save();say(animalName(a)+'吃得眼睛都亮了');care(a)}]);
+  for(const t of TREATS)if((G.bag[t]||0)>0)list.push(['喂'+t+'（有'+G.bag[t]+'，好感↑）',()=>{G.bag[t]--;a.fed=true;a.treat=G.day;a.love=Math.min(100,(a.love||0)+5);save();say(animalName(a)+'最喜欢'+t+'了');care(a)}]);
+ }
+ if(!a.pet)list.push(['抚摸',()=>{a.pet=true;a.love=Math.min(100,(a.love||0)+4);chime(659,880);save();care(a)}]);
+ if((a.clean==null?80:a.clean)<90)list.push(['清洁刷毛',()=>{a.clean=100;a.love=Math.min(100,(a.love||0)+3);save();say(animalName(a)+'干干净净，舒服得眯起眼');care(a)}]);
+ if(a.ready&&prod)list.push(['收取'+prod+(a.q>=2?'（金品质）':a.q===1?'（优质）':''),()=>{
+   a.ready=false;a.cd=0;const q=a.q||0;let item=prod,num=1;
+   if(prod==='鸡蛋'&&q===1)item='优质鸡蛋';if(prod==='鸡蛋'&&q>=2)item='金鸡蛋';
+   if(prod==='牛奶'&&q===1)item='优质牛奶';if(prod==='牛奶'&&q>=2)item='金牛奶';
+   if(q===0&&(a.love||0)>=60)num=2;
+   add(item,num);a.q=0;save();close();say(item+' +'+num+(q?' ✨品质奖励！':''));chime(784,1047)}]);
+ if((a.love||0)>=100)list.push(['✏️ 给'+animalName(a)+'起名字（好感满100专属）',()=>{
+   panel('✏️ 给'+animalName(a)+'起名字<br>好感满100啦！它可以走出围栏跟你散步，夜里自己回舍。',[]);
+   const inp=document.createElement('input');inp.value=animalName(a);inp.maxLength=8;
+   inp.style.cssText='display:block;margin:8px 0;padding:8px;font-size:16px;border-radius:8px;width:70%';P.appendChild(inp);
+   const b=document.createElement('button');b.textContent='就叫这个名字';
+   b.onclick=()=>{const v=(inp.value||'').trim().slice(0,8);if(!v)return say('名字不能为空');a.name=v;a.named=1;save();chime(784,1047);say('💗 以后它就叫「'+v+'」啦');care(a)};
+   P.appendChild(b);
+   const back=document.createElement('button');back.textContent='取消';back.onclick=()=>care(a);P.appendChild(back);
+ }]);
+ else list.push(['换个小名（现在叫'+animalName(a)+'）',()=>{const i=AN_NAMES.indexOf(a.name);a.name=AN_NAMES[(i+1+Math.floor(Math.random()*3))%AN_NAMES.length];save();care(a)}]);
+ list.push(['🐄 回养殖场面板',ranchPanel]);
+ panel(animalStatus(a)+'<br>💗 好感 '+(a.love||0)+'/100'+((a.love||0)>=100?' · 已解锁：自定义起名 + 走出围栏跟随散步（夜里回舍）':' · 抚摸/喂食/喂它喜欢的作物/清洁都能涨好感，满100可起名并自由活动')+'<br><small>喂饱+抚摸+清洁，好感高了产物会出优质/金品质；成年同种两只可在养殖场繁殖。</small>',list);
+};
+// 购买容量随牧场等级
+buy=function(i){
+ const [n,p,h]=AN[i],L2=animals();
+ if(h=='pet'){if(L2.some(a=>a.t==i))return say('已经有一只'+n+'了')}
+ else{if(!G[h])return say('先建'+BUILD[h][0]+'（可放进养殖场草场）');if(L2.filter(a=>AN[a.t][2]==h).length>=ranchCap(h))return say(BUILD[h][0]+'住满了（'+ranchCap(h)+'只），升级养殖场扩容')}
+ if(G.gold<p)return say('金币不够');
+ G.gold-=p;const a={t:i,age:0,love:0,cd:0,clean:90};L2.push(a);animalName(a);save();say(n+' '+a.name+' 到家了！在养殖场草场活动');ranchPanel();
+};
+function ranchUpgrade(){
+ const lv=ranchLv();
+ if(lv>=2)return say('养殖场已经满级啦');
+ const cost=lv===0?[800,{木材:30,石头:10}]:[1800,{木材:50,石头:30}];
+ if(!pay(cost[0],cost[1]))return say('金币或材料不够：'+cost[0]+'金 '+Object.entries(cost[1]).map(x=>x.join('×')).join(' '));
+ G.ranchLv=lv+1;save();chime(523,659,784,1047);
+ panel('🎉 养殖场升到 Lv'+G.ranchLv+'！<br>'+(G.ranchLv===1?'围栏扩容：鸡舍/畜棚各多住2只 · 自动喂食机（有饲料时每天自动喂饱）':'容量再+2 · 保温灯（冬天也正常产蛋产奶）· 产物更容易出优质'),[['回养殖场',ranchPanel]]);
+}
+function breed(i){
+ const adults=animals().filter(a=>a.t===i&&a.age>=AN[i][3]);
+ const h=AN[i][2];
+ if(adults.length<2)return say('需要两只成年'+AN[i][0]+'才能繁殖');
+ if(animals().filter(a=>AN[a.t][2]===h).length>=ranchCap(h))return say(BUILD[h][0]+'住满了，先升级养殖场');
+ if((G.feed||0)<3)return say('繁殖需要 3 份饲料做营养餐');
+ if(G.breedDay===G.day)return say('今天已经配过啦，让它们休息一天');
+ G.feed-=3;G.breedDay=G.day;
+ const baby={t:i,age:0,love:20,cd:0,clean:95};animals().push(baby);animalName(baby);
+ adults.forEach(a=>a.love=Math.min(100,(a.love||0)+3));
+ save();chime(659,784,1047);say('🎉 '+AN[i][0]+'宝宝 '+baby.name+' 出生啦！');ranchPanel();
+}
+function incubate(item,t){
+ if((G.bag[item]||0)<1)return say('没有'+item);
+ if(G.hatch)return say('孵蛋器里已经有蛋了（还需'+G.hatch.days+'天）');
+ const h=AN[t][2];
+ if(animals().filter(a=>AN[a.t][2]===h).length>=ranchCap(h))return say(BUILD[h][0]+'住满了，先升级养殖场');
+ G.bag[item]--;G.hatch={t,days:3};save();say(item+'放进孵蛋器，3天后孵化');ranchPanel();
+}
+function ranchPanel(){
+ migrateAnimals();
+ const list=[];
+ list.push(['📍 去养殖场（家南边围栏草场）',()=>{close();G.x=8*16+8;G.y=12*16+8;face=[0,-1];camX=null;hud();say('从栅栏门进去，食槽喂食、水槽清洁')}]);
+ for(const a of animals())list.push([(a.ready?'🎁 ':'')+animalStatus(a),()=>care(a)]);
+ if(!animals().length)list.push(['还没有动物：先建鸡舍/畜棚，再买小动物',()=>{}]);
+ list.push(['买饲料×5 40金（有'+(G.feed||0)+'）',()=>{if(G.gold<40)return say('金币不够');G.gold-=40;G.feed=(G.feed||0)+5;save();ranchPanel()}]);
+ list.push(['买高级饲料×3 90金（有'+(G.feed2||0)+'，提好感品质）',()=>{if(G.gold<90)return say('金币不够');G.gold-=90;G.feed2=(G.feed2||0)+3;save();ranchPanel()}]);
+ list.push(['胡萝卜做饲料×6（用1胡萝卜）',()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}ranchPanel()}]);
+ for(const h in BUILD){const [n,g,m]=BUILD[h];
+  if(!G[h])list.push(['建'+n+' '+g+'金 '+Object.entries(m).map(x=>x.join('×')).join(' ')+'（自己选位置，可放草场）',()=>build(h)]);
+  else list.push(['搬迁'+n+'（重新选位置）',()=>startBuildPlace(h,true)])}
+ AN.forEach((a,i)=>list.push(['买'+a[0]+' '+a[1]+'金'+(a[4]?'（产'+a[4]+'）':'（陪伴）'),()=>buy(i)]));
+ // 繁殖与孵化
+ const species=[...new Set(animals().map(a=>a.t))];
+ for(const i of species)if(AN[i][2]!=='pet'&&animals().filter(a=>a.t===i&&a.age>=AN[i][3]).length>=2)
+  list.push(['💕 繁殖'+AN[i][0]+'（3饲料，生宝宝）',()=>breed(i)]);
+ if(G.coop){list.push(['🥚 孵鸡蛋（3天孵小鸡，有'+(G.bag['鸡蛋']||0)+'）',()=>incubate('鸡蛋',0)]);
+  list.push(['🥚 孵鸭蛋（3天孵小鸭，有'+(G.bag['鸭蛋']||0)+'）',()=>incubate('鸭蛋',1)])}
+ if(G.hatch)list.push(['孵蛋器：'+AN[G.hatch.t][0]+'蛋还需'+G.hatch.days+'天',()=>{}]);
+ const lv=ranchLv();
+ list.push([lv>=2?'养殖场 Lv2 满级（容量'+ranchCap('coop')+'/舍 · 自动喂食 · 保温灯）':
+  '⬆ 升级养殖场 Lv'+lv+'→'+(lv+1)+'（'+(lv===0?'800金 木材×30 石头×10：扩容+自动喂食':'1800金 木材×50 石头×30：再扩容+保温灯')+'）',ranchUpgrade]);
+ list.push(['↩ 返回菜单',menu]);
+ panel('🐄 养殖场 Lv'+lv+' · 家南边围栏草场（栅栏门进出）· 金币 '+G.gold+'<br>围栏自动圈在鸡舍/畜棚周围，小动物只在栏内活动 · 食槽喂食/水槽清洁 · 好感满100可起名并走出围栏跟随你'+(G.hatch?'<br>孵蛋器：还需'+G.hatch.days+'天':''),list);
+}
+ranch=ranchPanel;
+// 设施交互
+function ranchFacAct(k){
+ const name=RANCH_FAC[k];
+ if(k==='4,8'){let n=0,left=0;for(const a of animals())if(AN[a.t][2]!=='pet'&&!a.fed)feed(a)?n++:left++;save();return say(n?('食槽喂饱了 '+n+' 只'+(left?'，还有'+left+'只缺饲料':'')):(left?'饲料不够，还有'+left+'只饿着':'大家都吃饱啦'))}
+ if(k==='6,8'){let n=0;for(const a of animals())if((a.clean==null?80:a.clean)<100){a.clean=100;n++}save();return say(n?'水槽边给大家清洁了 '+n+' 只，干干净净':'大家都很干净')}
+ if(k==='10,8')return panel('🌾 干草堆<br>晒干的草香香的，可以做饲料。',[['用胡萝卜做饲料×6',()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}close()}],['躺一会儿（体力+10）',()=>{G.sta=Math.min(maxSta(),G.sta+10);save();close();say('干草堆上打了个盹，体力 +10')}],['关闭',close]]);
+ if(k==='13,10'){const pigs=animals().filter(a=>a.t===4);pigs.forEach(a=>a.love=Math.min(100,(a.love||0)+3));save();return say(pigs.length?'猪猪在泥塘里打滚，开心得哼哼（好感+3）':'泥塘是猪猪的快乐源泉，养只猪试试')}
+ if(k==='4,10'){const birds=animals().filter(a=>a.t<2||a.t===7);birds.forEach(a=>{a.clean=100;a.love=Math.min(100,(a.love||0)+2)});save();return say(birds.length?'鸡鸭兔在沙浴区扑腾，羽毛蓬松干净（清洁满）':'沙浴区等鸡鸭兔来扑腾')}
+ if(k==='15,8'){G.sta=Math.min(maxSta(),G.sta+12);save();return say('遮阳树下乘凉，体力 +12')}
+ return say(name);
+}
+const actBatch3=act;
+act=function(){
+ if(!open&&!scene&&bm===null&&!buildPlace){
+  const [x,y]=target(),k=x+','+y;
+  if(RANCH_FAC[k])return ranchFacAct(k);
+ }
+ actBatch3();
+};
+const hudBatch3=hud;
+hud=function(){
+ hudBatch3();
+ if(!scene&&!open){const [x,y]=target();if(RANCH_FAC[x+','+y])A.textContent=RANCH_FAC[x+','+y];
+  else if(at(x,y)==='fence')A.textContent='养殖场围栏'}
+};
+// 菜单入口
+const menuBatch3=menu;
+menu=function(){
+ menuBatch3();
+ const b=document.createElement('button');
+ b.textContent='🐄 养殖场（'+animals().length+'只动物'+(animals().some(a=>a.ready)?' · 🎁有产物可收':'')+'）';
+ b.onclick=ranchPanel;P.appendChild(b);
+};
+// 每日：自动喂食、清洁衰减、品质判定、孵化（在旧结算前后处理）
+const nextDayBatch3=nextDay;
+nextDay=function(){
+ migrateAnimals();
+ if(ranchLv()>=1)for(const a of animals())if(AN[a.t][2]!=='pet'&&!a.fed)feed(a);
+ const pre=animals().map(a=>({fed:!!a.fed,pet:!!a.pet,love:a.love||0,clean:a.clean==null?80:a.clean,treat:a.treat===G.day}));
+ nextDayBatch3();
+ animals().forEach((a,i)=>{
+  const p=pre[i]||{fed:false,love:0,clean:80};
+  a.clean=Math.max(0,(a.clean==null?80:a.clean)-12);
+  if(a.ready&&!a.q){
+   let score=(p.love>=70?2:p.love>=40?1:0)+(p.treat?1:0)+(p.clean>=70?1:0)+(ranchLv()>=2&&Math.random()<.3?1:0);
+   if(!p.fed)score=0;
+   a.q=score>=4?2:score>=2?1:0;
+  }
+  if(season()===3&&ranchLv()>=2&&AN[a.t][4]&&a.age>=AN[a.t][3]&&p.fed)a.ready=true; // 保温灯冬天也产
+ });
+ if(G.hatch){G.hatch.days--;if(G.hatch.days<=0){const baby={t:G.hatch.t,age:0,love:25,cd:0,clean:95};animals().push(baby);animalName(baby);say('🐣 孵化啦！'+AN[baby.t][0]+'宝宝 '+baby.name+' 出壳了');G.hatch=null}}
+ save();
+};
+// 兔子叫声（柔和）
+const animalCallBatch3=animalCall;
+animalCall=function(t){if(t===7){toneSoft(420,350,.1,.014);return}animalCallBatch3(t)};
+// 退出场景恢复 HUD 几何（圆形按钮回户外位置）；非室内场景隐藏圆钮防遮挡
+const exitSceneBatch3=exitScene;
+exitScene=function(){exitSceneBatch3();if(!scene){J.style.visibility='';A.style.visibility='';fitHUD()}};
+const closeBatch3=close;
+close=function(){closeBatch3();if(scene&&!isRoomScene()){J.style.visibility='hidden';A.style.visibility='hidden'}};
+migrateAnimals();
 
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
