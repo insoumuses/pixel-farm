@@ -28,8 +28,8 @@ button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transf
 #P button.x{background:#a5522d}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#L,#R,#M,#J,#A,#S,#soundToggle,#buildMode,#HB,#Q,#msg,#P{box-sizing:border-box;min-width:0;min-height:0;margin:0;right:auto;bottom:auto}
-.h,#M,#S,#A,#soundToggle,#buildMode{padding:2px 3px;line-height:1.27;text-align:center;overflow:hidden}
+#L,#R,#M,#J,#A,#S,#buildMode,#HB,#Q,#msg,#P{box-sizing:border-box;min-width:0;min-height:0;margin:0;right:auto;bottom:auto}
+.h,#M,#S,#A,#buildMode{padding:2px 3px;line-height:1.27;text-align:center;overflow:hidden}
 .h{display:flex;align-items:center;justify-content:center;white-space:nowrap}
 #L{flex-direction:column}#L span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #K{width:40%;height:40%;left:30%;top:30%}
@@ -118,7 +118,7 @@ function shop(){const s=season(),list=CROPS.map((c,i)=>[c,i]).filter(a=>a[0][4].
  for(const n in G.bag)if(G.bag[n]>0)list.push([`卖1个${n} +${PRICE[n]}金（有${G.bag[n]}）`,()=>{if(!(G.bag[n]>0))return;G.bag[n]--;G.gold+=PRICE[n];save();shop()}]);
  panel(SE[s]+'季商店 · 金币 '+G.gold,list)}
 function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('×')).join(' ')||'空';
- panel('背包：'+bag,[['旅行地图',travel],['我的小屋',room],['换装',()=>wardrobe()],['修改名字',names],['村民与委托',villagers],['吃点东西',eat],['果园消消乐',orchard],['存档簿 · 3 格',slots],['鱼类图鉴',fishBook],['手动保存',()=>say(save()?'已保存':'保存失败')],
+ panel('背包：'+bag,[['旅行地图',travel],['我的小屋',room],['音乐与音效',audioSettings],['恋爱手记',()=>album(partner())],['换装',()=>wardrobe()],['修改名字',names],['村民与委托',villagers],['吃点东西',eat],['果园消消乐',orchard],['存档簿 · 3 格',slots],['鱼类图鉴',fishBook],['手动保存',()=>say(save()?'已保存':'保存失败')],
  ['导出存档',()=>{panel('长按全选并复制',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
  ['导入存档',()=>{let t;panel('粘贴存档文字',[['确认导入',()=>{try{G=unpack(t.value);canSave=true;sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();say(save()?'导入成功':'仅本次有效，请导出备份')}catch(e){say('存档无效，未改动')}}]]);t=document.createElement('textarea');P.appendChild(t)}],
  ['重新开始',()=>panel('确定清除进度？',[['确定清除',()=>{G=fresh();canSave=true;save();close()}]])]]);
@@ -135,11 +135,11 @@ let VW=380,VH=180,camX=null,camY=0,walk=0,swing=0,lx=0,ly=0,bits=[];
 function hudLayout(w,h){
  const wide=w>=515||(h<245&&w>=415),short=h<260,pad=short?5:9,top=short?36:45;
  const boxes={},put=(id,x,y,width,height)=>boxes[id]=[x,y,width,height];
- const menuW=w<370?59:74,musicW=short?38:44;
- const free=w-2*pad-menuW-musicW-12;
+ const menuW=w<370?59:74;
+ const free=w-2*pad-menuW-8;
  const stats=Math.min(162,Math.floor(free*.52)),energy=Math.min(154,free-stats);
  put('M',pad,pad,menuW,top);put('L',pad+menuW+4,pad,stats,top);
- put('soundToggle',w-pad-musicW,pad,musicW,top);put('R',w-pad-musicW-4-energy,pad,energy,top);
+ put('R',w-pad-energy,pad,energy,top);
  const gap=free-stats-energy,center=pad+menuW+stats+8;
  if(gap>=122)put('Q',center,pad+(top-17)/2,gap,17);
  else put('Q',pad,pad+top+4,w-2*pad,h>=390?51:17);
@@ -389,14 +389,25 @@ T.onclick=()=>G.tool=(G.tool+1)%TOOLS.length;S.onclick=pickSeed;
 // 原创背景音乐（WebAudio 合成）
 let au=null,beat=0,next=0,mute=false;try{mute=localStorage.getItem('pixelfarmMute')=='1'}catch(e){}
 const TUNE=[0,4,7,9,7,null,4,null,2,4,7,4,2,null,0,null,4,7,9,12,9,null,7,null,9,7,4,2,0,null,null,null],BASS=[0,-3,5,-5,0,-3,-5,0];
-function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+len)}
-function music(){if(!au||mute||au.state!='running')return;const night=G.min>1140,key=[0,2,-3,-5][season()];if(next<au.currentTime)next=au.currentTime+.05;
+function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(bgmBus);o.start(t);o.stop(t+len)}
+function music(){if(!au||mute||bgOff||au.state!='running')return;const night=G.min>1140,key=[0,2,-3,-5][season()];if(next<au.currentTime)next=au.currentTime+.05;
  while(next<au.currentTime+.4){const n=TUNE[beat%32];if(n!=null)note(n+key,next,.6,'triangle',night?.05:.09);if(beat%4==0)note(BASS[(beat>>2)%8]+key-12,next,1.2,'sine',.08);beat++;next+=night?.42:.3}}
-function wake(){if(mute)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!au){au=new C();setInterval(music,100)}if(au.state!='running')au.resume()}
-const mu=document.createElement('button');mu.id='soundToggle';
-const label=()=>mu.textContent=mute?'🔇':'🎵';label();
-mu.onclick=()=>{mute=!mute;try{localStorage.setItem('pixelfarmMute',mute?'1':'0')}catch(e){}label();if(mute){if(au)au.suspend()}else wake()};
-if(document.body){document.body.appendChild(mu);for(const e of ['touchend','pointerup','click'])addEventListener(e,wake);document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.suspend():wake()})}
+function wake(){if(mute)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!au){au=new C();bgmBus=au.createGain();bgmBus.connect(au.destination);bgmBus.gain.value=bgOff?0:1;setInterval(music,100)}if(au.state!='running')au.resume()}
+let bgmBus,bgOff=false;
+try{bgOff=localStorage.getItem('pixelfarmBGM')==='1'}catch(e){}
+function audioSettings(){
+ panel('声音设置 · 仅保存在本机',[
+ ['背景音乐 BGM · '+(bgOff?'关':'开'),()=>{
+  bgOff=!bgOff;if(bgmBus)bgmBus.gain.value=bgOff?0:1;
+  try{localStorage.setItem('pixelfarmBGM',bgOff?'1':'0')}catch(e){}
+  audioSettings()
+ }],
+ ['全部声音 · '+(mute?'静音':'开'),()=>{
+  mute=!mute;try{localStorage.setItem('pixelfarmMute',mute?'1':'0')}catch(e){}
+  if(mute)au?.suspend();else wake();audioSettings()
+ }],['返回菜单',menu]])
+}
+if(document.body){for(const e of ['touchend','pointerup','click'])addEventListener(e,wake);document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.suspend():wake()})}
 // 沉浸感：音效、环境声、光影与生气
 const live=()=>au&&!mute&&au.state=='running';
 function tone(f,to,len,type,vol,wait){const t=au.currentTime+(wait||0),o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+len)}
@@ -1518,6 +1529,102 @@ function visit(i){
  G.x=x*16+8;G.y=y*16+8;camX=null;face=[0,y<b?1:-1];G.tool=0;bm=null;bar.style.display='none';Q.style.visibility='visible';
  close();stop();hud();save();talk(i)
 }
+// 恋爱手记只存选择和日期，重温时沿用当前的名字与穿搭。
+const chapters=[
+ ['雨天书店','旧书店拉下了一半卷帘门。雨点打在窗玻璃上，书里滑出一张写着你名字的借阅卡。','「这本我借了三次。每次都觉得，下一次就能约你一起来了。」','写下归还日期','把伞留在门边','你在卡上写了明年今天。对方又在旁边添了一行小字，明天也来。','雨早就停了。你们谁也没提醒对方，肩挨着肩，读完了最后一页。'],
+ ['面包房的清晨','天还没亮，你们借到了面包房的烤炉。第一盘出炉的面包，歪歪扭扭拼出了你的名字。','「我练了一周，还是烤糊了一角。你先别笑，尝一口？」','咬一小口','在脸上抹面粉','脆皮在嘴里裂开，是你随口提过一次的甜度。围裙口袋里藏着七张试做笔记。','你们顶着两只白鼻子笑到蹲下。第二盘面包也糊了，幸好第一盘还热着。'],
+ ['没有终点的列车','两张旧车票，两个靠窗的位置。列车驶过金黄的田野，广播说下一站就是终点。','「我以前总想坐这班车离开。现在却开始喜欢回程了。」','靠在肩上','画下窗外的风景','车过隧道，玻璃上映出两个人的影子。对方悄悄把肩膀放低了一点。','你画了远山和麦田。对方接过铅笔，给远处的小屋画了两盏亮着的灯。'],
+ ['雪夜八音盒','风雪把你们留在了木屋里。壁炉旁有一只缺了齿的八音盒，总在同一句停下来。','「后半段我忘了。你能陪我把它唱完吗？」','哼一段新旋律','邀请跳舞','你随口哼了几句。第二天早上，那段旋律已经被工工整整地写在了乐谱上。','没有音乐的几秒里，你们听见了彼此的心跳。谁也没踩准拍子，却跳到了雪停。'],
+ ['山顶花火','灯会快散了。你们沿着石阶爬上山顶，最后一班缆车在脚下变成了一颗小星星。','「烟花响起来的时候，我有一句话想让你听清楚。」','凑近一点','握紧对方的手','第一朵烟花还没升起来，耳边就传来那句等不及的话。「明年也一起看吧。」','掌心被轻轻写下四个字。你一笔一画写回去，直到满山的灯都熄了。']
+];
+const letters=[
+ ['花圃的备用钥匙','「天刚亮我就去摘草莓了。篮子里空着一半，想等你一起来。」','把钥匙穿在项链上','种下一畦新的草莓','阿梅摸了摸那把小钥匙，转身偷偷擦了擦眼角。','木牌上写了两个人的名字，下面歪歪扭扭印着两个指印。'],
+ ['一只旧怀表','「以前我出门总怕误了潮水。后来才发现，赶着回来见你，比赶潮更叫人着急。」','给怀表上弦','把时间拨慢一点','老周听着久违的滴答声，把表放进了你的口袋。','两个人默契地多坐了一站，等下一趟车来接。'],
+ ['炉火里的小星星','「第一次打这么小的东西，手抖得厉害。你看看，像不像那晚的星星？」','别在衣领上','拿近炉火细看','铁柱红着脸把星星扶正。那双粗糙的手，动作比雪落下还轻。','星星背面藏着很小的字，刻的是你们在一起的那一天。'],
+ ['画册的最后一页','「画册快用完了，最后一页一直空着。我想请你画出我们明年的样子。」','画两把摇椅','画一片花田','小雪在摇椅旁添了两杯热茶，蒸汽卷成两朵小云。','小雪在花丛里点了两个人影，仔细看才发现他们牵着手。'],
+ ['眼镜盒里的纸条','「别翻那一页……好吧，给你看。那是认识你之前，我写给未来恋人的信。」','念给她听','在背面写回信','小妍扶了扶眼镜，小声接上最后一句。「如果你真的来了，请记得叫醒我。」你轻轻叫了她的名字。','小妍把纸条折好藏回眼镜盒。「原来寄给未来的信，真的会收到回信呀。」']
+];
+function album(i){
+ if(i<0||!npc(i).since)return panel('恋爱手记 · 和村民的好感达到 60 后，听完心意剧情并确认交往，就可以收集双人回忆。',[['去找村民',villagers]]);
+ const n=npc(i),book=n.book||{},count=Object.keys(book).length;
+ const list=chapters.map(([title],k)=>[(book[k]?'重温 · ':'赴约 · ')+title,()=>episode(i,k)]);
+ if(count>=3)list.push([(book[5]?'重温 · ':'专属来信 · ')+letters[i][0],()=>episode(i,5)]);
+ list.push(['牵手',()=>talk(i,who(i)+'轻轻牵住你的手。「'+stories[i][5]+'」')],['回去聊天',()=>talk(i)]);
+ panel(who()+' 和 '+who(i)+' · 交往第 '+(G.day-n.since+1)+' 天 · 回忆 '+count+'/6<br>看完 3 个不同故事解锁专属来信。新故事随时可看，每天首次约会增加好感。',list)
+}
+function dateArt(k,t){
+ const warm=k===1||k===3;
+ rect(0,0,384,192,warm?'#7b4242':'#273052');
+ if(k===4||k===2){
+  const train=k===2;
+  for(let j=0;j<7;j++)rect(0,16*j,384,16,(train?['#9381ad','#d6959b','#ffae81','#ffca88','#ffdf94','#bd8667','#986448']:['#191837','#272452','#323063','#453d78','#564478','#773e74','#9b5475'])[j]);
+  disk(298,47,15,cream);
+  for(let x=0;x<384;x+=3){const h=15+Math.sin(x*.04+t*.5)*9+Math.cos(x*.09)*5;rect(x,99-h,3,h+4,train?'#875369':'#312547')}
+  if(train){
+   for(let i=0;i<14;i++){let x=(i*39+600-t*46%600)%600-16;rect(x,69,3,32,'#513949');disk(x,69,9,'#ce6543')}
+   for(let x of [8,91,271,367]){rect(x,0,9,100,'#572e39');rect(x,0,2,100,'#ed925e')}
+   rect(0,0,384,11,'#713d45');rect(0,92,384,15,'#713d45');
+   for(let x of [0,302])box(x,60,82,45,'#b14a52','#542838')
+  }else{
+   for(let i=0;i<5;i++){
+    const q=(t*.55+i*.41)%1;
+    for(let j=0;j<24;j++){let a=j*Math.PI/12,r=q*(j%2?29:40);if(q<.9)glint(36+i*77+Math.cos(a)*r,33+i%2*14+Math.sin(a)*r+q*q*15,q<.45?1:0,[sun,rose,mint][i%3])}
+   }
+   for(let j=0;j<40;j++)rect(j*10,88+j%7,3,2,sun)
+  }
+ }else{
+  for(let j=0;j<20;j++)rect(j*20,0,18,108,warm?'#9c5845':'#513547');
+  box(88,3,208,95,['#6598ac','#ffa572',null,'#414e86'][k],'#edb577');
+  disk(251,35,13,cream);
+  for(let j=0;j<100;j++){
+   const x=91+j*73%198,y=7+(j*29+t*(k===0?64:12))%82;
+   if(k===0)line(x,y,x-2,y+6,'#caf4ff96');if(k===3)rect(x,y,2,2,'#fff')
+  }
+  for(let x of [109,190,270])rect(x,4,5,92,'#653441');
+  rect(90,44,204,4,'#653441');
+  for(let x of [2,302])for(let y of [30,57,84]){
+   rect(x,y,80,5,'#df925c');
+   if(k===1)for(let a=0;a<3;a++){disk(x+14+a*24,y-7,11,'#eea34e',7);for(let b of [9,15])line(x+b+a*24,y-11,x+b+3+a*24,y-6,cream,2)}
+   else for(let a=0;a<9;a++)rect(x+4+a*8,y-18+a%4,7,18-a%4,[rose,'#6a90b7',sun,'#68ac97'][a%4])
+  }
+  if(k===3){ink.save();ink.translate(319,78);ink.scale(3,3);furnishing(7,0,0);ink.restore()}
+ }
+ rect(0,100,384,16,'#552b39');rect(0,101,384,3,'#f1a562')
+}
+function episode(i,id){
+ const n=npc(i);if(!n.since)return;
+ const special=id===5,letter=letters[i],k=special?[1,2,3,4,0][i]:id;
+ const [title,start,phrase,a,b,left,right]=special?[letter[0],who(i)+'递来一个信封。里面写着你们初遇那天的日期。',...letter.slice(1)]:chapters[id];
+ const past=n.book?.[id];let page=0,choice=past?.choice;
+ function pick(j){
+  choice=j;page=2;
+  if(past||n.book?.[id])return;
+  n.book||={};n.book[id]={day:G.day,choice:j};
+  if(n.date!==G.day){n.date=G.day;n.dates=(n.dates||0)+1;like(n,10)}
+  n.memory='《'+title+'》'+(j?right:left).replace(NPC[i][0],who(i));save();chime(523,659,784,1047)
+ }
+ enterScene(()=>{
+  dateArt(k,clock);
+  const near=page===2?12:0;
+  avatar(ink,153+near,74,2.2);portrait(i,228-near,78,i===YAN?3.9:3.5);
+  if(page===2)for(let j=0;j<9;j++)glint(130+j*16,50-(clock*13+j*7)%47,1,j%2?cream:rose);
+  box(5,4,123,21,nightInk,sun);txt(title,66,15,10,sun);
+  if(special){box(178,86,28,17,cream,'#ac613c');line(179,87,192,97,'#bc8065');line(192,97,204,87,'#bc8065');disk(192,96,3,rose)}
+  box(4,108,376,81,nightInk,'#ffbf89');
+  txt(who(i)+'  ·  '+(past?'第 '+past.day+' 天的回忆':page===2?'已收进手记':'相约时光'),14,119,8,rose,'left');
+  const words=Array.from([start,phrase,(choice?right:left).replace(NPC[i][0],who(i))][page]);
+  for(let j=0;j<2;j++)txt(words.slice(j*34,j*34+34).join(''),14,132+j*12,9,cream,'left',355);
+  const next=()=>page++;
+  if(page===0)keycap(12,156,105,26,'继续',next,sun);
+  if(page===1){
+   if(past)keycap(12,156,215,26,'那天选了 · '+(choice?b:a),next,sun);
+   else{keycap(12,156,109,26,a,()=>pick(0),sun);keycap(125,156,109,26,b,()=>pick(1),rose)}
+  }
+  if(page===2)keycap(12,156,105,26,'回去聊天',()=>talk(i),rose);
+  keycap(265,156,106,26,'翻看手记',()=>{exitScene();album(i)})
+ })
+}
+
 function talk(i,line){
  const n=npc(i),story=stories[i],name=who(i);
  const first=n.chat!==G.day;
@@ -1556,7 +1663,7 @@ function talk(i,line){
   if(mode==='chat'){
    option(0,n.gift===G.day?'今天已送礼':'送礼物',n.gift===G.day?null:()=>{exitScene();give(i)});
    option(1,n.since?(n.date===G.day?'今天已约会':'邀请约会'):canLove()?'心意剧情':partner()>=0?'朋友':'好感 60 解锁',n.since?(n.date===G.day?null:()=>{mode='where';words='今天想一起去哪里？'}):canLove()?storyStart:null);
-   option(2,n.since?'牵手':'闲聊',()=>{words=n.since?name+'轻轻牵住你的手。「'+story[5]+'」':NPC[i][1][G.day%2];chime(660)});
+   option(2,n.since?'恋爱手记':'闲聊',()=>{if(n.since){exitScene();album(i)}else words=NPC[i][1][G.day%2]});
    option(3,'委托与回忆',()=>{exitScene();requests(i)})
   }else{
    if(mode==='story')option(0,story[3],()=>{mode='ask';words=story[4].replace('阿梅',name)+' 「'+story[2]+'」'});
@@ -1564,7 +1671,7 @@ function talk(i,line){
     if(!canLove())return;
     n.since=G.day;mode='after';words=who()+'和'+name+'在一起了。 「'+story[5]+'」';n.memory='那一天，你们约好了以后一起看四季更迭。';save();chime(523,659,784,1047)
    });
-   if(mode==='where'){option(0,'河畔拾石',()=>date(false));option(1,'星空草坡',()=>date(true))}
+   if(mode==='where'){option(0,'河畔拾石',()=>date(false));option(1,'星空草坡',()=>date(true));option(2,'更多约会',()=>{exitScene();album(i)})}
    if(mode==='date'){option(0,night?'明天再相见':'两颗圆石',()=>memory(0));option(1,night?'悄悄许愿':'蓝色石头',()=>memory(1))}
    option(3,mode==='ask'?'先做朋友':'回去聊天',()=>{mode='chat';words=greeting();night=false})
   }
