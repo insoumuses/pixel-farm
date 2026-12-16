@@ -234,7 +234,7 @@ function person(px,py,shirt,hair,f,step,hat){
  oval('#0004',px,py+6,7,2);avatar(ctx,px,py-Math.abs(Math.sin(step))-.7,.57,G.look,f,step);
  if(G.names?.[0]){ctx.font='bold 6px sans-serif';ctx.textAlign='center';R2('#35243399',px-15,py-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),px,py-18,28)}
 }
-function burst(x,y,col){for(let i=0;i<8;i++)bits.push([x,y,(Math.random()-.5)*2,-Math.random()*2,20,col])}
+function burst(x,y,col){if(bits.length>220)bits.splice(0,bits.length-220);for(let i=0;i<8;i++)bits.push([x,y,(Math.random()-.5)*2,-Math.random()*2,20,col])}
 // 像素贴图（半像素精度，首次绘制后缓存）
 const SPR={};
 function sprite(key,w,h,fn){if(SPR[key])return SPR[key];const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);let n=key.length*977+key.charCodeAt(key.length-1)*131;const r=m=>{n=(n*16807+11)%2147483647;return n%(m*2)/2};
@@ -636,7 +636,7 @@ const bMenu=menu;menu=function(){bMenu();const b=document.createElement('button'
 function forage(){const s=season(),out=[];let n=G.day*7919;const r=m=>{n=(n*16807)%2147483647;return n%m};for(let i=0;i<60&&out.length<8;i++){const x=1+r(46),y=1+r(30),k=x+','+y;if(at(x,y)=='g'&&!deco()[k]&&!built(x,y))out.push([x,y,k,s==3?'贝壳':['野花','蘑菇','贝壳'][r(3)]])}return out}
 const picked=()=>G.picked&&G.picked.day==G.day?G.picked:(G.picked={day:G.day,k:{}});
 const wDraw=draw;draw=function(){wDraw();const [cx,cy]=cam(),t=performance.now();
- for(const [x,y,k,item] of forage()){if(picked().k[k])continue;const px=x*16+8-cx,py=y*16+10-cy;if(Math.hypot(x*16+8-G.x,y*16+8-G.y)<11){picked().k[k]=1;const q=G.basket&&Math.random()<.35?2:1;add(item,q);say('捡到'+item+(q>1?'×2（采集篮）':''));if(live())tone(700,1400,.15,'sine',.08);save();continue}
+ for(const [x,y,k,item] of forage()){if(picked().k[k])continue;const px=x*16+8-cx,py=y*16+10-cy;if(Math.hypot(x*16+8-G.x,y*16+8-G.y)<11){picked().k[k]=1;const q=G.basket&&Math.random()<.35+.06*profLv(3)?2:1;if(profLv(3)>=4&&Math.random()<.05+.02*profLv(3)){add('蜂蜜',1);say('🌼 采集专业：花丛里还藏着一罐蜂蜜！')}add(item,q);say('捡到'+item+(q>1?'×2（采集篮）':''));if(live())tone(700,1400,.15,'sine',.08);save();continue}
   gnd(()=>{if(item=='蘑菇'){R2('#f4e3c0',px-1,py,3,4);oval('#c9452f',px,py,4,2.5);R2('#fff',px-2,py-1,1,1)}else if(item=='野花'){R2('#3a8a35',px,py,1,5);oval('#c58cff',px,py-1,3,3);R2('#ffe36b',px-.5,py-1.5,1.5,1.5)}else{oval('#f6d5c4',px,py+2,3.5,2.5);R2('#d89a86',px,py,.5,4)}R2('#fff',px+4,py-4+Math.sin(t/200+x)*1.5,1,1)})}
  for(const [k,d] of Object.entries(deco())){const [x,y]=k.split(',').map(Number),px=x*16-cx,py=y*16-cy;(d.t===1||d.t===2?gnd:yjob)(y*16+15,()=>{if(d.t!==1&&d.t!==2)oval('#00000030',px+8,py+15,8,2.2);
   if(d.t==0){for(const i of [2,11]){R2('#6b4423',px+i,py+3,3,12);R2('#a8763f',px+i,py+3,3,1)}R2('#8a5a30',px,py+6,16,2);R2('#8a5a30',px,py+11,16,2)}
@@ -822,7 +822,7 @@ function fishPool(spot='河'){
 }
 function rollFish(spot='河',bait=false){
  let pool=fishPool(spot);if(!pool.length)pool=FISH.filter(f=>f.tier===0);
- const w=f=>f[6]*(f.tier>=2?(bait?2.4:1)*(1+.35*lv('鱼竿')):1);
+ const w=f=>f[6]*(f.tier>=2?(bait?2.4:1)*(1+.35*lv('鱼竿'))*(1+.12*profLv(1)):1);
  let r=Math.random()*pool.reduce((s,f)=>s+w(f),0);
  return pool.find(f=>(r-=w(f))<0)||pool[0]
 }
@@ -863,20 +863,27 @@ function fishArt(f,x,y,s=1,phase=0){
  ink.restore()
 }
 function tinyFarmer(x,y,s=1){avatar(ink,x,y-1,s*.64)}
+// 钓鱼/聊天背景：静态层离屏缓存（天空/远山/水面色带/树影），每帧只画云与水纹，保帧数（第九批）
+let watersCache={};
 function waters(t,dusk=false){
- const dark=dusk||daylight().dark>.45;
- const pal=dark?['#272351','#483e82','#bb6899','#ffb886','#524884','#332865','#242048']:['#498fca','#73c9e7','#ffe4af','#fff6bf','#3979a6','#216088','#17416b'];
- for(let i=0;i<3;i++)rect(0,[0,37,55][i],384,[37,18,137][i],pal[i]);
- disk(281,52,19,pal[3]);if(dark)for(let i=0;i<40;i++)rect(i*67%384,i*23%49,1,1,cream);
- for(let i=0;i<12;i++){let x=(i*69+t*2)%450-48,y=30+i*13%33;rect(x,y,37,3,'#ffffff59');rect(x+8,y-3,17,3,'#ffffff59')}
- for(let j=0;j<2;j++)for(let i=0;i<384;i+=2){
-  const h=Math.round((j?11:21)+6*Math.cos(i*.038+j)+4*Math.sin(i*.083)+i%5);
-  rect(i,89-h,2,h,j?dark?'#353359':'#266374':dark?'#664a80':'#699fae')
+ const dark=dusk||daylight().dark>.45,key=dark?'dark':'light';
+ if(!watersCache[key]){
+  const cv=document.createElement('canvas');cv.width=384;cv.height=192;
+  const saveInk=ink;ink=cv.getContext('2d');
+  const pal=dark?['#272351','#483e82','#bb6899','#ffb886','#524884','#332865','#242048']:['#498fca','#73c9e7','#ffe4af','#fff6bf','#3979a6','#216088','#17416b'];
+  for(let i=0;i<3;i++)rect(0,[0,37,55][i],384,[37,18,137][i],pal[i]);
+  disk(281,52,19,pal[3]);if(dark)for(let i=0;i<40;i++)rect(i*67%384,i*23%49,1,1,cream);
+  for(let j=0;j<2;j++)for(let i=0;i<384;i+=2){
+   const h=Math.round((j?11:21)+6*Math.cos(i*.038+j)+4*Math.sin(i*.083)+i%5);
+   rect(i,89-h,2,h,j?dark?'#353359':'#266374':dark?'#664a80':'#699fae')}
+  for(let j=0;j<3;j++)rect(0,89+j*34,384,36,pal[4+j]);
+  for(let i=0;i<17;i++){let x=i*11%93,h=25+(i*47)%57;for(let j=0;j<h;j+=3)rect(x-j*.19,88-h+j,j*.38+2,4,dark?'#252143':'#205462')}
+  ink=saveInk;watersCache[key]=cv;
  }
- for(let j=0;j<3;j++)rect(0,89+j*34,384,36,pal[4+j]);
- for(let i=0;i<110;i++){let y=90+i*17%103,x=(i*37+Math.sin(t*1.6+i)*5)%384;
+ ink.drawImage(watersCache[key],0,0,384,192);
+ for(let i=0;i<8;i++){let x=(i*69+t*2)%450-48,y=30+i*13%33;rect(x,y,37,3,'#ffffff59');rect(x+8,y-3,17,3,'#ffffff59')}
+ for(let i=0;i<36;i++){let y=90+i*17%103,x=(i*37+Math.sin(t*1.6+i)*5)%384;
   rect(x,y,3+i%13,1,Math.abs(x-281)<12+(y-90)*.32?'#ffe7a989':'#b9fdfd44')}
- for(let i=0;i<17;i++){let x=i*11%93,h=25+(i*47)%57;for(let j=0;j<h;j+=3)rect(x-j*.19,88-h+j,j*.38+2,4,dark?'#252143':'#205462')}
 }
 function fishing(spotName){
 const spot=spotName||(G.y<10*16?'上游溪流':G.y<18*16?'河湾':'深潭池塘');
@@ -891,10 +898,10 @@ baitUsed=(G.bait||0)>0;if(baitUsed)G.bait--;
 fish=rollFish(water,baitUsed);
 pattern=fish.tier>=3?'surge':fish.tier===2?['burst','feint','rhythm'][Math.floor(Math.random()*3)]:
 fish.tier===1?(Math.random()<.5?'rhythm':'burst'):'steady';
-shiny=Math.random()<(baitUsed?.035:.02);
+shiny=Math.random()<((baitUsed?.035:.02)+.004*profLv(1));
 hits=miss=flash=0;pos=0;prog=0;taps=0;splash=[];bonus='';scared=false;fakeOn=false;
 zone=.25+Math.random()*.48;
-wait=(1.1+Math.random()*1.6)*(baitUsed?.55:1);
+wait=(1.1+Math.random()*1.6)*(baitUsed?.55:1)*(1-.05*profLv(1));
 fakeAt=pattern==='feint'?wait*(.35+Math.random()*.3):0;
 const ev=Math.random();
 eventNote=ev<.1?'🐟 鱼群跃出水面！上钩更快了':ev<.18?'🎣 老周路过指点：「手腕放松，跟着它的节奏来。」':'';
@@ -908,12 +915,7 @@ size=Math.min(fish[3],Math.floor(fish[2]+Math.random()*(fish[3]-fish[2]+1)+combo
 const rec=recordFish(fish,size,shiny);record=rec.isRecord;kg=rec.kg;
 prize=combo%3===0||Math.random()<rod*.2?2:1;
 add(fish[0]+(shiny?'✨':''),prize);
-// 随机收获：宝箱/漂流瓶/水草/贝壳
-const br=Math.random();
-if(br<.06){const g=80+Math.floor(Math.random()*140);G.gold+=g;bonus='🎁 捞到小宝箱，金币 +'+g}
-else if(br<.12){G.bait=(G.bait||0)+2;bonus='🍾 漂流瓶里有鱼饵×2和一张字条：「愿你钓到传说」'}
-else if(br<.2){add('水草',1);bonus='🌿 顺带捞起一束水草'}
-else if(br<.26){add('贝壳',1);bonus='🐚 钩上挂着一枚贝壳'}
+bonus=rollTreasure(water,fish); // 道具/神秘宝藏（第九批）
 if(combo===3){G.gold+=60;bonus=(bonus?bonus+' · ':'')+'🔥 连钓3条奖励60金'}
 if(combo===5){G.bait=(G.bait||0)+3;bonus=(bonus?bonus+' · ':'')+'🔥 连钓5条奖励鱼饵×3'}
 if(combo===8){G.gold+=300;bonus=(bonus?bonus+' · ':'')+'🏆 连钓8条奖励300金'}
@@ -929,7 +931,7 @@ taps++;flash=.18;
 let gain=(.052+.012*rod)/fish[4];
 if(pattern==='rhythm')gain*=Math.sin(t*3.4)>0?1.7:.65; // 跟上节奏点更有效
 prog=Math.min(1,prog+gain);
-for(let i=0;i<5;i++)splash.push([264+(Math.random()-.5)*36,120,(Math.random()-.5)*36,-22-Math.random()*26,.45]);
+if(splash.length>60)splash.splice(0,splash.length-60);for(let i=0;i<4;i++)splash.push([264+(Math.random()-.5)*36,120,(Math.random()-.5)*36,-22-Math.random()*26,.45]);
 chime(620+Math.min(10,taps)*45);
 if(prog>=1)land()
 }
@@ -947,7 +949,7 @@ else if(state==='咬'&&t>1.55){combo=0;set('逃')}
 else if(state==='收'){
 const surge=(pattern==='burst'||pattern==='surge')&&Math.sin(t*2.2+fish[4])>.55;
 const burst=.65+.75*Math.max(0,Math.sin(t*2.6+fish[4]*3))*(surge?2.1:1);
-prog-=dt*(.052*fish[4]*burst-.006*rod);
+prog-=dt*(.052*fish[4]*burst-.006*rod)*(1-.06*profLv(1));
 if(Math.random()<dt*7)splash.push([264+(Math.random()-.5)*44,121,(Math.random()-.5)*30,-16-Math.random()*20,.4]);
 if(prog<=0||t>20){combo=0;set('逃');notice='鱼挣脱了！'}
 }
@@ -2157,7 +2159,7 @@ function exploreCell(m,i,mul=1){ // mul: 暴击倍率（点矿直接挖，概率
  if(G.sta<cost)return '体力不足，去泉水或回家休息';
  G.sta-=cost;G.min+=cost*3;
  m.pos=i;m.seen[i]=2;let note='发现一条旧矿道';
- function take(s,k){add(s,k);note=s+' +'+k}
+ function take(s,k){let extra=0;if(['铜矿','铁矿','银矿','金矿','星砂','石头'].includes(s)&&Math.random()<.05*profLv(2))extra=k;add(s,k+extra);note=s+' +'+(k+extra)+(extra?'（采矿专业双倍！）':'')}
  switch(kind){
  case 'lamp':m.lamps++;note=m.lamps===2?'升降机通电了！':'一盏灯亮了，视野扩大';chime(660,880,1320);break;
  case 'spring':recoverSta(22);note='地下泉水恢复体力';break;
@@ -2213,7 +2215,7 @@ function smelt(){
   recipes.map(([name,mat])=>[name+'（'+Object.entries(mat).map(a=>a.join('×')).join('+')+' → 卖'+PRICE[name]+'金）',()=>{
    if(!pay(0,mat))return;add(name,1);save();chime(392,659);smelt();say('熔炼出'+name)
   }]).concat([
-   ['🧨 买炸药 90金（矿井里炸开周围岩石）',()=>{if(G.gold<90)return say('金币不够');G.gold-=90;add('炸药',1);save();smelt();say('炸药+1')}],
+   ['🧨 买炸药 '+(90-5*profLv(2))+'金（矿井里炸开周围岩石'+(profLv(2)?'，采矿专业折扣':'')+'）',()=>{const dp=90-5*profLv(2);if(G.gold<dp)return say('金币不够');G.gold-=dp;add('炸药',1);save();smelt();say('炸药+1')}],
    ['↩ 返回铁匠铺',smith]]))
 }
 const smithBatch2=smith;
@@ -2226,7 +2228,7 @@ function cave(){
  if(G.caveDay!==G.day){G.caveDay=G.day;d.levels=[];d.floor=Math.min(d.floor,G.deep||1)}
  let m=layer(d.floor),note='每日矿脉已刷新 · 点矿直接挖，偶尔暴击双倍',pulse=0,book=false;
  let parts=[],floats=[],shake=0;
- const critChance=()=>Math.min(.35,.12+lv('镐子')*.04+Math.min(.08,(npc(2).jobs||0)*.01));
+ const critChance=()=>Math.min(.5,.12+lv('镐子')*.04+.015*profLv(2));
  globalThis.__cave=()=>({floor:d.floor,note,critChance:critChance()});
  reveal(m,2+m.lamps);save();
  function jump(n){d.floor=n;m=layer(n);reveal(m,2+m.lamps);note='进入地下 '+n+' 层';chime(392,523);save()}
@@ -2525,7 +2527,7 @@ const dishes=[
 ];
 const menuFood=k=>dishes.find(d=>d[0]===k);
 const giftDecor=['蔷薇花瓶','玻璃鱼缸','星砂矿灯','小小画架','月兔抱枕'];
-const furniture=['橡木桌','藤木椅','软垫床','绿萝','书柜','落地灯','小沙发','红砖壁炉',...giftDecor,'雪人摆件'];
+const furniture=['橡木桌','藤木椅','软垫床','绿萝','书柜','落地灯','小沙发','红砖壁炉',...giftDecor,'雪人摆件','游戏机'];
 function learnPattern(k){
  const a=G.patterns||(G.patterns=[]);if(!a.includes(k))a.push(k)
 }
@@ -2535,7 +2537,7 @@ function kitchen(cat='全部'){
  function cook(d,f){
   const [dish,,ingredients]=d,needs={...ingredients};if(f)needs[f]=1;
   if(!pay(0,needs))return;
-  const dbl=(G.home||0)>=2&&Math.random()<.25;add(dish,dbl?2:1);save();chime(523,659,784);kitchen(cat);say('做好了 '+dish+(dbl?' ×2（大房子厨房加成！）':'')+'，可以吃或送人')
+  const dbl=Math.random()<((G.home||0)>=2?.25:0)+.04*profLv(4);add(dish,dbl?2:1);save();chime(523,659,784);kitchen(cat);say('做好了 '+dish+(dbl?' ×2（大房子厨房加成！）':'')+'，可以吃或送人')
  }
  const cats=['全部','植物','荤菜','鱼类'];
  const icons={'全部':'🍽 全部','植物':'🌱 植物','荤菜':'🥩 荤菜（蛋奶）','鱼类':'🐟 鱼类'};
@@ -2555,7 +2557,7 @@ function eat(){
  const items=dishes.filter(([k])=>G.bag[k]>0);
  panel('餐篮 · 体力 '+G.sta+'/'+maxSta()+(items.length?'':'<br>还没有做好的食物。'),items.map(([k,h])=>[k+' ×'+G.bag[k]+'　+'+h,()=>{
   if(G.sta>=maxSta())return say('体力已满，留着下次吃吧');
-  if(!G.bag[k])return;G.bag[k]--;const gain=Math.round(h*((G.home||0)>=1?1.25:1));recoverSta(gain);save();eat();say('吃了'+k+'，体力+'+gain)
+  if(!G.bag[k])return;G.bag[k]--;const gain=Math.round(h*((G.home||0)>=1?1.25:1)*(1+.05*profLv(4)));recoverSta(gain);save();eat();say('吃了'+k+'，体力+'+gain)
  }]).concat([['去厨房',()=>kitchen()],['回到屋里',()=>room(homeCtx===null?-1:homeCtx)]]))
 }
 function workshop(){
@@ -2577,7 +2579,7 @@ const stories=[
  ['镜片上的晚霞','我写了一整页想对你说的话，见到你，脑袋里却只剩下一句。','我喜欢你。明天，还有明天的明天，我们都一起回家好吗？','替她拂去花瓣','她轻轻推了一下圆眼镜，悄悄牵住你的手。','以后放慢脚步，是因为想和你多走一段。','草莓奶昔'],
 ['村史的第一页','我当了四十年村长，册子写满了三本。','往后的日子，村子就交到你们年轻人手里啦。','接过册子','村长把最旧的那本册子郑重地递给你。','有事就来办公室，我都在。','蜂蜜']
 ];
-function favorites(i){return [NPC[i][3],stories[i][6],...(i===YAN?['草莓','樱花鳟']:[])]}
+function favorites(i){return [NPC[i][3],stories[i][6],...(i===YAN?['草莓','樱花鳟','游戏卡带','游戏机']:[])]}
 function give(i){
  const n=npc(i),fav=favorites(i);
  const keys=Object.keys(G.bag).filter(k=>G.bag[k]>0),special=k=>giftDecor.includes(k)||couture.includes(k)||!!menuFood(k);
@@ -2723,7 +2725,7 @@ function talk(i,line){
  if(first){n.chat=G.day;like(n,6);save()}
  const canLove=()=>i<5&&n.love>=60&&partner()<0;
  let mode='chat',night=false;
- const greeting=()=>who()+'，'+(n.since?story[5]:i===YAN?['我给今天的云取了个名字。叫「睡过头的羊」。','去河边吹吹风吗？','听见脚步声，我就猜到是你。'][G.day%3]:CHAT[i][(G.day+i)%3]);
+ const greeting=()=>who()+'，'+(n.since?story[5]:i===YAN?['我给今天的云取了个名字。叫「睡过头的羊」。','去河边吹吹风吗？','听见脚步声，我就猜到是你。','昨晚游戏差一点通关，今天你陪我打吗？'][G.day%4]:CHAT[i][(G.day+i)%3]);
  let words=line||greeting()+(first?'  好感 +6':'')+(!n.introDone?'  （点「委托与回忆」，有'+PROF[i].name+'专业委托等你）':'');
  function storyStart(){mode='story';words='《'+story[0]+'》  '+name+'望着你。  「'+story[1]+'」';night=true;n.story=true;save()}
  if(!line&&canLove()&&!n.story)storyStart();
@@ -2808,7 +2810,8 @@ function furnishingInner(id,x,y){
   box(x-10,y-16,21,17,'#6bb6db',cream);p(-8,-6,17,5,'#64aa65');disk(x+3,y-11,3,sun);p(-5,-9,3,5,'#37475b');break;
  case 12:for(const d of [-1,1]){p(d*4-2,-15,5,11,cream);p(d*4-1,-13,2,8,rose)}
   disk(x,y,9,cream,7);for(const d of [-1,1])p(d*4-1,-3,2,3,edge);p(-1,1,2,2,rose);break;
- case 13:disk(x,y,8,'#d9f3ff');disk(x,y-10,6,'#fff');p(-7,-6,14,3,red);p(3,-4,3,7,red);p(-4,-17,8,3,'#4566a5');p(-3,-12,2,2,edge);p(2,-12,2,2,edge);p(-1,-10,3,2,gold);break
+ case 13:disk(x,y,8,'#d9f3ff');disk(x,y-10,6,'#fff');p(-7,-6,14,3,red);p(3,-4,3,7,red);p(-4,-17,8,3,'#4566a5');p(-3,-12,2,2,edge);p(2,-12,2,2,edge);p(-1,-10,3,2,gold);break;
+ case 14:disk(x,y-6,16,'#8ec8e844',5);box(x-12,y-15,24,16,'#2b2b3d','#8ec8e8');p(-10,-13,20,12,Math.sin(clock*2)>0?'#3a6ad8':'#7a4ad8');p(-8,-11,5,4,'#ffe36b');p(-1,-9,4,3,'#ff9ecb');p(5,-12,3,5,'#9fe8b0');p(-3,1,6,2,'#1a1a28');box(x-8,y+4,16,5,'#3d3d55','#8ec8e8');disk(x-4,y+6.5,1.6,'#e0452f');disk(x+4,y+6.5,1.6,'#ffe36b');break
  }
 }
 function room(host=-1){
@@ -2817,7 +2820,7 @@ function room(host=-1){
  if(!guest){G.x=120;G.y=104;face=[0,-1];camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible'}
  homeCtx=host;
  const decor=[8,9,10,11,12,10][host]||8;
- const r=guest?{floor:[0,3,5,4,1,2][host],pos:44,items:{0:4,2:decor,4:7,8:2,9:3,22:1,23:0,24:1,37:6,49:5,30:decor}}:G.room||(G.room={floor:0,pos:44,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
+ const r=guest?{floor:[0,3,5,4,1,2][host],pos:44,items:{0:4,2:decor,4:7,8:2,9:3,22:1,23:0,24:1,37:6,49:5,30:decor,...(host===4?{40:14,41:12}:{})}}:G.room||(G.room={floor:0,pos:44,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
  let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(present?'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键':sleeping?who(host)+'在床上睡着了，桌上有字条，轻手轻脚':who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  const X=i=>19+i%10*24,Y=i=>59+(i/10|0)*23;
  let px=X(r.pos),py=Y(r.pos),dir=[0,1],step=0,dest=null,pending=-1,near=-1,prevNote='',noteT=0;
@@ -2839,7 +2842,8 @@ function room(host=-1){
  function cellLabel(i){
   const k=r.items[i];
   if(present&&i===26)return who(host)+' · 聊天';
-  if(guest&&sleeping&&k===2)return who(host)+'在睡觉 · 轻声查看';
+  if(guest&&sleeping&&k===2)return who(host)+'在睡觉 · 窥探梦境';
+  if(guest&&host===4&&k===14)return '小妍的游戏机 · 一起玩';
   if(guest&&i===26)return '桌上的字条 · 查看';
   if(k===2)return '软垫床 · 睡到明天';
   if(k===7)return '红砖壁炉 · 做饭';
@@ -2850,7 +2854,8 @@ function room(host=-1){
  function interact(i){
   const k=r.items[i];
   if(present&&i===26)return leave(()=>talk(host));
-  if(guest&&sleeping&&k===2){showNote(who(host)+'睡得很香，呼吸轻轻的……「嗯……再睡五分钟……」没吵醒人家');return}
+  if(guest&&sleeping&&k===2){leave(()=>showDream(host));return}
+  if(guest&&host===4&&k===14){if(present)leave(()=>miniGame(4));else showNote('小妍的游戏机还亮着，存档停在差一点通关的地方。');return}
   if(guest&&i===26){showNote(awayNote(host));return}
   if(guest&&k!=null){showNote(present?who(host)+'的'+furniture[k]+'，收拾得整整齐齐':sleeping?who(host)+'睡得正香，轻手轻脚的':'主人不在家，还是别乱翻啦');return}
   if(k===2)return sleep();
@@ -2987,10 +2992,11 @@ function room(host=-1){
     keycap(258,114,116,21,'出门',exitHome,cream)
    }else if(present){
     keycap(258,44,116,23,'和'+who(host)+'聊天',()=>leave(()=>talk(host)),rose);
+    if(host===4){keycap(258,122,116,23,'🎮 一起打游戏',()=>leave(()=>miniGame(4)),mint);keycap(258,148,116,20,'🍓 联机消消乐',()=>leave(()=>orchard()),sun)}
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
     keycap(258,96,116,23,'出门',exitHome,cream)
    }else{
-    keycap(258,44,116,23,sleeping?'🤫 轻声看一眼床上':'📝 看字条',()=>showNote(sleeping?who(host)+'在床上睡得正香，呼吸轻轻的，别吵醒人家':awayNote(host)),rose);
+    keycap(258,44,116,23,sleeping?'💭 窥探'+who(host)+'的梦境':'📝 看字条',()=>{if(sleeping)leave(()=>showDream(host));else showNote(awayNote(host))},rose);
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
     keycap(258,96,116,23,'出门',exitHome,cream)
    }
@@ -3329,7 +3335,7 @@ function villageQuest(){
 function chiefPanel(){
  const built=G.builtVillage||(G.builtVillage={});
  const q=villageQuest(),have=G.bag[q.item]||0;
- const reward=Math.round(PRICE[q.item]*q.qty*1.6*(built.board?1.2:1));
+ const reward=Math.round(PRICE[q.item]*q.qty*1.6*(built.board?1.2:1)*(1+.04*profLv(5)));
  const list=[];
  if(q.done)list.push(['✅ 今日全村委托已完成，明天再来',chiefPanel]);
  else list.push([`📜 全村委托：${q.item}×${q.qty}（有${have}）→ ${reward}金 + 繁荣2`,()=>{
@@ -3341,8 +3347,8 @@ function chiefPanel(){
  }]);
  for(const [key,name,gold,mat,pros,desc] of VBUILD){
   if(built[key])list.push(['✅ '+name+'（已建成）',chiefPanel]);
-  else list.push([`🔨 建${name} ${gold}金 ${Object.entries(mat).map(a=>a.join('×')).join(' ')} · 繁荣+${pros}`,()=>{
-   if(!pay(gold,mat))return;
+  else list.push([`🔨 建${name} ${Math.ceil(gold*(1-.03*profLv(5)))}金 ${Object.entries(mat).map(a=>a.join('×')).join(' ')} · 繁荣+${pros}`,()=>{
+   if(!pay(Math.ceil(gold*(1-.03*profLv(5))),mat))return;
    built[key]=1;G.village=(G.village||0)+pros;save();chime(523,659,784,1047);
    panel(name+'建成了！'+desc+'<br>村庄繁荣 +'+pros+'（现在 '+(G.village||0)+'）',[['继续看村庄事务',chiefPanel]])
   }]);
@@ -3352,7 +3358,7 @@ function chiefPanel(){
   if(claimed[at])continue;
   list.push([(G.village||0)>=at?`🎁 领取繁荣奖励（繁荣${at}）：${gold}金`:`🔒 繁荣奖励：繁荣达到 ${at} 领 ${gold}金（现在 ${G.village||0}）`,()=>{
    if(claimed[at]||(G.village||0)<at)return say('繁荣还不够，多做全村委托和建设吧');
-   claimed[at]=1;G.gold+=gold;save();chime(659,784,1047);chiefPanel();say('繁荣奖励 +'+gold+'金')
+   claimed[at]=1;const cg=Math.round(gold*(1+.05*profLv(5)));G.gold+=cg;save();chime(659,784,1047);chiefPanel();say('繁荣奖励 +'+cg+'金')
   }]);
  }
  list.push(['👥 全村近况',()=>{
@@ -5244,6 +5250,521 @@ A.onpointerdown=e=>{
  },240);
 };
 A.onpointerup=A.onpointercancel=A.onpointerleave=release;
+
+
+// ===== 第九批：专业等级长线加成 + NPC 固定生活 + 钓鱼宝藏/帧数 + 小妍游戏 + 村庄生活 =====
+// 专业等级：委托次数 → 0~9 级，持续加成（不是一次性奖励），老存档按已有委托数直接算
+const PROF_REQ=[0,1,2,3,5,8,12,16,22,30];
+const PROF_TITLES=['新手','学徒','熟手','能手','专家','大师','宗师','传奇','村宝','神话'];
+function profLv(i){const j=npc(i).jobs||0;let l=0;PROF_REQ.forEach((r,k)=>{if(j>=r)l=k});return l}
+function profTitle(i){return PROF[i].name.split(' ')[1]+'·'+PROF_TITLES[profLv(i)]}
+function profBonusText(i,lv){
+ if(lv==null)lv=profLv(i);
+ if(!lv)return '完成第 1 次专业委托解锁持续加成';
+ switch(i){
+  case 0:return '作物每晚额外生长 +'+(lv*6)+'% · 收获双倍概率 '+(lv*4)+'% · 种子价格 -'+(lv*3)+'%';
+  case 1:return '咬钩等待 -'+(lv*5)+'% · 稀有鱼权重 +'+(lv*12)+'% · 鱼挣扎 -'+(lv*6)+'% · 闪光率 +'+(lv*.4).toFixed(1)+'% · 宝藏率提升';
+  case 2:return '挖矿暴击率 +'+(lv*1.5).toFixed(1)+'% · 矿石双倍概率 '+(lv*5)+'% · 炸药 -'+(lv*5)+'金';
+  case 3:return '采集双倍概率 '+(35+lv*6)+'%'+(lv>=4?' · 花丛偶遇蜂蜜':'');
+  case 4:return '做菜双份概率 +'+(lv*4)+'% · 吃料理恢复 +'+(lv*5)+'%';
+  case 5:return '全村委托奖励 +'+(lv*4)+'% · 村庄建设 -'+(lv*3)+'% · 繁荣奖励 +'+(lv*5)+'%';
+ }
+}
+function profNextText(i){
+ const lv=profLv(i);
+ if(lv>=9)return '已是最高等级「神话」';
+ const need=PROF_REQ[lv+1]-(npc(i).jobs||0);
+ return '再完成 '+need+' 次委托 → Lv'+(lv+1)+' '+PROF_TITLES[lv+1]+'：'+profBonusText(i,lv+1);
+}
+function profPanel(i){
+ if(i==null){
+  panel('🎓 专业等级 · 完成谁的委托，就长谁专业的本事<br>工具靠专业委托解锁，加成随等级持续变强。',
+   NPC.map((_,j)=>{
+    const lv=profLv(j),jobs=npc(j).jobs||0;
+    const bar='█'.repeat(lv)+'░'.repeat(9-lv);
+    return [who(j)+' '+PROF[j].name+' Lv'+lv+' '+PROF_TITLES[lv]+' '+bar+' 委托'+jobs+'次',()=>profPanel(j)]
+   }).concat([['↩ 返回菜单',menu]]));
+  return;
+ }
+ const lv=profLv(i),jobs=npc(i).jobs||0;
+ const clue=i===1&&lv>=3?'<br>🎣 今日稀有鱼线索：'+(fishPool().filter(f=>rare(f)).map(f=>f[0]+'（'+f.clue+'）').join('、')||'今天稀有鱼不在，雨夜再来'):'';
+ panel(who(i)+' · '+PROF[i].name+'专业<br>等级 Lv'+lv+'「'+profTitle(i)+'」 · 已完成委托 '+jobs+' 次<br>'+
+  '当前加成：'+profBonusText(i)+'<br>下一级：'+profNextText(i)+clue+
+  '<br>工具：'+(i===0?'锄头/水壶/种子袋':i===1?'鱼竿':i===2?'镐子（1次委托后斧头）':i===3?'采集篮':i===4?'食谱/围裙图案':'安家费/全村委托')+
+  (npc(i).introDone?' ✅已解锁':' 🎓完成专业委托解锁：'+PROF[i].intro.reward),
+  [['📜 看'+who(i)+'的委托',()=>requests(i)],['🚶 去找'+who(i),()=>visit(i)],
+   ['🎓 全部专业',()=>profPanel()],['↩ 返回菜单',menu]]);
+}
+// 专业升级庆祝：等级比上次记录高时，在委托完成面板里报喜
+const profRewardOld9=profReward;
+profReward=function(i){
+ const base=profRewardOld9(i);
+ G.profSeen=G.profSeen||{};
+ const lv=profLv(i);
+ if(G.profSeen[i]==null){G.profSeen[i]=lv;return base}
+ if(lv>G.profSeen[i]){
+  G.profSeen[i]=lv;
+  chime(523,659,784,1047,1319);
+  return (base?base+'<br>':'')+'🎉🎓 '+PROF[i].name+'专业升到 Lv'+lv+'「'+profTitle(i)+'」！<br>新加成：'+profBonusText(i);
+ }
+ return base;
+};
+// 农耕加成：每晚额外生长 + 收获双倍
+const nextDayOld9=nextDay;
+nextDay=function(){
+ nextDayOld9();
+ const lv=profLv(0);
+ if(lv)for(const c of Object.values(G.soil))if(c.c!=null&&c.wet)c.g+=lv*.06;
+ save();
+};
+const actOld9=act;
+act=function(){
+ const before={};CROPS.forEach(c=>before[c[0]]=G.bag[c[0]]||0);
+ actOld9();
+ const lv=profLv(0);
+ if(lv&&!open)for(const c of CROPS)if((G.bag[c[0]]||0)>before[c[0]]&&Math.random()<lv*.04){
+  add(c[0],1);say('🌱 农耕专业 Lv'+lv+'：'+c[0]+'双倍收获！');save();break;
+ }
+};
+// 种子折扣（农耕专业）
+buySeeds=function(){
+ const disc=1-.03*profLv(0);
+ panel('本季种子'+gold()+(profLv(0)?'<br>🌱 农耕专业 Lv'+profLv(0)+'：种子价格 -'+(profLv(0)*3)+'%':''),
+  CROPS.map((c,i)=>[c,i]).filter(([c])=>c[4].includes(season())).map(([c,i])=>{
+   const price=Math.max(1,Math.ceil(c[1]*disc));
+   return [`${c[0]} ${price}金（有${G.seeds[i]||0}）`,()=>{
+    if(G.gold<price)return say('金币不够');
+    G.gold-=price;G.seeds[i]=(G.seeds[i]||0)+1;G.seed=i;save();buySeeds()
+   }]
+  }).concat([['↩ 返回',buyMenu]]));
+};
+// 菜单/村民/委托入口
+const menuOld9=menu;
+menu=function(){
+ menuOld9();
+ const addBtn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;P.appendChild(b)};
+ addBtn('🎓 专业等级（'+NPC.map((_,i)=>profLv(i)).join('/')+'）',()=>profPanel());
+ addBtn('💗 村庄生活（愿望/关系/新闻）',lifePanel);
+ addBtn('🎁 钓鱼宝藏图鉴',treasureBook);
+};
+const villagersOld9=villagers;
+villagers=function(){
+ villagersOld9();
+ const b=document.createElement('button');b.textContent='🎓 专业等级总览';b.onclick=()=>profPanel();P.appendChild(b);
+ const b2=document.createElement('button');b2.textContent='💗 愿望与关系网';b2.onclick=lifePanel;P.appendChild(b2);
+};
+const requestsOld9=requests;
+requests=function(i){
+ requestsOld9(i);
+ const b=document.createElement('button');
+ b.textContent='🎓 '+PROF[i].name+' Lv'+profLv(i)+' '+PROF_TITLES[profLv(i)]+' · 看加成';
+ b.onclick=()=>profPanel(i);P.appendChild(b);
+};
+
+// ===== NPC 固定生活：几点在哪做什么（可预测、可围观）=====
+const LIFE=[
+ [[420,600,'🌱 在田里浇水',[10,18],'water','苗儿喝饱了才长得壮。你也来帮我看看这垄？'],
+  [600,840,'🌾 在田里播种除草',[12,21],'seed','播种讲究间距，太挤了谁都长不好。'],
+  [840,1020,'🧺 在田边分拣收获',[8,24],'basket','今年的收成不错，分你一把尝尝鲜。'],
+  [1020,1140,'🍵 在田边喝茶休息',[24,11],'tea','忙了一天，坐下喝口茶，看看晚霞。']],
+ [[450,720,'🎣 在河边钓鱼',[36,13],'fish','嘘——鱼刚靠过来。坐我旁边，竿子借你。'],
+  [720,1020,'🎣 在河湾钓鱼',[36,11],'fish','河湾的水最养鱼，我在这守了三十年。'],
+  [1020,1170,'🐟 整理今天的鱼获',[35,14],'basket','今天手气不错，回去炖汤正好。']],
+ [[540,840,'⛏️ 在矿井口挖矿',[41,17],'pick','矿里的石头每天都是新的，敲开才知道。'],
+  [840,1080,'🔨 在铁匠铺敲打',[27,10],'hammer','叮叮当当——好工具都是敲出来的。'],
+  [1080,1200,'🛠️ 在广场修工具',[29,23],'hammer','谁家锄头钝了？拿来，我顺手就磨了。']],
+ [[660,960,'🎨 在森林里写生',[43,10],'paint','别动——你站在光里的样子，正好入画。'],
+  [960,1200,'🌸 采集野花颜料',[30,25],'flower','这种花碾碎了，是最温柔的紫色。'],
+  [1200,1380,'🖼️ 在广场画画',[33,24],'paint','夜里的广场有星星，我想把它们都画下来。']],
+ [[600,840,'🌷 照料小花园',[22,11],'flower','这盆花今天开了三朵，送你一朵？'],
+  [840,1140,'🍰 做点心和花草茶',[23,10],'cook','新烤的草莓饼干，还热着呢，尝一块。'],
+  [1140,1440,'🎠 在广场荡秋千',[35,25],'swing','晚上的风最舒服了。旁边的位置给你留着。'],
+  [0,60,'🎮 在家打游戏',[18,12],'game','就差一点通关了！你先别说话……好啦好啦，陪你聊。']],
+ [[480,720,'📋 在办公室办公',[28,16],'clip','村里的事都记在这本册子上，一件不落。'],
+  [720,1020,'🚶 在广场巡视',[29,20],'clip','广场是村子的脸面，得常来看看。'],
+  [1020,1200,'🏡 下村走访村民',[26,22],'clip','谁家有难处，我都得去问一问。']]
+];
+const LIFE_SUM=['7点田里浇水·10点播种·14点分拣','7:30河边钓鱼·12点河湾·17点收竿','9点挖矿·14点敲铁·18点修工具',
+ '11点森林写生·16点采花·20点广场画画','10点花园·14点做点心·19点秋千·夜里打游戏','8点办公·12点巡广场·17点走访'];
+function npcActivity(i){
+ if(npcAsleep(i))return {label:'💤 睡觉中',prop:'sleep',talk:'（睡得正香）'};
+ if(npcHome(i))return {label:'🏠 在家休息',prop:'home',talk:'在家呢，进来坐坐。'};
+ const m=clockMin();
+ for(const [a,b,label,spot,prop,talk] of LIFE[i])
+  if(m>=a&&m<b)return {label,spot,prop,talk};
+ return {label:'🚶 在村里散步',spot:NPC[i][4][1],prop:'walk',talk:'出来走走，村里今天真热闹。'};
+}
+const npcSpotPxOld9=npcSpotPx;
+npcSpotPx=function(i){
+ if(npcHome(i))return npcSpotPxOld9(i);
+ const a=npcActivity(i);
+ if(a.prop==='swing')return npcSpotPxOld9(i);
+ if(a.spot)return [a.spot[0]*16+8,a.spot[1]*16+8];
+ return npcSpotPxOld9(i);
+};
+const schedTextOld9=schedText;
+schedText=function(i){return schedTextOld9(i)+' · '+LIFE_SUM[i]};
+const npcStateTextOld9=npcStateText;
+npcStateText=function(i){
+ if(npcAsleep(i)||npcHome(i))return npcStateTextOld9(i);
+ return npcActivity(i).label;
+};
+// 围观互动：每天第一次在 NPC 干活时搭话，帮忙小事件（小奖励+好感）
+const talkOld9=talk;
+talk=function(i,line){
+ if(!line&&!npcHome(i)&&!(i<5&&npc(i).love>=60&&partner()<0&&!npc(i).story)){
+  const a=npcActivity(i);
+  let extra='';
+  G.helpDay=G.helpDay||{};
+  if(G.helpDay[i]!==G.day&&a.prop!=='walk'){
+   G.helpDay[i]=G.day;
+   const gifts=[['肥料',1],['鱼饵',2],['石头',3],['野花',2],['草莓酱',1],null];
+   const g=gifts[i];
+   if(g){add(g[0],g[1]);extra=' 顺手帮了把忙，'+who(i)+'送你'+g[0]+'×'+g[1]+'。'}
+   else{G.gold+=30;extra=' 帮村长跑了个腿，奖励 30金。'}
+   like(npc(i),2);save();
+  }
+  const phrase=npc(i).phrase&&Math.random()<.4?'「'+npc(i).phrase+'」':'';
+  line='（'+a.label+'）'+a.talk+phrase+extra;
+ }
+ talkOld9(i,line);
+};
+// 活动道具动画（入 y-sort 队列，深度正确）
+function drawActivityProps(){
+ if(scene||camX==null)return;
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ NPC.forEach((_,i)=>{
+  if(npcHome(i)||npcSwinging(i)||moving[i])return;
+  const a=npcActivity(i);if(!a.prop||a.prop==='walk')return;
+  const [tx,ty]=where(i),px=tx*16+8-cx,py=ty*16+8-cy;
+  if(px<-30||px>VW+30||py<-30||py>VH+30)return;
+  yjob(ty*16+15,()=>{
+   const bob=Math.sin(t*3+i)*1.2;
+   if(a.prop==='water'){R2('#5a8ac2',px+6,py-2+bob*.3,5,4);R2('#3a6a9a',px+10,py-1+bob*.3,3,1);
+    for(let k=0;k<4;k++)R2('#9fe0ff',px+12+k*2,py+1+((t*22+k*3)%7),1,1.6)}
+   else if(a.prop==='seed'||a.prop==='basket'){R2('#a8763f',px+5,py+2,7,5);R2('#c99a5a',px+5,py+2,7,1.6);
+    oval(a.prop==='seed'?'#7ec850':'#e0452f',px+8.5,py+1.5,3,2)}
+   else if(a.prop==='fish'){const cast=Math.sin(t*.7+i)>0;
+    R2('#8a5a30',px+7,py-16,1.2,20);
+    const bx=px+22,by=py+6+Math.sin(t*2.4)*1.4;
+    ctx.strokeStyle='#ffffffaa';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(px+7.6,py-16);ctx.lineTo(bx,by);ctx.stroke();
+    R2('#e0452f',bx-1,by-1,2.4,2.4);
+    if(Math.sin(t*.9+i*2)>.86){oval('#bfe8ff',bx+4,by-4,3,1.6);R2('#fff',bx+2,by-6,1,1)}}
+   else if(a.prop==='pick'||a.prop==='hammer'){const sw=Math.sin(t*4.2+i)*.9;
+    ctx.save();ctx.translate(px+7,py-4);ctx.rotate(-.6+sw);
+    R2('#8a5a30',0,-1,11,1.8);R2('#9aa3ad',8,-3,5,3);ctx.restore();
+    if(sw>.75)for(let k=0;k<3;k++)R2('#ffe36b',px+15+k*2,py+3-k,1.2,1.2)}
+   else if(a.prop==='paint'){R2('#8a5a30',px+7,py-6,1.4,13);R2('#8a5a30',px+13,py-6,1.4,13);
+    R2('#fff8ec',px+6,py-11,10,8);oval('#8ec8e8',px+9,py-8,2.4,1.8);oval('#7ec850',px+13,py-5,2.6,1.4);
+    R2('#e0452f',px+15,py-3+bob,1.4,4)}
+   else if(a.prop==='flower'){R2('#a8763f',px+5,py+2,7,5);
+    for(let k=0;k<3;k++)oval(['#ff6f91','#ffe36b','#c58cff'][k],px+6.5+k*2.6,py+1+bob*.4,1.7,1.7)}
+   else if(a.prop==='cook'){oval('#e8e2d8',px+9,py+3,5,2.4);oval('#f2b8c6',px+9,py+1.4,3.4,2);
+    R2('#e0452f',px+8.4,py-1.4,1.6,1.6);
+    if(Math.sin(t*2+i)>0)R2('#ffffff88',px+8,py-4-((t*9)%4),1,1.6)}
+   else if(a.prop==='clip'){R2('#f5e6b8',px+5,py-4,6,8);R2('#8a6a3a',px+5,py-4,6,1.6);
+    R2('#5a4a3a',px+6,py-1,4,.8);R2('#5a4a3a',px+6,py+1,3,.8)}
+   else if(a.prop==='tea'){R2('#fff8ec',px+6,py+1,4,3);R2('#c98a4a',px+6,py+1,4,1);
+    R2('#ffffff88',px+7.5,py-2-((t*7)%3),1,1.6)}
+   // 活动小图标（小而精致，不抢画面）
+   ctx.font='7px sans-serif';ctx.textAlign='center';
+   ctx.fillText(a.label.split(' ')[0],px+13,py-13+Math.sin(t*2+i)*1);
+  });
+ });
+}
+const drawOld9=draw;
+draw=function(){drawActivityProps();drawOld9()};
+
+// ===== 钓鱼宝藏：道具/神秘宝藏/藏品图鉴 =====
+Object.assign(PRICE,{古董陶罐:800,星砂瓶:500,藏宝图碎片:300,漂流瓶信:120,肥料:60});
+const TREASURES=[
+ ['🌿 水草',0,'顺带捞起一束水草',()=>add('水草',1)],
+ ['🐚 贝壳',0,'钩上挂着一枚贝壳',()=>add('贝壳',1)],
+ ['🪱 鱼饵罐',0,'防水罐里有鱼饵×3',()=>{G.bait=(G.bait||0)+3}],
+ ['🌱 种子包',0,'密封种子包，打开是本季种子',()=>seasonSeeds(4)],
+ ['🧪 肥料瓶',1,'漂流的肥料瓶，还能用',()=>add('肥料',2)],
+ ['🍾 漂流瓶信',1,'瓶里有一封没有署名的信',()=>add('漂流瓶信',1)],
+ ['🎁 小宝箱',1,'小宝箱里金光闪闪',()=>{G.gold+=120+Math.floor(Math.random()*160)}],
+ ['💎 河底宝石',2,'河底摸到一颗宝石',()=>add('宝石',1)],
+ ['🏺 古董陶罐',2,'陶罐上有古老的纹样，村长说很值钱',()=>add('古董陶罐',1)],
+ ['🗺️ 藏宝图碎片',2,'碎片上的叉叉，好像在矿井方向',()=>add('藏宝图碎片',1)],
+ ['🎮 游戏卡带',2,'防水盒里是一张游戏卡带，小妍肯定喜欢',()=>add('游戏卡带',1)],
+ ['🌸 蔷薇花瓶',2,'完好无损的花瓶，可以摆家里',()=>add('蔷薇花瓶',1)],
+ ['👗 衣装图案',2,'防水布包着一张衣装图案',()=>learnPattern(Math.floor(Math.random()*couture.length))],
+ ['✨ 星砂瓶',3,'瓶里星砂缓缓流动，像装了银河',()=>{add('星砂瓶',1);add('星砂',1)}],
+ ['👑 神秘大宝箱',3,'沉甸甸的大宝箱！金币宝石大丰收',()=>{G.gold+=600+Math.floor(Math.random()*600);add('宝石',2)}]
+];
+function rollTreasure(water,fish){
+ const chance=.16+.01*profLv(1)+.02*(fish?fish.tier:0);
+ if(Math.random()>chance)return '';
+ const r=Math.random();
+ const tier=r<.55?0:r<.85?1:r<.97?2:3;
+ const pool=TREASURES.filter(t=>t[1]===tier);
+ const tr=pool[Math.floor(Math.random()*pool.length)];
+ tr[3]();
+ G.treasures=G.treasures||{};
+ G.treasures[tr[0]]=(G.treasures[tr[0]]||0)+1;
+ if(tier>=2)chime(784,1047,1319,1568);
+ save();
+ return (tier>=2?'🎉 ':'')+tr[0]+'：'+tr[2];
+}
+function treasureBook(){
+ const got=G.treasures||{};
+ const n=TREASURES.filter(t=>got[t[0]]).length;
+ panel('🎁 钓鱼宝藏图鉴 '+n+' / '+TREASURES.length+'<br>钓鱼时有机会捞到道具与神秘宝藏，钓鱼专业等级越高越容易捞到。<br>'+
+  TREASURES.map(t=>got[t[0]]?t[0]+' ×'+got[t[0]]+'（'+t[2]+'）':'？？？ '+['普通','稀有','珍贵','传说'][t[1]]+'宝藏').join('<br>'),
+  [['🐟 鱼类图鉴',fishBook],['↩ 返回菜单',menu]]);
+}
+
+// ===== 村庄生活（借鉴生活模拟机制，原创文本）：愿望/梦境/关系/新闻/温暖值/流行语/小游戏 =====
+const WISH_TYPES=[
+ ['🍰','#ff9ecb','想吃点甜的'],['🎁','#ffd166','想要一样东西'],['💬','#8ec8e8','想找人聊聊'],
+ ['🎮','#c58cff','想一起玩个小游戏'],['💗','#ff8fa3','有点心事'],['🩹','#9fe8b0','出了个小意外']];
+const WISH_ITEMS=[['草莓','肥料','鸡蛋'],['鱼饵','贝壳','水草'],['石头','铜矿','木材'],
+ ['野花','向日葵','蘑菇'],['草莓酱','蜂蜜','野花'],['鸡蛋','野花','草莓']];
+function todaysWish(i){
+ const seed=(G.day*31+i*17)%97;
+ if(seed%5===4)return null; // 不是天天都有
+ let type=seed%6;
+ if(i===5&&type===4)type=2; // 村长不参与恋爱咨询
+ const item=type===0||type===1||type===5?WISH_ITEMS[i][seed%3]:null;
+ return {type,item,icon:WISH_TYPES[type][0],color:WISH_TYPES[type][1],
+  text:who(i)+WISH_TYPES[type][2]+(item?'：想要'+item+'×1':'')+'。',
+  done:(G.wishDone||{})[i]===G.day};
+}
+function completeWish(i,how){
+ G.wishDone=G.wishDone||{};G.wishDone[i]=G.day;
+ G.warmth=(G.warmth||0)+10;
+ const n=npc(i);n.happy=(n.happy||0)+1;like(n,4);
+ const gold=30+Math.floor(Math.random()*50);G.gold+=gold;
+ chime(659,784,1047);save();
+ panel(WISH_TYPES[todaysWish(i).type][0]+' '+who(i)+'的愿望满足啦！<br>'+how+
+  '<br>幸福度 +1（累计 '+(n.happy||0)+'）· 好感 +4 · 温暖值 +10（现有 '+G.warmth+'）· 谢礼 '+gold+'金'+
+  '<br>温暖值可以去广场许愿喷泉换奖励。',
+  [['💗 村庄生活',lifePanel],['关闭',close]]);
+}
+function wishPanel(i){
+ const w=todaysWish(i);
+ if(!w)return panel(who(i)+'今天没什么烦恼，心情不错。',[['💗 村庄生活',lifePanel],['关闭',close]]);
+ if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。',
+  [['💗 村庄生活',lifePanel],['关闭',close]]);
+ const opts=[];
+ if(w.item)opts.push(['给'+w.item+'×1（有 '+(G.bag[w.item]||0)+'）',()=>{
+   if(!(G.bag[w.item]>0))return say('背包里没有'+w.item);
+   G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}]);
+ if(w.type===2)opts.push(['陪'+who(i)+'聊聊',()=>completeWish(i,'聊了好一会儿，'+who(i)+'的眉头舒展开了。')]);
+ if(w.type===3)opts.push(['🎮 一起玩小游戏',()=>miniGame(i,true)]);
+ if(w.type===4)opts.push(
+  ['劝：直接说出来比较好',()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了。')],
+  ['劝：先从朋友做起',()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了。')],
+  ['劝：先吃块蛋糕冷静一下',()=>completeWish(i,'蛋糕果然能解决一半烦恼。')]);
+ opts.push(['🚶 去找'+who(i),()=>visit(i)],['💗 村庄生活',lifePanel],['关闭',close]);
+ panel(w.icon+' '+who(i)+'的愿望<br>'+w.text+'<br>（头顶气泡就是这个意思；满足后幸福度与温暖值提升）',opts);
+}
+// 愿望气泡（头顶彩色图标）
+const drawOld9b=draw;
+draw=function(){
+ if(!scene&&camX!=null){
+  const [cx,cy]=cam(),t=performance.now()/1000;
+  NPC.forEach((_,i)=>{
+   if(npcHome(i))return;
+   const w=todaysWish(i);if(!w||w.done)return;
+   const [tx,ty]=where(i),px=tx*16+8-cx,py=ty*16+8-cy;
+   if(px<-20||px>VW+20||py<-20||py>VH+20)return;
+   yjob(ty*16+16,()=>{
+    const by=py-26+Math.sin(t*2.6+i)*1.6;
+    ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(px,by,6.5,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px-2,by+6);ctx.lineTo(px,by+10);ctx.lineTo(px+2,by+6);ctx.fillStyle=w.color;ctx.fill();
+    ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(w.icon,px,by+3);
+   });
+  });
+ }
+ drawOld9b();
+};
+// 梦境小剧场（睡觉时点床窥探）
+const DREAMS=[
+ ['阿梅梦见自己种的草莓长得比房子还大，她爬上草莓顶上晒太阳。','阿梅梦见腌菜坛子会说话，夸她盐放得刚刚好。','阿梅梦见田里的苗排队向她鞠躬，喊她「阿梅校长」。'],
+ ['老周梦见河里的鱼都戴着墨镜，排队等他点名。','老周梦见自己钓起一轮月亮，月亮说「轻点，疼」。','老周梦见鱼竿变成船桨，他划着去了海的另一边。'],
+ ['铁柱梦见矿洞里的石头全是烤红薯，敲开一个香一个。','铁柱梦见自己的锤子会唱歌，叮叮当当唱了一整夜。','铁柱梦见打了一把能切开云的斧头，云还跟他道谢。'],
+ ['小雪梦见云朵排队请她画像，猫云插队被羊云举报了。','小雪梦见画里的向日葵走出来，陪她散步到天亮。','小雪梦见颜料盒里住着小精灵，偷偷把月亮涂成粉色。'],
+ ['小妍梦见自己在游戏里种草莓，NPC 反过来给她发委托。','小妍梦见秋千荡到了云上，云软得像刚烤的蛋糕。','小妍梦见通关了传说中的隐藏关，奖品是一整片草莓田。'],
+ ['村长梦见册子自己写字，把全村的好事都记满了。','村长梦见广场喷泉喷出的是茶，全村人排队接茶喝。','村长梦见老树开口说话，说「今年也辛苦你啦」。']];
+function showDream(i){
+ const d=DREAMS[i][Math.floor(Math.random()*DREAMS[i].length)];
+ npc(i).dreamRemember=d;save();
+ chime(523,659,784);
+ panel('💭 '+who(i)+'的梦境<br>'+d+'<br>（轻手轻脚，没吵醒人家。醒来后也许会记得。）',
+  [['🤫 悄悄离开',close]]);
+}
+// NPC 关系网与自主事件
+function relKey(i,j){return Math.min(i,j)+'-'+Math.max(i,j)}
+function relVal(i,j){
+ G.rel=G.rel||{};
+ const k=relKey(i,j);
+ if(G.rel[k]==null)G.rel[k]=((i*13+j*29)%41)-10;
+ return G.rel[k];
+}
+function relText(v){return v>=60?'💗 形影不离':v>=35?'😊 好朋友':v>=10?'🙂 处得不错':v>=-10?'😐 普普通通':v>=-35?'😤 有点别扭':'💢 正在冷战'}
+function todaysRelEvent(){
+ if(G.relEvent&&G.relEvent.day===G.day)return G.relEvent;
+ const seed=(G.day*37)%89;
+ let i=seed%6,j=(seed*3+1)%6;if(j===i)j=(j+1)%6;
+ const kinds=['friend','argue','crush','gift'];
+ let kind=kinds[seed%4];
+ if((i===5||j===5)&&kind==='crush')kind='friend'; // 村长不参与恋爱
+ G.relEvent={day:G.day,i,j,kind,done:false};save();
+ return G.relEvent;
+}
+function relEventPanel(){
+ const e=todaysRelEvent(),a=who(e.i),b=who(e.j);
+ if(e.done)return panel('今天的村民小事已经处理完啦，明天再来看看。',[['💗 村庄生活',lifePanel],['关闭',close]]);
+ const finish=(delta,text)=>{
+  G.rel[relKey(e.i,e.j)]=Math.max(-100,Math.min(100,relVal(e.i,e.j)+delta));
+  e.done=true;G.warmth=(G.warmth||0)+6;save();chime(659,880);
+  panel(text+'<br>'+a+'与'+b+'：'+relText(relVal(e.i,e.j))+'（'+relVal(e.i,e.j)+'）· 温暖值 +6',
+   [['💗 关系网',relationPanel],['关闭',close]]);
+ };
+ const stories={
+  friend:a+'和'+b+'在广场聊得哈哈大笑，好像在计划什么。',
+  argue:a+'和'+b+'因为一件小事拌了嘴，互相不理人。',
+  crush:a+'最近总偷偷看'+b+'，被发现就脸红。',
+  gift:b+'想给'+a+'送个小礼物，又不好意思。'};
+ panel('💗 村民小事<br>'+stories[e.kind]+'<br>你要出出主意吗？',[
+  ['鼓励他们多聊聊',()=>finish(12,'在你的撮合下，'+a+'和'+b+'聊得更起劲了。')],
+  ['送上小点心缓和气氛',()=>finish(8,'点心一分，什么别扭都化了。')],
+  ['先观察观察，不打扰',()=>finish(2,'你悄悄走开，把时间留给他们。')],
+  ['💗 村庄生活',lifePanel]]);
+}
+function relationPanel(){
+ const pairs=[];
+ for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)pairs.push([relVal(i,j),i,j]);
+ pairs.sort((a,b)=>b[0]-a[0]);
+ panel('💗 村民关系网<br>'+pairs.map(([v,i,j])=>who(i)+' ↔ '+who(j)+' '+relText(v)+'（'+v+'）').join('<br>')+
+  '<br>关系会随每日小事和你的调解变化。',
+  [['🌟 今日村民小事',relEventPanel],['💗 村庄生活',lifePanel],['关闭',close]]);
+}
+// 村庄新闻台（基于真实状态播报）
+function villageNews(){
+ const lines=[];
+ const best=Object.entries(G.fishBook||{}).sort((a,b)=>(b[1].size||0)-(a[1].size||0))[0];
+ if(best)lines.push('🎣 本台消息：你钓到过最大的鱼是'+best[0]+'（'+best[1].size+'cm），老周表示「后生可畏」。');
+ const animals=(G.animals||[]).filter(a=>a.love>=100);
+ if(animals.length)lines.push('🐾 '+animals[0].name+'与你形影不离，村民们纷纷表示羡慕。');
+ const lv=NPC.map((_,i)=>profLv(i)),mi=lv.indexOf(Math.max(...lv));
+ if(lv[mi]>0)lines.push('🎓 '+PROF[mi].name+'专业已达 Lv'+lv[mi]+'「'+profTitle(mi)+'」，村里都在传。');
+ const tr=Object.keys(G.treasures||{}).length;
+ if(tr)lines.push('🎁 你已从水里捞到 '+tr+' 种宝藏，传说中的星砂瓶还在等有缘人。');
+ NPC.forEach((_,i)=>{const w=todaysWish(i);
+  if(w&&!w.done)lines.push(w.icon+' '+who(i)+'头顶冒着气泡：'+w.text)});
+ const e=todaysRelEvent();
+ lines.push('💗 '+who(e.i)+'与'+who(e.j)+'之间似乎有新动态，关系：'+relText(relVal(e.i,e.j))+'。');
+ lines.push('🌦️ 今日天气 '+WE[G.w]+'，'+SE[season()]+'季的村子一切安好。村长提醒：记得吃饭。');
+ const start=G.day%Math.max(1,lines.length-2);
+ return lines.slice(start,start+3).concat(lines.slice(0,Math.max(0,start+3-lines.length)));
+}
+function newsPanel(){
+ panel('📺 村庄新闻台 · 第'+G.day+'天<br>'+villageNews().join('<br>'),
+  [['💗 村庄生活',lifePanel],['关闭',close]]);
+}
+// 流行语：教 NPC 口头禅
+function teachPhrase(i){
+ if(i==null)return panel('教谁一句口头禅？他会在日常对话里随机引用。',
+  NPC.map((_,j)=>[who(j)+(npc(j).phrase?'「'+npc(j).phrase+'」':''),()=>teachPhrase(j)])
+   .concat([['💗 村庄生活',lifePanel]]));
+ const v=prompt('教'+who(i)+'一句口头禅（12字以内）：',npc(i).phrase||'');
+ if(v==null)return lifePanel();
+ npc(i).phrase=v.trim().slice(0,12);save();
+ panel(who(i)+'学会了：「'+npc(i).phrase+'」<br>以后聊天时可能会冒出来。',
+  [['💗 村庄生活',lifePanel],['关闭',close]]);
+}
+// 迷你小游戏邀约：猜拳/猜数字/记忆翻牌
+function miniGame(i,fromWish){
+ const game=['rps','guess','memory'][Math.floor(Math.random()*3)];
+ const win=text=>{
+  like(npc(i),5);G.warmth=(G.warmth||0)+4;save();chime(784,1047,1319);
+  if(fromWish)return completeWish(i,text);
+  panel('🎮 '+text+'<br>'+who(i)+'好感 +5 · 温暖值 +4',[['💗 村庄生活',lifePanel],['关闭',close]]);
+ };
+ const lose=text=>{
+  like(npc(i),2);save();
+  if(fromWish)return completeWish(i,text+' 不过一起玩就很开心。');
+  panel('🎮 '+text+'<br>'+who(i)+'好感 +2（一起玩就开心）',[['💗 村庄生活',lifePanel],['关闭',close]]);
+ };
+ if(game==='rps'){
+  panel('✊✌️✋ 和'+who(i)+'猜拳！你出什么？',
+   ['✊ 石头','✌️ 剪刀','✋ 布'].map((label,k)=>[label,()=>{
+     const e=Math.floor(Math.random()*3);
+     const names=['✊ 石头','✌️ 剪刀','✋ 布'];
+     if(k===e)return panel('你'+names[k]+'，'+who(i)+names[e]+'——平局！再来？',
+       [['再来一局',()=>miniGame(i,fromWish)],['不玩啦',()=>lose('平局收场。')]]);
+     ((k-e+3)%3===2?win:lose)('你'+names[k]+'，'+who(i)+names[e]+'——'+((k-e+3)%3===2?'你赢啦！':who(i)+'赢啦！'));
+   }]));
+ }else if(game==='guess'){
+  const target=1+Math.floor(Math.random()*5);
+  panel('🔢 '+who(i)+'心里想了一个 1~5 的数字，猜猜看？',
+   [1,2,3,4,5].map(n=>[String(n),()=>n===target?win('猜对啦，就是 '+target+'！'+who(i)+'惊呆了。')
+     :lose('是 '+target+' 啦，就差一点。')]));
+ }else{
+  const cards=['🍓','🐟','🌸','⭐'].sort(()=>Math.random()-.5);
+  const pair=cards[0];
+  panel('🃏 记忆翻牌：记住「'+pair+'」的位置（第 '+(cards.indexOf(pair)+1)+' 张）……<br>现在它在哪？',
+   [1,2,3,4].map(n=>['第 '+n+' 张',()=>cards[n-1]===pair?win('翻对啦！'+pair+' 在这里，记性真好。')
+     :lose('翻开是 '+cards[n-1]+'，'+pair+' 在第 '+(cards.indexOf(pair)+1)+' 张。')]));
+ }
+}
+// 村庄生活总面板
+function lifePanel(){
+ const wishes=NPC.map((_,i)=>{const w=todaysWish(i);
+  return w?(w.done?'✅':'')+w.icon+' '+who(i)+'：'+w.text:''}).filter(Boolean);
+ panel('💗 村庄生活 · 温暖值 '+(G.warmth||0)+'（许愿喷泉可兑换）<br>'+
+  (wishes.length?'今日愿望气泡：<br>'+wishes.join('<br>'):'今天大家都没什么烦恼。')+
+  '<br>幸福度：'+NPC.map((_,i)=>who(i)+' '+(npc(i).happy||0)).join(' · '),
+  NPC.map((_,i)=>{const w=todaysWish(i);
+    return [w&&!w.done?w.icon+' 帮'+who(i)+'实现愿望':'💬 '+who(i)+'（'+npcStateText(i)+'）',
+     ()=>w&&!w.done?wishPanel(i):visit(i)]})
+   .concat([['🌟 今日村民小事（关系事件）',relEventPanel],
+    ['💗 村民关系网',relationPanel],
+    ['📺 村庄新闻台',newsPanel],
+    ['🗣️ 教村民口头禅',()=>teachPhrase()],
+    ['🎮 随机小游戏邀约',()=>miniGame(Math.floor(Math.random()*6))],
+    ['🎓 专业等级',()=>profPanel()],
+    ['↩ 返回菜单',menu]]));
+}
+// 公告栏/许愿池/邮箱入口联动
+const boardOld9=PLAZA['28,17'][1];
+PLAZA['28,17'][1]=function(){
+ boardOld9();
+ const b=document.createElement('button');b.textContent='📺 村庄新闻台';b.onclick=newsPanel;P.appendChild(b);
+ const b2=document.createElement('button');b2.textContent='💗 今日愿望气泡';b2.onclick=lifePanel;P.appendChild(b2);
+};
+const fountainOld9=PLAZA['30,23'][1];
+PLAZA['30,23'][1]=function(){
+ panel('⛲ 许愿喷泉<br>温暖值 '+(G.warmth||0)+'（满足村民愿望积累）<br>投 10 金许愿，或用温暖值换奖励。',[
+  ['🪙 投 10 金许愿',fountainOld9],
+  ['💗 30 温暖值 → 300金',()=>{if((G.warmth||0)<30)return say('温暖值不够，先去满足村民愿望吧');
+    G.warmth-=30;G.gold+=300;save();chime(784,1047,1319);say('喷泉涌起金光：+300金')}],
+  ['💗 50 温暖值 → 宝石×1',()=>{if((G.warmth||0)<50)return say('温暖值不够');
+    G.warmth-=50;add('宝石',1);save();chime(784,1047,1319);say('池底浮起一颗宝石')}],
+  ['💗 20 温暖值 → 全村民好感 +2',()=>{if((G.warmth||0)<20)return say('温暖值不够');
+    G.warmth-=20;NPC.forEach((_,i)=>like(npc(i),2));save();chime(659,880);say('温暖传遍全村，大家都笑了')}],
+  ['关闭',close]]);
+};
+// 小妍游戏爱好 + 其他 NPC 小爱好台词
+const HOBBY_CHAT=[
+ '我腌菜时哼的调子，是我娘教的。','钓鱼讲究心静，手稳，眼尖。','我收集了十七把锤子，每把都有名字。',
+ '我画册里夹着村里每个人的速写。','昨晚打游戏差一点就通关了，气得我多吃了一块蛋糕。','我年轻时也爱下棋，现在只爱下村。'];
+const nextChatOld9=nextChat;
+nextChat=function(i){
+ const n=npc(i);
+ if(n.dreamRemember){const d=n.dreamRemember;delete n.dreamRemember;save();
+  return '我昨晚做了个怪梦……'+d.replace(who(i),'我')+' 醒来还记得清清楚楚。'}
+ if(i===4&&(n.chatN||0)%3===1)return ['我新买的掌机到了，晚上一起联机吗？','游戏里种的草莓不会被鸟偷吃，现实里可就不一定了。','我把消消乐打到新纪录了！果园的果子都听我的。','打游戏和做蛋糕一样，急不得，要等时机。'][(n.chatN/3|0)%4];
+ if((n.chatN||0)%5===4)return HOBBY_CHAT[i];
+ return nextChatOld9(i);
+};
+// 送游戏相关礼物给小妍，好感加成（在 give 基础上拦截提示由数值体现）
+Object.assign(PRICE,{游戏机:800,游戏卡带:200});
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(hud,200);
