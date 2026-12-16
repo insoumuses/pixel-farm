@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>像素小田园</title>
+<meta name="claude:search" content="手机横屏像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#23402c;color:#fff;font:13px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.h,button{position:fixed;background:#2b2118dd;border:2px solid #e8c77a;border-radius:8px;color:#fff;padding:5px 8px;font:inherit}
+button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transform .08s}button:active{transform:scale(.92)}#K{transition:transform .06s}.h{box-shadow:0 3px 8px #0004}
+#L{left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top))}
+#R{right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top))}
+#J{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#0005;border:2px solid #fff6}
+#K{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#fffa}
+.b{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+#A{width:76px;height:76px;border-radius:50%;background:#a5522dee}
+#T{margin-right:88px}#S{margin-bottom:88px}
+#M{left:calc(8px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}
+#msg{display:none;position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000b;padding:5px 12px;border-radius:8px;pointer-events:none;white-space:nowrap}
+#P{display:none;position:fixed;inset:8% 14%;overflow:auto;touch-action:pan-y;background:#2b2118;border:3px solid #e8c77a;border-radius:10px;padding:10px;z-index:5}
+#P button{position:static;margin:3px}#P .x,.v .x{position:sticky;top:0;float:right;min-width:44px;width:44px;margin:0 0 4px 8px;font-size:20px;background:#a5522d}.v .x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}textarea{width:96%;height:60px;-webkit-user-select:text;user-select:text}
+#O{display:none;position:fixed;inset:0;background:#23402c;z-index:9;place-content:center;text-align:center;font-size:20px}
+@media(orientation:portrait){#O{display:grid}}
+#T{display:none}#HB{position:fixed;left:calc(150px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:3px}#HB button{position:static;min-width:0;width:44px;padding:0;font-size:12px;line-height:15px}#HB button.on{background:#a5522d;border-color:#fff}
+#Q{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(116px + env(safe-area-inset-top));font-size:11px;line-height:16px;text-shadow:0 1px 2px #000;pointer-events:none}</style></head><body>
+<canvas id="c"></canvas>
+<div class="h" id="L"></div><div class="h" id="R"></div>
+<button id="M">地图/菜单</button>
+<div id="J"><div id="K"></div></div>
+<button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
+<div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="O">请把手机横过来玩 🌾</div>
+<script>
+const W=48,H=32,KEY='pixelfarm';
+// 名称, 种子价, 售价, 生长天数, 季节(0春1夏2秋), 颜色
+const CROPS=[['胡萝卜',20,38,3,[0,2],'#f08a24'],['土豆',30,60,4,[0,2],'#c9a26b'],['番茄',45,95,5,[1],'#e0452f'],['玉米',55,120,6,[1],'#f2d23c'],['草莓',80,165,6,[0],'#f0395f'],['南瓜',90,210,8,[2],'#e87912'],['水稻',35,75,5,[1,2],'#d8cf72'],['向日葵',40,82,5,[1],'#ffcf1a']];
+const SE=['春','夏','秋','冬'],WE=['晴','阴','雨','暴雨','雪'],TOOLS=['手','锄头','水壶','种子','斧头','镐子','鱼竿'];
+const fresh=()=>({v:1,x:8*16,y:8*16,gold:300,sta:100,day:1,min:360,w:0,tool:0,seed:0,seeds:[6,0,0,0,0,0,0,0],bag:{},soil:{},gone:{}});
+let G=fresh(),canSave=true,face=[0,1],jx=0,jy=0,msgT=0,open=false;
+const map=[];
+for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
+ if(!x||!y||x==W-1||y==H-1)t='tree';
+ else if((y==12||x==22)&&!(x>=38&&x<=40))t='path';
+ else if(x>=38&&x<=40)t=(y==12)?'path':'water';
+ else if(x>=3&&x<=18&&y>=14&&y<=27)t='field';
+ else if(x>40&&y<16&&(x*7+y*13)%5==0)t='tree';
+ else if(x>40&&y>17&&x%3==0&&y%2==0)t=(x+y)%4?'rock':'ore';
+ else if(x>40&&y>17)t='cave';
+ else if(x>24&&x<36&&y>18&&y<28)t='plaza';
+ else if(x<20&&y<10&&(x*11+y*7)%17==0)t='tree';
+ map[y][x]=t}}
+function house(x,y,door){for(let i=0;i<4;i++)for(let j=0;j<3;j++)map[y+j][x+i]='wall';map[y+2][x+1]=door}
+house(6,3,'home');for(let y=6;y<=8;y++)for(let x=6;x<=8;x++)map[y][x]='g';house(25,6,'shop');house(31,6,'house');house(16,4,'house');house(33,2,'house');house(26,1,'house');for(const [x,y] of [[25,9],[31,9],[16,7],[33,5],[26,4]])for(let i=0;i<4;i++)map[y][x+i]='g';
+const at=(x,y)=>(map[y]||[])[x]||'tree';
+const built=(x,y)=>y>=6&&y<=7&&(G.coop&&x>=11&&x<=12?'coop':G.barn&&x>=14&&x<=15?'barn':0);
+let solid=(x,y)=>{if(built(x,y))return true;const t=at(x,y);if(['tree','rock','ore'].includes(t))return !G.gone[x+','+y];return ['water','wall','home','shop','house'].includes(t)};
+function say(s){msg.textContent=s;msg.style.display='block';msgT=2.2}
+const sum=s=>{let h=5;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const pack=()=>{const d=JSON.stringify(G);return JSON.stringify({d,s:sum(d)})};
+function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.parse(o.d);
+ if(g.v!==1||!(g.gold>=0)||!(g.day>=1)||!Array.isArray(g.seeds)||(g.animals&&!Array.isArray(g.animals)))throw 1;return Object.assign(fresh(),g)}
+function save(){if(!canSave)return false;try{const old=localStorage.getItem(KEY);if(old)try{unpack(old);localStorage.setItem(KEY+'b',old)}catch(e){}localStorage.setItem(KEY,pack());return true}catch(e){return false}}
+function load(){let found=false;for(const k of [KEY,KEY+'b'])try{const t=localStorage.getItem(k);if(t){found=true;G=unpack(t);return}}catch(e){}
+ if(found){canSave=false;say('存档损坏，未覆盖。请在菜单导入或重开')}}
+const season=()=>Math.floor((G.day-1)/28)%4;
+function nextDay(){G.day++;G.min=360;G.sta=100;G.gone={};const s=season(),r=Math.random();
+ G.w=s==3?(r<.5?4:r<.8?1:0):r<.6?0:r<.75?1:r<.93?2:3;
+ for(const k in G.soil){const c=G.soil[k];if(c.c!=null){if(!CROPS[c.c][4].includes(s)){delete c.c;delete c.g}else if(c.wet)c.g++}c.wet=G.w==2||G.w==3}
+ save()}
+let tired=false;
+function spend(n){if(G.sta<n){tired=true;say(G.sta<=0?'今天的体力已经没有了，请休息一下，明日再来':'体力不够做这件事了，请回家休息，明日再来');return false}G.sta-=n;G.min+=n*600/maxSta();return true}
+const add=(k,n)=>G.bag[k]=(G.bag[k]||0)+n;
+function target(){const x=Math.floor((G.x+face[0]*12)/16),y=Math.floor((G.y+face[1]*12)/16);return [x,y,x+','+y]}
+function act(){if(open)return;const [x,y,k]=target(),t=at(x,y),c=G.soil[k],tool=TOOLS[G.tool];
+ if(t=='home'){nextDay();say('睡了一觉，已保存');return}
+ if(t=='shop'){shop();return}
+ if(t=='house'){say('主人出门了，去村里或广场找找');return}
+ if(c&&c.c!=null&&c.g>=CROPS[c.c][3]){add(CROPS[c.c][0],1);say('收获 '+CROPS[c.c][0]);delete c.c;delete c.g;return}
+ if(tool=='锄头'&&t=='field'&&!c&&spend(2))G.soil[k]={wet:G.w==2||G.w==3};
+ else if(tool=='水壶'&&c&&!c.wet&&spend(1))c.wet=true;
+ else if(tool=='种子'&&c&&c.c==null){const i=G.seed;if(!CROPS[i][4].includes(season()))say('这个季节不能种'+CROPS[i][0]);else if(!G.seeds[i])say('没有种子，去商店买');else{G.seeds[i]--;c.c=i;c.g=0}}
+ else if(tool=='斧头'&&t=='tree'&&!G.gone[k]&&x>0&&y>0&&x<W-1&&y<H-1&&spend(6)){G.gone[k]=1;add('木材',3);say('木材 +3')}
+ else if(tool=='镐子'&&(t=='rock'||t=='ore')&&!G.gone[k]&&spend(7)){G.gone[k]=1;const n=t=='ore'?'铜矿':'石头';add(n,2);say(n+' +2');if(Math.random()<.05){add('宝石',1);say('发现宝石！')}}
+ else if(tool=='鱼竿'&&t=='water'&&spend(8))fishing();
+ else if(!tired&&G.sta>0)say('这里用不了'+tool)}
+const PRICE={木材:6,石头:5,铜矿:18,宝石:250,小鱼:18,鲈鱼:55,金鲤:200};CROPS.forEach(c=>PRICE[c[0]]=c[2]);
+function panel(title,list){open=true;jx=jy=0;P.style.display='block';P.innerHTML='';P.scrollTop=0;
+ const x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=close;P.appendChild(x);P.insertAdjacentHTML('beforeend','<b>'+title+'</b><br>');
+ for(const [label,fn] of list){const b=document.createElement('button');b.textContent=label;b.onclick=fn;P.appendChild(b)}}
+function close(){open=false;P.style.display='none'}
+function shop(){const s=season(),list=CROPS.map((c,i)=>[c,i]).filter(a=>a[0][4].includes(s)).map(([c,i])=>[`买${c[0]}种子 ${c[1]}金（有${G.seeds[i]}）`,()=>{if(G.gold<c[1])return say('金币不够');G.gold-=c[1];G.seeds[i]++;G.seed=i;save();shop()}]);
+ for(const n in G.bag)if(G.bag[n]>0)list.push([`卖1个${n} +${PRICE[n]}金（有${G.bag[n]}）`,()=>{if(!(G.bag[n]>0))return;G.bag[n]--;G.gold+=PRICE[n];save();shop()}]);
+ panel(SE[s]+'季商店 · 金币 '+G.gold,list)}
+function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('×')).join(' ')||'空';
+ panel('背包：'+bag,[['手动保存',()=>say(save()?'已保存':'保存失败')],
+ ['导出存档',()=>{panel('长按全选并复制',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
+ ['导入存档',()=>{let t;panel('粘贴存档文字',[['确认导入',()=>{try{G=unpack(t.value);canSave=true;save();close();say('导入成功')}catch(e){say('存档无效，未改动')}}]]);t=document.createElement('textarea');P.appendChild(t)}],
+ ['重新开始',()=>panel('确定清除进度？',[['确定清除',()=>{G=fresh();canSave=true;save();close()}]])]]);
+ const m=document.createElement('canvas');m.width=W*4;m.height=H*4;m.style.cssText='position:static;display:block;width:240px;height:160px';const g=m.getContext('2d');
+ map.forEach((r,y)=>r.forEach((t,x)=>{g.fillStyle=COL[t]||'#5a9a47';g.fillRect(x*4,y*4,4,4)}));g.fillStyle='#f00';g.fillRect(G.x/4-3,G.y/4-3,6,6);P.appendChild(m);
+ P.insertAdjacentHTML('beforeend','左上:家和牧场　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞')}
+const COL={water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
+const ctx=c.getContext('2d');let S_=3;
+let VW=380,VH=180,camX=null,camY=0,walk=0,swing=0,lx=0,ly=0,bits=[];
+function resize(){const d=devicePixelRatio||1;S_=Math.max(2,Math.round(innerHeight*d/156));VW=Math.ceil(innerWidth*d/S_);VH=Math.ceil(innerHeight*d/S_);c.width=VW*2;c.height=VH*2;ctx.imageSmoothingEnabled=false;camX=null}
+const R2=(col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+const cam=()=>[Math.round((camX||0)*2)/2,Math.round(camY*2)/2];
+const oval=(col,x,y,rx,ry)=>{ctx.fillStyle=col;for(let i=-ry;i<ry;i+=.5){const w=rx*Math.sqrt(1-(i+.25)*(i+.25)/ry/ry);ctx.fillRect(x-Math.round(w*2)/2,y+i,Math.round(w*4)/2,.5)}};
+function person(px,py,shirt,hair,f,step,hat){const k=Math.sin(step),bob=step?-Math.abs(k):Math.sin(performance.now()/500)*.4;
+ oval('#0003',px,py+6,7,2.5);R2('#4a3526',px-4,py+2+Math.max(0,k*1.5),3,4-Math.max(0,k*1.5));R2('#4a3526',px+1,py+2+Math.max(0,-k*1.5),3,4-Math.max(0,-k*1.5));
+ py+=bob;R2(shirt,px-5,py-3,10,7);R2('#fff4',px-5,py-3,10,1);R2('#f4c99a',px-6.5,py-2+k,1.5,5);R2('#f4c99a',px+5,py-2-k,1.5,5);
+ oval('#f4c99a',px,py-7,5.5,5);oval(hair,px,py-10,6,3.5);if(f[1]<0)oval(hair,px,py-7.5,5.5,4.5);else{const e=f[0]*2;R2('#2a1b12',px-2.5+e,py-7.5,1.5,2);R2('#2a1b12',px+1+e,py-7.5,1.5,2);R2('#e8907a88',px-4+e,py-5.5,2,1);R2('#e8907a88',px+2+e,py-5.5,2,1)}
+ if(hat){oval('#d9a93a',px,py-11,8,2);oval('#e8bd55',px,py-13,4.5,2.5);R2('#a5522d',px-4.5,py-12.5,9,1)}}
+function burst(x,y,col){for(let i=0;i<8;i++)bits.push([x,y,(Math.random()-.5)*2,-Math.random()*2,20,col])}
+// 像素贴图（半像素精度，首次绘制后缓存）
+const SPR={};
+function sprite(key,w,h,fn){if(SPR[key])return SPR[key];const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);let n=key.length*977+key.charCodeAt(key.length-1)*131;const r=m=>{n=(n*16807+11)%2147483647;return n%(m*2)/2};
+ fn((c,x,y,a,b)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},r);return SPR[key]=cv}
+const blit=(cv,x,y,w,h)=>ctx.drawImage(cv,x,y,w,h);
+function ground(t,s,v,base){return sprite(t+s+v+base,16,16,(p,r)=>{p(base,0,0,16,16);
+ if(t=='g'){for(let i=0;i<9;i++)p(i%2?'#ffffff0d':'#0000000d',r(13),r(13),3+r(3),2+r(2));for(let i=0;i<16;i++){const x=r(15),y=r(13);p('#00000024',x,y+1,.5,1.5+r(1));p('#ffffff28',x+.5,y,.5,1.5)}}
+ else{for(let i=0;i<55;i++)p(i%2?'#ffffff1c':'#00000022',r(16),r(16),.5+r(1),.5);for(let i=0;i<5;i++){const x=r(13),y=r(13);p('#0000002e',x,y+1,2.5,1);p('#ffffff40',x,y,2,1)}
+  if(t=='field')for(let y=2;y<16;y+=4){p('#00000026',0,y,16,1);p('#ffffff1e',0,y+1,16,.5)}if(t=='plaza'){p('#0002',0,0,16,.5);p('#0002',0,8,16,.5);p('#0002',v*3,0,.5,8);p('#0002',15-v*3,8,.5,8)}}})}
+function treeArt(s){return sprite('tree'+s,28,34,(p,r)=>{const col=[['#2b6b33','#3f913d','#63b04a','#8fcc62'],['#184d2c','#24703a','#379247','#5cae52'],['#7a3a1e','#b05a24','#d8842f','#efb14a'],['#587a78','#86a8a2','#bcd4cf','#f4fbff']][s];
+ p('#3d2614',11,20,6,13);p('#6b4423',12,20,4,13);p('#94643a',12.5,21,1,11);for(let i=0;i<9;i++)p('#3d2614',12+r(4),22+r(10),.5,2);p('#3d2614',9,31,3,2);p('#3d2614',16,31,3,2);
+ const blob=(c,x,y,R)=>{for(let j=-R;j<R;j+=.5){const w=Math.round(Math.sqrt(R*R-(j+.25)*(j+.25))*2)/2;p(c,x-w,y+j,w*2,.5)}};
+ const L=[[14,9,9],[8,15,7],[20,15,7],[14,17,8]];for(const [x,y,R] of L)blob('#14301c',x,y,R+.5);for(const [x,y,R] of L)blob(col[0],x,y,R);for(const [x,y,R] of L)blob(col[1],x-.5,y-1,R-1.5);
+ for(let i=0;i<150;i++){const [x,y,R]=L[i%4],a=r(7),d=r(R-1),lx=x+Math.cos(a)*d,ly=y+Math.sin(a)*d,c=col[ly<y-2&&lx<x+2?3:ly>y+2?0:2];p(c,lx,ly,1.5,.5);p(c,lx+.5,ly+.5,.5,.5)}})}
+function rockArt(ore){return sprite('rock'+ore,16,16,(p,r)=>{const shape=[[5,6],[4,9],[3,11],[2,12],[2,12.5],[1.5,13],[1.5,13],[2,12]];shape.forEach(([x,w],i)=>{p('#3c3c46',x-.5,4+i*1.25,w+1,1.75)});shape.forEach(([x,w],i)=>{p('#7c7c88',x,4.5+i*1.25,w,1.25);p('#a9a9b4',x,4.5+i*1.25,w*(i<4?.6:.3),1.25)});p('#d4d4dc',5,5.5,3,1);p('#50505c',8,8,.5,3);p('#50505c',8.5,10.5,2,.5);for(let i=0;i<14;i++)p('#0003',3+r(9),6+r(8),.5,.5);
+ if(ore)for(const [x,y] of [[4,9],[10,7],[8,12]]){p('#8a4a18',x-.5,y-.5,3,3);p('#f09a40',x,y,2,2);p('#ffe2a8',x,y,1,1)}})}
+function houseArt(x){return sprite('house'+x,68,60,(p,r)=>{const roof={6:['#1f4f8a','#2f74c0','#62a8ee'],25:['#2a5a55','#3f7d74','#62a196'],31:['#93385a','#c9557c','#ee86a6'],16:['#4d3a78','#6f55a8','#9a80d4'],33:['#1d4a52','#2c6d78','#4b9aa6'],26:['#4a4a50','#6c6c74','#96969e']}[x];
+ p('#0003',4,56,62,4);p('#4a2f1c',2,28,64,30);p('#efdcae',3,29,62,28);for(let i=0;i<60;i++)p('#0000000f',4+r(58),30+r(24),1.5,.5);
+ for(const bx of [3,21,45,63])p('#8a5a30',bx,29,2,28);p('#8a5a30',3,41,18,1.5);p('#8a5a30',47,41,16,1.5);
+ for(let i=0;i<62;i+=6){p('#8d8478',3+i,52,5.5,5);p('#b7ae9f',3+i,52,5.5,1)}
+ p('#4a2f1c',48,0,10,14);p('#9c5a44',49,2,8,12);for(let y=4;y<14;y+=3)p('#0004',49,y,8,.5);p('#6d6660',47,0,12,3);
+ for(let row=0;row<8;row++){const y=6+row*3,in_=Math.max(0,8-row*1.5);p('#2b160f',in_-.5,y,69-in_*2,3.5);p(roof[1],in_,y,68-in_*2,3);for(let i=in_+(row%2)*2;i<66-in_;i+=4){p(roof[2],i,y,3,.5);p(roof[0],i,y+2,3.5,1);p(roof[0],i+3.5,y,.5,3)}}
+ p(roof[2],9,5,50,1.5);p('#0004',2,30,64,2);
+ for(const wx of [8,50]){p('#4a2f1c',wx-1,35,12,12);p('#7ec4e8',wx,36,10,10);p('#d6f2ff',wx+1,37,3,3);p('#6b4423',wx+4.5,36,1,10);p('#6b4423',wx,40.5,10,1);p('#6b4423',wx-2,46,14,3);for(let i=0;i<6;i++){p('#3f913d',wx-1+i*2,45,2,1.5);p(['#ff6f91','#ffe36b','#fff'][i%3],wx-.5+i*2,44,1.5,1.5)}}
+ p('#4a2f1c',27,37,14,20);p('#8a5a30',28,38,12,19);for(let i=31;i<40;i+=3)p('#0003',i,39,.5,18);p('#a8763f',28,38,12,1);p('#ffd23c',37,48,1.5,1.5);p('#8d8478',25,57,18,2.5);
+ if(x==6){p('#4a2f1c',62,36,1.5,22);p('#e0452f',63.5,36,4,6);p('#ffe36b',64.5,38,2,2);p('#c0392b',14,50,7,5);p('#4a2f1c',17,55,1.5,4)}
+ if(x==25){for(let i=0;i<64;i+=8){p('#e0452f',2+i,27,4,7);p('#fff4dc',6+i,27,4,7);p('#e0452f',2.5+i,34,3,1.5);p('#fff4dc',6.5+i,34,3,1.5)}p('#8a5a30',4,49,14,9);p('#e8912f',5,47,4,3);p('#e0452f',10,47,4,3);p('#f2d23c',14,48,3,2)}
+ if(x==99){p('#4a2f1c',20,28,28,8);p('#f5e6b8',21,29,26,6);p('#b5503a',25,31,6,2);p('#3f913d',34,30,4,4);p('#e8912f',40,31,4,3)}})}
+function draw(){const tx0=Math.max(0,Math.min(W*16-VW,G.x-VW/2)),ty0=Math.max(0,Math.min(H*16-VH,G.y-VH/2));
+ if(camX==null||Math.hypot(tx0-camX,ty0-camY)>100){camX=tx0;camY=ty0}else{camX+=(tx0-camX)*.18;camY+=(ty0-camY)*.18}
+ const [cx,cy]=cam(),s=season(),t0=performance.now(),grass=['#74b556','#55a040','#b5a04a','#dde7ee'][s],dk=['#5e9c45','#428530','#98843a','#c3d2de'][s];
+ ctx.setTransform(2,0,0,2,0,0);
+ for(let y=cy>>4;y<=(cy+VH)>>4;y++)for(let x=cx>>4;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx,py=y*16-cy,h=(x*37+y*91)%23,obj=['tree','rock','ore'].includes(t),cave=obj&&x>40&&y>17,base=obj?(cave?COL.cave:grass):COL[t]||grass;
+  const kind=base==grass?'g':t=='path'||t=='plaza'||t=='cave'||t=='field'?t:t=='wall'||t=='home'||t=='shop'||t=='house'?'g':0;
+  if(kind)blit(ground(kind,s,h%4,kind=='g'?grass:base),px,py,16.5,16.5);else R2(base,px,py,16.5,16.5);
+  if(base==grass){if(h==3&&s<2){oval(s?'#ffe36b':'#ffb3cf',px+8,py+8,2,2);R2('#fff',px+7.5,py+7.5,1,1)}}
+  if(t=='water'){const w=(t0/90+h*3)%20;R2('#ffffff55',px+w-4,py+5+h%5,5,.5);R2('#2f6da855',px+16-w,py+12,4,1);if(at(x-1,y)!='water')R2('#d8c48a',px,py,2,16.5);if(at(x+1,y)!='water')R2('#d8c48a',px+14,py,2,16.5)}
+  if(t=='path'||t=='plaza'||t=='cave'){R2('#0000001a',px+h%12,py+(h*7)%13,3,1.5);R2('#ffffff22',px+(h*3)%13,py+h%11,2,1);if(t=='path'){if(at(x,y-1)=='g')R2(grass,px,py,16.5,1+h%2);if(at(x,y+1)=='g')R2(grass,px,py+14.5,16.5,2)}}
+  if(t=='field'){R2('#0000001c',px,py+5,16.5,.5);R2('#0000001c',px,py+11,16.5,.5)}
+  const so=G.soil[x+','+y];if(so){R2(so.wet?'#4a311f':'#83592f',px+1,py+1,14,14);for(let i=3;i<15;i+=4){R2('#0004',px+2,py+i,12,1);R2('#fff2',px+2,py+i+1,12,.5)}
+   if(so.c!=null){const cr=CROPS[so.c],p=Math.min(1,so.g/cr[3]),sway=Math.sin(t0/600+x+y)*.5,hh=3+p*8;R2('#2f8a35',px+7.5,py+13-hh,1,hh);oval('#46ad44',px+5+sway,py+11-p*3,2+p*2,1.5+p);oval('#3a9a3c',px+11+sway,py+12-p*4,2+p*2,1.5+p);if(p==1){oval(cr[5],px+8+sway,py+5,3.5,3.5);R2('#fff8',px+6.5+sway,py+3,1.5,1.5)}}}
+ }
+ for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1]])blit(houseArt(hx),hx*16-cx-2,hy*16-cy-10,68,60);
+ for(const [h,bx] of [['coop',11],['barn',14]])if(G[h]){oval('#0003',bx*16-cx+16,96-cy+32,19,3);blit(shedArt(h),bx*16-cx-4,96-cy-10,40,44)}
+ for(let y=cy>>4;y<=((cy+VH)>>4)+1;y++)for(let x=(cx>>4)-1;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx+8,py=y*16-cy;if(G.gone[x+','+y])continue;
+  if(t=='tree'){oval('#0003',px,py+15,10,3);blit(treeArt(s),px-14+Math.round(Math.sin(t0/900+x))*.5,py-18,28,34)}
+  else if(t=='rock'||t=='ore'){oval('#0003',px,py+13.5,8,2.5);blit(rockArt(t=='ore'),px-8,py,16,16)}}
+ const [tx,ty]=target(),g=.5+Math.sin(t0/250)*.3;ctx.strokeStyle=`rgba(255,255,255,${g})`;ctx.lineWidth=1;ctx.strokeRect(tx*16-cx+1,ty*16-cy+1,14,14);
+ const moved=Math.hypot(G.x-lx,G.y-ly);lx=G.x;ly=G.y;walk=moved>.05&&moved<20?walk+moved*.28:0;
+ const px=G.x-cx,py=G.y-cy;person(px,py,'#3566b0','#6b3f22',face,walk,true);
+ bits=bits.filter(p=>p[4]-->0);for(const p of bits){p[0]+=p[2];p[1]+=p[3];p[3]+=.15;R2(p[5],p[0]-cx,p[1]-cy,2,2)}}
+function sky(){const [,]=cam(),t=performance.now(),dark=Math.max(0,Math.min(1,(G.min-1020)/300))*.5+(G.w==1?.1:G.w==3?.22:0);if(dark)R2(`rgba(14,20,70,${dark})`,0,0,VW,VH);
+ if(G.w>1){const snow=G.w==4;for(let i=0;i<(G.w==3?100:50);i++){const y=(i*97+t/(snow?25:3))%VH,x=(i*53+(snow?Math.sin(t/500+i)*6:-y*.2)+VW)%VW;if(snow)oval('#fff',x,y,1.2,1.2);else R2('#cfe8ffaa',x,y,.5,5)}}}
+let last=0,uiT=0,autoT=0;
+function frame(now){requestAnimationFrame(frame);if(now-last<14)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!open&&innerWidth>innerHeight){if(jx||jy){face=Math.abs(jx)>Math.abs(jy)?[Math.sign(jx),0]:[0,Math.sign(jy)];
+   const free=(x,y)=>![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((x+a)/16),Math.floor((y+b)/16)));
+   const nx=G.x+jx*80*dt,ny=G.y+jy*80*dt;if(free(nx,G.y))G.x=nx;if(free(G.x,ny))G.y=ny}
+  G.min+=dt*2;if(G.min>=1440){G.x=G.y=128;nextDay();say('你累倒了，被送回了家')}
+  if((autoT+=dt)>10){autoT=0;save()}}
+ if(msgT>0&&(msgT-=dt)<=0)msg.style.display='none';
+ draw();if((uiT+=dt)>.15){uiT=0;const m=G.min|0;L.innerHTML=`第${G.day}天 ${SE[season()]} · ${WE[G.w]}<br>${m<480?'🌅清晨':m<720?'☀️上午':m<1020?'🌤下午':m<1170?'🌇傍晚':'🌙夜晚'} ${m/60|0}:${String(m%60/10|0)}0　💰${G.gold}`;
+  R.innerHTML=`🧑‍🌾 Lv${level()} 体力 ${G.sta}/${maxSta()}`;T.textContent=TOOLS[G.tool];S.textContent=CROPS[G.seed][0]+' '+(G.seeds[G.seed]||0)}}
+function joy(e){const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}jx=d<.2?0:x;jy=d<.2?0:y;K.style.transform=`translate(${x*35}px,${y*35}px)`}
+const stop=()=>{jx=jy=0;K.style.transform=''};
+J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);joy(e)};J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))joy(e)};J.onpointerup=J.onpointercancel=stop;
+// 牧场：名称,价格,住所,成年天数,产品,产品价,间隔天,颜色
+const AN=[['鸡',200,'coop',3,'鸡蛋',30,1,'#fff'],['鸭',300,'coop',4,'鸭蛋',55,2,'#f6e27a'],['牛',1200,'barn',6,'牛奶',120,1,'#eee'],['羊',900,'barn',5,'羊毛',270,3,'#e9e2d0'],['猪',1500,'barn',6,'松露',240,2,'#f2a0a8'],['猫',500,'pet',0,null,0,0,'#e89a3c'],['狗',600,'pet',0,null,0,0,'#9a6a3c']];
+AN.forEach(a=>{if(a[4])PRICE[a[4]]=a[5]});
+const BUILD={coop:['鸡舍',500,{木材:20}],barn:['畜棚',1200,{木材:40,石头:20}]};
+const animals=()=>G.animals||(G.animals=[]);
+const need=a=>AN[a.t][2]=='barn'?2:1;
+function feed(a){if(a.fed||(G.feed||0)<need(a))return false;G.feed-=need(a);a.fed=true;return true}
+function build(h){const [n,g,m]=BUILD[h];if(G[h])return;if(G.gold<g||Object.keys(m).some(k=>(G.bag[k]||0)<m[k]))return say('金币或材料不够');G.gold-=g;for(const k in m)G.bag[k]-=m[k];G[h]=1;save();ranch()}
+function buy(i){const [n,p,h]=AN[i],L2=animals();if(h=='pet'){if(L2.some(a=>a.t==i))return say('已经有一只'+n+'了')}else{if(!G[h])return say('先建'+BUILD[h][0]);if(L2.filter(a=>AN[a.t][2]==h).length>=4)return say(BUILD[h][0]+'住满了')}if(G.gold<p)return say('金币不够');G.gold-=p;L2.push({t:i,age:0,love:0,cd:0});save();say(n+'到家了！');ranch()}
+function ranch(){const list=[[`买饲料×5 40金（有${G.feed||0}）`,()=>{if(G.gold<40)return say('金币不够');G.gold-=40;G.feed=(G.feed||0)+5;save();ranch()}]];
+ for(const h in BUILD)if(!G[h]){const [n,g,m]=BUILD[h];list.push([`建${n} ${g}金 ${Object.entries(m).map(a=>a.join('×')).join(' ')}`,()=>build(h)])}
+ AN.forEach((a,i)=>list.push([`买${a[0]} ${a[1]}金`,()=>buy(i)]));panel('牧场商人 · 金币 '+G.gold,list)}
+const baseShop=shop;shop=function(){baseShop();const b=document.createElement('button');b.textContent='🐔 牧场商人';b.onclick=ranch;P.appendChild(b)};
+function care(a){const [n,,h,grow,prod]=AN[a.t],love=Math.min(100,a.love),list=[];
+ if(!a.fed)list.push([`喂食（需${need(a)}，有${G.feed||0}）`,()=>{if(!feed(a))say('饲料不够');save();care(a)}]);
+ if(!a.pet)list.push(['抚摸',()=>{if(a.pet)return;a.pet=true;a.love=Math.min(100,a.love+4);save();care(a)}]);
+ if(a.ready)list.push(['收取'+prod,()=>{if(!a.ready)return;a.ready=false;a.cd=0;const q=a.love>=60?2:1;add(prod,q);save();close();say(prod+' +'+q)}]);
+ panel(`${n} · ${h!='pet'&&a.age<grow?'幼年 '+a.age+'/'+grow:'成年'} · 好感 ${love} · ${a.fed?'吃饱了':'饿着'}`,list)}
+const baseAct=act;act=function(){if(open)return;const [x,y]=target(),h=built(x,y);
+ if(h){let n=0,left=0;for(const a of animals())if(AN[a.t][2]==h&&!a.fed)feed(a)?n++:left++;save();return say(`喂了${n}只`+(left?`，还有${left}只缺饲料`:''))}
+ const a=animals().find(a=>a.x&&Math.hypot(a.x-G.x,a.y-G.y)<24);if(a)return care(a);baseAct()};
+const baseDay=nextDay;nextDay=function(){baseDay();for(const a of animals()){const [,,h,grow,prod,,every]=AN[a.t];
+  if(a.fed){a.age++;if(prod&&a.age>=grow&&!a.ready&&!(a.t==4&&season()==3)&&++a.cd>=every)a.ready=true;
+   if(h=='pet'&&a.pet&&a.love>=30&&Math.random()<.3){const g=a.t==5?'小鱼':'木材';add(g,a.t==5?1:4);say(AN[a.t][0]+'给你带回了'+g)}}
+  else a.love=Math.max(0,a.love-5);a.fed=a.pet=false}save()};
+const baseDraw=draw;draw=function(){baseDraw();const [cx,cy]=cam();
+ for(const a of animals()){const pet=AN[a.t][2]=='pet';if(!a.x){a.x=(pet?100:180)+Math.random()*80;a.y=150+Math.random()*25}
+  if(!open){if(Math.random()<.02){a.dx=(Math.random()*3|0)-1;a.dy=(Math.random()*3|0)-1}a.x=Math.max(pet?70:165,Math.min(320,a.x+(a.dx||0)*.3));a.y=Math.max(138,Math.min(180,a.y+(a.dy||0)*.3))}
+  const big=AN[a.t][2]=='barn',s=(big?12:8)-(!pet&&a.age<AN[a.t][3]?3:0),px=a.x-cx|0,py=a.y-cy|0;
+  oval('#0003',px,py+4,s/2+1,1.5);const bob=Math.sin(performance.now()/300+a.t)*.5;oval(AN[a.t][7],px,py-1+bob,s/2+1,s*.4);oval(AN[a.t][7],px+s/2,py-s/2+bob,3,3);R2('#222',px+s/2,py-s/2-3,1,1);R2('#c87a20',px-2,py+2,.5,3);R2('#c87a20',px+1.5,py+2,.5,3);if(a.t<2){oval('#0002',px-1,py-1+bob,s*.3,s*.2);R2('#e0452f',px+s/2-1,py-s/2-4+bob,2,1.5);R2('#f0a020',px+s/2+2.5,py-s/2+bob,2,1)}if(a.t==2)R2('#333',px-3,py-4,4,4);
+  if(a.ready)R2('#ffd400',px-2,py-s-5,5,5);else if(!a.fed)R2('#e33',px-1,py-s-4,3,3)}};
+// 村民：名字,性格台词,衣服色,最爱,[清晨与傍晚/雨天住处, 白天, 下午]
+const NPC=[
+['阿梅',['早呀！地要勤浇水。','看到你的田，我就想起年轻时候。'],'#d9546b','草莓',[[29,10],[24,11],[28,22]]],
+['老周',['鱼急不得，人也一样。','雨声里的河最好听。'],'#3b7f8c','鲈鱼',[[33,10],[36,13],[36,11]]],
+['铁柱',['矿里的石头，每天都是新的！','力气就是用出来的。'],'#777','铜矿',[[20,10],[41,18],[32,23]]],
+['小雪',['……这个季节的颜色很好看。','要是能画下你的农场就好了。'],'#8a6cc4','向日葵',[[18,8],[43,10],[30,25]]]];
+const npc=i=>{G.npc||(G.npc=[]);return G.npc[i]||(G.npc[i]={love:0})};
+let where=i=>NPC[i][4][G.w>1||G.min<600||G.min>=1140?0:G.min<840?1:2];
+function wish(i){const s=season(),crop=CROPS.filter(c=>c[4].includes(s)).map(c=>c[0]);
+ const pool=[crop.concat(G.coop?['鸡蛋']:[],['木材']),['小鱼','鲈鱼'],['石头','铜矿'],crop.concat(G.barn?['牛奶']:[],['木材'])][i];
+ const item=pool[(G.day+i)%pool.length];return {item,qty:PRICE[item]>50?2:item=='木材'||item=='石头'?8:3}}
+function talk(i,line){const [name,lines,,fav]=NPC[i],n=npc(i),q=n.quest,list=[];
+ line=line||(G.w>1?'天气不好，早点回家吧。':lines[n.love>=30?1:0]);
+ if(n.gift!==G.day)list.push(['送礼物',()=>gifts(i)]);
+ if(q){const have=G.bag[q.item]||0,pay=Math.round(PRICE[q.item]*q.qty*1.4);
+  list.push([`交付 ${q.item}×${q.qty}（有${have}）得${pay}金`,()=>{if(!n.quest||(G.bag[q.item]||0)<q.qty)return say('数量不够');G.bag[q.item]-=q.qty;G.gold+=pay;n.quest=null;n.done=G.day;like(n,8);save();talk(i,'帮大忙了，谢谢你！')}]);
+  list.push(['放弃委托',()=>{n.quest=null;n.done=G.day;save();talk(i,'没关系，改天再说。')}])}
+ else if(n.done!==G.day){const w=wish(i);list.push([`接受委托：${w.item}×${w.qty}`,()=>{n.quest=w;save();talk(i,'那就拜托你啦。')}])}
+ panel(`${name} · 好感 ${n.love}<br>“${line}”`,list)}
+function like(n,v){n.love=Math.min(100,n.love+v);if(n.love>=50&&!n.bonus){n.bonus=1;const c=CROPS.findIndex(c=>c[4].includes(season()));if(c>=0){G.seeds[c]+=5;say('收到回礼：'+CROPS[c][0]+'种子×5')}else{G.gold+=200;say('收到回礼：200金')}}}
+function gifts(i){const n=npc(i),fav=NPC[i][3];panel('送给'+NPC[i][0]+'什么？',Object.keys(G.bag).filter(k=>G.bag[k]>0).map(k=>[`${k}（有${G.bag[k]}）`,()=>{if(n.gift===G.day||!(G.bag[k]>0))return;G.bag[k]--;n.gift=G.day;like(n,k==fav?10:3);save();talk(i,k==fav?'是我最喜欢的'+k+'！':'谢谢你的心意。')}]))}
+const npcAct=act;act=function(){if(open)return;const i=NPC.findIndex((_,i)=>{const [x,y]=where(i);return Math.hypot(x*16+8-G.x,y*16+8-G.y)<22});if(i>=0)return talk(i);npcAct()};
+const npcDraw=draw;draw=function(){npcDraw();const [cx,cy]=cam();
+ NPC.forEach((v,i)=>{const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy;villager(i,px,py);
+  ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(v[0]+['♀','♂','♂','♀'][i],px,py-21)})};
+const baseMenu=menu;menu=function(){baseMenu();const b=document.createElement('button');b.textContent='村民与委托';b.onclick=()=>panel(NPC.map((v,i)=>{const n=npc(i);return `${v[0]} 好感${n.love} 喜欢${v[3]} ${n.quest?'委托:'+n.quest.item+'×'+n.quest.qty:''}`}).join('<br>'),[]);P.appendChild(b)};
+// 工具升级
+const UP=['锄头','水壶','斧头','镐子','鱼竿'],COST=[[500,{铜矿:5}],[2000,{铜矿:15,宝石:1}]];
+const lv=n=>(G.lv||(G.lv={}))[n]||0;
+const baseSpend=spend;spend=function(n){return baseSpend(Math.ceil(n*(1-.25*lv(TOOLS[G.tool]))))};
+function upgrade(n){const l=lv(n);if(l>=2)return;const [g,m]=COST[l];if(G.gold<g||Object.keys(m).some(k=>(G.bag[k]||0)<m[k]))return say('金币或材料不够');G.gold-=g;for(const k in m)G.bag[k]-=m[k];G.lv[n]=l+1;save();smith()}
+function smith(){panel('铁匠铺 · 金币 '+G.gold+'<br>升级省体力；锄和壶作用更远，斧和镐多产出，鱼竿可能双钓',UP.map(n=>{const l=lv(n);return [l>=2?n+' 已满级':`${n} ${l+1}→${l+2}级：${COST[l][0]}金 ${Object.entries(COST[l][1]).map(a=>a.join('×')).join(' ')}`,()=>upgrade(n)]}))}
+const upShop=shop;shop=function(){upShop();const b=document.createElement('button');b.textContent='⚒️ 铁匠铺';b.onclick=smith;P.appendChild(b)};
+const upAct=act;act=function(){if(open)return;const n=TOOLS[G.tool],l=lv(n),before=Object.assign({},G.bag),[x,y]=target();upAct();if(open||!l)return;
+ if(n=='锄头'||n=='水壶')for(let i=1;i<=l;i++){const a=x+face[0]*i,b=y+face[1]*i,k=a+','+b,s=G.soil[k];if(n=='锄头'&&at(a,b)=='field'&&!s&&spend(2))G.soil[k]={wet:G.w==2||G.w==3};if(n=='水壶'&&s&&!s.wet&&spend(1))s.wet=true}
+ for(const k of ['木材','石头','铜矿','小鱼','鲈鱼','金鲤'])if((G.bag[k]||0)>(before[k]||0)){if(PRICE[k]<20&&k!='小鱼'||k=='铜矿')G.bag[k]+=l;else if(Math.random()<l*.2)G.bag[k]++}};
+// 冬季作物、等级、房屋、扩建、肥料、节日、成就
+CROPS.push(['菠菜',35,72,5,[3],'#2f9e5b']);PRICE['菠菜']=72;
+const level=()=>1+Math.floor(Math.sqrt((G.xp||0)/50)),maxSta=()=>100+5*(level()-1)+30*(G.home||0);
+const has=(g,m)=>G.gold>=g&&Object.keys(m).every(k=>(G.bag[k]||0)>=m[k]);
+function pay(g,m){if(!has(g,m)){say('金币或材料不够');return false}G.gold-=g;for(const k in m)G.bag[k]-=m[k];return true}
+const HOME=[[2000,{木材:50}],[5000,{木材:100,石头:60}]];
+function sync(){for(let y=14;y<=17;y++)for(let x=23;x<=34;x++)map[y][x]=G.farm?'field':'g'}
+const syncDraw=draw;draw=function(){sync();syncDraw()};
+function carpenter(){const h=G.home||0,list=[];
+ if(h<2){const [g,m]=HOME[h];list.push([`房屋升级（体力+30）${g}金 ${Object.entries(m).map(a=>a.join('×')).join(' ')}`,()=>{if(pay(g,m)){G.home=h+1;save();carpenter()}}])}
+ if(!G.farm)list.push(['扩建东侧农田 1500金',()=>{if(pay(1500,{})){G.farm=1;sync();save();carpenter()}}]);
+ panel('木匠 · 金币 '+G.gold,list)}
+const bigShop=shop;shop=function(){bigShop();const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;P.appendChild(b)};
+ btn('🔨 木匠',carpenter);btn('卖出全部货物',()=>{let n=0;for(const k in G.bag)if(G.bag[k]>0&&PRICE[k]){const q=Math.max(0,G.bag[k]-reserved(k));n+=q*PRICE[k];G.bag[k]-=q}G.gold+=n;save();shop();say('卖得 '+n+' 金')})};
+const FEST=[['花祭','胡萝卜',5,400],['夏日祭','番茄',5,700],['丰收祭','南瓜',3,900],['雪灯节','小鱼',5,300]];
+const festToday=()=>(G.day-1)%28==13;
+function festival(){const [n,item,q,gold]=FEST[season()];panel(`${n}！交 ${item}×${q} 得 ${gold}金（仅今天）`,[['参加评比',()=>{if(G.fest===G.day||!festToday())return;if((G.bag[item]||0)<q)return say('数量不够');G.bag[item]-=q;G.gold+=gold;G.fest=G.day;save();close();say(n+'获奖 +'+gold)}]])}
+const ACH=[['第一次收成',()=>G.harvest>=1,100],['勤劳农夫（收获30次）',()=>G.harvest>=30,500],['小牧场主（3只动物）',()=>animals().length>=3,400],['好邻居（好感50）',()=>(G.npc||[]).some(n=>n&&n.love>=50),500],['乔迁之喜',()=>G.home>=1,300],['满一季',()=>G.day>28,300]];
+function achieve(){const a=G.ach||(G.ach={});panel('成就',ACH.map(([n,ok,g],i)=>[a[i]?'✅ '+n:ok()?`领取 ${n} +${g}金`:'🔒 '+n,()=>{if(a[i]||!ok())return;a[i]=1;G.gold+=g;save();achieve()}]))}
+function craft(){if(pay(0,{木材:3,石头:2})){add('肥料',3);save();say('肥料 +3')}}
+const bigMenu=menu;menu=function(){bigMenu();for(const [t,fn] of [['成就',achieve],['制作肥料（木3石2）',craft]]){const b=document.createElement('button');b.textContent=t;b.onclick=fn;P.appendChild(b)}};
+const bigAct=act;act=function(){if(open)return;const [x,y,k]=target(),c=G.soil[k];
+ const near=NPC.some((_,i)=>{const [a,b]=where(i);return Math.hypot(a*16+8-G.x,b*16+8-G.y)<22});
+ if(festToday()&&G.fest!==G.day&&at(x,y)=='plaza'&&!near)return festival();
+ if(TOOLS[G.tool]=='种子'&&c&&c.c!=null&&!c.f&&c.g<CROPS[c.c][3]&&G.bag['肥料']>0){G.bag['肥料']--;c.f=1;return say('施肥成功，长得更快')}
+ const ripe=c&&c.c!=null&&c.g>=CROPS[c.c][3],sum0=()=>['木材','石头','铜矿','小鱼','鲈鱼','金鲤'].reduce((n,i)=>n+(G.bag[i]||0),0),before=sum0(),lv0=level();
+ bigAct();if(ripe&&c.c==null){G.harvest=(G.harvest||0)+1;G.xp=(G.xp||0)+10;delete c.f}else if(sum0()>before&&!open)G.xp=(G.xp||0)+4;
+ if(level()>lv0)say('升到 '+level()+' 级！体力上限+5')};
+const bigDay=nextDay;nextDay=function(){for(const c of Object.values(G.soil))if(c.c!=null&&c.f&&c.wet)c.g+=.5;bigDay();G.sta=maxSta();save();if(festToday())say('今天是'+FEST[season()][0]+'，去广场！')};
+const flat=draw;draw=function(){flat();sky()};
+const fx=act;act=function(){if(open)return;const [x,y,k]=target(),tool=TOOLS[G.tool],sta=G.sta;fx();if(G.sta<sta){swing=10;burst(x*16+8,y*16+8,tool=='水壶'||tool=='鱼竿'?'#8fd0ff':tool=='镐子'?'#bbb':'#b98a4a')}};
+// 快捷栏、自动工具、按住连做、系统联动
+const usable=i=>G.seeds[i]>0&&CROPS[i][4].includes(season());
+function autoSeed(){if(usable(G.seed))return true;const i=CROPS.findIndex((_,i)=>usable(i));if(i<0)return false;G.seed=i;return true}
+const nearNPC=()=>NPC.findIndex((_,i)=>{const [a,b]=where(i);return Math.hypot(a*16+8-G.x,b*16+8-G.y)<22});
+function plan(){const [x,y,k]=target(),t=at(x,y),so=G.soil[k];
+ if(nearNPC()>=0)return ['对话',0];if(animals().some(a=>a.x&&Math.hypot(a.x-G.x,a.y-G.y)<24))return ['照顾',0];
+ if(built(x,y))return ['喂食',0];if(t=='home')return ['睡觉',0];if(t=='shop')return ['商店',0];
+ if(festToday()&&G.fest!==G.day&&t=='plaza')return ['节日',0];
+ if(so){if(so.c==null)return autoSeed()?['播种',3]:['缺种子',0];if(so.g>=CROPS[so.c][3])return ['收获',0];if(!so.wet)return ['浇水',2];if(!so.f&&G.bag['肥料']>0)return ['施肥',3];return ['生长中',0]}
+ if(t=='field')return ['开垦',1];if(!G.gone[k]){if(t=='tree')return ['砍树',4];if(t=='rock'||t=='ore')return ['挖矿',5]}
+ if(t=='water')return ['钓鱼',6];return ['使用',0]}
+const smart=act;act=function(){if(open)return;if(G.tool)return smart();G.tool=plan()[1];try{smart()}finally{G.tool=0}};
+['✨<br>自动','⛏️<br>锄','💧<br>壶','🌱<br>种','🪓<br>斧','⚒️<br>镐','🎣<br>竿'].forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>{G.tool=i;hud()};HB.appendChild(b)});
+function pickSeed(){const list=CROPS.map((v,i)=>[v,i]).filter(([v,i])=>usable(i)).map(([v,i])=>[`${v[0]} ×${G.seeds[i]}（${v[3]}天）`,()=>{G.seed=i;close();hud()}]);panel(list.length?'选种子':'没有本季种子，去商店买',list)}
+function reserved(k){let n=(G.npc||[]).reduce((s,v)=>s+(v&&v.quest&&v.quest.item==k?v.quest.qty:0),0);const F=FEST[season()];if((G.day-1)%28<=13&&G.fest!==G.day&&F[1]==k&&(G.day-1)%28>=10)n+=F[2];return n}
+function hud(){if(HB.children)[...HB.children].forEach((b,i)=>b.className=i==G.tool?'on':'');A.textContent=plan()[0];
+ const list=(G.npc||[]).map((v,i)=>v&&v.quest?`📜${NPC[i][0]}：${v.quest.item} ${Math.min(G.bag[v.quest.item]||0,v.quest.qty)}/${v.quest.qty}${(G.bag[v.quest.item]||0)>=v.quest.qty?' ✅可交':''}`:'').filter(Boolean);
+ const d=(G.day-1)%28;if(d>=10&&d<=13&&G.fest!==G.day){const F=FEST[season()];list.push(`🎪${F[0]}${d==13?'今天':13-d+'天后'}：${F[1]} ${G.bag[F[1]]||0}/${F[2]}`)}Q.innerHTML=list.join('<br>')}
+const mill=()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}};
+const linkMenu=menu;menu=function(){linkMenu();const b=document.createElement('button');b.textContent='胡萝卜做饲料×6';b.onclick=mill;P.appendChild(b)};
+const linkDay=nextDay;nextDay=function(){const n=animals().filter(a=>a.fed&&AN[a.t][2]!='pet'&&Math.random()<.3).length;linkDay();if(n){add('肥料',n);save();say('牧场堆出了肥料 +'+n)}};
+let holdT=0;const release=()=>{clearInterval(holdT);holdT=0};
+A.onpointerdown=()=>{release();act();hud();holdT=setInterval(()=>{const [x,y]=target();if(open||['home','shop','house'].includes(at(x,y))||['对话','照顾','喂食','节日'].includes(plan()[0]))return release();act();hud()},280)};
+A.onpointerup=A.onpointercancel=A.onpointerleave=release;
+T.onclick=()=>G.tool=(G.tool+1)%TOOLS.length;S.onclick=pickSeed;
+// 原创背景音乐（WebAudio 合成）
+let au=null,beat=0,next=0,mute=false;try{mute=localStorage.getItem('pixelfarmMute')=='1'}catch(e){}
+const TUNE=[0,4,7,9,7,null,4,null,2,4,7,4,2,null,0,null,4,7,9,12,9,null,7,null,9,7,4,2,0,null,null,null],BASS=[0,-3,5,-5,0,-3,-5,0];
+function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+len)}
+function music(){if(!au||mute||au.state!='running')return;const night=G.min>1140,key=[0,2,-3,-5][season()];if(next<au.currentTime)next=au.currentTime+.05;
+ while(next<au.currentTime+.4){const n=TUNE[beat%32];if(n!=null)note(n+key,next,.6,'triangle',night?.05:.09);if(beat%4==0)note(BASS[(beat>>2)%8]+key-12,next,1.2,'sine',.08);beat++;next+=night?.42:.3}}
+function wake(){if(mute)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!au){au=new C();setInterval(music,100)}if(au.state!='running')au.resume()}
+const mu=document.createElement('button');mu.style.cssText='right:calc(8px + env(safe-area-inset-right));top:calc(52px + env(safe-area-inset-top))';
+const label=()=>mu.textContent=mute?'🔇':'🎵';label();
+mu.onclick=()=>{mute=!mute;try{localStorage.setItem('pixelfarmMute',mute?'1':'0')}catch(e){}label();if(mute){if(au)au.suspend()}else wake()};
+if(document.body){document.body.appendChild(mu);for(const e of ['touchend','pointerup','click'])addEventListener(e,wake);document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.suspend():wake()})}
+// 沉浸感：音效、环境声、光影与生气
+const live=()=>au&&!mute&&au.state=='running';
+function tone(f,to,len,type,vol,wait){const t=au.currentTime+(wait||0),o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+len)}
+let nb=null;function noise(len,freq,vol){if(!nb){nb=au.createBuffer(1,au.sampleRate,au.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain(),t=au.currentTime;s.buffer=nb;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(au.destination);s.start(t,Math.random()*.4,len)}
+const sfxAct=act;act=function(){const [x,y]=target(),t=at(x,y),sta=G.sta,gold=G.gold,h=G.harvest||0,tool=G.tool||plan()[1];sfxAct();if(!live())return;
+ if((G.harvest||0)>h){tone(520,1040,.15,'square',.06);tone(780,1560,.2,'square',.05,.08)}else if(G.gold>gold)tone(990,1320,.25,'triangle',.12); else if(G.sta<sta){
+  if(tool==2){for(let i=0;i<16;i++){const f=900+Math.random()*900;tone(f,f*1.6,.05,'sine',.05,i*.028+Math.random()*.02)}}
+  else if(tool==6){tone(520,90,.22,'sine',.25);for(let i=0;i<5;i++)tone(700+i*180,1500+i*200,.05,'sine',.04,.12+i*.03)}
+  else if(tool==5){tone(1760,1700,.18,'triangle',.12);tone(2637,2600,.12,'sine',.07);noise(.04,3000,.3)}
+  else if(tool==4){tone(190,70,.14,'triangle',.3);noise(.06,900,.5)}
+  else{tone(130,55,.13,'sine',.3);noise(.1,350,.35)}}
+ else if(tool==3)for(let i=0;i<4;i++)tone(1200+i*90,800,.03,'triangle',.05,i*.05)};
+// 柔和雨声：稀疏的水滴，一阵一阵，留有空隙
+function rainSound(){if(!live()||document.hidden||(G.w!=2&&G.w!=3)||Math.sin(performance.now()/2600)<-.45)return;const n=G.w==3?4:2;for(let i=0;i<n;i++){const f=500+Math.random()*700;tone(f,f*.6,.09,'sine',.012+Math.random()*.014,Math.random()*.45)}}
+let foot=0;const fxDraw=draw;draw=function(){fxDraw();const [cx,cy]=cam(),t=performance.now(),s=season(),night=G.min>1110,dry=G.w<2;
+ if(walk&&Math.floor(walk/Math.PI)!=foot){foot=Math.floor(walk/Math.PI);const [x,y]=[G.x>>4,(G.y+4)>>4],k=at(x,y);if(live()&&foot%2)tone(k=='path'||k=='plaza'?150:105,60,.06,'sine',k=='path'?.07:.045);if(k=='path'||k=='field')bits.push([G.x,G.y+6,(Math.random()-.5)*.5,-.4,12,'#d9c08a'])}
+ if(dry)for(let i=0;i<3;i++){const x=((t/90+i*260)%(VW+160))-80;oval('#0000200f',x,(i*71)%VH,48,18)}
+ if(G.min>960&&G.min<1200)R2(`rgba(255,120,40,${.16*(1-Math.abs(G.min-1080)/120)})`,0,0,VW,VH);
+ for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1]]){const px=hx*16-cx,py=hy*16-cy;for(let i=0;i<4;i++){const a=(t/1400+i/4)%1;oval(`rgba(235,235,235,${.4*(1-a)})`,px+52+a*10,py+2-a*22,2+a*4,2+a*3)}
+  if(night){oval('#ffd06022',px+32,py+40,30,14);oval('#ffd86b33',px+32,py+40,18,9)}}
+ if(night){const px=G.x-cx,py=G.y-cy;oval('#ffd98a14',px,py,42,32);oval('#ffd98a1c',px,py,24,18)}
+ if(dry)for(let i=0;i<14;i++){const x=(i*83+t/(s==3?60:40)+Math.sin(t/700+i)*14)%VW,y=(i*47+t/55+Math.cos(t/900+i)*9)%VH;
+  if(night&&s<2){oval('#e8ff7a33',x,y,3,3);R2('#f4ffb0',x,y,1,1)}else R2(['#ffc2d6','#fff6a8','#e08a3a','#ffffff'][s],x,y,2+Math.sin(t/120+i),1.5)}
+ const i=nearNPC();if(i>=0&&!open){const [a,b]=where(i),line=NPC[i][1][(G.day+i)%2],px=a*16+8-cx,py=b*16-cy-26;ctx.font='7px sans-serif';ctx.textAlign='center';const w=ctx.measureText?((ctx.measureText(line)||{}).width||80):80;R2('#fffdf2ee',px-w/2-4,py-8,w+8,12);ctx.fillStyle='#3a2a1a';ctx.fillText(line,px,py+1)}};
+setInterval(()=>{if(!live()||document.hidden)return;rainSound();if(G.w==2||G.w==3)return;if(G.min>1110){if(Math.random()<.4)for(let i=0;i<3;i++)tone(4200,4100,.04,'sine',.025,i*.08)}else if(season()<3&&Math.random()<.18){tone(2200,3100,.09,'sine',.04);tone(2600,2000,.12,'sine',.03,.13)}},500);
+// 主线目标、飘字、每日结算、开始画面
+const soils=()=>Object.values(G.soil);
+const GOALS=[['开垦一块地',()=>soils().length||G.harvest,20],['播下第一颗种子',()=>soils().some(c=>c.c!=null)||G.harvest,20],['给作物浇水',()=>soils().some(c=>c.c!=null&&c.wet)||G.harvest,20],['回家睡觉（面向家门）',()=>G.day>1,30],['收获作物',()=>G.harvest>0,50],['卖货攒到500金',()=>G.gold>=500,50],['找村民接一个委托',()=>(G.npc||[]).some(n=>n&&(n.quest||n.done)),80],['建造鸡舍',()=>G.coop,150],['养一只动物',()=>animals().length,100],['升级一件工具',()=>Object.values(G.lv||{}).some(v=>v),200],['升级房屋',()=>G.home,500],['扩建农田',()=>G.farm,500]];
+function goals(){const g=GOALS[G.goal||0];if(g&&g[1]()){G.goal=(G.goal||0)+1;G.gold+=g[2];say('🌟 目标完成：'+g[0]+' +'+g[2]+'金');save()}}
+if(document.body){const css=document.createElement('style');css.textContent='.f{position:fixed;left:50%;top:38%;pointer-events:none;font-weight:bold;font-size:16px;text-shadow:0 1px 3px #000;animation:up 1.2s forwards}@keyframes up{to{transform:translateY(-60px);opacity:0}}.v{position:fixed;inset:0;z-index:8;display:grid;place-content:center;text-align:center;background:#101a14ee;font-size:18px;line-height:32px}';document.head.appendChild(css);
+ function cover(html,ms){const d=document.createElement('div');d.className='v';d.innerHTML=html+'<button class="x">✕</button>';document.body.appendChild(d);open=true;jx=jy=0;const end=()=>{if(!d.isConnected)return;d.remove();open=P.style.display=='block'};d.onclick=end;if(ms)setTimeout(end,ms)}
+ let prev=null,ref=G,k=0;setInterval(()=>{goals();const now=Object.assign({金币:G.gold},G.bag);if(prev&&ref===G)for(const n in now){const d=now[n]-(prev[n]||0);if(d){const e=document.createElement('div');e.className='f';e.textContent=(d>0?'+':'')+d+' '+n;e.style.marginTop=(k++%3)*20+'px';e.style.color=d>0?'#ffe27a':'#ffb0a0';document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}prev=now;ref=G},250);
+ const goalHud=hud;hud=function(){goalHud();const g=GOALS[G.goal||0];if(g)Q.innerHTML='🎯 '+g[0]+'<br>'+Q.innerHTML};
+ const sumDay=nextDay;nextDay=function(){sumDay();const ripe=soils().filter(c=>c.c!=null&&c.g>=CROPS[c.c][3]).length,prod=animals().filter(a=>a.ready).length;cover(`🌙 第${G.day}天 · ${SE[season()]} · ${WE[G.w]}<br>可收获作物 ${ripe}　可收动物产品 ${prod}${festToday()?'<br>🎪 今天有节日，去广场！':''}<br><small>点击继续</small>`,3500)};
+ setTimeout(()=>cover('<b style="font-size:34px">🌾 像素小田园</b><br>'+(G.day>1?'第'+G.day+'天，欢迎回家':'经营你的小农场')+'<br>点击开始'),0)}
+const homeMenu=menu;menu=function(){homeMenu();const b=document.createElement('button');b.textContent='🏠 回家睡觉（脱困）';b.onclick=()=>{close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;nextDay()};P.appendChild(b)};
+// 房屋名牌
+const SIGNS=[[6,3,'🏠 我的家','#2f74c0'],[25,6,'🛒 杂货商店','#c0392b'],[31,6,'阿梅的家','#8a5a30'],[16,4,'小雪的家','#8a5a30'],[33,2,'老周的家','#8a5a30'],[26,1,'铁柱的家','#8a5a30']];
+NPC[0][4][0]=[33,9];NPC[1][4][0]=[35,5];NPC[2][4][0]=[28,4];NPC[3][4][0]=[18,7];
+const signDraw=draw;draw=function(){signDraw();const [cx,cy]=cam();ctx.font='bold 8px sans-serif';ctx.textAlign='center';for(const [x,y,name,col,need] of SIGNS){if(need&&!G[need])continue;const px=x*16-cx+32,py=y*16-cy+11;if(px<-40||px>VW+40||py<-30||py>VH+20)continue;const w=name.length>5?58:46;R2('#2b160f',px-w/2-1,py-8,w+2,13);R2(col,px-w/2,py-7,w,11);ctx.fillStyle='#fff';ctx.fillText(name,px,py+1.5);
+ if(x==6){const b=Math.sin(performance.now()/250)*2;R2('#ffe36b',px-3,py-17+b,6,3);R2('#ffe36b',px-1.5,py-14+b,3,3)}}};
+if(solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}
+const restAct=act;act=function(){tired=false;restAct()};
+const restHud=hud;hud=function(){restHud();const need={开垦:[2,1],浇水:[1,2],砍树:[6,4],挖矿:[7,5],钓鱼:[8,6]}[A.textContent];if(need&&G.sta<Math.ceil(need[0]*(1-.25*lv(TOOLS[need[1]]))))A.textContent='该休息了'};
+// 村民专属形象
+function villager(i,px,py){const t=performance.now(),b=Math.sin(t/500+i)*.5,eyes=y=>{R2('#2a1b12',px-2.5,y,1.5,2);R2('#2a1b12',px+1,y,1.5,2)};oval('#0003',px,py+6,8,2.5);const st=moving[i]?Math.sin(t/110)*1.5:0;R2('#4a3526',px-4,py+3-Math.max(0,st),3,3);R2('#4a3526',px+1,py+3-Math.max(0,-st),3,3);py+=moving[i]?-Math.abs(st)*.6:b;const skin='#f4c99a',y=py-8;
+ if(i==0){oval('#6b3418',px,y,7,6.5);for(const d of [-7,5.5]){for(let k=0;k<4;k++)oval('#6b3418',px+d+.8,y+3+k*2.5,1.6,1.5);R2('#ffe36b',px+d,y+11.5,2,1.5)}R2('#d9546b',px-4,py-3,8,4);R2('#d9546b',px-6,py+1,12,3.5);R2('#fff4dc',px-3,py-1,6,5);oval(skin,px,y,5,4.5);eyes(y-.5);oval('#e0452f',px,y-4.5,6.5,2.5);R2('#fff',px-3,y-6,1,1);R2('#fff',px+2,y-5,1,1);R2('#c0392b',px-1,y+2.5,2,.5)}
+ else if(i==1){R2('#3b7f8c',px-6,py-3,12,8);R2('#8a6a40',px-6,py-3,3,8);R2('#8a6a40',px+3,py-3,3,8);oval(skin,px,y,5.5,5);eyes(y-1);R2('#eee',px-3.5,y-2.5,3,.5);R2('#eee',px+.5,y-2.5,3,.5);oval('#e8e8e8',px,y+4,4.5,3);R2('#c97a6a',px-1,y+2,2,.5);oval('#7d8a4a',px,y-4,8,2);oval('#96a45c',px,y-6,5,3);R2('#8a5a30',px+8,py-18,1,23);R2('#ddd',px+9,py-18,.5,10);oval('#e0452f',px+9,py-8,1.2,1.2)}
+ else if(i==2){R2('#77706a',px-7,py-3,14,8);R2(skin,px-9,py-2,2.5,6);R2(skin,px+6.5,py-2,2.5,6);R2('#3d4a66',px-4,py,8,5);R2('#3d4a66',px-5,py-3,2,4);R2('#3d4a66',px+3,py-3,2,4);oval('#e0ac7a',px,y,6,5);eyes(y-1);R2('#222',px-4,y-2.5,3.5,1);R2('#222',px+.5,y-2.5,3.5,1);R2('#3a2414',px-3,y+1.5,6,1.5);oval('#f2c21c',px,y-5,7,3.5);R2('#b8900f',px-7.5,y-3.5,15,1.5);oval('#fff8c0',px,y-6,2,1.8);R2('#8a5a30',px+9,py-9,1.5,15);R2('#aab',px+6,py-10,8,2)}
+ else{R2('#1d1a38',px-6.5,y-2,13,13);R2('#8a6cc4',px-4,py-3,8,4);R2('#8a6cc4',px-5,py+1,10,2);R2('#8a6cc4',px-6,py+3,12,2);R2('#fff',px-2,py-3,4,1);oval(skin,px,y,5,4.5);eyes(y-.5);R2('#1d1a38',px-5,y-4.5,10,2.5);R2('#f09ab0',px-4,y+1.5,2,1);R2('#f09ab0',px+2,y+1.5,2,1);oval('#e0455f',px-1,y-5,7,2.5);R2('#e0455f',px-1,y-9,1,2);oval('#c9a06a',px-8,py+1,3.5,3);for(const [c,d,e] of [['#e33',-10,0],['#39c',-8,-1.5],['#fd3',-6.5,.5]])R2(c,px+d,py+e,1.5,1.5)}}
+// 各操作专属动作
+let anim=null;const aAct=act;act=function(){if(open)return;const [x,y,k]=target(),tool=G.tool||plan()[1],sta=G.sta,h=G.harvest||0,c=G.soil[k],crop=c&&c.c,seeds=G.seeds[G.seed],near=animals().find(a=>a.x&&Math.hypot(a.x-G.x,a.y-G.y)<24);aAct();swing=0;
+ let type=(G.harvest||0)>h?'收':G.sta<sta?(tool==2?'浇':tool==1?'锄':tool==4?'斧':tool==5?'镐':'钓'):G.seeds[G.seed]<seeds?'种':near&&open?'爱':null;if(type)anim={type,n:0,max:type=='钓'?60:28,x:x*16+8,y:y*16+8,c:crop,d:face[0]||1,a:near}};
+const aDraw=draw;draw=function(){aDraw();if(!anim)return;const [cx,cy]=cam(),A_=anim,p=++A_.n/A_.max,px=G.x-cx,py=G.y-cy,tx=A_.x-cx,ty=A_.y-cy,d=A_.d;
+ const stick=(ang,len)=>{for(let i=3;i<len;i+=.5)R2('#8a5a30',px+d*Math.cos(ang)*i,py-2+Math.sin(ang)*i,1.5,1.5);return [px+d*Math.cos(ang)*len,py-2+Math.sin(ang)*len]};
+ const dots=(col,n,sp,up)=>{for(let i=0;i<n;i++){const q=(p*2+i/n)%1;R2(col,tx+Math.cos(i*2.4)*sp*q,ty+Math.sin(i*2.4)*sp*q*.5-up*Math.sin(q*3.14),2,2)}};
+ if(A_.type=='锄'||A_.type=='斧'||A_.type=='镐'){const q=(p*2)%1,ang=-2+Math.min(1,q*1.6)*2.6,[ex,ey]=stick(ang,14);if(A_.type=='锄')R2('#b9c2cc',ex-1,ey,3,6);else if(A_.type=='斧'){oval('#cfd6dd',ex+d*2,ey,3.5,4)}else{R2('#9aa3ad',ex-4,ey-1,9,2.5);R2('#9aa3ad',ex-5,ey+1,2,2);R2('#9aa3ad',ex+4,ey+1,2,2)}if(q>.6)dots(A_.type=='锄'?'#8a5a30':A_.type=='斧'?'#e0b070':'#ffe36b',8,14,8)}
+ else if(A_.type=='浇'){const ex=px+d*9,ey=py-4;R2('#5b8fc9',ex-4,ey-3,8,7);R2('#3d6a9c',ex-d*5,ey-2,2,5);for(let i=0;i<7;i++)R2('#5b8fc9',ex+d*(3+i*.8),ey-2+i*.3,1.5,1.5);for(let i=0;i<14;i++){const q=(p*3+i/14)%1;R2('#9fe0ff',ex+d*9+(tx-ex-d*9)*q+(i%3-1)*2,ey+(ty-ey)*q*q,1.5,2.5)}}
+ else if(A_.type=='种'){for(let i=0;i<9;i++){const q=Math.min(1,p*1.4+i*.02);R2('#f5e08a',px+(tx-px+(i%3-1)*4)*q,py+(ty-py+((i/3|0)-1)*3)*q-Math.sin(q*3.14)*14,2,2)}}
+ else if(A_.type=='钓'){const [ex,ey]=stick(-.9,18),bx=tx,by=ty+Math.sin(p*40)*1.5;for(let i=0;i<=1;i+=.04)R2('#eee',ex+(bx-ex)*i,ey+(by-ey)*i,.5,.5);oval('#e0452f',bx,by,2,2);oval('#ffffff44',bx,by+2,4+(p*20%5),1.5);if(p>.8)R2('#ffe36b',px-1,py-26,2.5,6),R2('#ffe36b',px-1,py-18,2.5,2)}
+ else if(A_.type=='收'){const y=py-18-Math.sin(Math.min(1,p*2)*1.57)*8;oval(CROPS[A_.c][5],px,y,4.5,4.5);R2('#3fa33a',px-2,y-6,4,2.5);for(let i=0;i<6;i++)R2('#fff6a8',px+Math.cos(i+p*6)*11,y+Math.sin(i+p*6)*8,2,2)}
+ else for(let i=0;i<3;i++){const x=A_.a.x-cx+(i-1)*7,y=A_.a.y-cy-10-p*16-i*2;R2('#ff6f91',x-2,y,2,2);R2('#ff6f91',x+1,y,2,2);R2('#ff6f91',x-2,y+1.5,5,1.5);R2('#ff6f91',x-.5,y+3,2,1)}
+ if(p>=1)anim=null};
+// 鸡舍与畜棚名牌
+SIGNS.push([10,6,'🐔 鸡舍','#b23b2e','coop'],[13,6,'🐄 畜棚','#4d5f8a','barn']);
+// 村民走动与反馈
+const moving=[],off=[0,1,2,3].map(()=>({x:0,y:0,tx:0,ty:0})),emo=[];
+const spot=where;where=i=>{const [x,y]=spot(i);return [x+off[i].x,y+off[i].y]};
+setInterval(()=>{if(open||document.hidden)return;off.forEach((o,i)=>{const [x,y]=where(i);
+ if(Math.hypot(x*16+8-G.x,y*16+8-G.y)<40||G.w>1){moving[i]=false;return}
+ if(Math.random()<.015){o.tx=(Math.random()*3-1.5);o.ty=(Math.random()*1.4-.4)}
+ const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);moving[i]=d>.06;if(!moving[i])return;
+ const nx=o.x+dx/d*.03,ny=o.y+dy/d*.03,[bx,by]=spot(i);if(solid(Math.round(bx+nx),Math.round(by+ny))){o.tx=o.x;o.ty=o.y}else{o.x=nx;o.y=ny}})},50);
+const CHAT=[['我今早腌了一坛菜，改天给你尝尝。','草莓熟的时候，整个村子都是甜的。','别光顾着干活，记得吃饭！'],['昨天那条大鱼，就差一点点。','下雨天鱼爱咬钩……大概吧。','年轻人，坐下看看水。'],['我在矿里听见回声喊我名字！','铜矿敲起来声音最脆。','要不要比比谁力气大？'],['今天的云像一只猫。','我想画一张向日葵田。','……你帽子很好看。']];
+const emote=(i,c)=>emo[i]={c,until:performance.now()+1600};
+const say0=talk;talk=function(i,line){const n=npc(i);if(!line){if(n.chat!==G.day){n.chat=G.day;like(n,2);emote(i,'♥ +2');line=(G.min<600?'早上好！':G.min>1080?'这么晚还没休息？':'')+CHAT[i][(G.day+i)%3];if(live())tone([520,260,200,660][i],[660,300,240,830][i],.12,'triangle',.12)}else line=CHAT[i][(G.day+i+1)%3]}say0(i,line)};
+const like0=like;like=function(n,v){like0(n,v);const i=(G.npc||[]).indexOf(n);if(i>=0&&v>2){emote(i,v>=8?'★ 太棒了 +'+v:'♥ +'+v);if(live())for(let k=0;k<3;k++)tone(600+k*200,620+k*200,.12,'triangle',.1,k*.09)}};
+const emoDraw=draw;draw=function(){emoDraw();const [cx,cy]=cam(),now=performance.now();NPC.forEach((v,i)=>{const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy,n=npc(i),e=emo[i];
+ const q=n.quest,mark=e&&e.until>now?e.c:q?((G.bag[q.item]||0)>=q.qty?'❗可交付':''):n.done!==G.day?'❓':'';if(!mark)return;const up=e&&e.until>now?(1-(e.until-now)/1600)*8:Math.sin(now/250)*1.5;ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle=mark[0]=='♥'?'#ff6f91':'#ffe36b';ctx.fillText(mark,px,py-31-up)})};
+// 分区商店
+Object.assign(PRICE,{蜂蜜:60,蘑菇:30,野花:15,贝壳:40});
+const gold=()=>' · 金币 '+G.gold;
+const CATS=[['🌱 植物',()=>CROPS.map(c=>c[0]).concat('蘑菇','野花')],['🐔 动物产品',()=>AN.map(a=>a[4]).filter(Boolean).concat('蜂蜜')],['⛏️ 矿物与木材',()=>['木材','石头','铜矿','宝石']],['🐟 水产',()=>['小鱼','鲫鱼','鲈鱼','樱花鳟','鳗鱼','金鲤','贝壳']]];
+shop=function(){panel('杂货商店'+gold()+'<br>今天想做什么？',[['🛒 我要买',buyMenu],['💰 我要卖',sellMenu],['🔨 木匠（房屋/扩田）',carpenter],['⚒️ 铁匠（升级工具）',smith]])};
+function buyMenu(){panel('购买'+gold(),[['🌱 植物种子',buySeeds],['🐔 动物与饲料',ranch],['⛏️ 矿物与木材',buyOre],['↩ 返回',shop]])}
+function buySeeds(){panel('本季种子'+gold(),CROPS.map((c,i)=>[c,i]).filter(([c])=>c[4].includes(season())).map(([c,i])=>[`${c[0]} ${c[1]}金（有${G.seeds[i]||0}）`,()=>{if(G.gold<c[1])return say('金币不够');G.gold-=c[1];G.seeds[i]=(G.seeds[i]||0)+1;G.seed=i;save();buySeeds()}]).concat([['↩ 返回',buyMenu]]))}
+function buyOre(){panel('矿物与木材'+gold(),[['木材',12],['石头',10],['铜矿',40]].map(([n,p])=>[`${n}×1 ${p}金（有${G.bag[n]||0}）`,()=>{if(G.gold<p)return say('金币不够');G.gold-=p;add(n,1);save();buyOre()}]).concat([['↩ 返回',buyMenu]]))}
+function sellMenu(){panel('出售：选一个分类'+gold(),CATS.map((c,i)=>[c[0],()=>sellCat(i)]).concat([['↩ 返回',shop]]))}
+function sellCat(i){const have=CATS[i][1]().filter(k=>G.bag[k]>0),list=[];
+ const sell=(k,q)=>{q=Math.min(q,G.bag[k]-reserved(k));if(q<=0)return say('这些要留给委托或节日');G.bag[k]-=q;G.gold+=q*PRICE[k];save();sellCat(i)};
+ for(const k of have)list.push([`卖1个${k} +${PRICE[k]}`,()=>sell(k,1)],[`${k}全卖（有${G.bag[k]}）`,()=>sell(k,1e9)]);
+ list.push(['↩ 返回',sellMenu]);panel(CATS[i][0]+gold()+(have.length?'':'<br>这一类暂时没有货物'),list)}
+// 自由建造：名称,金币,材料,是否挡路
+const DECO=[['栅栏',10,{木材:2},1],['石板路',5,{石头:1},0],['花圃',20,{},0],['路灯',80,{木材:3},1],['长椅（每天回体力）',60,{木材:6},1],['洒水器（浇周围8格）',300,{铜矿:3},1],['蜂箱（3天产蜜）',250,{木材:10},1]];
+let bm=null;const deco=()=>G.deco||(G.deco={});
+const baseSolid=solid;solid=(x,y)=>{const d=deco()[x+','+y];return baseSolid(x,y)||!!(d&&DECO[d.t][3])};
+function buildMenu(){panel('建造'+gold()+'<br>选好后面向空地点“放置”',DECO.map((d,i)=>[`${d[0]} ${d[1]}金 ${Object.entries(d[2]).map(a=>a.join('×')).join(' ')}`,()=>pickB(i)]).concat([['🧹 拆除（退一半金币）',()=>pickB(-1)]]))}
+const bar=document.createElement('button');bar.style.cssText='display:none;left:40%;top:calc(8px + env(safe-area-inset-top))';
+bar.onclick=()=>{bm=null;bar.style.display='none';hud()};if(document.body)document.body.appendChild(bar);
+function pickB(i){bm=i;bar.textContent=(i<0?'拆除中':'建造：'+DECO[i][0].split('（')[0])+' ✕';bar.style.display='block';close();hud()}
+function water(k){const [x,y]=k.split(',').map(Number);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const c=G.soil[(x+a)+','+(y+b)];if(c)c.wet=true}}
+function place(){const [x,y,k]=target(),D=deco(),t=at(x,y),old=D[k];
+ if(bm<0){if(!old)return say('这里没有可拆的东西');G.gold+=DECO[old.t][1]>>1;delete D[k];save();return}
+ const d=DECO[bm];if(old||(t!='g'&&t!='field')||G.soil[k]||built(x,y)||NPC.some((_,i)=>{const [a,b]=where(i);return Math.hypot(a-x,b-y)<1}))return say('这里放不下，换一块空地');
+ if(bm==6&&Object.values(D).filter(v=>v.t==6).length>=4)return say('蜂箱最多4个');
+ if(!pay(d[1],d[2]))return;D[k]={t:bm,n:0};if(bm==5)water(k);burst(x*16+8,y*16+8,'#e8c77a');save()}
+const bAct=act;act=function(){if(open)return;if(bm!=null)return place();const [x,y,k]=target(),d=deco()[k];
+ if(d&&d.t==4){if(G.rest===G.day)return say('今天已经休息过了');G.rest=G.day;G.sta=Math.min(maxSta(),G.sta+25);save();return say('坐下歇了会儿，体力+25')}
+ if(d&&d.t==6){if(!d.ready)return say('蜜蜂还在忙，过几天再来');d.ready=false;d.n=0;add('蜂蜜',1);save();return say('收获蜂蜜')}
+ if(d)return say('这是你建的'+DECO[d.t][0].split('（')[0]);bAct()};
+const bDay=nextDay;nextDay=function(){bDay();for(const [k,d] of Object.entries(deco())){if(d.t==5)water(k);if(d.t==6&&!d.ready&&season()!=3&&++d.n>=3)d.ready=true}save()};
+const bHud=hud;hud=function(){bHud();if(bm!=null)A.textContent=bm<0?'拆除':'放置'};
+const bMenu=menu;menu=function(){bMenu();const b=document.createElement('button');b.textContent='🔨 建造与布置';b.onclick=buildMenu;P.appendChild(b)};
+// 每天随机出现的野外物品，走过去就捡起
+function forage(){const s=season(),out=[];let n=G.day*7919;const r=m=>{n=(n*16807)%2147483647;return n%m};for(let i=0;i<60&&out.length<8;i++){const x=1+r(46),y=1+r(30),k=x+','+y;if(at(x,y)=='g'&&!deco()[k]&&!built(x,y))out.push([x,y,k,s==3?'贝壳':['野花','蘑菇','贝壳'][r(3)]])}return out}
+const picked=()=>G.picked&&G.picked.day==G.day?G.picked:(G.picked={day:G.day,k:{}});
+const wDraw=draw;draw=function(){wDraw();const [cx,cy]=cam(),t=performance.now();
+ for(const [x,y,k,item] of forage()){if(picked().k[k])continue;const px=x*16+8-cx,py=y*16+10-cy;if(Math.hypot(x*16+8-G.x,y*16+8-G.y)<11){picked().k[k]=1;add(item,1);say('捡到'+item);if(live())tone(700,1400,.15,'sine',.08);save();continue}
+  if(item=='蘑菇'){R2('#f4e3c0',px-1,py,3,4);oval('#c9452f',px,py,4,2.5);R2('#fff',px-2,py-1,1,1)}else if(item=='野花'){R2('#3a8a35',px,py,1,5);oval('#c58cff',px,py-1,3,3);R2('#ffe36b',px-.5,py-1.5,1.5,1.5)}else{oval('#f6d5c4',px,py+2,3.5,2.5);R2('#d89a86',px,py,.5,4)}R2('#fff',px+4,py-4+Math.sin(t/200+x)*1.5,1,1)}
+ for(const [k,d] of Object.entries(deco())){const [x,y]=k.split(',').map(Number),px=x*16-cx,py=y*16-cy;
+  if(d.t==0){for(const i of [2,11]){R2('#6b4423',px+i,py+3,3,12);R2('#a8763f',px+i,py+3,3,1)}R2('#8a5a30',px,py+6,16,2);R2('#8a5a30',px,py+11,16,2)}
+  else if(d.t==1){R2('#8d8a84',px,py,16,16);for(const [a,b] of [[1,1],[9,1],[1,9],[9,9]]){R2('#bdb8ae',px+a,py+b,6,6);R2('#d5d0c6',px+a,py+b,6,1)}}
+  else if(d.t==2){R2('#6b4423',px+1,py+9,14,6);for(let i=0;i<6;i++){const a=px+3+i%3*5,b=py+5+(i/3|0)*5;oval(['#ff6f91','#ffe36b','#c58cff'][i%3],a,b,2,2);R2('#3a8a35',a-.5,b+2,1,2)}}
+  else if(d.t==3){R2('#3c3c46',px+7,py-4,2,19);R2('#3c3c46',px+4,py-9,8,6);R2('#ffe9a0',px+5,py-8,6,4);if(G.min>1080)oval('#ffd86b30',px+8,py-4,28,22)}
+  else if(d.t==4){R2('#6b4423',px+1,py+3,14,3);R2('#a8763f',px+1,py+7,14,4);R2('#4a2f1c',px+2,py+11,2,4);R2('#4a2f1c',px+12,py+11,2,4)}
+  else if(d.t==5){R2('#8a8f99',px+6,py+6,4,9);oval('#c47a3d',px+8,py+5,4,3);for(let i=0;i<6;i++){const q=(t/700+i/6)%1;R2('#9fe0ff',px+8+Math.cos(i)*14*q,py+4+Math.sin(i)*14*q,1,1)}}
+  else{R2('#c99a3a',px+2,py+3,12,12);for(let i=5;i<15;i+=3)R2('#8a6420',px+2,py+i,12,1);R2('#6b4423',px+1,py+1,14,3);R2('#2b160f',px+6,py+11,4,2);oval('#ffd23c',px+8+Math.sin(t/300)*8,py+Math.cos(t/220)*4,1.5,1);if(d.ready)R2('#ffd400',px+6,py-6,4,5)}}};
+// 鸡舍与畜棚贴图
+[[10,6],[11,6],[12,6],[13,6],[14,6],[15,6],[10,7],[11,7],[12,7],[13,7],[14,7],[15,7],[11,8],[12,8],[14,8],[15,8]].forEach(([x,y])=>{if(map[y][x]=='tree')map[y][x]='g'});
+function shedArt(h){const coop=h=='coop';return sprite('shed'+h,40,44,(p,r)=>{const wall=coop?['#d9a866','#b07c42']:['#a9533c','#7e3525'],roof=coop?['#7c2f24','#c4503a','#e07a58']:['#2f3b58','#4d5f8a','#7386b4'];
+ p('#2b160f',3,17,34,26);p(wall[0],4,18,32,24);for(let x=4;x<36;x+=4){p(wall[1],x,18,.5,24);p('#ffffff22',x+.5,18,.5,24)}for(let i=0;i<40;i++)p('#0002',5+r(30),20+r(20),.5,1.5);
+ for(let row=0;row<8;row++){const y=2+row*2.5,in_=14-row*2;p('#2b160f',in_-.5,y,41-in_*2,3);p(roof[1],in_,y,40-in_*2,2.5);for(let i=in_+(row%2)*2;i<38-in_;i+=4){p(roof[2],i,y,3,.5);p(roof[0],i,y+1.5,3.5,1)}}
+ p('#fff4dc',4,22,32,1);p('#2b160f',14,27,12,15);p('#4a2a16',15,28,10,14);
+ if(coop){p('#e8c25a',15,38,10,4);for(let i=0;i<14;i++)p('#fff0a0',15+r(9),37+r(4),2,.5);p('#2b160f',6,27,6,6);p('#ffe9a0',7,28,4,4);p('#b07c42',17,42,6,2);for(let i=0;i<12;i++)p('#e8c25a',2+r(36),41+r(3),2,.5)}
+ else{p('#fff4dc',15,28,10,1);for(let i=0;i<10;i++){p('#fff4dc',15+i,29+i*1.3,1,1.3);p('#fff4dc',24-i,29+i*1.3,1,1.3)}p('#2b160f',16,19,8,7);p('#e8c25a',17,20,6,5);p('#caa040',29,35,8,7);for(let y=36;y<42;y+=2)p('#8a6a20',29,y,8,.5)}})}
+SIGNS.forEach(v=>{if(v[4])v[1]=5.1});
+// 钓鱼：抛竿 → 等咬钩 → 提竿 → 控制拉力
+const FISH=[['小鱼',18,8,18,.7,()=>1],['鲫鱼',30,15,30,.9,()=>G.min<1080],['鲈鱼',55,25,55,1.2,()=>1],['樱花鳟',90,28,50,1.4,()=>season()==0],['鳗鱼',130,40,90,1.6,()=>G.min>1080||G.w>1],['金鲤',200,35,70,1.9,()=>Math.random()<.35]];
+FISH.forEach(v=>PRICE[v[0]]=v[1]);
+function fishing(){if(!document.body)return;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:8;touch-action:none';
+ const cv=document.createElement('canvas');cv.width=innerWidth*2;cv.height=innerHeight*2;cv.style.cssText='width:100%;height:100%';d.appendChild(cv);
+ const x=document.createElement('button');x.textContent='✕';x.style.cssText='right:calc(12px + env(safe-area-inset-right));top:10px;width:48px';d.appendChild(x);document.body.appendChild(d);open=true;jx=jy=0;
+ const g=cv.getContext('2d'),W_=innerWidth,H_=innerHeight,ease=1+.25*lv('鱼竿');g.scale(2,2);
+ let fish,state,t,hits,miss,pos,dir,zone,flash,combo=0,msg,cm;
+ function cast(){const pool=FISH.filter(v=>v[5]());fish=pool[Math.random()*Math.random()*pool.length|0];state=0;t=0;hits=miss=flash=0;pos=0;dir=1;zone=.2+Math.random()*.55;msg='浮漂落水了…'}
+ const wait=()=>25+fish[4]*20;
+ function tap(){if(state==0){t=Math.max(0,t-15);msg='别急，会吓跑鱼的';return}
+  if(state==1){state=2;t=0;msg='上钩了！光标进绿区时点一下';if(live())tone(400,900,.15,'triangle',.18);return}
+  if(state==2){const w=.24*ease/fish[4],off=Math.abs(pos-zone);if(off<w/2){const perfect=off<w/8;hits+=perfect?2:1;flash=8;msg=perfect?'完美！进度翻倍':'拉住了！';if(live())tone(perfect?900:600,perfect?1500:800,.14,'square',.08);zone=.12+Math.random()*.76}
+    else{miss++;flash=-8;msg='打滑了！还能错 '+(3-miss)+' 次';if(live())tone(220,90,.2,'sawtooth',.1)}
+   if(hits>=3){state=3;combo++;cm=Math.min(fish[3],fish[2]+Math.random()*(fish[3]-fish[2])+combo*2)|0;const log=G.fish||(G.fish={}),r=log[fish[0]]||(log[fish[0]]={n:0,max:0});msg=`${fish[0]} ${cm}cm${cm>r.max?' 新纪录！':''}`;r.n++;r.max=Math.max(r.max,cm);add(fish[0],1);if(combo%3==0){add(fish[0],1);msg+=' 连钓奖励+1'}G.xp=(G.xp||0)+8;save();if(live())[660,880,1320].forEach((f,i)=>tone(f,f,.18,'triangle',.15,i*.1))}
+   else if(miss>=3){state=4;combo=0;msg='鱼跑掉了'}return}
+  if(spend(8)){save();cast()}else close_()}
+ function close_(){clearInterval(id);d.remove();open=false}
+ x.onclick=close_;d.onpointerdown=e=>{if(e.target!==x)tap()};
+ const E=(c,a,b,rx,ry)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill()},T=(s,a,b,n,c)=>{g.font=`bold ${n}px sans-serif`;g.textAlign='center';g.fillStyle=c||'#fff';g.fillText(s,a,b)};
+ cast();const id=setInterval(()=>{t++;const now=performance.now(),bx=W_*.5+(state==2?Math.sin(now/90)*20:0),by=H_*.45;
+  if(state==0&&t>wait()){state=1;t=0;msg='咬钩了！快点屏幕！';if(live()){tone(900,300,.12,'sine',.25);tone(800,250,.12,'sine',.25,.15)}}
+  else if(state==1&&t>30){state=4;combo=0;msg='慢了一步，鱼跑了'}
+  if(state==2){pos+=dir*.017*(.7+fish[4]*.45);if(pos>1){pos=1;dir=-1}if(pos<0){pos=0;dir=1}}
+  const bg=g.createLinearGradient(0,0,0,H_);bg.addColorStop(0,G.min>1110?'#0d2038':'#5fb6d8');bg.addColorStop(1,'#0c3c5e');g.fillStyle=bg;g.fillRect(0,0,W_,H_);
+  for(let i=0;i<14;i++){g.fillStyle='#ffffff22';g.fillRect((i*137+now/40)%(W_+60)-60,(i*71)%H_,40,2)}
+  if(state<3){const near=state==0?Math.min(1,t/wait()):1,sx=bx+(1-near)*W_*.4+Math.sin(now/200)*8,sz=18+fish[4]*16;E('#04203599',sx,by+34,sz,sz*.38);E('#04203599',sx+sz,by+34+Math.sin(now/120)*4,sz*.35,sz*.28)}
+  g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,H_*.1);g.quadraticCurveTo(bx*.6,state==2?by:by-90,bx,by);g.stroke();
+  const dip=state==1?9:Math.sin(now/300)*3;g.strokeStyle='#ffffff66';g.beginPath();g.ellipse(bx,by+6,16+(now/30%26),5+(now/30%26)/4,0,0,7);g.stroke();E('#fff',bx,by+dip,9,9);E('#e0452f',bx,by-4+dip,9,6);
+  if(state==1)T('❗',bx,by-30,44);
+  if(state==2){const L=W_*.16,R=W_*.68,y=H_*.74,w=.24*ease/fish[4];g.fillStyle='#0008';g.fillRect(L-4,y-4,R+8,36);g.fillStyle=flash>0?'#b6ffb0':'#4fbf5f';g.fillRect(L+(zone-w/2)*R,y,w*R,28);g.fillStyle='#ffd83b';g.fillRect(L+(zone-w/8)*R,y,w/4*R,28);g.fillStyle=flash<0?'#ff5a4a':'#fff';g.fillRect(L+pos*R-3,y-8,6,44);
+   T('🐟'.repeat(Math.min(3,hits))+'⚪'.repeat(Math.max(0,3-hits)),W_/2,y-18,24);flash-=Math.sign(flash)}
+  if(state==3){E('#fff3',W_/2,H_*.62,90,46);T('🐟',W_/2,H_*.66+Math.sin(now/200)*5,64)}
+  T(msg,W_/2,H_*.2,22,state==3?'#ffe36b':'#fff');T(`体力 ${G.sta}　连钓 ${combo}`,W_/2,30,14);
+  if(state>2)T(G.sta>=Math.ceil(8*(1-.25*lv('鱼竿')))?'点任意处再钓一竿':'体力用完了，点任意处收竿',W_/2,H_*.9,16)},30)}
+// 矿洞地下层：逐格挖掘，找梯子往更深处
+let mine=null;
+function newFloor(n){mine={n,day:G.day,cells:Array(24).fill(null),ladder:Math.random()*24|0};G.deep=Math.max(G.deep||0,n)}
+function cave(){const n=mine.n;panel(`矿洞 地下${n}层 · 体力 ${G.sta} · 最深${G.deep}层`,mine.cells.map((c,i)=>[c||'🪨',()=>dig(i)]).concat(mine.cells[mine.ladder]?[['🪜 下到下一层',()=>{newFloor(n+1);cave()}]]:[]));
+ [...(P.children||[])].forEach(b=>{if(b.textContent&&b.textContent.length<3&&b.className!='x')b.style.cssText='width:13%;height:44px;font-size:18px'})}
+function dig(i){const m=mine;if(m.cells[i])return;tired=false;if(!spend(3))return;G.min-=G.min>1300?0:10;const r=Math.random(),n=m.n;let c='·';
+ if(i==m.ladder)c='🪜';else if(r<.02+n*.008){add('宝石',1);c='💎'}else if(r<.14+n*.03){add('铜矿',1);c='🟠'}else if(r<.45){add('石头',1);c='⚪'}else if(r<.49){const g=30+n*20;G.gold+=g;c='💰'}else if(r<.49+Math.min(.1,n*.01)){G.sta=Math.max(0,G.sta-5);c='🕳️';say('塌方了！体力-5')}
+ m.cells[i]=c;if(live())tone(1500,1400,.1,'triangle',.1);G.xp=(G.xp||0)+2;save();cave()}
+const DOOR=[43,21];map[DOOR[1]][DOOR[0]]='cave';
+const cAct=act;act=function(){if(open||bm!=null)return cAct();const [x,y]=target();if(Math.abs(x-DOOR[0])<2&&Math.abs(y-DOOR[1])<2){if(!mine||mine.day!=G.day){newFloor(1);mine.day=G.day}return cave()}cAct()};
+const cHud=hud;hud=function(){cHud();const [x,y]=target();if(bm==null&&Math.abs(x-DOOR[0])<2&&Math.abs(y-DOOR[1])<2)A.textContent='进矿洞'};
+const cDraw=draw;draw=function(){cDraw();const [cx,cy]=cam(),px=DOOR[0]*16-cx+8,py=DOOR[1]*16-cy+10;oval('#55505a',px,py-2,18,16);oval('#15101a',px,py+1,11,11);R2('#6b4423',px-12,py-9,3,21);R2('#6b4423',px+9,py-9,3,21);R2('#8a5a30',px-14,py-12,28,4);ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('⛏ 矿洞入口',px,py-17)};
+// 鱼类图鉴
+const fMenu=menu;menu=function(){fMenu();const b=document.createElement('button');b.textContent='🐟 鱼类图鉴';b.onclick=()=>panel(FISH.map(v=>{const r=(G.fish||{})[v[0]];return r?`${v[0]}：${r.n}条，最大${r.max}cm`:'？？？'}).join('<br>'),[]);P.appendChild(b)};
+// 等菜单和状态栏的所有功能都加载后再绑定。
+M.onclick=menu;setInterval(hud,200);
+onresize=resize;onpagehide=()=>{if(!document.hidden)save()};addEventListener('visibilitychange',()=>{if(!document.hidden)load()});document.onvisibilitychange=()=>{if(document.hidden){stop();save()}};
+resize();load();if(solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
+</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

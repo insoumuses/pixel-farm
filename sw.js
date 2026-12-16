@@ -1,0 +1,19 @@
+const root=self.registration.scope;
+const C='pixel-farm:'+root;
+const F=['index.html','manifest.json','icon.png'].map(name=>new URL(name,root).href);
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
+self.addEventListener('fetch',e=>{
+ if(e.request.method!=='GET')return;
+ const url=new URL(e.request.url);
+ url.search='';
+ // 游戏目录和 index.html 共用一份离线页面，只缓存本游戏的资源。
+ const key=url.href===root?F[0]:url.href;
+ if(!F.includes(key))return;
+ const online=fetch(e.request);
+ e.waitUntil(online.then(r=>{
+  if(!r.ok)return;
+  const copy=r.clone();
+  return caches.open(C).then(c=>c.put(key,copy));
+ },()=>{}));
+ e.respondWith(online.catch(()=>caches.open(C).then(c=>c.match(key))));
+});
