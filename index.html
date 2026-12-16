@@ -95,8 +95,8 @@ for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
  map[y][x]=t}}
 function house(x,y,door){for(let i=0;i<4;i++)for(let j=0;j<3;j++)map[y+j][x+i]='wall';map[y+2][x+1]=door}
 house(6,3,'home');for(let y=6;y<=8;y++)for(let x=6;x<=8;x++)map[y][x]='g';house(25,6,'shop');house(31,6,'house');house(16,4,'house');house(33,2,'house');house(26,1,'house');house(17,9,'house');house(27,13,'house');for(const [x,y] of [[25,9],[31,9],[16,7],[33,5],[26,4],[27,16]])for(let i=0;i<4;i++)map[y][x+i]='g';
-// 养殖场：家南边围栏草场（内场 x3-15,y8-10，栅栏门在北 7,7 与南 8,11）
-const RANCH={x0:2,y0:7,x1:16,y1:11,gates:[[7,7],[8,11]]};
+// 养殖场：家南边围栏草场（内场 x3-15,y8-10，双扇栅栏门在北 7-8,7 与南 7-8,11，走近自动开）
+const RANCH={x0:2,y0:7,x1:16,y1:11,gates:[[7,7],[8,7],[7,11],[8,11]]};
 for(let y=RANCH.y0;y<=RANCH.y1;y++)for(let x=RANCH.x0;x<=RANCH.x1;x++)
  map[y][x]=(x===RANCH.x0||x===RANCH.x1||y===RANCH.y0||y===RANCH.y1)?'fence':'ranch';
 for(const [gx,gy] of RANCH.gates)map[gy][gx]='ranch';
@@ -592,7 +592,7 @@ function sellCat(i){const have=CATS[i][1]().filter(k=>G.bag[k]>0),list=[];
  for(const k of have)list.push([`卖1个${k} +${PRICE[k]}`,()=>sell(k,1)],[`${k}全卖（有${G.bag[k]}）`,()=>sell(k,1e9)]);
  list.push(['↩ 返回',sellMenu]);panel(CATS[i][0]+gold()+(have.length?'':'<br>这一类暂时没有货物'),list)}
 // 自由建造：名称,金币,材料,是否挡路
-const DECO=[['栅栏',10,{木材:2},1],['石板路',5,{石头:1},0],['花圃',20,{},0],['路灯',80,{木材:3},1],['长椅（每天回体力）',60,{木材:6},1],['洒水器（浇周围8格）',300,{铜矿:3},1],['蜂箱（3天产蜜）',250,{木材:10},1]];
+const DECO=[['栅栏',10,{木材:2},1],['石板路',5,{石头:1},0],['花圃',20,{},0],['路灯',80,{木材:3},1],['长椅（每天回体力）',60,{木材:6},1],['洒水器（浇周围8格）',300,{铜矿:3},1],['蜂箱（3天产蜜）',250,{木材:10},1],['栅栏门（走近自动开）',15,{木材:3},0]];
 let bm=null;const deco=()=>G.deco||(G.deco={});
 const baseSolid=solid;solid=(x,y)=>{const d=deco()[x+','+y];return baseSolid(x,y)||!!(d&&DECO[d.t][3])};
 function buildMenu(){panel('建造'+gold()+'<br>选好后面向空地点“放置”',DECO.map((d,i)=>[`${d[0]} ${d[1]}金 ${Object.entries(d[2]).map(a=>a.join('×')).join(' ')}`,()=>pickB(i)]).concat([['🧹 拆除（退一半金币）',()=>pickB(-1)]]))}
@@ -625,6 +625,7 @@ const wDraw=draw;draw=function(){wDraw();const [cx,cy]=cam(),t=performance.now()
   else if(d.t==3){R2('#3c3c46',px+7,py-4,2,19);R2('#3c3c46',px+4,py-9,8,6);R2(lampOn(x,y)?'#ffe9a0':'#8a8f99',px+5,py-8,6,4);if(lampOn(x,y)&&G.min>1080)oval('#ffd86b30',px+8,py-4,28,22)}
   else if(d.t==4){R2('#6b4423',px+1,py+3,14,3);R2('#a8763f',px+1,py+7,14,4);R2('#4a2f1c',px+2,py+11,2,4);R2('#4a2f1c',px+12,py+11,2,4)}
   else if(d.t==5){R2('#8a8f99',px+6,py+6,4,9);oval('#c47a3d',px+8,py+5,4,3);for(let i=0;i<6;i++){const q=(t/700+i/6)%1;R2('#9fe0ff',px+8+Math.cos(i)*14*q,py+4+Math.sin(i)*14*q,1,1)}}
+  else if(d.t==7){R2('#8a5a30',px+1,py+2,2.6,13);R2('#8a5a30',px+12.4,py+2,2.6,13);R2('#c9a86a',px+3.6,py+4,8.8,9);R2('#a8763f',px+3.6,py+4,8.8,1.8);R2('#5a3a1a',px+10,py+8,1.8,1.8)}
   else{R2('#c99a3a',px+2,py+3,12,12);for(let i=5;i<15;i+=3)R2('#8a6420',px+2,py+i,12,1);R2('#6b4423',px+1,py+1,14,3);R2('#2b160f',px+6,py+11,4,2);oval('#ffd23c',px+8+Math.sin(t/300)*8,py+Math.cos(t/220)*4,1.5,1);if(d.ready)R2('#ffd400',px+6,py-6,4,5)}})}};
 // 鸡舍与畜棚贴图
 [[10,6],[11,6],[12,6],[13,6],[14,6],[15,6],[10,7],[11,7],[12,7],[13,7],[14,7],[15,7],[11,8],[12,8],[14,8],[15,8]].forEach(([x,y])=>{if(map[y][x]=='tree')map[y][x]='g'});
@@ -3312,7 +3313,7 @@ setTimeout(syncBuildSigns,0);
 
 // ===== 第二批：菜单收纳、自由四季、广场基础设施、通宵结算 =====
 function notesBackup(){
- panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动，早起型深夜睡觉别打扰（村民列表可看）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、动物状态在菜单「养殖场」看，鸡舍/畜棚可放进草场。<br>· 消消乐无尽是肉鸽构筑：攒分数选增益三选一，道具在棋盘下方/右侧。<br>· 操作：点目标第一次显示名称与动作，再点一次确认；相邻同类农活可连点快速作业。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
+ panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动，早起型深夜睡觉别打扰（村民列表可看）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、动物状态在菜单「养殖场」看，鸡舍/畜棚可放进草场。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 消消乐无尽是肉鸽构筑：攒分数选增益三选一，道具在棋盘下方/右侧。<br>· 操作：点目标第一次显示名称与动作，再点一次确认；相邻同类农活可连点快速作业。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
   ['📤 导出存档（备份）',()=>{panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
@@ -4207,6 +4208,355 @@ draw=function(){
  sky()
 };
 clampSta();
+
+
+// ===== 第五批：栅栏门通行修复（双扇宽门、走近自动开、门朝向自动选、放置防堵门）=====
+// 根因：自动围栏的门只有一格、交互系统不识别（点门只显示草地）、鸡舍放进养殖场还会
+// 生成子围栏把人挡在外面、建筑放置不校验围栏/门是否被地形设施堵死。
+const DOOR_FRONTS5=[[7,6],[26,9],[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]];
+const PROTECTED5=new Set([...DOOR_FRONTS5,[8,6],[7,8],[8,8],[7,10],[8,10],[7,12],[8,12],[28,10],[42,22],[43,22],[44,22]].map(a=>a.join(',')));
+function tileBad5(x,y,ignoreH){
+ if(x<1||y<1||x>=W-1||y>=H-1)return 100;
+ let s=0;const t=at(x,y),k=x+','+y,b=built(x,y);
+ if(b&&b!==ignoreH)s+=60;
+ if(RANCH_FAC[k]||PLAZA[k])s+=45;
+ const d=deco()[k];if(d)s+=DECO[d.t][3]?35:10;
+ if(G.soil&&G.soil[k])s+=25;
+ if(PROTECTED5.has(k))s+=35;
+ if(['water','tree','wall','home','shop','house'].includes(t))s+=70;
+ else if(['rock','ore','fence'].includes(t))s+=30;
+ else if(t==='cave')s+=12;
+ else if(['field','path','plaza'].includes(t))s+=2;
+ return s;
+}
+let penDepth5=0;
+function penCand5(h,bx,by,side){
+ const g={south:{fx0:bx-2,fx1:bx+3,fy0:by-1,fy1:by+6,x0:bx-1,x1:bx+2,y0:by+2,y1:by+5,gates:[[bx,by+6],[bx+1,by+6]],inside:[[bx,by+5],[bx+1,by+5]],outside:[[bx,by+7],[bx+1,by+7]]},
+  north:{fx0:bx-2,fx1:bx+3,fy0:by-6,fy1:by+2,x0:bx-1,x1:bx+2,y0:by-5,y1:by-1,gates:[[bx,by-6],[bx+1,by-6]],inside:[[bx,by-5],[bx+1,by-5]],outside:[[bx,by-7],[bx+1,by-7]]},
+  east:{fx0:bx-1,fx1:bx+6,fy0:by-2,fy1:by+3,x0:bx+2,x1:bx+5,y0:by-1,y1:by+2,gates:[[bx+6,by],[bx+6,by+1]],inside:[[bx+5,by],[bx+5,by+1]],outside:[[bx+7,by],[bx+7,by+1]]},
+  west:{fx0:bx-6,fx1:bx+2,fy0:by-2,fy1:by+3,x0:bx-5,x1:bx-2,y0:by-1,y1:by+2,gates:[[bx-6,by],[bx-6,by+1]],inside:[[bx-5,by],[bx-5,by+1]],outside:[[bx-7,by],[bx-7,by+1]]}}[side];
+ let score=side==='south'?0:side==='north'?4:8,worst=0;
+ const gateSet=new Set(g.gates.map(a=>a.join(',')));
+ // 另一栋建筑的围栏/门不能被压住（只在最外层评估时查，避免递归）
+ let otherFence=null;
+ if(penDepth5===1){
+  otherFence=new Set();
+  for(const h2 of ['coop','barn']){
+   if(h2===h||!G[h2])continue;
+   const p2=penFor(h2);
+   if(p2.ranch){for(const [gx,gy] of RANCH.gates)otherFence.add(gx+','+gy);continue}
+   for(const [gx,gy] of p2.gates)otherFence.add(gx+','+gy);
+   for(let y=p2.fy0;y<=p2.fy1;y++)for(let x=p2.fx0;x<=p2.fx1;x++)
+    if(x===p2.fx0||x===p2.fx1||y===p2.fy0||y===p2.fy1)otherFence.add(x+','+y);
+  }
+ }
+ const bad=(x,y)=>{
+  let b=tileBad5(x,y,h);
+  if(otherFence&&otherFence.has(x+','+y))b+=45;
+  return b;
+ };
+ for(const [x,y] of [...g.gates,...g.inside,...g.outside]){
+  const b=bad(x,y);score+=b*3;worst=Math.max(worst,b);
+ }
+ for(let y=g.fy0;y<=g.fy1;y++)for(let x=g.fx0;x<=g.fx1;x++){
+  if(gateSet.has(x+','+y))continue;
+  if(x>=bx&&x<bx+2&&y>=by&&y<by+2)continue;
+  const per=x===g.fx0||x===g.fx1||y===g.fy0||y===g.fy1;
+  const b=bad(x,y)+(per&&at(x,y)==='path'?12:0);
+  if(per){score+=b;if(b>=25)worst=Math.max(worst,b)}
+  else if(x>=g.x0&&x<=g.x1&&y>=g.y0&&y<=g.y1){score+=b*1.5;if(b>=20)worst=Math.max(worst,b)}
+ }
+ return {...g,ranch:false,side,gate:g.gates[0],bx,by,score,worst};
+}
+let penCache5={};
+penFor=function(h,pos){
+ const [bx,by]=pos||buildPosOf(h);
+ // 建筑在养殖场范围（含北边默认鸡舍/畜棚、放进草场内部）→ 用养殖场双扇门，不再生成子围栏
+ if(bx+1>=RANCH.x0&&bx<=RANCH.x1&&by+1>=6&&by<=RANCH.y1)
+  return {ranch:true,x0:3,x1:15,y0:8,y1:10,gate:[7,11],gates:RANCH.gates,side:'ranch',bx,by};
+ const sig=h+bx+','+by+'|'+Object.keys(deco()).length+'|'+Object.keys(G.soil||{}).length+
+  '|'+(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-');
+ if(penCache5[h]&&penCache5[h].sig===sig)return penCache5[h].pen;
+ penDepth5++;
+ let pen;
+ try{pen=['south','north','east','west'].map(s=>penCand5(h,bx,by,s)).sort((a,b)=>a.score-b.score)[0]}
+ finally{penDepth5--}
+ penCache5[h]={sig,pen};
+ return pen;
+};
+penFenceTiles=function(){
+ const tiles=new Set();
+ for(const h of ['coop','barn']){
+  if(!G[h])continue;
+  const pen=penFor(h);if(pen.ranch)continue;
+  const gateSet=new Set(pen.gates.map(a=>a.join(',')));
+  for(let y=pen.fy0;y<=pen.fy1;y++)for(let x=pen.fx0;x<=pen.fx1;x++){
+   if(x!==pen.fx0&&x!==pen.fx1&&y!==pen.fy0&&y!==pen.fy1)continue;
+   const k=x+','+y;
+   if(gateSet.has(k)||built(x,y)||RANCH_FAC[k]||PLAZA[k])continue;
+   if(['water','tree','rock','ore','wall','home','shop','house','cave'].includes(at(x,y)))continue;
+   const d=deco()[k];if(d&&DECO[d.t][3])continue; // 已有实体装饰本身就是屏障
+   tiles.add(k);
+  }
+ }
+ return tiles;
+};
+function allGates5(){
+ const list=[
+  {id:'ranch-n',kind:'ranch',side:'north',tiles:[[7,7],[8,7]],label:'养殖场北栅栏门'},
+  {id:'ranch-s',kind:'ranch',side:'south',tiles:[[7,11],[8,11]],label:'养殖场南栅栏门'}];
+ for(const h of ['coop','barn']){
+  if(!G[h])continue;
+  const pen=penFor(h);if(pen.ranch)continue;
+  list.push({id:h,kind:h,side:pen.side,tiles:pen.gates,label:BUILD[h][0]+'栅栏门',pen});
+ }
+ for(const [k,d] of Object.entries(deco())){
+  if(d.t!==7)continue;
+  const [x,y]=k.split(',').map(Number);
+  const vert=(deco()[x+','+(y-1)]||{}).t===0||(deco()[x+','+(y+1)]||{}).t===0;
+  const horiz=(deco()[(x-1)+','+y]||{}).t===0||(deco()[(x+1)+','+y]||{}).t===0;
+  list.push({id:'deco'+k,kind:'deco',side:vert&&!horiz?'east':'south',tiles:[[x,y]],label:'栅栏门'});
+ }
+ return list;
+}
+let gateMapCache5={sig:'',map:new Map(),list:[]};
+function gateMap5(){
+ const sig=(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-')+'|'+
+  Object.entries(deco()).filter(([,d])=>d.t===7).map(([k])=>k).join(';');
+ if(gateMapCache5.sig===sig)return gateMapCache5;
+ const list=allGates5(),map=new Map();
+ for(const g of list)for(const [x,y] of g.tiles)map.set(x+','+y,g);
+ gateMapCache5={sig,map,list};
+ return gateMapCache5;
+}
+// 门永远可通行（走近自动开，动画跟上），保证玩家/NPC/满好感动物不会被门困住
+const solidOld5=solid;
+solid=function(x,y){
+ if(gateMap5().map.has(x+','+y))return false;
+ return solidOld5(x,y);
+};
+const gateAnim5={},gateHold5={};
+function updateGates5(dt){
+ for(const g of gateMap5().list){
+  const st=gateAnim5[g.id]||(gateAnim5[g.id]={open:0});
+  const centers=g.tiles.map(([x,y])=>[x*16+8,y*16+8]);
+  const nearP=centers.some(([x,y])=>Math.hypot(x-G.x,y-G.y)<48);
+  const onGate=g.tiles.some(([x,y])=>Math.floor(G.x/16)===x&&Math.floor(G.y/16)===y);
+  let nearOther=false;
+  if(npcPosState)nearOther=NPC.some((_,i)=>!npcHome(i)&&
+   centers.some(([x,y])=>Math.hypot(x-npcPosState[i].x,y-npcPosState[i].y)<42));
+  if(!nearOther)nearOther=animals().some(a=>a.x&&(a.love||0)>=100&&
+   centers.some(([x,y])=>Math.hypot(x-a.x,y-a.y)<40));
+  const target=(nearP||onGate||nearOther||(gateHold5[g.id]||0)>performance.now())?1:0;
+  const prev=st.open;
+  st.open=Math.max(0,Math.min(1,st.open+(target?dt*3.2:-dt*2.2)));
+  if(prev<.15&&st.open>=.15&&nearP&&live()){
+   toneSoft(215,150,.18,.02);toneSoft(320,240,.12,.012,.07);
+  }
+  g.open=st.open;
+ }
+}
+function openGate5(g,msg){
+ gateHold5[g.id]=performance.now()+6000;
+ const st=gateAnim5[g.id]||(gateAnim5[g.id]={open:0});
+ st.open=Math.max(st.open,.35);
+ if(live()){toneSoft(215,150,.18,.02);toneSoft(320,240,.12,.012,.07)}
+ say(msg||('推开'+g.label+'，吱呀——门开啦，走过去吧'));
+}
+const interactAtOld5=interactAt;
+interactAt=function(x,y){
+ const g=gateMap5().map.get(x+','+y);
+ if(g)return ['🚪 '+g.label,()=>openGate5(g)];
+ if(at(x,y)==='fence'||penFenceTiles().has(x+','+y)){
+  let best=null,bd=1e9;
+  for(const gg of gateMap5().list)for(const [gx,gy] of gg.tiles){
+   const d=Math.hypot(gx-x,gy-y);if(d<bd){bd=d;best=[gx,gy]}
+  }
+  const dir=best?(Math.abs(best[0]-x)>Math.abs(best[1]-y)
+   ?(best[0]>x?'东边':'西边'):(best[1]>y?'南边':'北边')):'附近';
+  return ['🪵 围栏',()=>{
+   const near=animals().filter(a=>a.x&&Math.hypot(a.x-(x*16+8),a.y-(y*16+8))<42);
+   say((near.length?'隔着围栏摸摸'+near.map(a=>animalName(a)).join('、')+'，它们蹭了蹭你的手'
+    :'围栏结结实实，小动物只在里面活动')+'，栅栏门在'+dir+'，走近会自动打开');
+  }];
+ }
+ return interactAtOld5(x,y);
+};
+const decoInteractOld5=decoInteract;
+decoInteract=function(x,y,d){
+ if(d.t===7){
+  const g=gateMap5().map.get(x+','+y);
+  return ['🚪 栅栏门',()=>{if(g)openGate5(g)}];
+ }
+ return decoInteractOld5(x,y,d);
+};
+// 建筑放置校验：不能堵门/门前通道，围栏与门必须有可达位置
+const buildValidOld5=buildValid;
+buildValid=function(h,x,y){
+ const err=buildValidOld5(h,x,y);if(err)return err;
+ for(let tx=x;tx<x+2;tx++)for(let ty=y;ty<y+2;ty++){
+  const g=gateMap5().map.get(tx+','+ty);
+  if(g&&g.kind!==h)return '别堵住'+g.label;
+  if(PROTECTED5.has(tx+','+ty))return '别挡住门口/栅栏门通道';
+ }
+ if(x+1>=RANCH.x0&&x<=RANCH.x1&&y+1>=6&&y<=RANCH.y1){
+  // 养殖场内：南北门之间必须留一条能走通的路
+  const blocked=new Set();
+  for(let tx=x;tx<x+2;tx++)for(let ty=y;ty<y+2;ty++)blocked.add(tx+','+ty);
+  const seen=new Set(),queue=[[7,8],[8,8]];
+  while(queue.length){
+   const [cx2,cy2]=queue.pop(),k=cx2+','+cy2;
+   if(seen.has(k)||cx2<3||cx2>15||cy2<8||cy2>10)continue;
+   if(blocked.has(k)||RANCH_FAC[k])continue;
+   const b=built(cx2,cy2);if(b&&b!==h)continue;
+   const d=deco()[k];if(d&&DECO[d.t][3])continue;
+   seen.add(k);
+   queue.push([cx2+1,cy2],[cx2-1,cy2],[cx2,cy2+1],[cx2,cy2-1]);
+  }
+  if(!seen.has('7,10')&&!seen.has('8,10'))
+   return '这样会把养殖场南北通道堵死，换个位置';
+  return '';
+ }
+ const pen=penFor(h,[x,y]);
+ if(pen.worst>=20||pen.score>160)
+  return '这里四周围栏/栅栏门会被堵住，换个开阔位置（建筑四周留空地）';
+ return '';
+};
+// 自己钉的实体装饰不能堵门口/栅栏门/矿井入口
+const placeOld5=place;
+place=function(){
+ const [x,y]=target(),k=x+','+y;
+ if(bm!=null&&bm>=0&&DECO[bm][3]&&(PROTECTED5.has(k)||gateMap5().map.has(k)))
+  return say('这里是门口/栅栏门通道，不能堵住，换个位置');
+ placeOld5();
+};
+// 自动走过去时经栅栏门进出围栏（不再直线撞围栏）
+function penZone5(px,py){
+ const tx=Math.floor(px/16),ty=Math.floor(py/16);
+ if(tx>=3&&tx<=15&&ty>=8&&ty<=10)
+  return {id:'ranch',gates:allGates5().filter(g=>g.kind==='ranch')};
+ for(const h of ['coop','barn']){
+  if(!G[h])continue;
+  const pen=penFor(h);
+  if(!pen.ranch&&tx>=pen.x0&&tx<=pen.x1&&ty>=pen.y0&&ty<=pen.y1)
+   return {id:h,gates:allGates5().filter(g=>g.kind===h),pen};
+ }
+ return null;
+}
+updateAutoWalk=function(dt){
+ if(!autoWalk||open||scene)return;
+ if(jx||jy){autoWalk=null;tapSel=null;return}
+ if(!autoWalk.checked){
+  autoWalk.checked=true;
+  const pz=penZone5(G.x,G.y),tz=penZone5(autoWalk.x*16+8,autoWalk.y*16+8);
+  const zone=(tz&&(!pz||pz.id!==tz.id))?tz:(pz&&(!tz||pz.id!==tz.id))?pz:null;
+  if(zone&&zone.gates.length){
+   let best=null,bs=1e18;
+   for(const g of zone.gates){
+    const cx2=g.tiles.reduce((s,t)=>s+t[0]*16+8,0)/g.tiles.length;
+    const cy2=g.tiles.reduce((s,t)=>s+t[1]*16+8,0)/g.tiles.length;
+    const s=Math.hypot(cx2-G.x,cy2-G.y)+
+     Math.hypot(cx2-(autoWalk.x*16+8),cy2-(autoWalk.y*16+8));
+    if(s<bs){bs=s;best={g,cx:cx2,cy:cy2}}
+   }
+   const outOff={south:[0,1],north:[0,-1],east:[1,0],west:[-1,0]}[best.g.side]||[0,1];
+   const insideFirst=!!pz&&pz.id===zone.id;
+   const first=insideFirst?[-outOff[0],-outOff[1]]:outOff;
+   autoWalk.via=[
+    [best.cx+first[0]*16,best.cy+first[1]*16],
+    [best.cx,best.cy],
+    [best.cx-first[0]*16,best.cy-first[1]*16]];
+   autoWalk.until=performance.now()+16000;
+  }
+ }
+ let destX=autoWalk.x*16+8,destY=autoWalk.y*16+8,isVia=false;
+ if(autoWalk.via&&autoWalk.via.length){[destX,destY]=autoWalk.via[0];isVia=true}
+ const d=Math.hypot(destX-G.x,destY-G.y);
+ if(d<(isVia?7:26)){
+  if(isVia){autoWalk.via.shift();return}
+  const {x,y}=autoWalk;autoWalk=null;executeTile(x,y);return;
+ }
+ if(performance.now()>autoWalk.until){
+  autoWalk=null;say('路被挡住了，走不过去');return;
+ }
+ const free=(px,py)=>!npcBlocks(px,py)&&!animalBlocks(px,py)&&
+  ![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>
+   solid(Math.floor((px+a)/16),Math.floor((py+b)/16)));
+ const mx=(destX-G.x)/d*80*dt,my=(destY-G.y)/d*80*dt;
+ face=Math.abs(mx)>Math.abs(my)?[Math.sign(mx),0]:[0,Math.sign(my)];
+ let moved=false;
+ if(free(G.x+mx,G.y)){G.x+=mx;moved=true}
+ if(free(G.x,G.y+my)){G.y+=my;moved=true}
+ if(!moved){autoWalk=null;say('路被挡住了，换个方向试试')}
+};
+// 长椅/凉亭下来时找周围可走格，不被设施围死
+const dismountOld5=dismountRide;
+dismountRide=function(){
+ if(swingRide)return dismountOld5();
+ if(restPose){
+  const {tx,ty}=restPose;
+  const cands=[[tx,ty+1],[tx,ty-1],[tx-1,ty],[tx+1,ty],
+   [tx-1,ty+1],[tx+1,ty+1],[tx-1,ty-1],[tx+1,ty-1]];
+  const free=cands.find(([x,y])=>!solid(x,y));
+  restPose=null;
+  if(free){G.x=free[0]*16+8;G.y=free[1]*16+8}
+  face=[0,1];hud();return;
+ }
+ dismountOld5();
+};
+// 栅栏门绘制：双扇宽门、红色小牌、开门动画（门板收起露出通道）
+function drawGate5(g,cx,cy){
+ const open=(gateAnim5[g.id]||{}).open||0;
+ const x0=Math.min(...g.tiles.map(t=>t[0]))*16-cx;
+ const x1=(Math.max(...g.tiles.map(t=>t[0]))+1)*16-cx;
+ const y0=Math.min(...g.tiles.map(t=>t[1]))*16-cy;
+ const y1=(Math.max(...g.tiles.map(t=>t[1]))+1)*16-cy;
+ if(x1<-24||x0>VW+24||y1<-28||y0>VH+24)return;
+ oval('#00000030',(x0+x1)/2,y1-1,(x1-x0)/2,2.4);
+ R2('#d9c08466',x0+2,y0+2,x1-x0-4,y1-y0-4); // 门下小路
+ const horiz=g.side==='south'||g.side==='north';
+ if(horiz){
+  for(const px of [x0+1,x1-4]){
+   R2('#6b4423',px,y0+1,3,14);R2('#c99a5a',px,y0+1,3,2);R2('#a8763f',px,y0+1,1.2,14);
+  }
+  const w=(x1-x0-6)*(1-open*.88);
+  if(w>1){
+   R2('#c9a86a',x0+4,y0+4,w,9);R2('#a8763f',x0+4,y0+4,w,2);
+   R2('#8a5a30',x0+4,y0+9,w,1.6);
+   for(let i=1;i<4;i++)R2('#8a5a3088',x0+4+w*i/4,y0+4,1,9);
+   R2('#5a3a1a',x0+4+w-3,y0+7.5,2,2);
+  }
+ }else{
+  for(const py of [y0+1,y1-4]){
+   R2('#6b4423',x0+1,py,14,3);R2('#c99a5a',x0+1,py,2,3);
+  }
+  const h=(y1-y0-6)*(1-open*.88);
+  if(h>1){
+   R2('#c9a86a',x0+4,y0+4,9,h);R2('#a8763f',x0+4,y0+4,2,h);
+   R2('#8a5a30',x0+9,y0+4,1.6,h);R2('#5a3a1a',x0+7.5,y0+4+h-3,2,2);
+  }
+ }
+ const sx=(x0+x1)/2;
+ R2('#2b160f',sx-13,y0-8,26,9);R2('#b23b2e',sx-12,y0-7,24,7);
+ ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
+ ctx.fillText('栅栏门',sx,y0-1.5);
+}
+const drawOld5=draw;
+let drawLast5=0;
+draw=function(){
+ const now=performance.now();
+ const dt=Math.min(.05,Math.max(0,(now-drawLast5)/1000)||.016);
+ drawLast5=now;
+ if(!scene){
+  updateGates5(dt);
+  const [cx,cy]=cam();
+  for(const g of gateMap5().list){
+   const gy=Math.max(...g.tiles.map(t=>t[1]))*16+14.5;
+   yjob(gy,()=>drawGate5(g,cx,cy));
+  }
+ }
+ drawOld5();
+};
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(hud,200);
