@@ -6,7 +6,7 @@
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#23402c;color:#fff;font:13px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#23402c;color:#fff;font:14px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .h,button{position:fixed;background:#2b2118dd;border:2px solid #e8c77a;border-radius:8px;color:#fff;padding:5px 8px;font:inherit}
 button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transform .08s}button:active{transform:scale(.92)}#K{transition:transform .06s}.h{box-shadow:0 3px 8px #0004}
@@ -49,15 +49,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #P .nameRow{display:flex;align-items:center;gap:12px;max-width:340px;margin:6px 0;justify-content:space-between}
 #P input{border-radius:6px;background:#fff0cb;border:2px solid #ecbb72;color:#493425;font:16px system-ui;padding:6px 10px;min-width:0;width:66%;touch-action:manipulation;user-select:text;-webkit-user-select:text}
 #P button{touch-action:manipulation}
-.hotLayer{position:fixed;inset:0;z-index:9;pointer-events:none}.hotLayer button{position:absolute;pointer-events:auto;background:transparent;border:0;box-shadow:none;min-width:0;min-height:0;padding:0;margin:0;color:transparent;touch-action:none}
+.hotLayer{position:fixed;inset:0;z-index:9;pointer-events:none}.hotLayer button{position:absolute;pointer-events:auto;background:transparent;border:0;box-shadow:none;min-width:0;min-height:0;padding:0;margin:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;touch-action:none}
 
 /* 第四批 UI 美化：字号自适应、行高/字距、层级与可读性 */
-html,body{font-size:clamp(13px,3.4vw,16px);line-height:1.55;letter-spacing:.02em;
- font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
-.h,button{text-shadow:0 1px 2px #0009}
-#L,#R{font-size:.92em;line-height:1.45;padding:5px 9px}
-#M,#S{font-size:.95em;padding:7px 10px}
-#Q{font-size:.85em;line-height:1.6}
+html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
+ font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",system-ui,sans-serif;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.h,button{text-shadow:0 1px 1px #0006;font-weight:600}
+#L,#R{font-size:.94em;line-height:1.5;padding:5px 9px}
+#M,#S{font-size:.97em;padding:7px 10px}
+#Q{font-size:.9em;line-height:1.6;text-shadow:0 1px 2px #000c}
+#P small{font-size:.9em;line-height:1.6;color:#f3e2c2}
+#P{color:#fff6e6}
 #msg{font-size:1em;line-height:1.5;padding:8px 16px;border:1.5px solid #e8c77a88;border-radius:12px;
  max-width:min(88vw,520px);box-shadow:0 4px 14px #0007}
 #P{padding:16px 18px;line-height:1.65;font-size:1em;border-radius:14px}
@@ -66,7 +69,7 @@ html,body{font-size:clamp(13px,3.4vw,16px);line-height:1.55;letter-spacing:.02em
 #HB button{line-height:1.3;padding:2px 1px}
 @media (orientation:portrait){#P{inset:4% 4%}#P button{padding:11px 13px}}
 @media (orientation:landscape) and (max-height:500px){
- html,body{font-size:clamp(12px,2.6vh,15px)}#P{inset:3% 8%;padding:12px 16px}#P button{min-height:40px;padding:8px 13px}}
+ html,body{font-size:clamp(13px,2.9vh,16px)}#P{inset:3% 8%;padding:12px 16px}#P button{min-height:40px;padding:8px 13px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -168,7 +171,11 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
  
  P.insertAdjacentHTML('beforeend','左上:家和养殖场（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞')}
 const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
-let ctx=c.getContext('2d');let S_=3;
+let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
+const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
+function hdEff(w,h,dpr){let e=Math.min(dpr||1,2.5);const cap=3600000;if(w*h*e*e>cap)e=Math.sqrt(cap/(w*h));return Math.max(1,e)}
+function tapToWorld(clientX,clientY,r,cx,cy){return [cx+(clientX-r.left)/r.width*VW,cy+(clientY-r.top)/r.height*VH]}
+function swingHintY(vh){return Math.round(Math.min(vh-46,vh*.74))} // 提示条中心Y:工具栏顶约在 vh-40(横屏)~vh-22(竖屏)逻辑px之下
 let VW=380,VH=180,camX=null,camY=0,walk=0,swing=0,lx=0,ly=0,bits=[];
 // 按浏览器真正可见的区域布置控件。窄屏工具条另起一行。
 function hudLayout(w,h){
@@ -206,7 +213,7 @@ function fitHUD(){
  }
  for(const [id,v] of Object.entries(boxes)){
   const el=document.getElementById(id);place(el,...v);
-  el.style.fontSize=(id==='A'?Math.min(15,Math.max(11,v[2]/5.2)):id==='HB'?Math.min(13,v[2]/19):id==='Q'?12:w<390?10:short?11:13)+'px'
+  el.style.fontSize=(id==='A'?Math.min(16,Math.max(12.5,v[2]/5)):id==='HB'?Math.min(13.5,Math.max(11,v[2]/18)):id==='Q'?12.5:w<390?11.5:short?12:13.5)+'px'
  }
  place(bar,boxes.Q[0],boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(boxes.Q[2],160),short?33:39);
  place(msg,w/2,h*.42,Math.min(360,w-30),0);msg.style.height='auto';
@@ -221,8 +228,12 @@ function fitHUD(){
 function resize(){
  const [w,h]=fitHUD()||[innerWidth,innerHeight],d=devicePixelRatio||1;
  S_=Math.max(w*d/640,h*d/410,Math.min(w*d/180,h*d/(h<245?125:165)));
- VW=Math.ceil(w*d/S_);VH=Math.ceil(h*d/S_);c.width=VW*2;c.height=VH*2;ctx.imageSmoothingEnabled=false;camX=null;
- stop();release()
+ VW=Math.ceil(w*d/S_);VH=Math.ceil(h*d/S_);
+ const eff=hdEff(w,h,d); // 后备像素≈CSS尺寸×DPR(上限2.5,总像素封顶保帧率),文字不再被拉糊
+ c.width=Math.max(2,Math.round(w*eff));c.height=Math.max(2,Math.round(h*eff));
+ RS=c.width/VW;RSY=c.height/VH;
+ ctx.imageSmoothingEnabled=false;try{ctx.textRendering='optimizeLegibility'}catch(e){}
+ camX=null;stop();release()
 }
 window.visualViewport?.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('scroll',fitHUD);
@@ -232,21 +243,21 @@ const cam=()=>[Math.round((camX||0)*2)/2,Math.round(camY*2)/2];
 const oval=(col,x,y,rx,ry)=>{ctx.fillStyle=col;for(let i=-ry;i<ry;i+=.5){const w=rx*Math.sqrt(1-(i+.25)*(i+.25)/ry/ry);ctx.fillRect(x-Math.round(w*2)/2,y+i,Math.round(w*4)/2,.5)}};
 function person(px,py,shirt,hair,f,step,hat){
  oval('#0004',px,py+6,7,2);avatar(ctx,px,py-Math.abs(Math.sin(step))-.7,.57,G.look,f,step);
- if(G.names?.[0]){ctx.font='bold 6px sans-serif';ctx.textAlign='center';R2('#35243399',px-15,py-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),px,py-18,28)}
+ if(G.names?.[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.globalAlpha=.82;R2('#35243399',px-15,py-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),px,py-18,28);ctx.globalAlpha=1}
 }
 function burst(x,y,col){if(bits.length>220)bits.splice(0,bits.length-220);for(let i=0;i<8;i++)bits.push([x,y,(Math.random()-.5)*2,-Math.random()*2,20,col])}
 // 像素贴图（半像素精度，首次绘制后缓存）
 const SPR={};
-function sprite(key,w,h,fn){if(SPR[key])return SPR[key];const cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);let n=key.length*977+key.charCodeAt(key.length-1)*131;const r=m=>{n=(n*16807+11)%2147483647;return n%(m*2)/2};
+function sprite(key,w,h,fn){if(SPR[key])return SPR[key];const cv=document.createElement('canvas');cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d');g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;let n=key.length*977+key.charCodeAt(key.length-1)*131;const r=m=>{n=(n*16807+11)%2147483647;return n%(m*2)/2};
  fn((c,x,y,a,b)=>{g.fillStyle=c;g.fillRect(x,y,a,b)},r);return SPR[key]=cv}
 const blit=(cv,x,y,w,h)=>ctx.drawImage(cv,x,y,w,h);
 // 深度排序队列：所有实体/设施按脚底 y 入队，帧末统一排序绘制，杜绝穿模
 let YQ=[];function yjob(y,fn){YQ.push([y,YQ.length,fn])}
-function flushY(){const q=YQ;YQ=[];q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const j of q)j[2]()}
+function flushY(){const q=YQ;YQ=[];q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const j of q)j[2]();ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetY=0}
 // 地面装饰层：十字路/牧场草场/石板路/花坛基座等一律入地面队列，
 // 在实体 y-sort 之前统一绘制，永远不会盖住玩家/NPC/动物（第六批）
 let GQ=[];function gnd(a,b){GQ.push(b||a)}
-function flushGround(){const q=GQ;GQ=[];for(const f of q)f()}
+function flushGround(){const q=GQ;GQ=[];for(const f of q)f();ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetY=0}
 let swingRide=null,restPose=null; // 秋千/长椅坐姿状态（第四批）
 function ground(t,s,v,base){return sprite('g2'+t+s+v+base,16,16,(p,r)=>{
  if(t=='plaza'){ // 暖灰大石板：每格两块错缝石板，带倒角高光与底影，不再是紫色噪点砖
@@ -284,10 +295,15 @@ function houseArt(x){return sprite('house'+x,68,60,(p,r)=>{const roof={6:['#1f4f
  if(x==25){for(let i=0;i<64;i+=8){p('#e0452f',2+i,27,4,7);p('#fff4dc',6+i,27,4,7);p('#e0452f',2.5+i,34,3,1.5);p('#fff4dc',6.5+i,34,3,1.5)}p('#8a5a30',4,49,14,9);p('#e8912f',5,47,4,3);p('#e0452f',10,47,4,3);p('#f2d23c',14,48,3,2)}
  if(x==17){for(let i=0;i<7;i++){p('#3f913d',4+i*9,54,1,4);p(['#ff6f91','#fff','#c58cff'][i%3],3+i*9,51,3,3)}p('#fff4dc',46,32,12,9);p('#bd5976',47,33,10,1);p('#8a6cc4',47,36,7,1);p('#3b7f8c',47,39,9,1)}
  if(x==27){p('#4a2f1c',18,26,32,10);p('#f5e6b8',19,27,30,8);p('#b5503a',22,29,10,3);p('#3f913d',36,29,4,4);p('#e8912f',42,30,4,3);p('#6d4a12',31,18,6,8);p('#e8c25a',32,19,4,6)}})}
-function draw(){const tx0=Math.max(-VW*.19,Math.min(W*16-VW*.81,G.x-VW/2)),ty0=Math.max(-VH*.34,Math.min(H*16-VH*.63,G.y-VH/2));
- if(camX==null||Math.hypot(tx0-camX,ty0-camY)>100){camX=tx0;camY=ty0}else{camX+=(tx0-camX)*.18;camY+=(ty0-camY)*.18}
+let camTick=0,camDone=-1;
+function updateCam(){if(camDone===camTick)return;camDone=camTick;
+ const tx0=Math.max(-VW*.19,Math.min(W*16-VW*.81,G.x-VW/2)),ty0=Math.max(-VH*.34,Math.min(H*16-VH*.63,G.y-VH/2));
+ if(camX==null||Math.hypot(tx0-camX,ty0-camY)>100){camX=tx0;camY=ty0}else{camX+=(tx0-camX)*.18;camY+=(ty0-camY)*.18}}
+function draw(){updateCam();
  const [cx,cy]=cam(),s=season(),t0=performance.now(),grass=['#74b556','#55a040','#b5a04a','#dde7ee'][s],dk=['#5e9c45','#428530','#98843a','#c3d2de'][s];
- ctx.setTransform(2,0,0,2,0,0);
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+ ctx.clearRect(0,0,c.width,c.height);R2('#23402c',0,0,c.width,c.height);
+ ctx.setTransform(RS,0,0,RSY,0,0);ctx.imageSmoothingEnabled=false;
  for(let y=cy>>4;y<=(cy+VH)>>4;y++)for(let x=cx>>4;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx,py=y*16-cy,h=((x*37+y*91)%23+23)%23,obj=['tree','rock','ore'].includes(t),cave=obj&&x>40&&y>17,base=obj?(cave?COL.cave:grass):t=='plaza'?['#a79d8d','#a29a86','#aba08a','#bcc3c6'][s]:COL[t]||grass;
   const kind=base==grass||t=='ranch'?'g':t=='path'||t=='plaza'||t=='cave'||t=='field'?t:t=='wall'||t=='home'||t=='shop'||t=='house'?'g':0;
   if(kind)blit(ground(kind,s,h%4,kind=='g'?grass:base),px,py,16.5,16.5);else R2(base,px,py,16.5,16.5);
@@ -409,7 +425,8 @@ const npcAct=act;act=function(){if(open)return;const i=NPC.findIndex((_,i)=>{if(
 const npcDraw=draw;draw=function(){npcDraw();const [cx,cy]=cam();
  NPC.forEach((v,i)=>{if(npcHome(i)||npcSwinging(i))return;const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy;
   yjob(y*16+14,()=>{villager(i,px,py);
-  ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.shadowColor='#000a';ctx.shadowBlur=2;ctx.fillStyle='#fff';ctx.fillText(who(i)+['♀','♂','♂','♀','',''][i],px,py-20,40);ctx.shadowBlur=0})})};
+  const nd=Math.hypot(x*16+8-G.x,y*16+8-G.y);if(nd<85){ctx.globalAlpha=nd<55?.95:.55;
+  ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.shadowColor='#0009';ctx.shadowBlur=1.2;ctx.fillStyle='#fff';ctx.fillText(who(i)+['♀','♂','♂','♀','',''][i],px,py-20,44);ctx.shadowBlur=0;ctx.globalAlpha=1}})})};
 
 // 工具升级
 const UP=['锄头','水壶','斧头','镐子','鱼竿'],COST=[[500,{铜矿:5}],[2000,{铜矿:15,宝石:1}]];
@@ -561,7 +578,7 @@ const homeMenu=menu;menu=function(){homeMenu();const b=document.createElement('b
 // 房屋名牌
 const SIGNS=[[6,3,'🏠 我的家','#2f74c0'],[25,6,'🛒 杂货商店','#c0392b'],[31,6,'阿梅的家','#8a5a30'],[16,4,'小雪的家','#8a5a30'],[33,2,'老周的家','#8a5a30'],[26,1,'铁柱的家','#8a5a30'],[17,9,'小妍的家','#bd5976'],[27,13,'🏛 村长办公室','#a8761f']];
 NPC[0][4][0]=[35,9];NPC[1][4][0]=[36,5];NPC[2][4][0]=[30,4];NPC[3][4][0]=[20,7];NPC[4][4][0]=[21,12];
-const signDraw=draw;draw=function(){signDraw();const [cx,cy]=cam();for(const [x,y,sign,col,need] of SIGNS){const resident=need?null:({31:0,33:1,26:2,16:3,17:4})[x],name=resident==null?sign:who(resident)+'的家';if(need&&!G[need])continue;const px=x*16-cx+32,py=y*16-cy+11;if(px<-40||px>VW+40||py<-30||py>VH+20)continue;const w=Math.min(44,Math.max(26,name.length*6+8)),dist=Math.hypot(x*16+32-G.x,y*16+24-G.y),alpha=dist<110?1:dist<190?.55:.32;yjob(y*16+49,()=>{ctx.globalAlpha=alpha;R2('#3a2414cc',px-w/2,py-6,w,9);R2(col,px-w/2,py-6,w,1.6);R2('#8a5a30',px-w/2,py+2,w,.8);ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff2cc';ctx.fillText(name,px,py+1,w-3);ctx.globalAlpha=1;
+const signDraw=draw;draw=function(){signDraw();const [cx,cy]=cam();for(const [x,y,sign,col,need] of SIGNS){const resident=need?null:({31:0,33:1,26:2,16:3,17:4})[x],name=resident==null?sign:who(resident)+'的家';if(need&&!G[need])continue;const px=x*16-cx+32,py=y*16-cy+11;if(px<-40||px>VW+40||py<-30||py>VH+20)continue;const w=Math.min(50,Math.max(28,name.length*7+9)),dist=Math.hypot(x*16+32-G.x,y*16+24-G.y),alpha=dist<95?.95:dist<155?.5:0;if(!alpha)continue;yjob(y*16+49,()=>{ctx.globalAlpha=alpha;R2('#3a2414cc',px-w/2,py-6,w,9);R2(col,px-w/2,py-6,w,1.6);R2('#8a5a30',px-w/2,py+2,w,.8);ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';ctx.fillText(name,px,py+1,w-3);ctx.globalAlpha=1;
  if(x==6){const b=Math.sin(performance.now()/250)*2;R2('#ffe36b',px-3,py-17+b,6,3);R2('#ffe36b',px-1.5,py-14+b,3,3)}})}};
 if(solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}
 const restAct=act;act=function(){tired=false;restAct()};
@@ -597,7 +614,7 @@ const emote=(i,c)=>emo[i]={c,until:performance.now()+1600};
 
 const like0=like;like=function(n,v){like0(n,v);const i=(G.npc||[]).indexOf(n);if(i>=0&&v>2){emote(i,'好感 +'+v);if(live())for(let k=0;k<3;k++)tone(600+k*200,620+k*200,.12,'triangle',.1,k*.09)}};
 const emoDraw=draw;draw=function(){emoDraw();const [cx,cy]=cam(),now=performance.now();NPC.forEach((v,i)=>{if(npcHome(i))return;const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy,n=npc(i),e=emo[i];
- const q=n.quest,mark=e&&e.until>now?e.c:n.since?'恋人':i<5&&n.love>=60&&partner()<0?'心意':q?((G.bag[q.item]||0)>=q.qty?'❗可交付':''):n.done!==G.day?'❓':'';if(!mark)return;const up=e&&e.until>now?(1-(e.until-now)/1600)*8:Math.sin(now/250)*1.5;ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillStyle=mark[0]=='♥'?'#ff6f91':'#ffe36b';const mk=mark,ux=px,uy=py-30-up;yjob(y*16+15,()=>{ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillStyle=mk[0]=='♥'?'#ff6f91':'#ffe36b';ctx.fillText(mk,ux,uy)})})};
+ const q=n.quest,mark=e&&e.until>now?e.c:n.since?'恋人':i<5&&n.love>=60&&partner()<0?'心意':q?((G.bag[q.item]||0)>=q.qty?'❗可交付':''):n.done!==G.day?'❓':'';if(!mark)return;const up=e&&e.until>now?(1-(e.until-now)/1600)*8:Math.sin(now/250)*1.5;ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=mark[0]=='♥'?'#ff6f91':'#ffe36b';const mk=mark,ux=px,uy=py-30-up;yjob(y*16+15,()=>{ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=mk[0]=='♥'?'#ff6f91':'#ffe36b';ctx.fillText(mk,ux,uy)})})};
 // 分区商店
 Object.assign(PRICE,{蜂蜜:60,蘑菇:30,野花:15,贝壳:40});
 const gold=()=>' · 金币 '+G.gold;
@@ -665,10 +682,11 @@ function box(x,y,w,h,bg,line){
  rect(x+2,y+2,w-4,h-4,bg)
 }
 function txt(s,x,y,size=8,color=cream,align='center',limit=380){
- ink.font='bold '+size+'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
+ size=Math.max(8,size); // 场景文字字号下限,护眼
+ ink.font='600 '+size+'px '+FONT_STACK;
  ink.textAlign=align;ink.textBaseline='middle';
- try{ink.letterSpacing=(size*.04)+'px'}catch(e){}
- ink.shadowColor='rgba(20,10,20,.55)';ink.shadowBlur=Math.max(1,size*.14);ink.shadowOffsetY=1;
+ try{ink.letterSpacing=(size*.02)+'px'}catch(e){}
+ ink.shadowColor='rgba(20,10,20,.45)';ink.shadowBlur=Math.max(.6,size*.08);ink.shadowOffsetY=.6;
  ink.fillStyle=color;ink.fillText(String(s),x,y,limit);
  ink.shadowBlur=0;ink.shadowOffsetY=0;try{ink.letterSpacing='0px'}catch(e){}
 }
@@ -685,14 +703,18 @@ function keycap(x,y,w,h,label,fn,color=mint){
  if(fn)hot.push({x,y,w,h,fn,label})
 }
 function chime(...notes){if(live())notes.forEach((f,i)=>tone(f,f*1.01,.17,'triangle',.18,i*.085))}
+function purgeSceneDom(){try{document.querySelectorAll('.hotLayer,.stage').forEach(n=>n.remove())}catch(e){}}
 function enterScene(paint,tap,autoClose=true){
  close();stop();release();open=true;msg.style.display='none';anim=null;J.style.visibility='hidden';A.style.visibility='hidden';
- if(scene)scene.node.remove();
+ if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();
  const node=document.createElement('div'),cv=document.createElement('canvas');
- node.className='stage';cv.width=1152;cv.height=576;node.appendChild(cv);document.body.appendChild(node);
+ node.className='stage';
+ const dispW=Math.min(innerWidth||800,(innerHeight||400)*2);
+ const res=Math.max(3,Math.min(6,dispW*hdEff(dispW,dispW/2,devicePixelRatio||1)/384));
+ cv.width=Math.round(384*res);cv.height=Math.round(192*res);node.appendChild(cv);document.body.appendChild(node);
  const layer=document.createElement('div');layer.className='hotLayer';document.body.appendChild(layer);
- ink=cv.getContext('2d');ink.setTransform(3,0,0,3,0,0);ink.imageSmoothingEnabled=false;
- clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',coord:{w:384,h:192,ox:0,oy:0}};
+ ink=cv.getContext('2d');ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false;try{ink.textRendering='optimizeLegibility'}catch(e){}
+ clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,coord:{w:384,h:192,ox:0,oy:0}};
  cv.onpointerdown=e=>{if(e.isPrimary===false||!scene||scene.cv!==cv)return;
   const r=cv.getBoundingClientRect();pressAt((e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height)};
  paintScene(0)
@@ -720,11 +742,16 @@ function syncHot(){
  })
 }
 function paintScene(dt){
- if(document.hidden)return;clock+=dt;hot=[];scene.paint(dt);
+ if(document.hidden)return;clock+=dt;hot=[];
+ ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
+ ink.clearRect(0,0,scene.cv.width,scene.cv.height);
+ const rs=scene.res||3;ink.setTransform(rs,0,0,rs,0,0);ink.imageSmoothingEnabled=false;
+ scene.paint(dt);
+ ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
  if(scene?.autoClose)keycap(356,3,25,21,'关闭',exitScene,cream);
  syncHot()
 }
-function exitScene(){scene.node.remove();if(scene.layer)scene.layer.remove();scene=null;hot=[];open=false;save();stop();hud()}
+function exitScene(){if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save();stop();hud()}
 function shuffled(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function barMeter(x,y,w,p,col){rect(x,y,w,4,'#0e1022');rect(x+1,y+1,(w-2)*Math.min(1,Math.max(0,p)),2,col)}
 // name, sale, min/max length, difficulty, habitat, weight, body, shade, fins, silhouette
@@ -868,8 +895,8 @@ let watersCache={};
 function waters(t,dusk=false){
  const dark=dusk||daylight().dark>.45,key=dark?'dark':'light';
  if(!watersCache[key]){
-  const cv=document.createElement('canvas');cv.width=384;cv.height=192;
-  const saveInk=ink;ink=cv.getContext('2d');
+  const cv=document.createElement('canvas');cv.width=1152;cv.height=576;
+  const saveInk=ink;ink=cv.getContext('2d');ink.setTransform(3,0,0,3,0,0);
   const pal=dark?['#272351','#483e82','#bb6899','#ffb886','#524884','#332865','#242048']:['#498fca','#73c9e7','#ffe4af','#fff6bf','#3979a6','#216088','#17416b'];
   for(let i=0;i<3;i++)rect(0,[0,37,55][i],384,[37,18,137][i],pal[i]);
   disk(281,52,19,pal[3]);if(dark)for(let i=0;i<40;i++)rect(i*67%384,i*23%49,1,1,cream);
@@ -1579,7 +1606,7 @@ function orchardSky(w,h){
   return
  }
  const mainInk=ink,cv=document.createElement('canvas');
- cv.width=w*2;cv.height=h*2;ink=cv.getContext('2d');ink.scale(2,2);ink.imageSmoothingEnabled=false;
+ cv.width=w*3;cv.height=h*3;ink=cv.getContext('2d');ink.scale(3,3);ink.imageSmoothingEnabled=false;
  orchardSkyPaint(w,h);
  ink=mainInk;orchardSkyCache={key,cv};
  ink.drawImage(cv,0,0,w,h)
@@ -1723,9 +1750,9 @@ function orchard(){
   const vw=Math.round(w/scale),vh=Math.round(h/scale),cv=scene.cv;
   view={w,h,vw,vh,landscape};ox=Math.floor((vw-baseW)/2);oy=Math.floor((vh-baseH)/2);if(scene)scene.coord={w:vw,h:vh,ox,oy};
   bx=11;by=landscape?12:84;drag=null;
-  const res=Math.min(4,Math.max(2,Math.ceil(scale*(devicePixelRatio||1))));
+  const res=Math.min(6,Math.max(2,scale*hdEff(w,h,devicePixelRatio||1)));
   cv.width=vw*res;cv.height=vh*res;cv.style.width='100%';cv.style.height='100%';
-  ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false
+  ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false;if(scene)scene.res=res
  }
  function cell(x,y){
   const i=Math.floor((x-bx)/24),j=Math.floor((y-by)/24);
@@ -2824,6 +2851,7 @@ function room(host=-1){
  let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(present?'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键':sleeping?who(host)+'在床上睡着了，桌上有字条，轻手轻脚':who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  const X=i=>19+i%10*24,Y=i=>59+(i/10|0)*23;
  let px=X(r.pos),py=Y(r.pos),dir=[0,1],step=0,dest=null,pending=-1,near=-1,prevNote='',noteT=0;
+ if(guest&&stayEligible(host)&&stayNight())note='🌙 今晚可以睡在'+who(host)+'旁边：点床，或靠近床按右下圆键';
  const showNote=t=>{note=t;prevNote='__force';noteT=clock+6;chime(462)};
  const cellAt=(x,y)=>{const i=Math.round((x-19)/24),j=Math.round((y-59)/23);return i>=0&&i<10&&j>=0&&j<5?j*10+i:-1};
  const rotOf=i=>(r.rot&&r.rot[i])||0;
@@ -2842,6 +2870,7 @@ function room(host=-1){
  function cellLabel(i){
   const k=r.items[i];
   if(present&&i===26)return who(host)+' · 聊天';
+  if(guest&&k===2&&stayEligible(host))return stayNight()?'软垫床 · 睡在'+who(host)+'旁边':'软垫床 · 晚上可以留宿';
   if(guest&&sleeping&&k===2)return who(host)+'在睡觉 · 窥探梦境';
   if(guest&&host===4&&k===14)return '小妍的游戏机 · 一起玩';
   if(guest&&i===26)return '桌上的字条 · 查看';
@@ -2854,6 +2883,7 @@ function room(host=-1){
  function interact(i){
   const k=r.items[i];
   if(present&&i===26)return leave(()=>talk(host));
+  if(guest&&k===2&&host<5&&(stayEligible(host)||stayNight())){stayoverPanel(host,leave);return}
   if(guest&&sleeping&&k===2){leave(()=>showDream(host));return}
   if(guest&&host===4&&k===14){if(present)leave(()=>miniGame(4));else showNote('小妍的游戏机还亮着，存档停在差一点通关的地方。');return}
   if(guest&&i===26){showNote(awayNote(host));return}
@@ -2929,7 +2959,7 @@ function room(host=-1){
   for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i));if(d<best){best=d;near=i}}
   if(guest){const d26=Math.hypot(px-X(26),py-Y(26));
    if(d26<40&&d26<=best+6){near=26;best=d26}} // 字条/主人优先于旁边的家具，圆键变字准确
-  roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
+  roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
   if(P.style.display!=='block'){J.style.zIndex=10;A.style.zIndex=10;
    const vw=innerWidth||800,vh=innerHeight||400;
    // 室内轮盘放大（第六批）：132–168px 好按，横竖屏自适应，不挡右侧选项
@@ -2994,11 +3024,13 @@ function room(host=-1){
     keycap(258,44,116,23,'和'+who(host)+'聊天',()=>leave(()=>talk(host)),rose);
     if(host===4){keycap(258,122,116,23,'🎮 一起打游戏',()=>leave(()=>miniGame(4)),mint);keycap(258,148,116,20,'🍓 联机消消乐',()=>leave(()=>orchard()),sun)}
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
-    keycap(258,96,116,23,'出门',exitHome,cream)
+    keycap(258,96,116,23,'出门',exitHome,cream);
+    if(host!==4&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
    }else{
     keycap(258,44,116,23,sleeping?'💭 窥探'+who(host)+'的梦境':'📝 看字条',()=>{if(sleeping)leave(()=>showDream(host));else showNote(awayNote(host))},rose);
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
-    keycap(258,96,116,23,'出门',exitHome,cream)
+    keycap(258,96,116,23,'出门',exitHome,cream);
+    if(stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
    }
   }else if(mode==='walk'){
    btn(0,'摆放',()=>change('place'));btn(1,'移动',()=>change('move'));btn(2,'收起',()=>change('pack'));btn(3,'地板',()=>change('floor'));
@@ -3125,7 +3157,7 @@ function landmarks(){
   oval('#0005',x,y,11,3);p(-8,-24,16,24,'#291c42');p(-7,-23,14,22,'#b84169');p(-6,-20,12,11,'#34215b');p(-5,-18,10,7,'#10274d');
   p(-6,-24,12,3,'#ffce5a');for(let i=0;i<3;i++)p(-4+i*3,-17+Math.round(Math.sin(t*3+i)*1.5),2,2,i%2?rose:mint);
   p(-9,-10,18,4,'#483c7c');p(-4,-12,1,4,cream);p(-5,-13,3,2,rose);p(3,-10,3,2,mint);p(-3,-5,6,4,nightInk);p(-1,-4,2,1,sun);
-  ctx.font='bold 6px "Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';ctx.textAlign='center';p(-11,-32,22,8,'#3a2414cc');p(-11,-32,22,1.4,'#b84169');ctx.fillStyle='#fff2cc';ctx.fillText('游戏机',x,y-26.5)
+  if(Math.hypot(G.x-456,G.y-152)<120){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';p(-12,-32,24,9,'#3a2414cc');p(-12,-32,24,1.4,'#b84169');ctx.fillStyle='#fff2cc';ctx.fillText('游戏机',x,y-25.5)}
  })}
  x=696-cx;y=347-cy;
  if(x<-50||x>VW+50||y<-32||y>VH+80)return;
@@ -3141,7 +3173,7 @@ function landmarks(){
   const a=i*13;oval('#ffac3838',x+a,y-17,7+Math.sin(t*5),9);p(a-2,-24,4,11,'#40233c');p(a-2,-21,4,6,'#f78a2c');p(a-1,-20,2,4,'#fff1a6');
   for(let j=0;j<3;j++){let h=8+(j*7+3)%10;for(let k=0;k<h;k++){let u=Math.min(3,k+1,h-k);p(i*(26+j*4)-u,-h+k-2,2*u,1,j===1?'#9171dc':'#44c7c9');p(i*(26+j*4)-u,-h+k-2,u,1,'#cefff9')}}
  }
- p(-17,-42,34,10,'#3a2414d9');p(-17,-42,34,1.6,'#dea75d');ctx.font='bold 6px "Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';ctx.textAlign='center';ctx.fillStyle=cream;ctx.fillText('星砂矿井',x,y-35);
+ if(Math.hypot(G.x-696,G.y-344)<140){p(-18,-42,36,10,'#3a2414d9');p(-18,-42,36,1.6,'#dea75d');ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=cream;ctx.fillText('星砂矿井',x,y-34.5)}
  for(let j=0;j<12;j++)p(j*17%50-25,-(j*6+t*5)%33,1,1,j%2?sun:mint)
  })}
 }
@@ -3828,7 +3860,7 @@ function drawBuildPreview(){
  ctx.globalAlpha=1;
  oval(err?'#ff576b33':'#72f2ca33',x*16-cx+16,y*16-cy+27,17,5);
  R2(err?'#ff576b22':'#72f2ca22',x*16-cx+1,y*16-cy+1,30,30);
- ctx.font='bold 7px sans-serif';ctx.textAlign='center';
+ ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
  ctx.fillStyle=err?'#ff9495':'#72f2ca';
  ctx.fillText(err||'可以放这里 · 按右下圆键',x*16-cx+16,y*16-cy-14)
 };
@@ -4012,7 +4044,7 @@ draw=function(){
    for(let j=0;j<4;j++){oval(['#ff6f91','#ffe36b','#97d348','#ffac37'][j],x-6+j*4,y+2.6,2.1,2.1);R2('#fff8',x-6.6+j*4,y+1.8,1,1)}
    R2('#3a2414',x-9,y+8,3,2.4);R2('#3a2414',x+6,y+8,3,2.4);
    if(daylight().lamp){R2('#0000004d',x-10,y-13,20,23);
-    ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle=cream;ctx.fillText('收摊啦',x,y-2)}})}
+    if(Math.hypot(G.x-26*16,G.y-20*16)<90){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=cream;ctx.fillText('收摊啦',x,y-2)}}})}
  // 邮箱 / 售货机 / 公告栏
  yjob(27*16+14,()=>{const [x,y]=P2(28,27);
   shadow(x,y+7,7,2);R2('#4a2f1c',x-1.2,y,2.4,7);box2(x-6,y-10,12,11,'#c0392b','#7e2418');
@@ -4166,20 +4198,21 @@ draw=function(){
   const [hx2,hy2]=P2(pen.x1,pen.y1);
   yjob(pen.y1*16+14,()=>{shadow(hx2,hy2+6,9,2.2);oval('#d9a83c',hx2,hy2+1.6,8.4,4.8);oval('#e8c25a',hx2,hy2-1,6.6,3.8)})}
  // 满好感动物名字（跟随动物深度）
- for(const a of animals())if(a.x&&(a.love||0)>=100){const x=a.x-cx,y=a.y-cy-16;
-  yjob(a.y+6,()=>{ctx.font='bold 6px sans-serif';ctx.textAlign='center';
+ for(const a of animals())if(a.x&&(a.love||0)>=100&&Math.hypot(a.x-G.x,a.y-G.y)<80){const x=a.x-cx,y=a.y-cy-16;
+  yjob(a.y+6,()=>{ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
    const nm='💗'+animalName(a),w=nm.length*6+6;R2('#2b160f99',x-w/2,y-5,w,8);
    ctx.fillStyle='#ffe9f2';ctx.fillText(nm,x,y+1)})}
  // 名牌 / 自动喂食 / 保温灯
  yjob(7*16+14,()=>{const [x,y]=P2(9,7);const dist=Math.hypot(9*16+8-G.x,7*16+8-G.y);
-  ctx.globalAlpha=dist<120?1:dist<200?.55:.32;
+  if(dist>150)return; // 养殖场名牌只靠近时出现,不常驻抢眼
+  ctx.globalAlpha=dist<95?.95:.45;
   R2('#4a2f1c',x-17,y-5,2.4,7);R2('#4a2f1c',x+15,y-5,2.4,7);
   R2('#3a2414d9',x-23,y-14,46,10);R2('#4d7a35',x-23,y-14,46,1.6);
-  ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+  ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
   ctx.fillText('养殖场 Lv'+ranchLv(),x,y-6.5);ctx.globalAlpha=1});
  if(ranchLv()>=1)yjob(8*16+14,()=>{const [x,y]=P2(12,8);shadow(x,y+6,8,2.2);
   R2('#42505c',x-6,y-9,12,13);R2('#5a6b7a',x-6,y-9,12,2.4);R2('#e8c25a',x-4,y-6,8,5);
-  ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('自动喂食',x,y+11)});
+  R2('#ffe9a0',x-3,y+8,6,1.6)}); // 无字:饲料槽小灯代替文字标签
  if(ranchLv()>=2)for(const [tx,ty] of [[3,8],[15,10]]){const [x,y]=P2(tx,ty);
   yjob(ty*16+14,()=>{shadow(x,y+6,5,1.8);R2('#4a3526',x-1,y-8,2.2,13);
    oval('#ffb36b55',x,y-9,9,7);oval('#ffd86b',x,y-9,2.4,2.4)})}
@@ -4394,8 +4427,8 @@ function drawSeated(x,y,t){
  const kick=Math.sin(t*2.4)*2.4;
  R2('#334379',x-4.4,y+1.6,3,5.4);R2('#334379',x+1.4,y+1.6,3,5.4);
  R2('#2b160f',x-4.8,y+6.6+kick*.4,3.8,1.8);R2('#2b160f',x+1,y+6.6-kick*.4,3.8,1.8);
- if(G.names&&G.names[0]){ctx.font='bold 6px sans-serif';ctx.textAlign='center';
-  R2('#35243399',x-15,y-22,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),x,y-16,28)}
+ if(G.names&&G.names[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
+  R2('#35243399',x-15,y-22,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),x,y-16,28);ctx.globalAlpha=1}
 }
 // --- NPC 睡在床上（室内）---
 function drawSleepingNpc(i,x,y){
@@ -4449,7 +4482,7 @@ function startSwing(){
  if(npcSwinging(4)){npcPosState[4].x=SWING_X-26;npcPosState[4].y=SWING_Y+6;
   npcPosState[4].tx=SWING_X-26;npcPosState[4].ty=SWING_Y+6;npcPosState[4].idle=2.5;
   say('小妍跳下秋千：「位置让给你，我在旁边看晚霞。」')}
- restPose=null;
+ restPose=null;if(typeof tapSel!=='undefined'){tapSel=null;hintSel=null}
  swingRide={phase:0,amp:.4,ang:0,recovered:0,prevCos:1};
  G.x=SWING_X;G.y=SWING_Y+2;face=[0,1];camX=null;
  chime(659,880);say('坐上秋千啦！点屏幕或按右下圆键荡更高，轮盘移动下来');hud()
@@ -4489,12 +4522,12 @@ function drawSwing(cx,cy,t){
   const kick=Math.sin(swingRide.phase+0.7)*4.4;
   R2('#334379',sx-4.6,sy-1,3.2,5.6);R2('#334379',sx+1.4,sy-1,3.2,5.6);
   R2('#2b160f',sx-5+kick*.5,sy+4.2+kick*.35,4,1.9);R2('#2b160f',sx+1+kick*.5,sy+4.2-kick*.35,4,1.9);
-  if(G.names&&G.names[0]){ctx.font='bold 6px sans-serif';ctx.textAlign='center';
-   R2('#35243399',sx-15,sy-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),sx,sy-18,28)}
+  if(G.names&&G.names[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
+   R2('#35243399',sx-15,sy-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),sx,sy-18,28);ctx.globalAlpha=1}
  }else if(npcSwinging(4)){
   villager(4,sx,sy-3);
-  ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.shadowColor='#000a';ctx.shadowBlur=2;ctx.fillStyle='#fff';
-  ctx.fillText(who(4),sx,sy-22,40);ctx.shadowBlur=0
+  if(Math.hypot(G.x-SWING_X,G.y-SWING_Y)<85){ctx.globalAlpha=.8;ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.shadowColor='#0009';ctx.shadowBlur=1.2;ctx.fillStyle='#fff';
+  ctx.fillText(who(4),sx,sy-22,44);ctx.shadowBlur=0;ctx.globalAlpha=1}
  }
  // 前腿（在骑手前方，制造纵深）
  for(const d of [-1,1])line2(x+d*10.4,y+8,x+d*5.6,y-14,'#52626e')
@@ -4724,7 +4757,7 @@ if(document.body)c.addEventListener('pointerdown',e=>{
  if(open||scene||e.isPrimary===false)return;
  const r=c.getBoundingClientRect();if(!r.width||!r.height)return;
  const [cx,cy]=cam();
- tapWorld(cx+(e.clientX-r.left)/r.width*VW,cy+(e.clientY-r.top)/r.height*VH)
+ const [wx,wy]=tapToWorld(e.clientX,e.clientY,r,cx,cy);tapWorld(wx,wy)
 });
 if(document.body)document.addEventListener('pointerdown',e=>{
  if(!swingRide||open||scene||e.isPrimary===false)return;
@@ -4785,14 +4818,14 @@ function nightOverlay(){
  if(i>=0&&!open&&!swingRide){
   const [a,b]=where(i),line=NPC[i][1][(G.day+i)%2];
   const px=a*16+8-cx,py=b*16-cy-26;
-  ctx.font='7px sans-serif';ctx.textAlign='center';
+  ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
   const w=ctx.measureText?((ctx.measureText(line)||{}).width||80):80;
   R2('#fffdf2ee',px-w/2-4,py-8,w+8,12);ctx.fillStyle='#3a2a1a';ctx.fillText(line,px,py+1)
  }
  // 名称气泡（柔和光晕，无方形选中框；秋千上不显示）
  let bubble=null;
- if(tapSel)bubble={x:tapSel.x,y:tapSel.y,text:'已选这里 · 按右下圆键'+tapSel.label,sel:true};
- else if(hintSel&&performance.now()-hintSel.at<1800)
+ if(tapSel&&!swingRide)bubble={x:tapSel.x,y:tapSel.y,text:'已选这里 · 按右下圆键'+tapSel.label,sel:true};
+ else if(hintSel&&!swingRide&&performance.now()-hintSel.at<1800)
   bubble={x:hintSel.x,y:hintSel.y,text:hintSel.label,sel:false};
  else if(!open&&!swingRide&&!restPose){
   const [x,y]=target(),k=x+','+y;
@@ -4805,7 +4838,7 @@ function nightOverlay(){
   const bx=bubble.x*16+8-cx,by=bubble.y*16-cy;
   oval(bubble.sel?'#72f2ca40':'#ffe9a038',bx,by+11,9,3.6);
   oval('#ffffff88',bx,by+11,2,1);
-  ctx.font='bold 7px sans-serif';ctx.textAlign='center';
+  ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
   const w=Math.min(190,(ctx.measureText?((ctx.measureText(bubble.text)||{}).width||90):90)+14);
   const gx=Math.max(w/2+2,Math.min(VW-w/2-2,bx)),gy=Math.max(15,by-11);
   R2('#2b2118d9',gx-w/2,gy-8,w,14);
@@ -4814,11 +4847,13 @@ function nightOverlay(){
   ctx.fillStyle='#fff2cc';ctx.fillText(bubble.text,gx,gy+2,w-8)
  }
  if(swingRide){
-  ctx.font='bold 8px sans-serif';ctx.textAlign='center';
+  ctx.font='600 9px '+FONT_STACK;ctx.textAlign='center';
   const text='🎠 点屏幕或按右下圆键荡更高 · 轮盘移动下来';
-  const w=220;R2('#2b2118cc',VW/2-w/2,VH-23,w,15);
-  ctx.fillStyle='#ffe9a0';ctx.fillText(text,VW/2,VH-12,w-8)
+  const w=Math.min(230,VW-16),hy=swingHintY(VH); // 提示条在工具栏上方,不被遮挡
+  R2('#2b2118d9',VW/2-w/2,hy-8,w,16);R2('#e8c77a',VW/2-w/2,hy-8,w,1.4);
+  ctx.fillStyle='#ffe9a0';ctx.fillText(text,VW/2,hy+3.5,w-8)
  }
+ ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetY=0;
 }
 let drawBatch4Last=0;
 const drawBatch4=draw;
@@ -5174,11 +5209,10 @@ function drawGate5(g,cx,cy){
   }
  }
  const sx=(x0+x1)/2;
- const gdist=Math.hypot((Math.min(...g.tiles.map(t=>t[0]))+Math.max(...g.tiles.map(t=>t[0]))+1)*8-G.x,(Math.min(...g.tiles.map(t=>t[1]))+Math.max(...g.tiles.map(t=>t[1]))+1)*8-G.y);
- ctx.globalAlpha=gdist<90?1:gdist<160?.5:.28;
- R2('#3a2414cc',sx-11,y0-8,22,8);R2('#a8763f',sx-11,y0-8,22,1.4);
- ctx.font='bold 6px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff2cc';
- ctx.fillText('栅栏门',sx,y0-2);ctx.globalAlpha=1;
+ // 第十批:栅栏门不再写字,只留一块无字小木牌+小红结装饰,低调不抢眼
+ ctx.globalAlpha=.55;
+ R2('#6b4423',sx-4.5,y0-6,9,5.4);R2('#a8763f',sx-4.5,y0-6,9,1.2);
+ R2('#c94f5e',sx-1,y0-4.6,2,2);ctx.globalAlpha=1;
 }
 const drawOld5=draw;
 let drawLast5=0;
@@ -5467,7 +5501,7 @@ function drawActivityProps(){
    else if(a.prop==='tea'){R2('#fff8ec',px+6,py+1,4,3);R2('#c98a4a',px+6,py+1,4,1);
     R2('#ffffff88',px+7.5,py-2-((t*7)%3),1,1.6)}
    // 活动小图标（小而精致，不抢画面）
-   ctx.font='7px sans-serif';ctx.textAlign='center';
+   ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
    ctx.fillText(a.label.split(' ')[0],px+13,py-13+Math.sin(t*2+i)*1);
   });
  });
@@ -5576,7 +5610,7 @@ draw=function(){
     ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(px,by,6.5,0,7);ctx.fill();
     ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
     ctx.beginPath();ctx.moveTo(px-2,by+6);ctx.lineTo(px,by+10);ctx.lineTo(px+2,by+6);ctx.fillStyle=w.color;ctx.fill();
-    ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(w.icon,px,by+3);
+    ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillText(w.icon,px,by+3);
    });
   });
  }
@@ -5766,6 +5800,136 @@ nextChat=function(i){
 // 送游戏相关礼物给小妍，好感加成（在 give 基础上拦截提示由数值体现）
 Object.assign(PRICE,{游戏机:800,游戏卡带:200});
 
+// ===== 第十批:好感满/恋人留宿同眠(温馨健康向) =====
+// 小妍优先,推广到其他好感满 NPC;村长(5)不参与。老存档无新字段也能读(全部 ||0 兜底)。
+function stayNight(){const m=clockMin();return G.min>=1440||m>=1080||m<360} // 18:00 后或清晨前
+function stayEligible(i){
+ if(i==null||i<0||i>=5)return false; // 村长防护
+ const n=npc(i),p=partner();
+ if(p>=0&&p!==i)return false; // 已有恋人时不在别人家留宿
+ return !!n.since||(n.love||0)>=100;
+}
+function stayRefuseText(i){
+ if(i>=5)return '村长把册子合上：「办公室的床是午休用的，年轻人回自己家睡，啊。」';
+ const p=partner();
+ if(p>=0&&p!==i)return who(i)+'轻轻摇头：「你已经有'+who(p)+'啦，今晚还是回'+who(p)+'身边吧。」';
+ if(!stayNight())return who(i)+'笑着摆手：「大白天的睡什么觉呀。等晚上天黑了，再来我家留宿吧。」';
+ const love=npc(i).love||0;
+ if(love>=60)return who(i)+'脸有点红：「我们……再熟一点点吧。好感满了，我就给你留一半被窝。」(好感 '+love+'/100)';
+ if(love>=20)return who(i)+'礼貌地笑笑：「留宿还是太早啦，先多聊聊天、做做委托吧。」(好感 '+love+'/100)';
+ return who(i)+'有点惊讶：「欸？我们还不太熟呢……先从打招呼开始吧。」(好感 '+love+'/100)';
+}
+const STAY_DREAM_TALK=[
+ ['草莓……最大的一颗，留给你……','腌菜坛子……别偷吃……'],
+ ['鱼……别跑……我数到三……','河水……凉凉的……舒服……'],
+ ['矿石……敲一敲……是烤红薯……','锤子……唱歌了……叮叮当……'],
+ ['云……排队……画完这张就睡……','向日葵……转过来了……看着我……'],
+ ['云是羊……睡过头的羊……','差一点通关……你帮我打……','位置……给你留着呢……'],
+ ['册子……记满了……好事……']];
+const STAY_WAKE=[
+ '阿梅端来草莓奶昔：「睡得好吗？早餐趁热吃，今天也要好好浇水哦。」',
+ '老周递来香草烤鱼：「昨晚睡得沉吧？河边的清晨最适合吃早餐了。」',
+ '铁柱端着松露饭团：「嘿嘿，睡我这儿是不是特别踏实？吃饱了再下矿！」',
+ '小雪把草莓蛋糕推过来：「我画了你睡觉的样子……不许看。先吃早餐。」',
+ '小妍揉着眼睛，把草莓奶昔塞给你：「昨晚梦见我们一起通关了。早餐我做的，夸我。」',
+ '村长：「早啊年轻人。」'];
+function stayoverPanel(i,leave){
+ if(!stayEligible(i)||!stayNight()){
+  panel('🌙 '+stayRefuseText(i),[['留在屋里',()=>room(i)],['出门',()=>{roomActive=false;homeCtx=null;if(scene)exitScene()}]]);
+  return;
+ }
+ const n=npc(i),cnt=n.stay||0;
+ const opts=[['🌙 睡在'+who(i)+'旁边',()=>startStayover(i)]];
+ if(npcAsleep(i)&&leave)opts.push(['💭 先窥探一下梦境',()=>leave(()=>showDream(i))]);
+ opts.push(['先不睡，留在屋里',()=>room(i)]);
+ panel('🌙 '+who(i)+'往床里边挪了挪，拍拍枕头：「今晚就睡这儿吧，被窝给你留了一半。」'
+  +(cnt?'<br><small>已经在'+who(i)+'家留宿过 '+cnt+' 次啦。</small>':'<br><small>第一次留宿，有点小紧张，又有点开心。</small>'),opts);
+}
+function startStayover(i){
+ if(!stayEligible(i))return stayoverPanel(i);
+ roomActive=false;homeCtx=null;
+ if(scene)exitScene();
+ close();stop();release();
+ if(live())toneSoft(392,330,.5,.02);
+ let done=false;const t0=clock;
+ const finish=()=>{if(done)return;done=true;settleStayover(i)};
+ enterScene(dt=>{
+  const t=clock-t0,breath=Math.sin(clock*1.7)*1.2,breath2=Math.sin(clock*1.7+1.1)*1.2;
+  // 夜色房间
+  rect(0,0,384,192,'#1c1a33');
+  box(14,14,86,58,'#232a52','#4a3a5e'); // 窗
+  disk(78,32,11,'#fff3c4');disk(83,29,10,'#232a52'); // 月亮
+  for(let j=0;j<22;j++)glint(20+(j*37)%74,20+(j*23)%46,j%5?0:1,'#fff9');
+  rect(55,15,2,56,'#4a3a5e');rect(15,42,84,2,'#4a3a5e');
+  rect(0,150,384,42,'#2e2340');rect(0,150,384,3,'#4a3a5e');
+  disk(320,44,26,'#ffd86b22');disk(320,44,15,'#ffd86b30'); // 床头小灯柔光
+  rect(317,34,6,16,'#8a6a3a');disk(320,32,8,'#ffe9a0',6);
+  txt('🌙 在'+who(i)+'家留宿',192,16,11,sun);
+  // 双人床:床架/枕头/双人被窝(呼吸起伏)
+  const bx=192,by=118;
+  rect(bx-104,by-46,208,14,'#6b3a24');rect(bx-104,by-46,208,3,'#9a5a34');
+  rect(bx-100,by-34,200,58,'#7a4a2c');rect(bx-96,by-30,192,50,'#fce0b6');
+  rect(bx-92,by-30,84,20,'#fff6e2');rect(bx+8,by-30,84,20,'#fff0f4'); // 两个枕头
+  const blanket=['#d9546b','#3b7f8c','#8a6a42','#8a6cc4','#e06a92','#a8761f'][i]||'#46839c';
+  rect(bx-94,by-8+breath*.5,94,32-breath*.5,blanket); // 左半被窝
+  rect(bx,by-8+breath2*.5,94,32-breath2*.5,blanket);   // 右半被窝
+  rect(bx-94,by-8+breath*.5,188,5,'#ffffff40');
+  for(let j=0;j<8;j++)disk(bx-78+j*22,by+10+((j%2)?breath:breath2)*.5,2.4,'#ffffff50');
+  rect(bx-104,by+22,208,10,'#6b3a24');rect(bx-104,by+22,208,3,'#9a5a34');
+  // 两颗脑袋:玩家(左)+主人(右),闭眼腮红
+  const head=(hx,hy,hair,skin,yan)=>{
+   disk(hx,hy,15,skin,13);disk(hx-2,hy-6,14,hair,9);
+   rect(hx-15,hy-5,5,16,hair);
+   if(yan){disk(hx-14,hy-11,6,hair);disk(hx+12,hy-11,6,hair)} // 小妍双马尾
+   rect(hx-8,hy-1,6,1.8,'#2a1b12');rect(hx+3,hy-1,6,1.8,'#2a1b12'); // 闭眼
+   disk(hx-9,hy+5,3,'#f2a18c88');disk(hx+10,hy+5,3,'#f2a18c88');
+   rect(hx-2,hy+6.5,5,1.6,'#c97a6a')};
+  head(bx-50,by-20+breath*.3,'#6b3f22','#f4c99a',false);
+  const hairs=['#6b3418','#e8e8e8','#3a2414','#1d1a38','#bd5976','#e8e8e8'];
+  head(bx+50,by-20+breath2*.3,hairs[i],i===2?'#d99a63':'#f4c99a',i===4);
+  // 小手搭在被子中间,偶尔动一动
+  const wig=Math.sin(clock*.9)>0.86?2:0;
+  disk(bx-4,by+2+breath*.5,5,'#f4c99a',4);disk(bx+5,by+2+breath2*.5-wig,5,'#f4c99a',4);
+  // Zzz 双份
+  for(const ox of [-38,62])for(let j=0;j<3;j++){const q=(clock*.32+j/3+(ox>0?.18:0))%1;
+   txt('Z',bx+ox+q*16,by-44-q*20,9+q*9,'rgba(255,242,204,'+(1-q*.85)+')')}
+  // 梦话小气泡(轮换)
+  const talks=STAY_DREAM_TALK[i],line=talks[Math.floor(t/2.6)%talks.length];
+  if(t>1){box(bx+18,by-86,150,22,'#fffdf2ee','#c9a86a');
+   txt('💤 '+line,bx+93,by-75,9,'#5a3a28','center',142)}
+  // 小爱心偶尔飘
+  if(Math.sin(clock*.7)>0.55){const q=(clock*.25)%1;
+   txt('♥',bx+Math.sin(clock)*8,by-52-q*18,10+q*5,'rgba(255,111,145,'+(1-q*.7)+')')}
+  txt(t<2?'钻进被窝,暖暖的……':'呼吸慢慢同步了,睡个好觉',192,168,10,cream);
+  keycap(292,158,84,24,'睡到天亮 ☀️',finish,sun);
+  if(t>7)finish(); // 演出约7秒自动结算,也可点按钮跳过
+ },()=>{},false);
+}
+function settleStayover(i){
+ const n=npc(i);
+ if(scene)exitScene();
+ nextDay(); // 日期推进/体力回满/作物结算与每日摘要
+ G.sta=maxSta();
+ n.stay=(n.stay||0)+1;n.lastStay=G.day;G.stayTotal=(G.stayTotal||0)+1;
+ let reward='';
+ if((n.love||0)<100){like(n,3);reward='好感 +3'}else{G.warmth=(G.warmth||0)+4;reward='温暖值 +4'}
+ const dish=stories[i][6];
+ if(dish&&(n.stay%3===1||n.stay===1)){add(dish,1);reward+=' · 早餐打包了'+dish+'×1'}
+ n.memory='在'+who(i)+'家留宿过 '+n.stay+' 次,被窝里有阳光和早餐的味道。';
+ const [dx,dy]=NPC_DOOR_FRONT[i];G.x=dx*16+8;G.y=dy*16+8;face=[0,1];camX=null;homeCtx=null;
+ save();chime(523,659,784);
+ room(i); // 醒来还在她家,不强制回自己家
+ panel('☀️ 第'+G.day+'天清晨 · 在'+who(i)+'家醒来(第'+n.stay+'次留宿)<br>'+STAY_WAKE[i]
+  +'<br><small>体力回满 · '+reward+'</small>',
+  [['🍽 吃完早餐,留在屋里',()=>room(i)],
+   ['💬 和'+who(i)+'聊天',()=>{roomActive=false;homeCtx=null;if(scene)exitScene();talk(i)}],
+   ['🚪 出门干活',()=>{roomActive=false;homeCtx=null;if(scene)exitScene();say('新的一天开始啦')}]]);
+}
+
+// 第十批:每帧先统一相机,再绘制所有层(标签/气泡/地面同坐标系,无虚影)
+const drawFinal10=draw;
+draw=function(){camTick++;updateCam();drawFinal10();
+ ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0};
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(hud,200);
 onresize=resize;onpagehide=()=>{if(!document.hidden)save()};addEventListener('visibilitychange',()=>{if(!document.hidden&&!open)load()});document.onvisibilitychange=()=>{if(document.hidden){stop();release();save()}};
