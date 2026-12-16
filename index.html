@@ -2,6 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v13">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -49,7 +50,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #P .nameRow{display:flex;align-items:center;gap:12px;max-width:340px;margin:6px 0;justify-content:space-between}
 #P input{border-radius:6px;background:#fff0cb;border:2px solid #ecbb72;color:#493425;font:16px system-ui;padding:6px 10px;min-width:0;width:66%;touch-action:manipulation;user-select:text;-webkit-user-select:text}
 #P button{touch-action:manipulation}
-.hotLayer{position:fixed;inset:0;z-index:9;pointer-events:none}.hotLayer button{position:absolute;pointer-events:auto;background:transparent;border:0;box-shadow:none;min-width:0;min-height:0;padding:0;margin:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;touch-action:none}
+.hotLayer{position:fixed;inset:0;z-index:9;pointer-events:none}
+/* 第十一批：摇杆/确认键层级高于 stage(8)/hotLayer(9) 透明热区，残留层不再盖住摇杆；面板打开时由 panel() 关 pointer-events 防挡选项 */
+#J,#A{z-index:12;touch-action:none}#K{pointer-events:none;transition:none}.hotLayer button{position:absolute;pointer-events:auto;background:transparent;border:0;box-shadow:none;min-width:0;min-height:0;padding:0;margin:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;touch-action:none}
 
 /* 第四批 UI 美化：字号自适应、行高/字距、层级与可读性 */
 html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
@@ -70,6 +73,16 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 @media (orientation:portrait){#P{inset:4% 4%}#P button{padding:11px 13px}}
 @media (orientation:landscape) and (max-height:500px){
  html,body{font-size:clamp(13px,2.9vh,16px)}#P{inset:3% 8%;padding:12px 16px}#P button{min-height:40px;padding:8px 13px}}
+
+/* 第十二批：像素物品图标（送礼/背包/商店）与愿望高亮 */
+#P button.itemBtn{display:inline-flex;align-items:center;gap:9px;text-align:left;vertical-align:top}
+#P canvas.itemIcon{width:38px;height:38px;flex:0 0 auto;image-rendering:pixelated;background:#fff2cc26;border:2px solid #e8c77a73;border-radius:9px}
+#P button.wishBtn{background:#7a4a63;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688,0 3px 0 #0006}
+#P button.favBtn{border-color:#ff9ecb}
+#P .bagGrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#P .bagChip{display:inline-flex;align-items:center;gap:6px;background:#493324;border:2px solid #e8c77a66;border-radius:10px;padding:4px 9px 4px 4px;font-size:.92em}
+#P .bagChip canvas.itemIcon{width:30px;height:30px}
+@media (orientation:portrait){#P canvas.itemIcon{width:34px;height:34px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -154,10 +167,10 @@ function act(){if(open)return;const [x,y,k]=target(),t=at(x,y),c=G.soil[k],tool=
  else if(tool=='鱼竿'&&t=='water'&&spend(8))fishing();
  else if(!tired&&G.sta>0)say('这里用不了'+tool)}
 const PRICE={木材:6,石头:5,铜矿:18,宝石:250,小鱼:18,鲈鱼:55,金鲤:200};CROPS.forEach(c=>PRICE[c[0]]=c[2]);
-function panel(title,list){open=true;jx=jy=0;P.style.display='block';P.innerHTML='';P.scrollTop=0;
+function panel(title,list){open=true;stop();J.style.pointerEvents='none';A.style.pointerEvents='none';J.style.visibility='hidden';A.style.visibility='hidden';P.style.display='block';P.innerHTML='';P.scrollTop=0; // 摇杆层级高于面板,开面板藏起免遮挡;第十二批修复注释吞掉面板显示/清空语句
  const x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=close;P.appendChild(x);P.insertAdjacentHTML('beforeend','<b>'+String(title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('&lt;br>','<br>')+'</b><br>' );
  for(const [label,fn] of list){const b=document.createElement('button');b.textContent=label;b.onclick=fn;P.appendChild(b)}}
-function close(){open=false;P.style.display='none'}
+function close(){open=false;P.style.display='none';J.style.pointerEvents='';A.style.pointerEvents='';J.style.visibility='';A.style.visibility=''}
 function shop(){const s=season(),list=CROPS.map((c,i)=>[c,i]).filter(a=>a[0][4].includes(s)).map(([c,i])=>[`买${c[0]}种子 ${c[1]}金（有${G.seeds[i]}）`,()=>{if(G.gold<c[1])return say('金币不够');G.gold-=c[1];G.seeds[i]++;G.seed=i;save();shop()}]);
  for(const n in G.bag)if(G.bag[n]>0)list.push([`卖1个${n} +${PRICE[n]}金（有${G.bag[n]}）`,()=>{if(!(G.bag[n]>0))return;G.bag[n]--;G.gold+=PRICE[n];save();shop()}]);
  panel(SE[s]+'季商店 · 金币 '+G.gold,list)}
@@ -173,7 +186,28 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-function hdEff(w,h,dpr){let e=Math.min(dpr||1,2.5);const cap=3600000;if(w*h*e*e>cap)e=Math.sqrt(cap/(w*h));return Math.max(1,e)}
+const VERSION='v13 · 2026-12-17';
+let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
+const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null; // 动态分辨率档位/摇杆当前手指
+function fxScale(){return quality==='hd'?1:quality==='smooth'?.55:[1,.75,.55,.4][dynIdx]} // 粒子/雨雪/阴影强度
+function qualityLabel(){return quality==='hd'?'高清':quality==='smooth'?'流畅':'自动'+(dynIdx?'（已降'+dynIdx+'档保流畅）':'')}
+function hdEff(w,h,dpr){const capD=quality==='hd'?2.5:quality==='smooth'?1.5:2,capP=quality==='hd'?3600000:quality==='smooth'?1500000:2600000;
+ let e=Math.min(dpr||1,capD)*(quality==='auto'?DYN[dynIdx]:1); // 第十一批:自动档上限2.0(原2.5太吃手机填充率),卡时再动态降
+ if(w*h*e*e>capP)e=Math.sqrt(capP/(w*h));return Math.max(.75,e)}
+let perfAcc=0,perfN=0,perfGood=0,perfLastChange=0,perfFps=60;
+function perfSample(dtMs,now){if(!(dtMs>0)||dtMs>250)return 0;perfAcc+=dtMs;perfN++;if(perfN<45)return 0;
+ const avg=perfAcc/perfN;perfAcc=0;perfN=0;perfFps=Math.round(1000/avg);
+ if(quality!=='auto'||now-perfLastChange<2500)return 0;
+ if(avg>22&&dynIdx<DYN.length-1){dynIdx++;perfLastChange=now;perfGood=0;applyDyn();return -1} // 持续<~45fps:降一档
+ if(avg<17.5&&dynIdx>0){if(++perfGood>=3){dynIdx--;perfLastChange=now;perfGood=0;applyDyn();return 1}}else perfGood=0; // 持续流畅才慢慢升回,防抖动
+ return 0}
+function applyDyn(){try{resize(true)}catch(e){} // 只换后备像素,不停摇杆/不清相机
+ if(typeof scene!=='undefined'&&scene&&scene.coord&&scene.coord.w===384&&scene.coord.h===192&&scene.dispW){
+  const res=Math.max(2.2,Math.min(6,scene.dispW*hdEff(scene.dispW,scene.dispW/2,devicePixelRatio||1)/384));
+  if(Math.abs(res-scene.res)>.01){scene.res=res;scene.cv.width=Math.round(384*res);scene.cv.height=Math.round(192*res);scene.sig=''}}}
+function setQuality(q){if(!['auto','smooth','hd'].includes(q))return;quality=q;dynIdx=0;perfGood=0;perfLastChange=performance.now();
+ try{localStorage.setItem('pixelfarmQuality',q)}catch(e){}
+ applyDyn();try{if(typeof orchardResetView!=='undefined'&&orchardResetView)orchardResetView()}catch(e){}}
 function tapToWorld(clientX,clientY,r,cx,cy){return [cx+(clientX-r.left)/r.width*VW,cy+(clientY-r.top)/r.height*VH]}
 function swingHintY(vh){return Math.round(Math.min(vh-46,vh*.74))} // 提示条中心Y:工具栏顶约在 vh-40(横屏)~vh-22(竖屏)逻辑px之下
 let VW=380,VH=180,camX=null,camY=0,walk=0,swing=0,lx=0,ly=0,bits=[];
@@ -223,29 +257,42 @@ function fitHUD(){
  root.style.setProperty('--stage-width',sw+'px');root.style.setProperty('--stage-height',sh+'px');
  root.style.setProperty('--stage-x',ox+'px');root.style.setProperty('--stage-y',oy+'px');
  root.style.setProperty('--play-w',w+'px');root.style.setProperty('--play-h',h+'px');
- place(c,0,0,w,h);return [w,h]
+ place(c,0,0,w,h);joyRect=null;return [w,h]
 }
-function resize(){
+// 第十二批(9):室内摇杆/圆键与户外完全一致——同一 hudLayout 尺寸与位置,删除室内单独放大
+function syncRoomControls(){
+ if(typeof P!=='undefined'&&P.style.display==='block')return;
+ const exp=hudLayout(innerWidth||800,innerHeight||400);
+ if(J.style.width!==exp.J[2]+'px'||J.style.height!==exp.J[3]+'px'
+  ||A.style.width!==exp.A[2]+'px'||A.style.height!==exp.A[3]+'px')fitHUD();
+ J.style.zIndex='12';A.style.zIndex='12'; // 与第十一批层级修复兼容
+ J.style.visibility='visible';A.style.visibility='visible';
+ J.style.background='';J.style.border='';J.style.transform='';A.style.transform='';
+}
+let lastRW=0,lastRH=0;
+function resize(keep){
  const [w,h]=fitHUD()||[innerWidth,innerHeight],d=devicePixelRatio||1;
+ const sameSize=w===lastRW&&h===lastRH;lastRW=w;lastRH=h;
  S_=Math.max(w*d/640,h*d/410,Math.min(w*d/180,h*d/(h<245?125:165)));
  VW=Math.ceil(w*d/S_);VH=Math.ceil(h*d/S_);
- const eff=hdEff(w,h,d); // 后备像素≈CSS尺寸×DPR(上限2.5,总像素封顶保帧率),文字不再被拉糊
+ const eff=hdEff(w,h,d); // 后备像素≈CSS尺寸×有效DPR(画质档/动态降档决定),文字清晰与帧率平衡
  c.width=Math.max(2,Math.round(w*eff));c.height=Math.max(2,Math.round(h*eff));
  RS=c.width/VW;RSY=c.height/VH;
  ctx.imageSmoothingEnabled=false;try{ctx.textRendering='optimizeLegibility'}catch(e){}
- camX=null;stop();release()
+ if(!keep&&!sameSize){camX=null;stop();release()} // 伪 resize(同尺寸)不再打断摇杆拖动
+ if(typeof scene!=='undefined'&&scene)scene.sig=''
 }
 window.visualViewport?.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('scroll',fitHUD);
 
-const R2=(col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+const R2=(col,x,y,w,h)=>{if(x+w<0||y+h<0||(w<VW&&x>VW)||(h<VH&&y>VH))return;ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
 const cam=()=>[Math.round((camX||0)*2)/2,Math.round(camY*2)/2];
-const oval=(col,x,y,rx,ry)=>{ctx.fillStyle=col;for(let i=-ry;i<ry;i+=.5){const w=rx*Math.sqrt(1-(i+.25)*(i+.25)/ry/ry);ctx.fillRect(x-Math.round(w*2)/2,y+i,Math.round(w*4)/2,.5)}};
+const oval=(col,x,y,rx,ry)=>{if(x+rx<0||x-rx>VW||y+ry<0||y-ry>VH)return;ctx.fillStyle=col;const st=ry>6?1:.5;for(let i=-ry;i<ry;i+=st){const w=rx*Math.sqrt(Math.max(0,1-(i+st/2)*(i+st/2)/ry/ry));ctx.fillRect(x-Math.round(w*2)/2,y+i,Math.round(w*4)/2,st)}}; // 屏外剔除+大椭圆行高1px:光晕/云/烟影填充量减半
 function person(px,py,shirt,hair,f,step,hat){
  oval('#0004',px,py+6,7,2);avatar(ctx,px,py-Math.abs(Math.sin(step))-.7,.57,G.look,f,step);
  if(G.names?.[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.globalAlpha=.82;R2('#35243399',px-15,py-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),px,py-18,28);ctx.globalAlpha=1}
 }
-function burst(x,y,col){if(bits.length>220)bits.splice(0,bits.length-220);for(let i=0;i<8;i++)bits.push([x,y,(Math.random()-.5)*2,-Math.random()*2,20,col])}
+function burst(x,y,col){const cap=Math.round(220*fxScale());if(bits.length>cap)bits.splice(0,bits.length-cap);for(let i=0;i<8;i++)bits.push([x,y,(Math.random()-.5)*2,-Math.random()*2,20,col])}
 // 像素贴图（半像素精度，首次绘制后缓存）
 const SPR={};
 function sprite(key,w,h,fn){if(SPR[key])return SPR[key];const cv=document.createElement('canvas');cv.width=w*3;cv.height=h*3;const g=cv.getContext('2d');g.setTransform(3,0,0,3,0,0);g.imageSmoothingEnabled=false;let n=key.length*977+key.charCodeAt(key.length-1)*131;const r=m=>{n=(n*16807+11)%2147483647;return n%(m*2)/2};
@@ -332,9 +379,9 @@ function draw(){updateCam();
  if(!swingRide&&!restPose)yjob(G.y+6,()=>person(px,py,'#3566b0','#6b3f22',face,walk,true));
  bits=bits.filter(p=>p[4]-->0);for(const p of bits){p[0]+=p[2];p[1]+=p[3];p[3]+=.15;const bx=p[0]-cx,by=p[1]-cy,bc=p[5];yjob(p[1]+2,()=>R2(bc,bx,by,2,2))}}
 function sky(){const t=performance.now(); // 夜色罩在帧末统一盖（见第四批 nightOverlay），这里只下雨雪
- if(G.w>1||season()===3){const snow=G.w===4||season()===3;for(let i=0;i<(G.w==3?100:50);i++){const y=(i*97+t/(snow?25:3))%VH,x=(i*53+(snow?Math.sin(t/500+i)*6:-y*.2)+VW)%VW;if(snow)oval('#fff',x,y,i%3?.7:1.3,i%3?.7:1.3);else R2('#cfe8ffaa',x,y,.5,5)}}}
-let last=0,uiT=0,autoT=0;
-function frame(now){requestAnimationFrame(frame);if(now-last<14)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(G.w>1||season()===3){const snow=G.w===4||season()===3,fx=fxScale(),n=Math.round((G.w==3?100:50)*fx);for(let i=0;i<n;i++){const y=(i*97+t/(snow?25:3))%VH,x=(i*53+(snow?Math.sin(t/500+i)*6:-y*.2)+VW)%VW;if(snow){if(fx<.7)R2('#fff',x,y,1.4,1.4);else oval('#fff',x,y,i%3?.7:1.3,i%3?.7:1.3)}else R2('#cfe8ffaa',x,y,.5,5)}}}
+let last=0,uiT=0,autoT=0,rawLast=0,purgeT=0,lastL='',lastR='';
+function frame(now){requestAnimationFrame(frame);if(rawLast)perfSample(now-rawLast,now);rawLast=now;if(now-last<14)return;const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!open){if((jx||jy)&&(swingRide||restPose))dismountRide();
   if(jx||jy&&!swingRide&&!restPose){face=Math.abs(jx)>Math.abs(jy)?[Math.sign(jx),0]:[0,Math.sign(jy)];
    const free=(x,y)=>!npcBlocks(x,y)&&!animalBlocks(x,y)&&![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((x+a)/16),Math.floor((y+b)/16)));
@@ -342,11 +389,23 @@ function frame(now){requestAnimationFrame(frame);if(now-last<14)return;const dt=
   G.min+=dt*2;if(G.min>=1440){G.sta=Math.max(0,G.sta-dt*.02);if(G.sta<1)G.sta=Math.floor(G.sta*10)/10;if(!G.allNightWarned){G.allNightWarned=1;say('已经过午夜了，可以通宵，但体力消耗变快，记得吃东西或睡觉')}}
   if((autoT+=dt)>10){autoT=0;save()}}
  if(msgT>0&&(msgT-=dt)<=0)msg.style.display='none';
- if(scene){paintScene(dt);return}draw();if((uiT+=dt)>.15){uiT=0;const m=clockMin()|0;L.innerHTML=`<span>第${G.day}天${G.min>=1440?'·通宵中':''} ${SE[season()]} · ${WE[G.w]}</span><span>${daylight(m).phase} ${m/60|0}:${String(m%60/10|0)}0　💰${G.gold}</span>`;
-  R.innerHTML=`🧑‍🌾 Lv${level()} 体力 ${Math.floor(clampSta())}/${maxSta()}`;T.textContent=TOOLS[G.tool];S.textContent=CROPS[G.seed][0]+' '+(G.seeds[G.seed]||0)}}
-function joy(e){const r=J.getBoundingClientRect();const radius=(r.width||120)/2;let x=(e.clientX-r.left-radius)/(radius*.75),y=(e.clientY-r.top-radius)/(radius*.75);const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}jx=d<.2?0:x;jy=d<.2?0:y;K.style.transform=`translate(${x*radius*.57}px,${y*radius*.57}px)`}
-const stop=()=>{jx=jy=0;K.style.transform=''};
-J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);joy(e)};J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))joy(e)};J.onpointerup=J.onpointercancel=stop;
+ if(!scene&&(purgeT+=dt)>1){purgeT=0;try{if(document.querySelector&&document.querySelector('.hotLayer,.stage'))purgeSceneDom()}catch(e){}} // 残留热区层自愈:户外不该有 stage/hotLayer
+ if(scene){paintScene(dt);return}draw();if((uiT+=dt)>.2){uiT=0;const m=clockMin()|0;
+  const lh=`<span>第${G.day}天${G.min>=1440?'·通宵中':''} ${SE[season()]} · ${WE[G.w]}</span><span>${daylight(m).phase} ${m/60|0}:${String(m%60/10|0)}0　💰${G.gold}</span>`,rh=`🧑‍🌾 Lv${level()} 体力 ${Math.floor(clampSta())}/${maxSta()}`;
+  if(lh!==lastL){lastL=lh;L.innerHTML=lh}if(rh!==lastR){lastR=rh;R.innerHTML=rh} // DOM 只在内容变化时写,免每0.15s重排
+  if(T.textContent!==TOOLS[G.tool])T.textContent=TOOLS[G.tool];
+  const st=CROPS[G.seed][0]+' '+(G.seeds[G.seed]||0);if(S.textContent!==st)S.textContent=st}}
+// 第十一批摇杆:按 pointerId 认手指——第二指不抢占、任一指抬起不误杀、capture 失败也能拖、cancel/lost 必复位
+const pidOf=e=>e.pointerId==null?0:e.pointerId;
+function joy(e){if(!joyRect){const r=J.getBoundingClientRect();joyRect={cx:r.left+(r.width||120)/2,cy:r.top+(r.height||120)/2,radius:(r.width||120)/2}}
+ const radius=joyRect.radius;let x=(e.clientX-joyRect.cx)/(radius*.75),y=(e.clientY-joyRect.cy)/(radius*.75);const d=Math.hypot(x,y);
+ if(d>1){x/=d;y/=d}jx=d<.2?0:x;jy=d<.2?0:y;K.style.transform=`translate(${x*radius*.57}px,${y*radius*.57}px)`}
+const stop=()=>{joyId=null;joyRect=null;jx=jy=0;K.style.transform=''};
+J.onpointerdown=e=>{const id=pidOf(e);if(joyId!==null&&id!==joyId)return;if(e.preventDefault)e.preventDefault();
+ joyId=id;joyRect=null;try{if(J.setPointerCapture)J.setPointerCapture(id)}catch(_){}joy(e)};
+J.onpointermove=e=>{if(pidOf(e)!==joyId)return;if(e.preventDefault)e.preventDefault();joy(e)}; // 不依赖 hasPointerCapture:滑出摇杆范围靠 capture,无 capture 时 id 对上照样跟
+const joyEnd=e=>{if(pidOf(e)===joyId)stop()};
+J.onpointerup=J.onpointercancel=J.onlostpointercapture=joyEnd;
 // 牧场：名称,价格,住所,成年天数,产品,产品价,间隔天,颜色
 const AN=[['鸡',200,'coop',3,'鸡蛋',30,1,'#fff'],['鸭',300,'coop',4,'鸭蛋',55,2,'#f6e27a'],['牛',1200,'barn',6,'牛奶',120,1,'#eee'],['羊',900,'barn',5,'羊毛',270,3,'#e9e2d0'],['猪',1500,'barn',6,'松露',240,2,'#f2a0a8'],['猫',500,'pet',0,null,0,0,'#e89a3c'],['狗',600,'pet',0,null,0,0,'#9a6a3c']];
 AN.forEach(a=>{if(a[4])PRICE[a[4]]=a[5]});
@@ -554,13 +613,13 @@ const sfxAct=act;act=function(){const [x,y]=target(),t=at(x,y),sta=G.sta,gold=G.
  else if(tool==3)for(let i=0;i<4;i++)tone(1200+i*90,800,.03,'triangle',.05,i*.05)};
 // 柔和雨声：稀疏的水滴，一阵一阵，留有空隙
 function rainSound(){if(!live()||document.hidden||(G.w!=2&&G.w!=3)||Math.sin(performance.now()/2600)<-.45)return;const n=G.w==3?4:2;for(let i=0;i<n;i++){const f=500+Math.random()*700;tone(f,f*.6,.09,'sine',.012+Math.random()*.014,Math.random()*.45)}}
-let foot=0;const fxDraw=draw;draw=function(){fxDraw();const [cx,cy]=cam(),t=performance.now(),s=season(),night=daylight().dark>.35,dry=G.w<2;
+let foot=0;const fxDraw=draw;draw=function(){fxDraw();const [cx,cy]=cam(),t=performance.now(),s=season(),night=daylight().dark>.35,dry=G.w<2,fx=fxScale();
  if(walk&&Math.floor(walk/Math.PI)!=foot){foot=Math.floor(walk/Math.PI);const [x,y]=[G.x>>4,(G.y+4)>>4],k=at(x,y);if(live()&&foot%2)tone(k=='path'||k=='plaza'?150:105,60,.06,'sine',k=='path'?.07:.045);if(k=='path'||k=='field')bits.push([G.x,G.y+6,(Math.random()-.5)*.5,-.4,12,'#d9c08a'])}
- if(dry)for(let i=0;i<3;i++){const x=((t/90+i*260)%(VW+160))-80;const yy=(i*71)%VH;gnd(()=>oval('#0000200f',x,yy,48,18))}
- for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const px=hx*16-cx,py=hy*16-cy;for(let i=0;i<4;i++){const a=(t/1400+i/4)%1;oval(`rgba(235,235,235,${.4*(1-a)})`,px+52+a*10,py+2-a*22,2+a*4,2+a*3)}
+ // 第十二批：删除无主云影——它用屏幕坐标随时间漂移，看起来像椭圆灰影跟着画面走；其余阴影都在世界坐标脚下（世界坐标-相机）
+ for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const px=hx*16-cx,py=hy*16-cy;for(let i=0;i<Math.max(2,Math.round(4*fx));i++){const a=(t/1400+i/4)%1;oval(`rgba(235,235,235,${.4*(1-a)})`,px+52+a*10,py+2-a*22,2+a*4,2+a*3)}
   if(night){oval('#ffd06022',px+32,py+40,30,14);oval('#ffd86b33',px+32,py+40,18,9)}}
  if(night){const px=G.x-cx,py=G.y-cy;oval('#ffd98a14',px,py,42,32);oval('#ffd98a1c',px,py,24,18)}
- if(dry)for(let i=0;i<14;i++){const x=(i*83+t/(s==3?60:40)+Math.sin(t/700+i)*14)%VW,y=(i*47+t/55+Math.cos(t/900+i)*9)%VH;
+ if(dry)for(let i=0;i<Math.round(14*fx);i++){const x=(i*83+t/(s==3?60:40)+Math.sin(t/700+i)*14)%VW,y=(i*47+t/55+Math.cos(t/900+i)*9)%VH;
   if(night&&s<2){oval('#e8ff7a33',x,y,3,3);R2('#f4ffb0',x,y,1,1)}else R2(['#ffc2d6','#fff6a8','#e08a3a','#ffffff'][s],x,y,2+Math.sin(t/120+i),1.5)}
 };
 setInterval(()=>{if(!live()||document.hidden)return;rainSound();maybeAnimalCall();if(G.w==2||G.w==3)return;if(daylight().dark>.4){if(Math.random()<.12)toneSoft(2050,1950,.09,.007)}else if(season()<3&&Math.random()<.05){toneSoft(980,1260,.16,.014);toneSoft(1180,940,.14,.011,.17)}},700);
@@ -568,8 +627,8 @@ setInterval(()=>{if(!live()||document.hidden)return;rainSound();maybeAnimalCall(
 const soils=()=>Object.values(G.soil);
 const GOALS=[['开垦一块地',()=>soils().length||G.harvest,20],['播下第一颗种子',()=>soils().some(c=>c.c!=null)||G.harvest,20],['给作物浇水',()=>soils().some(c=>c.c!=null&&c.wet)||G.harvest,20],['进屋睡一觉',()=>G.day>1,30],['收获作物',()=>G.harvest>0,50],['卖货攒到500金',()=>G.gold>=500,50],['找村民接一个委托',()=>(G.npc||[]).some(n=>n&&(n.quest||n.done)),80],['建造鸡舍',()=>G.coop,150],['养一只动物',()=>animals().length,100],['升级一件工具',()=>Object.values(G.lv||{}).some(v=>v),200],['升级房屋',()=>G.home,500],['扩建农田',()=>G.farm,500]];
 function goals(){const g=GOALS[G.goal||0];if(g&&g[1]()){G.goal=(G.goal||0)+1;G.gold+=g[2];say('🌟 目标完成：'+g[0]+' +'+g[2]+'金');save()}}
-if(document.body){const css=document.createElement('style');css.textContent='.f{position:fixed;left:50%;top:38%;pointer-events:none;font-weight:bold;font-size:16px;text-shadow:0 1px 3px #000;animation:up 1.2s forwards}@keyframes up{to{transform:translateY(-60px);opacity:0}}.v{position:fixed;inset:0;z-index:8;display:grid;place-content:center;text-align:center;background:#101a14ee;font-size:18px;line-height:32px}';document.head.appendChild(css);
- function cover(html,ms){const d=document.createElement('div');d.className='v';d.innerHTML=html+'<button class="x">✕</button>';document.body.appendChild(d);open=true;jx=jy=0;const end=()=>{if(!d.isConnected)return;d.remove();open=P.style.display=='block'};d.onclick=end;if(ms)setTimeout(end,ms)}
+if(document.body){const css=document.createElement('style');css.textContent='.f{position:fixed;left:50%;top:38%;pointer-events:none;font-weight:bold;font-size:16px;text-shadow:0 1px 3px #000;animation:up 1.2s forwards}@keyframes up{to{transform:translateY(-60px);opacity:0}}.v{position:fixed;inset:0;z-index:13;display:grid;place-content:center;text-align:center;background:#101a14ee;font-size:18px;line-height:32px}';document.head.appendChild(css);
+ function cover(html,ms){const d=document.createElement('div');d.className='v';d.innerHTML=html+'<button class="x">✕</button>';document.body.appendChild(d);open=true;stop();const end=()=>{if(!d.isConnected)return;d.remove();open=P.style.display=='block'};d.onclick=end;if(ms)setTimeout(end,ms)}
  let prev=null,ref=G,k=0;setInterval(()=>{goals();const now=Object.assign({金币:G.gold},G.bag);if(prev&&ref===G)for(const n in now){const d=now[n]-(prev[n]||0);if(d){const e=document.createElement('div');e.className='f';e.textContent=(d>0?'+':'')+d+' '+n;e.style.marginTop=(k++%3)*20+'px';e.style.color=d>0?'#ffe27a':'#ffb0a0';document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}prev=now;ref=G},250);
  const goalHud=hud;hud=function(){goalHud();const g=GOALS[G.goal||0];if(g)Q.innerHTML='🎯 '+g[0]+'<br>'+Q.innerHTML};
  const sumDay=nextDay;nextDay=function(){sumDay();const ripe=soils().filter(c=>c.c!=null&&c.g>=CROPS[c.c][3]).length,prod=animals().filter(a=>a.ready).length;cover(`🌙 第${G.day}天 · ${SE[season()]} · ${WE[G.w]}<br>可收获作物 ${ripe}　可收动物产品 ${prod}${festToday()?'<br>🎪 今天有节日，去广场！':''}<br><small>点击继续</small>`,3500)};
@@ -686,7 +745,7 @@ function txt(s,x,y,size=8,color=cream,align='center',limit=380){
  ink.font='600 '+size+'px '+FONT_STACK;
  ink.textAlign=align;ink.textBaseline='middle';
  try{ink.letterSpacing=(size*.02)+'px'}catch(e){}
- ink.shadowColor='rgba(20,10,20,.45)';ink.shadowBlur=Math.max(.6,size*.08);ink.shadowOffsetY=.6;
+ ink.shadowColor='rgba(20,10,20,.45)';ink.shadowBlur=fxScale()<.7?0:Math.max(.6,size*.08);ink.shadowOffsetY=.6; // 低档关文字阴影(shadowBlur在高res场景很贵)
  ink.fillStyle=color;ink.fillText(String(s),x,y,limit);
  ink.shadowBlur=0;ink.shadowOffsetY=0;try{ink.letterSpacing='0px'}catch(e){}
 }
@@ -710,11 +769,11 @@ function enterScene(paint,tap,autoClose=true){
  const node=document.createElement('div'),cv=document.createElement('canvas');
  node.className='stage';
  const dispW=Math.min(innerWidth||800,(innerHeight||400)*2);
- const res=Math.max(3,Math.min(6,dispW*hdEff(dispW,dispW/2,devicePixelRatio||1)/384));
+ const res=Math.max(2.2,Math.min(6,dispW*hdEff(dispW,dispW/2,devicePixelRatio||1)/384)); // 场景后备像素随画质档/动态降档
  cv.width=Math.round(384*res);cv.height=Math.round(192*res);node.appendChild(cv);document.body.appendChild(node);
  const layer=document.createElement('div');layer.className='hotLayer';document.body.appendChild(layer);
  ink=cv.getContext('2d');ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false;try{ink.textRendering='optimizeLegibility'}catch(e){}
- clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,coord:{w:384,h:192,ox:0,oy:0}};
+ clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,dispW,coord:{w:384,h:192,ox:0,oy:0}};
  cv.onpointerdown=e=>{if(e.isPrimary===false||!scene||scene.cv!==cv)return;
   const r=cv.getBoundingClientRect();pressAt((e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height)};
  paintScene(0)
@@ -729,7 +788,9 @@ function syncHot(){
  const layer=scene.layer;
  if(typeof P!=='undefined'&&P.style.display==='block'){layer.style.display='none';scene.sig='panel';return}
  layer.style.display='';
- const r=scene.cv.getBoundingClientRect(),co=scene.coord||{w:384,h:192,ox:0,oy:0};
+ const vpK=innerWidth+'x'+innerHeight+'@'+(window.visualViewport?Math.round(visualViewport.offsetLeft)+','+Math.round(visualViewport.offsetTop):'');
+ if(!scene.hotRect||scene.hotKey!==vpK){scene.hotRect=scene.cv.getBoundingClientRect();scene.hotKey=vpK} // 免每帧 getBoundingClientRect 强制布局
+ const r=scene.hotRect,co=scene.coord||{w:384,h:192,ox:0,oy:0};
  const sig=hot.map(b=>[b.x,b.y,b.w,b.h,b.label].join(',')).join('|')+'@'+[r.left,r.top,r.width,r.height].map(v=>Math.round(v)).join(',');
  if(sig===scene.sig)return;scene.sig=sig;layer.innerHTML='';
  hot.forEach((b,i)=>{
@@ -751,7 +812,7 @@ function paintScene(dt){
  if(scene?.autoClose)keycap(356,3,25,21,'关闭',exitScene,cream);
  syncHot()
 }
-function exitScene(){if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save();stop();hud()}
+function exitScene(){if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save();stop();try{resize(true)}catch(e){}hud()}
 function shuffled(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function barMeter(x,y,w,p,col){rect(x,y,w,4,'#0e1022');rect(x+1,y+1,(w-2)*Math.min(1,Math.max(0,p)),2,col)}
 // name, sale, min/max length, difficulty, habitat, weight, body, shade, fins, silhouette
@@ -2841,17 +2902,33 @@ function furnishingInner(id,x,y){
  case 14:disk(x,y-6,16,'#8ec8e844',5);box(x-12,y-15,24,16,'#2b2b3d','#8ec8e8');p(-10,-13,20,12,Math.sin(clock*2)>0?'#3a6ad8':'#7a4ad8');p(-8,-11,5,4,'#ffe36b');p(-1,-9,4,3,'#ff9ecb');p(5,-12,3,5,'#9fe8b0');p(-3,1,6,2,'#1a1a28');box(x-8,y+4,16,5,'#3d3d55','#8ec8e8');disk(x-4,y+6.5,1.6,'#e0452f');disk(x+4,y+6.5,1.6,'#ffe36b');break
  }
 }
+// 第十二批(8):关键家具(游戏机14/床2/壁炉厨房7/书柜工坊4)点击与绘制优先于装饰物,热区放大到中心±17×±16
+const KEY_FURN_PRIO={14:14,2:10,7:10,4:8};
+const keyFurnPrio=k=>KEY_FURN_PRIO[k]||0;
+function pickRoomCell(items,x,y,X,Y){
+ let best=-1,bp=-1,bd=1e9;
+ for(const k in items){const i=+k,pr=keyFurnPrio(items[i]);if(!pr)continue;
+  if(Math.abs(x-X(i))<=17&&Math.abs(y-Y(i))<=16){const d=Math.hypot(x-X(i),y-Y(i));
+   if(pr>bp||(pr===bp&&d<bd)){best=i;bp=pr;bd=d}}}
+ return best}
 function room(host=-1){
  const guest=Number.isInteger(host)&&host>=0&&host<NPC.length;
- const present=guest&&npcHome(host)&&!npcAsleep(host),sleeping=guest&&npcAsleep(host);
+ // 第十三批:present/sleeping 不再进屋时冻结——叫醒/睡回去/到起床时间都实时刷新,睡姿与清醒形象只出现一个
+ let present=false,sleeping=false;
+ const refreshState=()=>{sleeping=guest&&npcAsleep(host);present=guest&&npcHome(host)&&!sleeping;return sleeping};
+ refreshState();
  if(!guest){G.x=120;G.y=104;face=[0,-1];camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible'}
  homeCtx=host;
  const decor=[8,9,10,11,12,10][host]||8;
- const r=guest?{floor:[0,3,5,4,1,2][host],pos:44,items:{0:4,2:decor,4:7,8:2,9:3,22:1,23:0,24:1,37:6,49:5,30:decor,...(host===4?{40:14,41:12}:{})}}:G.room||(G.room={floor:0,pos:44,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
- let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(present?'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键':sleeping?who(host)+'在床上睡着了，桌上有字条，轻手轻脚':who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
+ const r=guest?{floor:[0,3,5,4,1,2][host],pos:34,items:{0:4,2:decor,4:7,8:2,9:3,22:1,23:0,24:1,37:6,49:5,30:decor,...(host===4?{15:14}:{})}}:G.room||(G.room={floor:0,pos:34,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
+ if(r.items[r.pos]!=null||r.pos===26){ // 落点被家具占了就找附近空地,不与家具/NPC重叠
+  const empty=[];for(let i=0;i<50;i++)if(r.items[i]==null&&i!==26)empty.push(i);
+  empty.sort((a,b)=>Math.abs(a%10-4)+Math.abs((a/10|0)-3)-(Math.abs(b%10-4)+Math.abs((b/10|0)-3)));
+  if(empty.length)r.pos=empty[0]}
+ let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床或点她：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  const X=i=>19+i%10*24,Y=i=>59+(i/10|0)*23;
  let px=X(r.pos),py=Y(r.pos),dir=[0,1],step=0,dest=null,pending=-1,near=-1,prevNote='',noteT=0;
- if(guest&&stayEligible(host)&&stayNight())note='🌙 今晚可以睡在'+who(host)+'旁边：点床，或靠近床按右下圆键';
+ if(guest&&stayEligible(host)&&stayNight())note=sleeping?'💤 '+who(host)+'睡得正香，点床：窥探梦境 / 不要打扰 / 轻轻叫醒，也可以睡在她旁边留宿':present?'🌙 今晚可以睡在'+who(host)+'旁边：点床，或靠近床按右下圆键':note;
  const showNote=t=>{note=t;prevNote='__force';noteT=clock+6;chime(462)};
  const cellAt=(x,y)=>{const i=Math.round((x-19)/24),j=Math.round((y-59)/23);return i>=0&&i<10&&j>=0&&j<5?j*10+i:-1};
  const rotOf=i=>(r.rot&&r.rot[i])||0;
@@ -2868,11 +2945,13 @@ function room(host=-1){
  function exitHome(){homeCtx=null;roomActive=false;exitScene()}
  function sleep(){panel('睡到明天吗？体力会恢复，作物也会长大一截。',[['睡到明天',()=>{homeCtx=null;roomActive=false;close();if(scene)exitScene();nextDay();say('一觉睡到天亮')}],['取消，留在屋里',()=>room(host)]])}
  function cellLabel(i){
+  refreshState();
   const k=r.items[i];
-  if(present&&i===26)return who(host)+' · 聊天';
-  if(guest&&k===2&&stayEligible(host))return stayNight()?'软垫床 · 睡在'+who(host)+'旁边':'软垫床 · 晚上可以留宿';
-  if(guest&&sleeping&&k===2)return who(host)+'在睡觉 · 窥探梦境';
-  if(guest&&host===4&&k===14)return '小妍的游戏机 · 一起玩';
+  // 第十三批:睡眠判定永远排在留宿/聊天前面——睡着时绝不出现清醒台词入口
+  if(guest&&sleeping&&(k===2||i===26))return '💤 '+who(host)+'睡着了 · 点床：梦境/不要打扰/叫醒'+(stayEligible(host)&&stayNight()?'，也可留宿':'');
+  if(present&&i===26)return who(host)+(npcGroggy(host)?' · 🥱迷糊中，聊天':' · 聊天');
+  if(guest&&k===2&&stayEligible(host))return !present?'软垫床 · '+who(host)+'还没回来':stayNight()?'软垫床 · 睡在'+who(host)+'旁边':'软垫床 · 晚上可以留宿';
+  if(guest&&host===4&&k===14)return present?'小妍的游戏机 · 一起玩':'小妍的游戏机 · 存档停在差一点通关';
   if(guest&&i===26)return '桌上的字条 · 查看';
   if(k===2)return '软垫床 · 睡到明天';
   if(k===7)return '红砖壁炉 · 做饭';
@@ -2881,13 +2960,15 @@ function room(host=-1){
   return '空地 · 走过去'
  }
  function interact(i){
+  refreshState();
   const k=r.items[i];
+  // 第十三批根因修复:原顺序留宿判定在睡眠判定前,好感满白天点床会让睡着的她摆手说「大白天睡什么觉」
+  if(guest&&sleeping&&(k===2||i===26))return sleepPanel(host);
   if(present&&i===26)return leave(()=>talk(host));
   if(guest&&k===2&&host<5&&(stayEligible(host)||stayNight())){stayoverPanel(host,leave);return}
-  if(guest&&sleeping&&k===2){leave(()=>showDream(host));return}
   if(guest&&host===4&&k===14){if(present)leave(()=>miniGame(4));else showNote('小妍的游戏机还亮着，存档停在差一点通关的地方。');return}
   if(guest&&i===26){showNote(awayNote(host));return}
-  if(guest&&k!=null){showNote(present?who(host)+'的'+furniture[k]+'，收拾得整整齐齐':sleeping?who(host)+'睡得正香，轻手轻脚的':'主人不在家，还是别乱翻啦');return}
+  if(guest&&k!=null){showNote(present?who(host)+'的'+furniture[k]+'，收拾得整整齐齐':sleeping?'💤 '+who(host)+'睡得正香，轻手轻脚的；点床可以窥探梦境/不要打扰/轻轻叫醒':'主人不在家，还是别乱翻啦');return}
   if(k===2)return sleep();
   if(k===7)return leave(()=>kitchen());
   if(k===4)return leave(workshop);
@@ -2897,7 +2978,10 @@ function room(host=-1){
  function touch(x,y){
   if(mode==='walk'&&y>=154&&y<172&&x>=100&&x<=152)return exitHome(); // 点房门地垫直接出门
   if(x<7||x>=247||y<48||y>=163)return;
-  const i=Math.floor((x-7)/24)+Math.floor((y-48)/23)*10,k=r.items[i];
+  let i=Math.floor((x-7)/24)+Math.floor((y-48)/23)*10;
+  if(mode==='walk'){const kp=pickRoomCell(r.items,x,y,X,Y); // 关键家具放大热区优先,装饰物(兔子抱枕等)不抢点击
+   if(kp>=0&&(keyFurnPrio(r.items[i])<keyFurnPrio(r.items[kp])))i=kp}
+  const k=r.items[i];
   if(mode==='walk'){
    if(k!=null||(guest&&i===26)){
     selCell=i;
@@ -2933,6 +3017,7 @@ function room(host=-1){
   chime(462,619);save()
  }
  roomInteract=()=>{
+  refreshState();
   if(mode!=='walk'){const i=cellAt(px+dir[0]*24,py+dir[1]*24);if(i>=0)touch(X(i),Y(i));return}
   if(near>=0)return interact(near);
   if(py>152&&Math.abs(px-126)<24)return exitHome();
@@ -2940,6 +3025,7 @@ function room(host=-1){
  };
  save();
  enterScene(dt=>{
+  refreshState(); // 每帧按当前作息/叫醒状态刷新:睡姿与清醒形象互斥,村民面板与屋里一致
   let mx=jx,my=jy;
   if(mode==='walk'&&!mx&&!my&&dest){
    const dx=dest[0]-px,dy=dest[1]-py,d=Math.hypot(dx,dy);
@@ -2956,20 +3042,12 @@ function room(host=-1){
   }
   near=-1;let best=40;
   const cand=Object.keys(r.items).map(Number);
-  for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i));if(d<best){best=d;near=i}}
+  for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i))-keyFurnPrio(r.items[i]);if(d<best){best=d;near=i}} // 圆键目标:关键家具优先于旁边装饰
   if(guest){const d26=Math.hypot(px-X(26),py-Y(26));
    if(d26<40&&d26<=best+6){near=26;best=d26}} // 字条/主人优先于旁边的家具，圆键变字准确
-  roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
-  if(P.style.display!=='block'){J.style.zIndex=10;A.style.zIndex=10;
-   const vw=innerWidth||800,vh=innerHeight||400;
-   // 室内轮盘放大（第六批）：132–168px 好按，横竖屏自适应，不挡右侧选项
-   const jsz=Math.round(Math.max(132,Math.min(168,vh*.44,vw*.4)));
-   Object.assign(J.style,{visibility:'visible',transform:'none',width:jsz+'px',height:jsz+'px',
-    left:'10px',top:(vh-jsz-10)+'px',background:'#00000055',border:'2px solid #ffffff88'});
-   // 第八批：右下圆键在右下空白区（右侧选项已上移避让），随靠近目标变字
-   const asz=Math.round(Math.max(60,Math.min(84,vh*.23,vw*.2)));
-   Object.assign(A.style,{visibility:'visible',transform:'none',width:asz+'px',height:asz+'px',
-    left:(vw-asz-10)+'px',top:(vh-asz-10)+'px',fontSize:Math.min(16,Math.max(12,asz/4.8))+'px'});
+  roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
+  if(P.style.display!=='block'){
+   syncRoomControls(); // 室内外摇杆同尺寸同位置(户外 hudLayout),不再放大
    if(A.textContent!==roomActionLabel)A.textContent=roomActionLabel}
   rect(0,0,384,192,'#281f36');box(3,3,248,165,'#975745','#f2b879');
   for(let i=0;i<24;i++){rect(6+i*10,6,9,40,i%2?'#d88857':'#cb7d51');rect(6+i*10,7,1,38,'#f0ae73')}
@@ -2995,14 +3073,16 @@ function room(host=-1){
   rect(108,159,36,7,'#8c2c54');rect(110,160,32,2,'#eb83a0');txt('房门',126,163,6,cream);
   {const jobs=[];
    for(let i=0;i<50;i++){
-    if(r.items[i]!=null){const id=r.items[i],rot=rotOf(i);jobs.push([Y(i)+8,()=>furnishing(id,X(i),Y(i),rot)])}
-    if(present&&i===26)jobs.push([Y(i)+8,()=>portrait(host,X(i),Y(i),1.1)]);
+    if(r.items[i]!=null){const id=r.items[i],rot=rotOf(i);jobs.push([Y(i)+8,()=>furnishing(id,X(i),Y(i),rot),keyFurnPrio(id)])}
+    if(present&&i===26)jobs.push([Y(i)+8,()=>portrait(host,X(i),Y(i)+(npcGroggy(host)?Math.sin(clock*2.2)*1.6:0),1.1)]);
     if(guest&&!present&&i===26)jobs.push([Y(i)+8,()=>{box(X(i)-9,Y(i)-7,18,14,cream,'#ac613c');rect(X(i)-6,Y(i)-3,12,1,'#984e44');rect(X(i)-6,Y(i)+1,9,1,'#b98a6a')}])
    }
    jobs.push([py+7,()=>{disk(px,py+7,9,'#21142655',3);avatar(ink,px,py-1,.82,undefined,dir,(jx||jy||dest)?step:0)}]);
-   jobs.sort((a,b)=>a[0]-b[0]);for(const j of jobs)j[1]();
+   jobs.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0));for(const j of jobs)j[1](); // 同排关键家具后画,不被装饰遮挡
    if(guest&&npcAsleep(host)){const bi=Object.keys(r.items).find(k=>r.items[k]===2);
-    if(bi!=null)drawSleepingNpc(host,X(+bi),Y(+bi))}}
+    if(bi!=null)drawSleepingNpc(host,X(+bi),Y(+bi))}
+   else if(present&&npcGroggy(host)){box(X(26)-26,Y(26)-42,52,15,'#fffdf2ee','#c9a86a');
+    txt('🥱 迷糊中…',X(26),Y(26)-34,9,'#5a3a28')}}
   if(note!==prevNote){prevNote=note;noteT=clock+5}
   const hint=clock<noteT?note:near>=0&&mode==='walk'?cellLabel(near)+' · 点它或按右下圆键':note;
   txt(hint,126,180,9,cream,'center',242);
@@ -3013,11 +3093,12 @@ function room(host=-1){
   txt(guest&&host===5?'村长办公室':who(guest?host:-1)+'的小屋',257,12,9,sun,'left',94);
   const btn=(i,label,fn,color)=>keycap(256+i%2*62,20+Math.floor(i/2)*19,59,17,label,fn,color); // 选项上移，右下留给圆键
   if(guest){
-   txt(sleeping?'💤 '+who(host)+'睡着啦':!present?who(host)+'出门啦':host===5?'村里的事都在这儿办':'今天来串门啦',316,32,9,cream);
+   txt(sleeping?'💤 '+who(host)+'睡着啦':!present?who(host)+'出门啦':npcGroggy(host)?'🥱 '+who(host)+'迷糊中':host===5?'村里的事都在这儿办':'今天来串门啦',316,32,9,cream);
    if(host===5){
     if(present)keycap(258,42,116,21,'和村长聊天',()=>leave(()=>talk(host)),rose);
+    else if(sleeping)keycap(258,42,116,21,'💤 村长睡着了 · 选项',()=>sleepPanel(host),rose);
     else keycap(258,42,116,21,'📝 看村长的字条',()=>showNote(awayNote(host)),rose);
-    keycap(258,66,116,21,'🏛 村庄事务',()=>{if(present)leave(chiefPanel);else showNote(sleeping?'村长睡着了，事务明天再办（6:00–22:00 在办公室）':'村长不在，事务等他回来再办（清晨/傍晚在办公室）')},sun);
+    keycap(258,66,116,21,'🏛 村庄事务',()=>{if(present)leave(chiefPanel);else if(sleeping)sleepPanel(host);else showNote('村长不在，事务等他回来再办（清晨/傍晚在办公室）')},sun);
     keycap(258,90,116,21,'回自己家',()=>leave(()=>room()),mint);
     keycap(258,114,116,21,'出门',exitHome,cream)
    }else if(present){
@@ -3027,7 +3108,7 @@ function room(host=-1){
     keycap(258,96,116,23,'出门',exitHome,cream);
     if(host!==4&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
    }else{
-    keycap(258,44,116,23,sleeping?'💭 窥探'+who(host)+'的梦境':'📝 看字条',()=>{if(sleeping)leave(()=>showDream(host));else showNote(awayNote(host))},rose);
+    keycap(258,44,116,23,sleeping?'💤 睡眠选项（梦境/叫醒）':'📝 看字条',()=>{if(sleeping)sleepPanel(host);else showNote(awayNote(host))},rose);
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
     keycap(258,96,116,23,'出门',exitHome,cream);
     if(stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
@@ -3668,14 +3749,13 @@ const SCHED=[
  {type:'⏰ 规律型',wake:360,sleep:1320}];
 const fmtMin=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 function schedText(i){const sc=SCHED[i];return sc.type+' '+fmtMin(sc.wake)+'起 '+fmtMin(sc.sleep)+'睡'}
-function npcAsleep(i){const sc=SCHED[i],m=clockMin(),wake=sc.wake%1440,sleep=sc.sleep%1440;
- return sleep>wake?(m>=sleep||m<wake):(m>=sleep&&m<wake)}
+function npcAsleep(i){return npcSchedAsleep(i)&&!npcWokeActive(i)} // 第十三批:有效睡眠=作息在睡且没被叫醒迷糊中
 function npcHome(i){
- if(npcAsleep(i))return true;
+ if(npcAsleep(i)||npcGroggy(i))return true; // 睡着/被叫醒都在家,户外绝不出现第二个人
  const sc=SCHED[i];let m=clockMin();if(m<sc.wake%1440&&sc.sleep>1440)m+=1440;
  if(G.w>1)return true;
  return m<sc.wake+120||m>=sc.sleep-120}
-function npcStateText(i){return npcAsleep(i)?'💤睡觉中':npcHome(i)?'🏠在家':'🚶在外面'}
+function npcStateText(i){return npcAsleep(i)?'💤睡觉中':npcGroggy(i)?'🥱被叫醒迷糊中（在家）':npcHome(i)?'🏠在家':'🚶在外面'}
 const NPC_DOOR_FRONT=[[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]];
 const AWAY_NOTES=[
  '字条：「去田边了，草莓在篮子里，自己拿。——阿梅」',
@@ -3685,7 +3765,8 @@ const AWAY_NOTES=[
  '字条：「去河边吹风了，位置给你留着。——小妍」',
  '字条：「下村巡查去了，清晨傍晚在办公室。——村长」'];
 function awayNote(i){
- if(npcAsleep(i))return '💤 '+who(i)+'睡着了（'+schedText(i)+'），字条：「有事明天再来找我哦。」';
+ if(npcAsleep(i))return '💤 '+who(i)+'睡着了（'+schedText(i)+'），点床可以窥探梦境、不要打扰，或轻轻叫醒。';
+ if(npcGroggy(i))return '🥱 '+who(i)+'被叫醒了，迷糊地坐在床边，可以聊天送礼。';
  return AWAY_NOTES[i]+'（'+schedText(i)+'，清晨/傍晚在家）'}
 let npcPosState=null,npcMoveT=0;
 function npcSpotPx(i){
@@ -3869,7 +3950,7 @@ setTimeout(syncBuildSigns,0);
 
 // ===== 第二批：菜单收纳、自由四季、广场基础设施、通宵结算 =====
 function notesBackup(){
- panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动，早起型深夜睡觉别打扰（村民列表可看）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、动物状态在菜单「养殖场」看，鸡舍/畜棚可放进草场。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 消消乐无尽是肉鸽构筑：攒分数选增益三选一，道具在棋盘下方/右侧。<br>· 操作：右下圆键随靠近目标变字（聊天/睡觉/厨房/出门等），无目标时是「使用」；点目标直接执行，远处点会自动走过去，农活可连点或按住圆键连续作业。栅栏门走近自动打开。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
+ panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动；睡觉时点床/点她可窥探梦境、不要打扰、轻轻叫醒（迷糊约2游戏小时，每天每人最多2次），好感满夜里还可留宿（村民列表可看状态）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、动物状态在菜单「养殖场」看，鸡舍/畜棚可放进草场。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 消消乐无尽是肉鸽构筑：攒分数选增益三选一，道具在棋盘下方/右侧。<br>· 操作：右下圆键随靠近目标变字（聊天/睡觉/厨房/出门等），无目标时是「使用」；点目标直接执行，远处点会自动走过去，农活可连点或按住圆键连续作业。栅栏门走近自动打开。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
   ['📤 导出存档（备份）',()=>{panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
@@ -3890,7 +3971,7 @@ menu=function(){
  addBtn('📋 注意事项与数据备份',notesBackup);
  addBtn('🌦 自由选择四季（现在'+SE[season()]+'季）',seasonPanel);
  addBtn('🏠 房屋升级（木匠 · 当前Lv'+(G.home||0)+' '+HOME_NAMES[G.home||0]+'）',carpenter);
- addBtn('🕐 村民作息表',()=>panel('村民作息 · 现在 '+fmtMin(clockMin())+'<br>'+NPC.map((_,i)=>who(i)+' '+schedText(i)+' · 现在'+npcStateText(i)).join('<br>')+'<br>雨天大家都在家；睡觉的村民进屋只能看字条。',[['去找村民',villagers],['↩ 返回菜单',menu]]))
+ addBtn('🕐 村民作息表',()=>panel('村民作息 · 现在 '+fmtMin(clockMin())+'<br>'+NPC.map((_,i)=>who(i)+' '+schedText(i)+' · 现在'+npcStateText(i)).join('<br>')+'<br>雨天大家都在家；睡觉的村民点床可窥探梦境、不要打扰或轻轻叫醒（每天每人最多叫醒2次）。',[['去找村民',villagers],['↩ 返回菜单',menu]]))
 };
 // 通宵多日结算：睡一次按实际跨过的天数结算，不刷天数也不丢天数
 const nextDayBatch2=nextDay;
@@ -4469,7 +4550,11 @@ function drawSleepingNpc(i,x,y){
  for(let j=0;j<3;j++){const q=(t*.4+j/3)%1;
   txt('Z',x+8+q*11,y-15-q*11,9+q*8,'rgba(255,242,204,'+(1-q*.85)+')')}
  box(x-17,y+15,34,11,'#2b2118cc','#e8c77a');
- txt('💤 '+who(i),x,y+21,8,'#ffe9a0')
+ txt('💤 '+who(i),x,y+21,8,'#ffe9a0');
+ // 偶尔梦话气泡(只有梦话,绝不清醒台词/摆手招呼)
+ if(t%9<3.6){const line=dreamTalkLine(i);
+  box(x-104,y-44,118,17,'#fffdf2ee','#c9a86a');
+  txt('💤 '+line,x-45,y-35,8,'#5a3a28','center',112)}
 }
 // --- 秋千 ---
 const SWING_X=35*16+8,SWING_Y=25*16+8;
@@ -4809,7 +4894,7 @@ function nightOverlay(){
    oval('#ffb36b30',tx*16+8-cx,ty*16-cy-1,16,12);
   const px=G.x-cx,py=G.y-cy;
   oval('#ffd98a12',px,py,42,32);oval('#ffd98a1a',px,py,24,18);
-  if(season()<2&&G.w<2)for(let i=0;i<12;i++){
+  if(season()<2&&G.w<2)for(let i=0;i<Math.round(12*fxScale());i++){
    const x=(i*83+t*9+Math.sin(t/1.4+i)*14)%VW,y=(i*47+t*7+Math.cos(t/1.8+i)*9)%VH;
    oval('#e8ff7a30',x,y,3,3);R2('#f4ffb0',x,y,1,1)}
  }
@@ -4982,12 +5067,13 @@ function allGates5(){
 }
 let gateMapCache5={sig:'',map:new Map(),list:[]};
 function gateMap5(){
+ if(gateMapCache5.at&&performance.now()-gateMapCache5.at<200)return gateMapCache5;
  const sig=(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-')+'|'+
   Object.entries(deco()).filter(([,d])=>d.t===7).map(([k])=>k).join(';');
  if(gateMapCache5.sig===sig)return gateMapCache5;
  const list=allGates5(),map=new Map();
  for(const g of list)for(const [x,y] of g.tiles)map.set(x+','+y,g);
- gateMapCache5={sig,map,list};
+ gateMapCache5={sig,map,list,at:performance.now()};
  return gateMapCache5;
 }
 // 门永远可通行（走近自动开，动画跟上），保证玩家/NPC/满好感动物不会被门困住
@@ -5422,6 +5508,7 @@ const LIFE_SUM=['7点田里浇水·10点播种·14点分拣','7:30河边钓鱼·
  '11点森林写生·16点采花·20点广场画画','10点花园·14点做点心·19点秋千·夜里打游戏','8点办公·12点巡广场·17点走访'];
 function npcActivity(i){
  if(npcAsleep(i))return {label:'💤 睡觉中',prop:'sleep',talk:'（睡得正香）'};
+ if(npcGroggy(i))return {label:'🥱 被叫醒迷糊中',prop:'home',talk:'唔……让我缓一缓，陪你聊会儿。'};
  if(npcHome(i))return {label:'🏠 在家休息',prop:'home',talk:'在家呢，进来坐坐。'};
  const m=clockMin();
  for(const [a,b,label,spot,prop,talk] of LIFE[i])
@@ -5440,7 +5527,7 @@ const schedTextOld9=schedText;
 schedText=function(i){return schedTextOld9(i)+' · '+LIFE_SUM[i]};
 const npcStateTextOld9=npcStateText;
 npcStateText=function(i){
- if(npcAsleep(i)||npcHome(i))return npcStateTextOld9(i);
+ if(npcAsleep(i)||npcGroggy(i)||npcHome(i))return npcStateTextOld9(i);
  return npcActivity(i).label;
 };
 // 围观互动：每天第一次在 NPC 干活时搭话，帮忙小事件（小奖励+好感）
@@ -5625,11 +5712,14 @@ const DREAMS=[
  ['小妍梦见自己在游戏里种草莓，NPC 反过来给她发委托。','小妍梦见秋千荡到了云上，云软得像刚烤的蛋糕。','小妍梦见通关了传说中的隐藏关，奖品是一整片草莓田。'],
  ['村长梦见册子自己写字，把全村的好事都记满了。','村长梦见广场喷泉喷出的是茶，全村人排队接茶喝。','村长梦见老树开口说话，说「今年也辛苦你啦」。']];
 function showDream(i){
+ if(!npcAsleep(i)){say(who(i)+(npcGroggy(i)?'已经迷糊醒着啦':'醒着呢，不用窥探梦境'));return false}
  const d=DREAMS[i][Math.floor(Math.random()*DREAMS[i].length)];
  npc(i).dreamRemember=d;save();
  chime(523,659,784);
- panel('💭 '+who(i)+'的梦境<br>'+d+'<br>（轻手轻脚，没吵醒人家。醒来后也许会记得。）',
-  [['🤫 悄悄离开',close]]);
+ const opts=[[dontDisturbLabel(i),()=>stayInRoom(i)],['⏰ 轻轻叫醒',()=>wakeNpc(i)]];
+ if(homeCtx===i&&stayEligible(i)&&stayNight())opts.push(['🌙 睡在'+who(i)+'旁边（留宿）',()=>stayoverPanel(i)]);
+ panel('💭 '+who(i)+'的梦境<br>'+d+'<br>（轻手轻脚，没吵醒人家。醒来后也许会记得。）',opts);
+ return true;
 }
 // NPC 关系网与自主事件
 function relKey(i,j){return Math.min(i,j)+'-'+Math.max(i,j)}
@@ -5810,6 +5900,8 @@ function stayEligible(i){
  return !!n.since||(n.love||0)>=100;
 }
 function stayRefuseText(i){
+ if(npcAsleep(i))return '💤 '+who(i)+'睡得正香，梦话：「'+dreamTalkLine(i)+'」'; // 睡着绝不说清醒拒绝台词
+ if(!npcHome(i))return who(i)+'还没回来，屋里静悄悄的，桌上留着字条。';
  if(i>=5)return '村长把册子合上：「办公室的床是午休用的，年轻人回自己家睡，啊。」';
  const p=partner();
  if(p>=0&&p!==i)return who(i)+'轻轻摇头：「你已经有'+who(p)+'啦，今晚还是回'+who(p)+'身边吧。」';
@@ -5834,15 +5926,24 @@ const STAY_WAKE=[
  '小妍揉着眼睛，把草莓奶昔塞给你：「昨晚梦见我们一起通关了。早餐我做的，夸我。」',
  '村长：「早啊年轻人。」'];
 function stayoverPanel(i,leave){
- if(!stayEligible(i)||!stayNight()){
-  panel('🌙 '+stayRefuseText(i),[['留在屋里',()=>room(i)],['出门',()=>{roomActive=false;homeCtx=null;if(scene)exitScene()}]]);
+ // 第十三批:睡着时先走睡眠选项(梦境/不要打扰/叫醒/留宿);留宿拒绝台词只在她清醒且在家时说
+ if(npcAsleep(i)&&!(stayEligible(i)&&stayNight()))return sleepPanel(i);
+ if(!npcHome(i)){
+  panel('🌙 '+who(i)+'还没回来，屋里静悄悄的。<br><small>等她回家再来吧，桌上有字条。</small>',
+   [['📝 看字条',()=>panel(awayNote(i),[['留在屋里',()=>stayInRoom(i)],['出门',()=>{roomActive=false;homeCtx=null;if(scene)exitScene()}]])],
+    ['留在屋里',()=>stayInRoom(i)],['出门',()=>{roomActive=false;homeCtx=null;if(scene)exitScene()}]]);
   return;
  }
- const n=npc(i),cnt=n.stay||0;
+ if(!stayEligible(i)||!stayNight()){
+  panel('🌙 '+stayRefuseText(i),[['留在屋里',()=>stayInRoom(i)],['出门',()=>{roomActive=false;homeCtx=null;if(scene)exitScene()}]]);
+  return;
+ }
+ const n=npc(i),cnt=n.stay||0,asleep=npcAsleep(i);
  const opts=[['🌙 睡在'+who(i)+'旁边',()=>startStayover(i)]];
- if(npcAsleep(i)&&leave)opts.push(['💭 先窥探一下梦境',()=>leave(()=>showDream(i))]);
- opts.push(['先不睡，留在屋里',()=>room(i)]);
- panel('🌙 '+who(i)+'往床里边挪了挪，拍拍枕头：「今晚就睡这儿吧，被窝给你留了一半。」'
+ if(asleep)opts.push(['💭 先窥探一下梦境',()=>showDream(i)],['⏰ 轻轻叫醒',()=>wakeNpc(i)],[dontDisturbLabel(i),()=>stayInRoom(i)]);
+ else opts.push(['先不睡，留在屋里',()=>stayInRoom(i)]);
+ panel((asleep?'🌙 💤 '+who(i)+'睡得正香，被窝另一半空着。梦话：「'+dreamTalkLine(i)+'」'
+       :'🌙 '+who(i)+'往床里边挪了挪，拍拍枕头：「今晚就睡这儿吧，被窝给你留了一半。」')
   +(cnt?'<br><small>已经在'+who(i)+'家留宿过 '+cnt+' 次啦。</small>':'<br><small>第一次留宿，有点小紧张，又有点开心。</small>'),opts);
 }
 function startStayover(i){
@@ -5911,6 +6012,7 @@ function settleStayover(i){
  nextDay(); // 日期推进/体力回满/作物结算与每日摘要
  G.sta=maxSta();
  n.stay=(n.stay||0)+1;n.lastStay=G.day;G.stayTotal=(G.stayTotal||0)+1;
+ n.woke={day:G.day,until:G.min+120}; // 清晨一起醒来迷糊中:吃早餐/聊天与作息不矛盾,过后按作息活动或回去睡
  let reward='';
  if((n.love||0)<100){like(n,3);reward='好感 +3'}else{G.warmth=(G.warmth||0)+4;reward='温暖值 +4'}
  const dish=stories[i][6];
@@ -5930,8 +6032,479 @@ function settleStayover(i){
 const drawFinal10=draw;
 draw=function(){camTick++;updateCam();drawFinal10();
  ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0};
+// ===== 第十一批：画质选择 + 版本号（菜单可见，确认不是旧缓存）=====
+function qualityPanel(){
+ const mark=q=>(quality===q?'● ':'○ ');
+ panel('🎮 画质设置 · 现在：'+qualityLabel()+'<br><small>自动：清晰优先，持续卡顿时自动降低分辨率与粒子，流畅后慢慢恢复<br>流畅：分辨率与粒子更低，老手机更稳、更省电<br>高清：最高清晰度，不自动降级（更耗电）<br>选择保存在本机，不影响游戏存档</small>',
+  [[mark('auto')+'自动（推荐）',()=>{setQuality('auto');qualityPanel()}],
+   [mark('smooth')+'流畅',()=>{setQuality('smooth');qualityPanel()}],
+   [mark('hd')+'高清',()=>{setQuality('hd');qualityPanel()}],
+   ['↩ 返回菜单',menu]])}
+const menu11=menu;
+menu=function(){menu11();
+ const b=document.createElement('button');b.textContent='🎮 画质：'+qualityLabel();b.onclick=qualityPanel;
+ const v=document.createElement('div');v.textContent='像素小田园 '+VERSION+' · 当前约 '+perfFps+' fps';
+ v.style.cssText='opacity:.75;font-size:.85em;margin:2px 0';
+ const ref=P.children&&P.children[2]; // 放在标题下第一眼可见,确认已更新到新版
+ if(ref&&P.insertBefore){P.insertBefore(v,ref);P.insertBefore(b,v)}else{P.appendChild(b);P.appendChild(v)}};
+
+// ===== 第十二批：无主云影已删(见 fxDraw) / 像素物品图标 / 种子商店修复 / 愿望引导联动 / 小妍游戏机 =====
+// 6. 种子商店根因：冬季只有菠菜一种 [3] 作物，buySeeds 又只列本季 → 冬天只剩菠菜。
+//    修复：补冬季作物（白菜/白萝卜，辣椒补夏秋），且商店全年上架全部种子（标可种季节，本季优先排前面，非本季可先囤货）。
+for(const c of [['白菜',30,62,4,[3,0],'#9fd66a'],['白萝卜',25,52,4,[3,2],'#f2ead8'],['辣椒',50,105,5,[1,2],'#d93a2b']])
+ if(!CROPS.some(v=>v[0]===c[0])){CROPS.push(c);PRICE[c[0]]=c[2]}
+const ensureSeeds=()=>{if(!Array.isArray(G.seeds))G.seeds=[];while(G.seeds.length<CROPS.length)G.seeds.push(0);return G.seeds};
+const save12=save;save=function(){ensureSeeds();return save12()}; // 老存档种子数组较短时补齐,不丢已有数量
+const cropSeasons=c=>c[4].map(v=>SE[v]+'季').join('/');
+const seedShopList=()=>{ensureSeeds();const s=season();
+ return CROPS.map((c,i)=>({c,i,inSeason:c[4].includes(s)}))
+  .sort((a,b)=>Number(b.inSeason)-Number(a.inSeason)||a.i-b.i)};
+
+// 5. 程序化像素物品图标：24×24 网格绘制一次并缓存（Map），面板里只 drawImage 克隆，不每帧重绘
+const ICON_CACHE=new Map();
+function itemIconArt(name){
+ name=String(name||'');
+ if(ICON_CACHE.has(name))return ICON_CACHE.get(name);
+ const cv=document.createElement('canvas');cv.width=48;cv.height=48;
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
+ const p=(c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const ell=(c,cx,cy,rx,ry)=>{for(let j=-ry;j<=ry;j++){const w=Math.max(1,Math.round(rx*Math.sqrt(Math.max(0,1-j*j/(ry*ry||1)))));p(c,cx-w,cy+j,w*2+1,1)}};
+ const circ=(c,cx,cy,r)=>ell(c,cx,cy,r,r);
+ const leaf=(x,y,c='#3f913d')=>{p(c,x,y,2,5);p('#63b04a',x-2,y+1,2,3);p('#2f7a35',x+2,y+1,2,3)};
+ const hash=[...name].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7);
+ const PAL=['#e0452f','#f08a24','#f2d23c','#63b04a','#4a9fd8','#8a6cc4','#ff6f91','#3fb8a8'];
+ const col=PAL[hash%PAL.length],col2=PAL[(hash>>3)%PAL.length];
+ const base=name.replace(/✨$/,''),shiny=name.endsWith('✨');
+ const crop=CROPS.find(c=>c[0]===base),dish=typeof menuFood==='function'?menuFood(base):null,
+  fish=(typeof FISH!=='undefined'?FISH:[]).find(f=>f[0]===base);
+ // 地面小影（图标内固定，不随画面动）
+ ell('#00000030',12,21,7,1);
+ if(name.endsWith('种子')&&CROPS.some(c=>c[0]===name.slice(0,-2))){
+  const c=CROPS.find(v=>v[0]===name.slice(0,-2));
+  p('#f5e6b8',5,3,14,17);p('#8a6a3a',5,3,14,2);p(c[5],5,5,14,3);
+  circ(c[5],12,13,4);leaf(11,6);p('#fff8',9,11,2,2);
+  for(const [x,y] of [[8,18],[11,19],[14,18]])p('#6b4423',x,y,2,1);
+ }else if(crop){
+  const n=base;
+  if(n==='胡萝卜'||n==='白萝卜'){leaf(11,2);for(let j=0;j<11;j++)p(n==='胡萝卜'?'#f08a24':'#f7f2e2',9+Math.floor(j/3),8+j,7-Math.floor(j/3)*2,1);p('#0003',10,11,3,1);p('#0003',11,15,2,1)}
+  else if(n==='土豆'){ell('#c9a26b',12,14,7,5);for(const [x,y] of [[8,12],[14,15],[11,17]])p('#8a6a40',x,y,2,1);p('#e8d0a0',8,11,4,2)}
+  else if(n==='番茄'||n==='辣椒'){circ(crop[5],12,14,6);p('#fff7',9,11,3,3);leaf(11,4);if(n==='辣椒')p('#2f7a35',11,6,3,3)}
+  else if(n==='玉米'){p('#f2d23c',9,4,7,14);for(let y=5;y<17;y+=3)for(let x=10;x<15;x+=2)p('#d8a81c',x,y,1,2);p('#63b04a',6,12,3,8);p('#3f913d',16,12,3,8)}
+  else if(n==='草莓'){leaf(11,3);for(let j=0;j<10;j++)p('#f0395f',6+Math.floor(j/2),9+j,13-j,1);for(const [x,y] of [[9,12],[14,13],[11,16]])p('#ffe9a0',x,y,1,1)}
+  else if(n==='南瓜'){ell('#e87912',12,14,8,6);for(const x of [7,11,15])p('#c45a08',x,9,1,10);p('#2f7a35',11,5,3,4)}
+  else if(n==='水稻'){p('#a8873c',11,6,2,14);for(let j=0;j<5;j++){ell('#e8d28a',8,7+j*2,2,1);ell('#d8cf72',16,8+j*2,2,1)}}
+  else if(n==='向日葵'){p('#2f7a35',11,13,2,8);for(let a=0;a<8;a++)circ('#ffcf1a',12+Math.round(Math.cos(a*.785)*6),9+Math.round(Math.sin(a*.785)*6),2);circ('#6b4423',12,9,4);p('#8a6a3a',10,8,2,2)}
+  else if(n==='菠菜'||n==='白菜'){for(let j=-2;j<=2;j++){ell(j%2?'#63b04a':'#9fd66a',12+j*3,13-Math.abs(j),3,6)}p('#e8f5d0',10,15,5,5)}
+  else{circ(crop[5],12,14,6);leaf(11,4);p('#fff7',9,11,3,3)}
+ }else if(dish){
+  if(/汤|羹|锅/.test(base)){p('#4a6a8a',4,11,16,3);ell('#3d5a78',12,15,8,4);ell('#f2c98a',12,11,7,2);p('#63b04a',9,10,2,1);p('#e0452f',14,10,2,1);p('#fff9',8,6,1,3);p('#fff9',14,5,1,3)}
+  else if(/酱/.test(base)){p('#c9d8e2',7,7,10,13);p('#e0455f',8,10,8,9);p('#8a6a3a',6,4,12,3);p('#fff8',9,12,2,5);circ('#f0395f',12,15,2)}
+  else if(/奶昔|牛奶/.test(base)){p('#fff4dc',7,6,10,14);p('#f2b8c6',8,10,8,9);p('#e0455f',14,2,2,7);circ('#f0395f',8,6,2)}
+  else if(/饭团/.test(base)){for(let j=0;j<9;j++)p('#fff8ec',12-j,6+j,j*2+1,1);p('#2f4a3a',9,14,7,6);circ('#f0395f',12,10,1)}
+  else if(/卷|饼/.test(base)){ell('#f2d98a',12,14,8,4);ell('#ffe9b0',12,12,7,3);p('#63b04a',8,11,3,2);p('#e0452f',14,11,2,2)}
+  else{ell('#e8e2d8',12,17,9,3);ell(col,12,13,6,4);p('#fff8',9,10,3,2);circ('#e0452f',12,8,2);leaf(11,4)}
+ }else if(fish){
+  ell(fish[7],12,13,8,4);p(fish[8],3,9,4,3);p(fish[8],3,14,4,3);p(fish[9],10,10,3,2);
+  p('#222',16,12,2,2);p('#fff',16,12,1,1);for(const x of [8,11,14])p(fish[8],x,10,1,6);
+ }else if(base==='野花'){p('#2f7a35',11,12,2,9);for(let a=0;a<6;a++)circ('#c58cff',12+Math.round(Math.cos(a*1.05)*4),9+Math.round(Math.sin(a*1.05)*4),2);circ('#ffe36b',12,9,2)}
+ else if(base==='蘑菇'){p('#f4e3c0',10,13,5,7);ell('#c9452f',12,11,8,4);for(const [x,y] of [[8,9],[14,8],[12,12]])p('#fff',x,y,2,1)}
+ else if(base==='贝壳'){for(let j=0;j<9;j++)p(j%2?'#f6d5c4':'#e8b8a8',5+j,18-j,14-j*2,1);p('#d89a86',11,9,2,10)}
+ else if(base==='蜂蜜'){p('#c9d8e2',7,7,10,13);p('#f2b83c',8,10,8,9);p('#8a6a3a',6,4,12,3);p('#fff8',9,12,2,5);p('#6b4423',10,14,4,1)}
+ else if(/蛋/.test(base)){ell(base.includes('金')?'#ffd23c':base.includes('鸭')?'#cfe8d8':'#fff4dc',12,13,5,7);p('#fff9',9,9,2,3);if(base.includes('优质')||base.includes('金'))p('#ffe36b',17,5,2,2)}
+ else if(/牛奶/.test(base)){p('#fff4dc',8,8,8,12);p('#4a9fd8',8,12,8,3);p('#8a6a3a',10,4,4,4)}
+ else if(base==='羊毛'||base==='兔毛'){for(const [x,y] of [[8,13],[12,10],[16,13],[12,16]])circ('#f7f2e8',x,y,4);p('#d8cfc0',9,16,6,1)}
+ else if(base==='松露'){ell('#4a3526',12,14,7,5);for(const [x,y] of [[8,12],[14,15],[11,11]])p('#6b4a32',x,y,2,1)}
+ else if(base==='木材'){p('#8a5a30',4,10,16,7);p('#c99a5a',4,10,3,7);circ('#e8c98a',6,13,2);p('#6b4423',9,12,9,1);p('#6b4423',9,15,9,1)}
+ else if(base==='肥料'){p('#7a9a4a',6,7,12,13);p('#5a7a35',6,7,12,3);leaf(11,10);p('#fff4dc',9,16,6,2)}
+ else if(base==='鱼饵'){p('#c9d8e2',6,8,12,12);p('#8a6a3a',5,5,14,3);for(let j=0;j<4;j++)p('#e88aa0',8+j*2,12+(j%2)*3,3,2)}
+ else if(base==='水草'){for(let j=-2;j<=2;j++){p('#3fa86a',11+j*3,8+Math.abs(j)*2,2,12-Math.abs(j)*2);p('#63d89a',11+j*3,8+Math.abs(j)*2,1,5)}}
+ else if(/锭/.test(base)){const c=base.includes('金')?'#ffd23c':base.includes('银')?'#d8e2ea':base.includes('铜')?'#e08a4a':base.includes('星')?'#8ec8e8':'#9aa3ad';
+  p(c,6,10,12,3);p(c,4,14,16,4);p('#fff9',7,11,4,1);p('#0003',6,17,12,1)}
+ else if(/矿|石头|宝石|星砂|化石/.test(base)){
+  const c=base.includes('铜')?'#c47a3d':base.includes('铁')?'#8a8f99':base.includes('银')?'#d8e2ea':base.includes('金')?'#ffd23c':base.includes('星')?'#8ec8e8':base.includes('宝石')?'#e0455f':'#9a958c';
+  if(base.includes('宝石')||base.includes('水晶')){for(let j=0;j<8;j++)p(c,5+j,7+j,14-j*2,1);for(let j=0;j<6;j++)p(c,8+j,15+j,8-j*2,1);p('#fff9',9,9,3,3)}
+  else{ell('#6f6a61',12,14,8,6);ell(c,11,12,6,4);p('#fff8',8,10,3,2);if(base.includes('星'))for(const [x,y] of [[6,6],[17,8],[12,4]])p('#ffe36b',x,y,2,2);
+   if(base.includes('化石')){circ('#f2e6c8',12,13,3);circ('#c9b88a',12,13,1)}}}
+ else if(base==='游戏机'){p('#2b2b3d',4,6,16,12);p('#3a6ad8',6,8,12,8);p('#ffe36b',8,10,3,3);p('#ff9ecb',13,11,3,2);p('#e0452f',6,19,3,2);p('#ffe36b',15,19,3,2)}
+ else if(base==='游戏卡带'){p('#3d3d55',6,4,12,16);p('#8ec8e8',8,6,8,7);p('#ffe36b',10,8,4,3);for(let x=8;x<16;x+=2)p('#e8c25a',x,17,1,2)}
+ else if(/抱枕/.test(base)){for(const d of [-1,1]){p('#fff4dc',12+d*4-2,2,4,9);p('#ff9ecb',12+d*4-1,4,2,6)}circ('#fff4dc',12,15,6);p('#222',9,14,2,2);p('#222',14,14,2,2);p('#ff6f91',11,17,2,1)}
+ else if(/花瓶/.test(base)){p('#4db2b8',8,12,8,8);p('#3a8a92',9,10,6,3);for(const [x,y,c] of [[7,6,'#da3761'],[12,4,'#ff6f91'],[17,6,'#c58cff']]){p('#2f7a35',11,8,1,4);circ(c,x,y,2)}}
+ else if(/鱼缸/.test(base)){p('#4d9ac2',4,7,16,12);p('#a6effd',5,8,14,2);ell('#f2a03c',12,14,4,2);p('#e87912',7,12,3,4);p('#63b04a',16,11,2,7)}
+ else if(/矿灯|落地灯/.test(base)){p('#8a6a3a',11,12,2,8);p('#ffd86b',7,5,10,8);p('#fff2cc',10,7,4,4);ell('#ffd86b55',12,9,9,7)}
+ else if(/画架/.test(base)){p('#8a6a3a',6,18,2,4);p('#8a6a3a',16,18,2,4);p('#fff8ec',5,4,14,13);p('#8ec8e8',6,5,12,6);p('#63b04a',6,12,12,4);circ('#ffd23c',15,8,2)}
+ else if(couture.includes(base)||/围裙|服|装|衫|衣/.test(base)){p(col,8,5,8,4);p(col,5,7,4,6);p(col,15,7,4,6);p(col,8,9,8,10);p(col2,8,13,8,2);p('#fff8',10,6,4,2)}
+ else if(/桌|椅|床|沙发|书柜|壁炉|绿萝|雪人/.test(base)){p('#8a5a30',5,10,14,4);p('#6b4423',6,14,3,6);p('#6b4423',15,14,3,6);circ(col,12,8,3)}
+ else{ // 兜底：礼物盒（颜色由名字哈希决定，每种物品不同）
+  p(col,5,10,14,10);p(col2,5,10,14,3);p('#ffe36b',11,8,2,12);circ('#ffe36b',9,7,2);circ('#ffe36b',15,7,2);p('#fff7',7,15,3,3)}
+ if(shiny)for(const [x,y] of [[4,4],[19,6],[17,18]])p('#ffe36b',x,y,2,2);
+ ICON_CACHE.set(name,cv);return cv;
+}
+function itemIconEl(name){const cv=document.createElement('canvas');cv.width=48;cv.height=48;cv.className='itemIcon';
+ cv.title=name;if(cv.setAttribute)cv.setAttribute('aria-label',name);
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(itemIconArt(name),0,0);return cv}
+// 带图标的面板按钮：items=[{icon,label,fn,cls}]
+function panelItems(title,items){
+ panel(title,items.map(x=>[x.label,x.fn]));
+ const btns=[...P.children].filter(e=>e.tagName==='BUTTON'&&!(e.className||'').includes('x'));
+ items.forEach((x,j)=>{const b=btns[j];if(!b)return;
+  if(x.cls)b.className=((b.className||'')+' '+x.cls).trim();
+  if(x.icon){b.className=((b.className||'')+' itemBtn').trim();
+   const cv=itemIconEl(x.icon);if(b.insertBefore)b.insertBefore(cv,b.firstChild||null);else b.appendChild(cv)}});
+}
+
+// 7. 愿望引导：想要什么 / 怎么获得 / 背包进度 / 完成反馈
+function itemSource(name){
+ const crop=CROPS.find(c=>c[0]===name);
+ if(crop)return '去杂货店买'+name+'种子（'+cropSeasons(crop)+'可种，'+crop[3]+'天成熟），种在左下农田、浇水收获；背包里有现成的也可以直接给';
+ const d=typeof menuFood==='function'?menuFood(name):null;
+ if(d){const mat=d[2]?Object.keys(d[2]).join('＋'):'任选一条鱼';return '在家里的厨房做「'+name+'」（需要 '+mat+'），做好后在背包里，再回来交付'}
+ const fish=(typeof FISH!=='undefined'?FISH:[]).find(f=>f[0]===name.replace(/✨$/,''));
+ if(fish)return '去东边河边（或池塘）用鱼竿钓鱼，钓到后回来交付';
+ return {野花:'在草地上找发光的野花，走过去就能捡（春夏秋多，采集篮有机会双倍）',
+  蘑菇:'在草地上找发光的蘑菇，走过去就能捡（春夏秋）',
+  贝壳:'在草地/河边找发光的贝壳，走过去就能捡（冬天也很多）',
+  木材:'用斧头砍树得木材，或去杂货店「矿物与木材」买（12金）',
+  石头:'用镐子敲东边矿区的石头，或去杂货店买（10金）',
+  铜矿:'用镐子敲东边带橙色斑点的矿石，或去杂货店买（40金）',
+  蜂蜜:'建造蜂箱等3天产蜜，或满足愿望/委托时也可能得到',
+  鸡蛋:'建鸡舍养鸡，喂食后收集鸡蛋',鸭蛋:'建鸡舍养鸭，喂食后收集鸭蛋',
+  牛奶:'建畜棚养牛，喂食后收集牛奶',羊毛:'建畜棚养羊收集羊毛',松露:'建畜棚养猪收集松露',
+  肥料:'菜单「制作肥料（木3石2）」，或牧场堆肥、阿梅帮忙时送',
+  鱼饵:'完成老周的钓鱼委托/帮忙，或钓鱼连钓奖励；背包里有就直接给',
+  水草:'钓鱼时有机会顺带捞起水草',
+  草莓酱:'厨房用草莓做草莓酱（草莓：春季种，或背包现成的）'}[name]
+  ||'看看背包里有没有；没有的话去商店、采集、钓鱼或做委托找找';
+}
+function wishGuide(i,w){
+ if(!w)return '';
+ const name=who(i);
+ if(w.done)return '✅ '+name+'今天的愿望已经满足啦。';
+ if(w.item){const have=G.bag[w.item]||0;
+  return '🎯 想要：<b>'+w.item+' ×1</b>（背包进度 '+Math.min(have,1)+'/1'+(have?'，✅已经有了，点下面按钮交付':'，还差 1 个')+'）'
+   +'<br>🧭 怎么获得：'+itemSource(w.item)
+   +'<br>🎁 完成后：幸福度 +1 · 好感 +4 · 温暖值 +10 · 谢礼金币（温暖值可在广场许愿喷泉换奖励）'
+   +(have?'':'<br>拿到后回来点'+name+'头顶气泡、搭话，或在送礼界面点标「🎯愿望所需」的'+w.item+'。')}
+ const how={2:'点下面「陪'+name+'聊聊」就可以，不用准备物品',
+  3:'点下面「一起玩小游戏」，玩完（输赢都算）愿望就满足',
+  4:'选一句劝法回应'+name+'就可以，不用准备物品'}[w.type]||'点下面按钮回应就可以';
+ return '🎯 想要：'+WISH_TYPES[w.type][2]+'<br>🧭 怎么完成：'+how
+  +'<br>🎁 完成后：幸福度 +1 · 好感 +4 · 温暖值 +10 · 谢礼金币';
+}
+wishPanel=function(i){
+ const w=todaysWish(i);
+ if(!w)return panel(who(i)+'今天没什么烦恼，心情不错。',[['💗 村庄生活',lifePanel],['关闭',close]]);
+ if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。<br>'+wishGuide(i,w),
+  [['💗 村庄生活',lifePanel],['关闭',close]]);
+ const items=[];
+ if(w.item){const have=G.bag[w.item]||0;
+  items.push({icon:w.item,cls:have?'wishBtn':'',label:(have?'🎯 交付 ':'还缺 · ')+w.item+' ×1（背包有 '+have+'）'+(have?'':'，先按上面方法去拿'),
+   fn:()=>{if(!(G.bag[w.item]>0))return say('背包里还没有'+w.item+'：'+itemSource(w.item));
+    G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});
+  items.push({icon:w.item,label:'🎁 去送礼界面（'+w.item+'会标🎯排最前）',fn:()=>give(i)});}
+ if(w.type===2)items.push({label:'💬 陪'+who(i)+'聊聊（直接完成）',fn:()=>completeWish(i,'聊了好一会儿，'+who(i)+'的眉头舒展开了。')});
+ if(w.type===3)items.push({label:'🎮 一起玩小游戏（玩完即完成）',fn:()=>miniGame(i,true)});
+ if(w.type===4)items.push(
+  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了。')},
+  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了。')},
+  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'蛋糕果然能解决一半烦恼。')});
+ items.push({label:'🚶 去找'+who(i),fn:()=>visit(i)},{label:'💗 村庄生活',fn:lifePanel},{label:'关闭',fn:close});
+ panelItems(w.icon+' '+who(i)+'的愿望<br>'+w.text+'<br>'+wishGuide(i,w),items);
+};
+// 村民面板：愿望详情入口（图标+进度）
+const villagers12=villagers;
+villagers=function(){villagers12();
+ NPC.forEach((_,i)=>{const w=todaysWish(i);if(!w||w.done)return;
+  const b=document.createElement('button');b.className='itemBtn wishBtn';
+  b.textContent=w.icon+' '+who(i)+'的愿望：'+(w.item?w.item+' ×1（背包 '+(G.bag[w.item]||0)+'/1）':WISH_TYPES[w.type][2])+' · 看怎么完成'+(npcAsleep(i)?' · 💤睡着了':npcGroggy(i)?' · 🥱迷糊中':'');
+  if(w.item)b.insertBefore(itemIconEl(w.item),b.firstChild||null);
+  b.onclick=()=>wishPanel(i);P.appendChild(b)})};
+// 村庄生活面板：愿望逐条写明进度与获得方法
+lifePanel=function(){
+ const lines=NPC.map((_,i)=>{const w=todaysWish(i);if(!w)return '';
+  return (w.done?'✅':'')+w.icon+' '+who(i)+'：'+w.text
+   +(w.item&&!w.done?'（背包 '+(G.bag[w.item]||0)+'/1 · '+itemSource(w.item)+'）':'')}).filter(Boolean);
+ panel('💗 村庄生活 · 温暖值 '+(G.warmth||0)+'（许愿喷泉可兑换）<br>'
+  +(lines.length?'今日愿望（点下面按钮看详情/交付）：<br>'+lines.join('<br>'):'今天大家都没什么烦恼。')
+  +'<br>幸福度：'+NPC.map((_,i)=>who(i)+' '+(npc(i).happy||0)).join(' · '),
+  NPC.map((_,i)=>{const w=todaysWish(i);
+    return [w&&!w.done?w.icon+' 帮'+who(i)+'实现愿望'+(w.item?'（'+w.item+' '+(G.bag[w.item]||0)+'/1）':''):'💬 '+who(i)+'（'+npcStateText(i)+'）',
+     ()=>w&&!w.done?wishPanel(i):visit(i)]})
+   .concat([['🌟 今日村民小事（关系事件）',relEventPanel],
+    ['💗 村民关系网',relationPanel],['📺 村庄新闻台',newsPanel],
+    ['🗣️ 教村民口头禅',()=>teachPhrase()],
+    ['🎮 随机小游戏邀约',()=>miniGame(Math.floor(Math.random()*6))],
+    ['🎓 专业等级',()=>profPanel()],['↩ 返回菜单',menu]]));
+};
+// 搭话：当天第一次搭话时把愿望说清楚（之后恢复日常活动台词，送礼界面也有🎯标记）
+const talk12=talk;
+talk=function(i,line){
+ if(!line&&npc(i).chat!==G.day){const w=todaysWish(i);
+  if(w&&!w.done)line='（头顶'+w.icon+'是我的愿望）'+w.text
+   +(w.item?' 你背包里有 '+(G.bag[w.item]||0)+' 个。'+itemSource(w.item)+'。拿到后点我头顶气泡，或在送礼界面点标🎯的'+w.item+'就能给我。'
+           :' 点菜单「村庄生活」就能帮我完成啦。')}
+ talk12(i,line);
+};
+
+// 5+7. 送礼界面：全像素图标 + 数量 + 好感提示，愿望所需排最前并高亮
+give=function(i){
+ const n=npc(i),fav=favorites(i),w=todaysWish(i),wishItem=w&&!w.done?w.item:null;
+ const special=k=>giftDecor.includes(k)||couture.includes(k)||!!menuFood(k);
+ const rank=k=>k===wishItem?0:fav.includes(k)?1:special(k)?2:3;
+ const keys=Object.keys(G.bag).filter(k=>G.bag[k]>0)
+  .sort((a,b)=>rank(a)-rank(b)||(G.bag[b]-G.bag[a])||a.localeCompare(b));
+ const head='🎁 送给'+who(i)+' · 每天一次<br>💗 最爱（好感+14）：'+fav.join('、')
+  +'<br>✨ 喜欢（成品/料理/装饰，好感+10）· 普通物品好感+5，回礼会放进背包。'
+  +(wishItem?'<br>'+w.icon+' 今日愿望：想要 <b>'+wishItem+' ×1</b>（背包 '+(G.bag[wishItem]||0)+'/1）——'
+    +(G.bag[wishItem]>0?'已排在最前并高亮，点它直接满足愿望。':'背包里还没有，'+itemSource(wishItem)+'。'):'')
+  +(keys.length?'':'<br>还没有可送的物品：去草地上捡野花/蘑菇，或按上面的方法先拿到愿望物品。');
+ const items=keys.map(k=>{
+  const isWish=k===wishItem,isFav=fav.includes(k),isSp=special(k);
+  return {icon:k,cls:isWish?'wishBtn':isFav?'favBtn':'',
+   label:(isWish?'🎯 愿望所需 · 点它满足愿望 · ':isFav?'💗 最爱 · 好感+14 · ':isSp?'✨ 喜欢 · 好感+10 · ':'好感+5 · ')
+    +k+' ×'+G.bag[k],
+   fn:()=>{
+    if(n.gift===G.day||!G.bag[k])return say(n.gift===G.day?'今天已经送过礼啦，明天再来':'背包里没有'+k);
+    G.bag[k]--;n.gift=G.day;
+    if(isWish){n.gifts=(n.gifts||0)+1;n.lastGift=k;save();
+     return completeWish(i,'「就是这个！你把我的愿望记在心里了。」（送礼界面🎯交付）')}
+    const v=isFav?14:isSp?10:5;
+    n.gifts=(n.gifts||0)+1;like(n,v);
+    const pick=j=>{j%=5;return [stories[j][6],giftDecor[j],couture[j]][(n.gifts-1)%3]};
+    const result=pick(i)===k?pick((i+1)%5):pick(i);
+    add(result,1);if(couture.includes(result))learnPattern(couture.indexOf(result));
+    n.lastGift=k;n.returned=result;save();chime(659,784,1047);
+    talk(i,'「'+(v===14?'是我最喜欢的'+k+'！':'谢谢你送的'+k+'。')+'这份'+result+'送给你。」 好感 +'+v+(couture.includes(result)?' · 已解锁同款':''));
+   }}});
+ items.push({label:'返回聊天',fn:()=>talk(i)});
+ panelItems(head,items);
+};
+
+// 6. 种子商店：全部种子全年上架，本季优先，图标+价格+库存+可种季节
+buySeeds=function(){
+ ensureSeeds();
+ const disc=1-.03*profLv(0),s=season();
+ const items=seedShopList().map(({c,i,inSeason})=>{
+  const price=Math.max(1,Math.ceil(c[1]*disc));
+  return {icon:c[0]+'种子',cls:inSeason?'favBtn':'',
+   label:(inSeason?'🌱 本季可种 · ':'⏳ '+cropSeasons(c)+'可种（可先囤货）· ')
+    +c[0]+'种子 '+price+'金 · 库存有 '+(G.seeds[i]||0)+' · '+c[3]+'天成熟 · 收获卖 '+c[2]+'金',
+   fn:()=>{if(G.gold<price)return say('金币不够，还差 '+(price-G.gold)+' 金');
+    G.gold-=price;G.seeds[i]=(G.seeds[i]||0)+1;G.seed=i;save();buySeeds();
+    say('买了'+c[0]+'种子（有'+G.seeds[i]+'）'+(inSeason?'，去左下农田播种吧':'，等'+cropSeasons(c)+'再种'))}}});
+ items.push({label:'↩ 返回',fn:buyMenu});
+ panelItems('🌱 种子商店'+gold()+' · 现在是'+SE[s]+'季<br>全部种子全年都有货：🌱本季可种排前面，⏳非本季可先买囤货、到季再种（冬季可种：菠菜/白菜/白萝卜）。'
+  +(profLv(0)?'<br>🌱 农耕专业 Lv'+profLv(0)+'：种子价格 -'+(profLv(0)*3)+'%':''),items);
+};
+buyOre=function(){
+ const items=[['木材',12],['石头',10],['铜矿',40]].map(([n,pr])=>({icon:n,
+  label:n+' ×1 · '+pr+'金 · 背包有 '+(G.bag[n]||0),
+  fn:()=>{if(G.gold<pr)return say('金币不够');G.gold-=pr;add(n,1);save();buyOre()}}));
+ items.push({label:'↩ 返回',fn:buyMenu});
+ panelItems('⛏️ 矿物与木材'+gold(),items);
+};
+sellCat=function(i){
+ const have=CATS[i][1]().filter(k=>G.bag[k]>0),items=[];
+ const sell=(k,q)=>{q=Math.min(q,G.bag[k]-reserved(k));if(q<=0)return say('这些要留给委托或节日');
+  G.bag[k]-=q;G.gold+=q*PRICE[k];save();sellCat(i)};
+ for(const k of have)items.push(
+  {icon:k,label:'卖1个 '+k+' +'+PRICE[k]+'金（有'+G.bag[k]+'）',fn:()=>sell(k,1)},
+  {icon:k,label:k+' 全卖（有'+G.bag[k]+'，约 +'+(Math.max(0,G.bag[k]-reserved(k))*PRICE[k])+'金）',fn:()=>sell(k,1e9)});
+ items.push({label:'↩ 返回',fn:sellMenu});
+ panelItems(CATS[i][0]+gold()+(have.length?'':'<br>这一类暂时没有货物'),items);
+};
+// 选种子：图标+库存，非本季已有的也显示并说明等哪季
+pickSeed=function(){
+ ensureSeeds();
+ const owned=CROPS.map((v,i)=>[v,i]).filter(([v,i])=>G.seeds[i]>0)
+  .sort((a,b)=>Number(usable(b[1]))-Number(usable(a[1])));
+ const items=owned.map(([v,i])=>({icon:v[0]+'种子',cls:usable(i)?'favBtn':'',
+  label:(usable(i)?'🌱 本季可种 · ':'⏳ 等'+cropSeasons(v)+' · ')+v[0]+'种子 ×'+G.seeds[i]+'（'+v[3]+'天成熟）',
+  fn:()=>{if(!usable(i))return say(v[0]+'要等'+cropSeasons(v)+'才能种，现在是'+SE[season()]+'季');
+   G.seed=i;close();hud()}}));
+ if(!items.length)items.push({label:'🛒 去杂货店买种子（全部种子全年有货）',fn:buySeeds});
+ panelItems(owned.length?'选种子 · 现在是'+SE[season()]+'季':'还没有种子，去商店买吧',items);
+};
+if(typeof S!=='undefined'&&S)S.onclick=()=>pickSeed();
+// 背包：菜单里加像素图标格（数量一目了然）
+const menu12=menu;
+menu=function(){menu12();ensureSeeds();
+ const entries=Object.entries(G.bag).filter(a=>a[1]>0);
+ const seedEntries=CROPS.map((c,i)=>[c[0]+'种子',G.seeds[i]||0]).filter(a=>a[1]>0);
+ if(!entries.length&&!seedEntries.length)return;
+ const grid=document.createElement('div');grid.className='bagGrid';
+ for(const [k,q] of entries.concat(seedEntries)){
+  const chip=document.createElement('span');chip.className='bagChip';
+  chip.appendChild(itemIconEl(k));
+  const t=document.createElement('span');t.textContent=k+' ×'+q;chip.appendChild(t);
+  grid.appendChild(chip)}
+ const ref=[...P.children].find(e=>e.tagName==='CANVAS');
+ if(ref&&P.insertBefore)P.insertBefore(grid,ref);else P.appendChild(grid);
+};
+
+
+// 9. 进门顺畅：房屋大热区（点屋顶/墙面/视觉门都算点门）+ BFS 寻路（绕栅栏/房屋，不再直线撞墙）+ 走近推门
+const HOUSES12=[[6,3,-1],[25,6,-2],[31,6,0],[33,2,1],[26,1,2],[16,4,3],[17,9,4],[27,13,5]]; // x,y,host(-1自己家,-2商店)
+const houseAtPoint=(wx,wy)=>HOUSES12.find(([hx,hy])=>wx>=hx*16-6&&wx<hx*16+70&&wy>=hy*16-14&&wy<hy*16+54)||null;
+const doorTile12=h=>[h[0]+1,h[1]+2];
+const tapWorld12=tapWorld;
+tapWorld=function(wx,wy){
+ if(!open&&!scene&&!buildPlace&&bm===null&&!swingRide){
+  const h=houseAtPoint(wx,wy);
+  const npcNear=NPC.some((_,i)=>!npcHome(i)&&Math.hypot(where(i)[0]*16+8-wx,where(i)[1]*16+8-wy)<15);
+  const anNear=animals().some(a=>a.x&&Math.hypot(a.x-wx,a.y-wy)<14);
+  if(h&&!npcNear&&!anNear){const [dx,dy]=doorTile12(h);return tapWorld12(dx*16+8,dy*16+8)}
+ }
+ return tapWorld12(wx,wy);
+};
+// BFS 寻路：返回途经点（世界坐标，压缩共线），门/栅栏门可通行，家具装饰/建筑/水墙绕开
+function findPathTiles(sx,sy,tx,ty){
+ const key=(x,y)=>x+','+y,pass=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&!solid(x,y);
+ const goals=pass(tx,ty)?[[tx,ty]]:[[tx,ty+1],[tx,ty-1],[tx-1,ty],[tx+1,ty]].filter(([x,y])=>pass(x,y));
+ if(!goals.length)return null;
+ const goalSet=new Set(goals.map(([x,y])=>key(x,y)));
+ const prev=new Map([[key(sx,sy),null]]),q=[[sx,sy]];
+ while(q.length){
+  const [x,y]=q.shift();
+  if(goalSet.has(key(x,y))&&!(x===sx&&y===sy)){
+   const tiles=[];let k=key(x,y);
+   while(k&&k!==key(sx,sy)){tiles.push(k.split(',').map(Number));k=prev.get(k)}
+   tiles.reverse();
+   const pts=tiles.filter((t,j)=>{const a=tiles[j-1],b=tiles[j+1];
+    return !a||!b||(b[0]-a[0])*(t[1]-a[1])!==(b[1]-a[1])*(t[0]-a[0])});
+   return pts.map(([x2,y2])=>[x2*16+8,y2*16+8]);
+  }
+  for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+   const nx=x+dx,ny=y+dy,k=key(nx,ny);
+   if(prev.has(k)||!pass(nx,ny))continue;
+   prev.set(k,key(x,y));q.push([nx,ny]);
+  }
+ }
+ return null;
+}
+const updateAutoWalk12=updateAutoWalk;
+updateAutoWalk=function(dt){
+ // 走近推门：朝北顶着门走就直接进屋/商店/拜访，不用精确对准门框按圆键
+ if(!open&&!scene&&jy<-.5&&face[1]===-1&&performance.now()>(G.doorCd||0)){
+  const h=HOUSES12.find(([hx,hy])=>Math.abs(G.x-(hx*16+24))<11&&Math.abs(G.y-(hy*16+40))<24&&G.y>hy*16+24);
+  if(h){G.doorCd=performance.now()+2000;autoWalk=null;stop();
+   if(h[2]===-1)return room();if(h[2]===-2)return shop();return room(h[2])}
+ }
+ if(autoWalk&&!autoWalk.pathChecked12){
+  autoWalk.pathChecked12=true;
+  const path=findPathTiles(Math.floor(G.x/16),Math.floor(G.y/16),autoWalk.x,autoWalk.y);
+  if(path&&path.length>1){ // 途经点不含终点格心,到达判定仍走原逻辑
+   autoWalk.via=path.slice(0,-1);autoWalk.checked=true;
+   autoWalk.until=Math.max(autoWalk.until,performance.now()+25000);
+  }
+ }
+ return updateAutoWalk12(dt);
+};
+
+
+// ===== 第十三批：NPC 睡眠状态一致性 + 轻轻叫醒 =====
+// 根因：点床时留宿判定排在睡眠判定前，好感满白天点床会让睡着的她笑着摆手说「大白天睡什么觉」，
+// 且只有「还是不要打扰了」、没有叫醒选项。修复：所有对话入口先判睡眠；睡着只显示睡姿/Zzz/梦话，
+// 点床/点睡着的 NPC 给 💭窥探梦境 / 🤫不要打扰 / ⏰轻轻叫醒（好感满夜里另有 🌙留宿）。
+// 老存档兼容：新字段 npc.woke / npc.wakeCd 全部缺省兜底，不读也能玩。
+function npcSchedAsleep(i){const sc=SCHED[i],m=clockMin(),wake=sc.wake%1440,sleep=sc.sleep%1440;
+ return sleep>wake?(m>=sleep||m<wake):(m>=sleep&&m<wake)}
+function npcWokeActive(i){const n=G.npc&&G.npc[i];
+ return !!(n&&n.woke&&n.woke.day===G.day&&G.min<(n.woke.until||0))}
+function npcGroggy(i){return npcWokeActive(i)&&npcSchedAsleep(i)} // 被叫醒迷糊中(作息本该睡)
+function dreamTalkLine(i){
+ const talks=(typeof STAY_DREAM_TALK!=='undefined'&&STAY_DREAM_TALK[i])||['呼……呼……'];
+ return talks[Math.floor(Math.max(0,G.min)/47+i)%talks.length]}
+function dontDisturbLabel(i){return homeCtx===i?'🤫 不要打扰（留在屋里）':'🤫 不要打扰'}
+function stayInRoom(i){ // 不要打扰:关面板留在屋里自由活动,不重置位置
+ if(typeof isRoomScene==='function'&&isRoomScene()&&homeCtx===i)return close();
+ if(homeCtx===i&&!scene)return room(i);
+ return close()}
+function wakeCooldown(i){ // 防刷:每天每 NPC 最多叫醒 2 次;回去睡后还要再等 3 游戏小时
+ const n=npc(i),cd=n.wakeCd;
+ if(!cd||cd.day!==G.day)return {count:0,left:0,blocked:false};
+ const left=Math.max(0,Math.ceil((cd.until||0)-G.min));
+ return {count:cd.count||0,left,blocked:(cd.count||0)>=2||left>0}}
+function wakeLine(i){ // 好感分支台词(纯函数,便于测试)
+ const n=npc(i),love=n.love||0,name=who(i);
+ if(n.since||love>=60)return {branch:'high',delta:0,
+  text:name+'揉着眼睛坐起来，迷糊地往你这边靠了靠，撒娇似的嘟囔：「唔……是你呀。那就陪我一会儿，不许走哦。」（好感高，不生气）'};
+ if(love<20)return {branch:'low',delta:-2,
+  text:name+'迷糊地睁开眼，小抱怨：「唔……人家睡得正香呢，有什么事快说啦。」好感 -2'};
+ return {branch:'mid',delta:0,
+  text:name+'揉着眼睛坐起来，打了个小哈欠：「唔……被你叫醒啦。陪你聊一会儿，我再回去睡。」'}}
+function sleepPanel(i,extra){
+ if(!npcAsleep(i)){ // 已醒/迷糊中不再弹睡眠选项,直接聊天
+  if(npcGroggy(i)||npcHome(i))return talk(i);
+  return visit(i)}
+ const cd=wakeCooldown(i);
+ const opts=[
+  ['💭 窥探梦境',()=>showDream(i)],
+  [dontDisturbLabel(i),()=>stayInRoom(i)],
+  [cd.blocked?(cd.count>=2?'⏰ 轻轻叫醒（今天已叫醒 '+cd.count+' 次，让她再睡会儿）'
+                         :'⏰ 轻轻叫醒（冷却中，约 '+cd.left+' 游戏分钟后再试）')
+             :'⏰ 轻轻叫醒',()=>wakeNpc(i)]];
+ if(homeCtx===i&&stayEligible(i)&&stayNight())opts.push(['🌙 睡在'+who(i)+'旁边（留宿）',()=>stayoverPanel(i)]);
+ panel('💤 '+who(i)+'睡得正香（'+schedText(i)+'）<br>梦话：「'+dreamTalkLine(i)+'」'
+  +(extra?'<br><small>'+extra+'</small>':'')
+  +'<br><small>轻手轻脚：可以窥探梦境、不要打扰留在屋里活动，或轻轻叫醒她（迷糊约 2 游戏小时，每天每人最多叫醒 2 次）。</small>',opts);
+ return true;
+}
+function wakeNpc(i){
+ if(!npcAsleep(i)){say(who(i)+(npcGroggy(i)?'已经迷糊醒着啦':'醒着呢'));return false}
+ const cd=wakeCooldown(i);
+ if(cd.blocked){
+  panel('💤 '+who(i)+'睡得正香，梦话：「'+dreamTalkLine(i)+'」<br>'
+   +(cd.count>=2?'今天已经叫醒她 '+cd.count+' 次啦，让她好好睡吧，明天再来。'
+                :'刚叫醒过不久，她回去睡了。约 '+cd.left+' 游戏分钟后再轻轻叫她吧。'),
+   [[dontDisturbLabel(i),()=>stayInRoom(i)],['💭 窥探梦境',()=>showDream(i)]]);
+  return false;
+ }
+ const n=npc(i),line=wakeLine(i);
+ n.woke={day:G.day,until:G.min+120}; // 迷糊约 2 游戏小时:到点回去睡,或到起床时间起床活动
+ n.wakeCd={day:G.day,count:cd.count+1,until:G.min+120+180}; // 回去睡后再等 3 游戏小时,防刷
+ if(line.delta)n.love=Math.max(0,(n.love||0)+line.delta);
+ save();chime(523,659);
+ if(typeof emote==='function')emote(i,'🥱');
+ const opts=[['💬 和'+who(i)+'聊天',()=>talk(i)],['🎁 送礼物',()=>give(i)]];
+ if(i===5)opts.push(['🏛 村庄事务',()=>chiefPanel()]);
+ opts.push([homeCtx===i?'🤫 留在屋里陪她迷糊一会儿':'🤫 先不聊了',()=>stayInRoom(i)]);
+ panel('⏰ 你轻轻叫了'+who(i)+'的名字。<br>'+line.text
+  +'<br><small>🥱 被叫醒迷糊中：可以正常聊天、送礼；约 2 游戏小时后她会回去睡（到起床时间则起床活动）。今天已叫醒 '+(cd.count+1)+'/2 次。</small>',opts);
+ return true;
+}
+// --- 审计所有对话入口:睡着时一律先走睡眠选项,绝不触发清醒对话/摆手招呼/清醒台词 ---
+const talk13=talk;
+talk=function(i,line){ // 点 NPC / 圆键 / 进屋招呼 / 委托与回忆返回 / 送礼返回 / 恋爱手记
+ if(npcAsleep(i))return sleepPanel(i);
+ return talk13(i,line)};
+const give13=give;
+give=function(i){if(npcAsleep(i))return sleepPanel(i,'睡着时不能送礼，叫醒她或等她醒来再送。');return give13(i)};
+const requests13=requests;
+requests=function(i){if(npcAsleep(i))return sleepPanel(i,'委托等她醒来再交付，睡着时不会回应。');return requests13(i)};
+const wishPanel13=wishPanel;
+wishPanel=function(i){if(npcAsleep(i))return sleepPanel(i,'头顶愿望气泡等她醒来再完成，睡着时不会说话。');return wishPanel13(i)};
+const completeWish13=completeWish;
+completeWish=function(i,how){if(npcAsleep(i))return sleepPanel(i,'愿望还没完成：她睡着了，叫醒或等她醒来。');return completeWish13(i,how)};
+const miniGame13=miniGame;
+miniGame=function(i,fromWish){if(npcAsleep(i))return sleepPanel(i,'睡着时不能一起玩游戏。');return miniGame13(i,fromWish)};
+const chiefPanel13=chiefPanel;
+chiefPanel=function(){if(npcAsleep(5))return sleepPanel(5,'村长睡着了，村庄事务等他醒来，或轻轻叫醒他。');return chiefPanel13()};
+const album13=album;
+album=function(i){if(i>=0&&npcAsleep(i))return sleepPanel(i,'恋爱手记等她醒来再一起看。');return album13(i)};
+const episode13=episode;
+episode=function(i,id){if(npcAsleep(i))return sleepPanel(i);return episode13(i,id)};
+const teachPhrase13=teachPhrase;
+teachPhrase=function(i){if(i!=null&&npcAsleep(i))return sleepPanel(i,'睡着时学不了口头禅。');return teachPhrase13(i)};
+const introComplete13=introComplete;
+introComplete=function(i){if(npcAsleep(i))return sleepPanel(i,'专业委托等她醒来再交付。');return introComplete13(i)};
+const nextChat13=nextChat;
+nextChat=function(i){ // 聊天中途到睡觉时间:闲聊只剩梦话,不再清醒台词
+ if(npcAsleep(i))return '💤（'+who(i)+'睡着了）梦话：「'+dreamTalkLine(i)+'」';
+ return nextChat13(i)};
+
+
 // 等菜单和状态栏的所有功能都加载后再绑定。
-M.onclick=menu;setInterval(hud,200);
+M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
 onresize=resize;onpagehide=()=>{if(!document.hidden)save()};addEventListener('visibilitychange',()=>{if(!document.hidden&&!open)load()});document.onvisibilitychange=()=>{if(document.hidden){stop();release();save()}};
 resize();load();if(solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
