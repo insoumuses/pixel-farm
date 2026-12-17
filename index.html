@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v92">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v94">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -333,7 +333,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v92 · 2026-12-17';
+const VERSION='v94 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -7550,6 +7550,69 @@ const WISH_TYPES=[
  ['🎮','#c58cff','想一起玩个小游戏'],['💗','#ff8fa3','有点心事'],['🩹','#9fe8b0','出了个小意外']];
 const WISH_ITEMS=[['草莓','肥料','鸡蛋'],['鱼饵','贝壳','水草'],['石头','铜矿','木材'],
  ['野花','向日葵','蘑菇'],['草莓酱','蜂蜜','野花'],['鸡蛋','野花','草莓']];
+// v93:愿望前言后语——不再光秃秃一句"想要X":每位村民有专属场景开场,每类愿望有缘由与开口台词,
+// 完成有反应与收尾,心事/聊天选择后果各异。同一愿望不同人不同故事,隔天换一种说法。
+const WISH_SCENE93=[
+ '阿梅在田边直起腰，围裙上沾着泥，拿袖子擦了擦汗',
+ '老周坐在河边收竿，鱼篓还空着，望着水面出神',
+ '铁柱从矿口出来，拍掉帽子上的灰，嗓门还是那么亮',
+ '小雪站在画架前咬着笔杆，画布上还差最后一笔',
+ '小妍晃着腿坐在游戏机前，屏幕的光映在她脸上',
+ '村长拄着拐杖站在办公室门口，看着广场上的人来人往',
+ '小枫站在面包房门口，手上还沾着面粉，围裙口袋鼓鼓的',
+ '林医生刚送走一位村民，摘下眼镜揉了揉眉心',
+ '阿弦抱着小提琴坐在湖边，慢慢调着弦',
+ '小李蹲在码头边甩竿，寸头上挂着水珠，鱼桶放在脚边'];
+const WISH_SIGN93=[
+ '阿梅把草帽往后一推，笑得眼睛弯弯的：「地里的活儿，越干越有劲啦。」',
+ '老周把鱼竿往肩上一扛：「鱼急不得，人也一样——今天这趟，值。」',
+ '铁柱一拍胸脯，灰扑扑地笑：「这点小事，包在我身上……哦不，是谢谢你！」',
+ '小雪在画布角落添了一小笔：「这一笔，是留给今天的。」',
+ '小妍原地蹦了两下：「下次还要一起玩，说好了哦！」',
+ '村长拄着拐杖慢慢点头：「村子有你们这些年轻人，我放心。」',
+ '小枫擦了擦手上的面粉：「下次来面包房，我请你吃刚出炉的。」',
+ '林医生把眼镜戴回去，语气松快了些：「照顾好自己，也是一种本事。」',
+ '阿弦拉了一小段轻快的旋律，琴声飘过湖面。',
+ '小李把鱼桶往你面前一推：「下回钓鱼喊你，位置给你留最好的。」'];
+function wishStory93(i,w){
+ const name=who(i),item=w.item||'',v=(G.day+i)%2;
+ const lead=WISH_SCENE93[i]+'。'+[
+  // 0 想吃甜的
+  [name+'忙了一上午，嘴里一点味儿都没有，忽然特别想念'+item+'的甜。「要是能吃上一口'+item+'，下午干活都有劲儿了。」',
+   name+'摸了摸肚子，有点不好意思：「说出来怪馋的……我今天就想吃点'+item+'，甜甜的那种。」'][v],
+  // 1 想要东西
+  [name+'手头正缺一样东西，翻遍了屋子也没找到，见你过来眼睛一亮。「你来得正好，我正愁'+item+'呢。」',
+   name+'掰着手指头数了半天，叹了口气：「就差一个'+item+'，这事儿就齐活了。」'][v],
+  // 2 想聊天
+  [name+'看见你，明显松了口气，像是憋了一肚子话正愁没人说。「你有空吗？陪我聊聊吧，什么都行。」',
+   name+'欲言又止了好几次，终于小声开口：「今天……能陪我说说话吗？一个人待着，心里闷。」'][v],
+  // 3 想玩游戏
+  [name+'手痒得不行，眼睛直往游戏机的方向瞟。「一个人玩没意思，你陪我来一局吧，输赢都开心！」',
+   name+'搓了搓手，跃跃欲试：「好久没跟人正经玩一局了，今天你可不许放水哦。」'][v],
+  // 4 心事
+  [name+'望着某个方向发呆，脸颊微微发红，你走近了才回过神。「那个……有件事，我想听听你的意见。」',
+   name+'把手里的东西攥了又松，声音压得低低的：「我心里藏着件事，憋了好几天了……」'][v],
+  // 5 小意外
+  [name+'有点狼狈，苦笑着摊手：「刚出了个小意外，正需要'+item+'救急，你手边有吗？」',
+   name+'急得直转圈，看见你像看见救星：「快帮帮我，就差一个'+item+'，不然今天的活儿全耽误了。」'][v]
+ ][w.type];
+ const ask='「'+[
+  '能给我一个'+item+'吗？就一个，解解馋。',
+  '你有'+item+'吗？给我一个，算我欠你个人情。',
+  '陪我聊一会儿吧，聊什么都好。',
+  '来一局吧？猜拳、猜数字、翻牌，玩什么都行。',
+  '你说，我该怎么办才好？',
+  '给我一个'+item+'救救急吧，拜托啦。'][w.type]+'」';
+ const close=[
+  name+'接过'+item+'，迫不及待咬了一口，满足地眯起眼睛。甜意散开，一上午的疲惫好像都化了。',
+  name+'把'+item+'小心收好，长舒一口气：「齐活了！这下手头的事能顺顺当当做完了。」',
+  '聊着聊着，'+name+'的眉头一点点舒展开，笑声也回来了。临走还约好下次去广场晒太阳。',
+  '一局玩完，'+name+'笑得前仰后合，输赢早就抛到脑后：「有你陪着玩，比赢了还开心。」',
+  name+'听完你的话，脸颊更红了，却像是下定了决心，脚步都轻快起来。',
+  '有了'+item+'救急，'+name+'手脚麻利地把烂摊子收拾好，擦了把汗：「多亏你，不然今天可就抓瞎了。」'
+ ][w.type]+WISH_SIGN93[i];
+ return {lead,ask,close};
+}
 function todaysWish(i){
  const seed=(G.day*31+i*17)%97;
  if(seed%5===4)return null; // 不是天天都有
@@ -7566,7 +7629,7 @@ function completeWish(i,how){
  const n=npc(i);n.happy=(n.happy||0)+1;like(n,4);
  const gold=30+Math.floor(Math.random()*50);G.gold+=gold;
  chime(659,784,1047);save();
- panel(WISH_TYPES[todaysWish(i).type][0]+' '+who(i)+'的愿望满足啦！<br>'+how+
+ panel(WISH_TYPES[todaysWish(i).type][0]+' '+who(i)+'的愿望满足啦！<br>'+how+'<br>'+wishStory93(i,todaysWish(i)).close+
   '<br>幸福度 +1（累计 '+(n.happy||0)+'）· 好感 +4 · 温暖值 +10（现有 '+G.warmth+'）· 谢礼 '+gold+'金'+
   '<br>温暖值可以去广场许愿喷泉换奖励。',
   [['💗 村庄生活',lifePanel],['关闭',close]]);
@@ -8108,14 +8171,17 @@ wishPanel=function(i){
    fn:()=>{if(!(G.bag[w.item]>0))return say('背包里还没有'+w.item+'：'+itemSource(w.item));
     G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});
   items.push({icon:w.item,label:'🎁 去送礼界面（'+w.item+'会标🎯排最前）',fn:()=>give(i)});}
- if(w.type===2)items.push({label:'💬 陪'+who(i)+'聊聊（直接完成）',fn:()=>completeWish(i,'聊了好一会儿，'+who(i)+'的眉头舒展开了。')});
+ if(w.type===2)items.push(
+  {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
+  {label:'💬 陪'+who(i)+'聊聊村里的新鲜事',fn:()=>completeWish(i,'你把村里最近的新鲜事讲给'+who(i)+'听，讲到好笑处，两个人一起笑出声来。')});
  if(w.type===3)items.push({label:'🎮 一起玩小游戏（玩完即完成）',fn:()=>miniGame(i,true)});
  if(w.type===4)items.push(
-  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了。')},
-  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了。')},
-  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'蛋糕果然能解决一半烦恼。')});
+  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了，转身就往那个方向走，走到一半还回头冲你比了个加油的手势。')},
+  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了，决定先从每天打招呼、偶尔分享一块点心开始。')},
+  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'你们分了一块蛋糕，'+who(i)+'吃着吃着笑了：「甜的下肚，脑子清醒多了。明天，我就去试试。」')});
  items.push({label:'🚶 去找'+who(i),fn:()=>visit(i)},{label:'💗 村庄生活',fn:lifePanel},{label:'关闭',fn:close});
- panelItems(w.icon+' '+who(i)+'的愿望<br>'+w.text+'<br>'+wishGuide(i,w),items);
+ const story93=wishStory93(i,w);
+ panelItems(w.icon+' '+who(i)+'的愿望<br>'+story93.lead+'<br>'+story93.ask+'<br>'+wishGuide(i,w),items);
 };
 // 村民面板：愿望详情入口（图标+进度）
 const villagers12=villagers;
@@ -14086,28 +14152,27 @@ function wishChat65(i){wishSkip65=true;talk(i)}
 wishPanel=function(i){
  if(npcAsleep(i))return sleepPanel(i,'头顶愿望气泡等她醒来再完成，睡着时不会说话。');
  const w=todaysWish(i);
- if(!w)return panel(who(i)+'今天没什么烦恼，心情不错。',
-  [['💬 去聊天',()=>wishChat65(i)],['💗 村庄生活',lifePanel],['关闭',close]]);
- if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。<br>'+wishGuide(i,w),
-  [['💬 去聊天',()=>wishChat65(i)],['💗 村庄生活',lifePanel],['关闭',close]]);
+ if(!w)return panel(WISH_SCENE93[i]+'。'+who(i)+'今天没什么烦恼，心情不错，见你过来笑着打了个招呼。',
+  [['关闭',close]]);
+ if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。<br>'+wishStory93(i,w).close,
+  [['关闭',close]]);
  const items=[];
  if(w.item){const have=G.bag[w.item]||0;
   items.push({icon:w.item,cls:have?'wishBtn':'',label:(have?'🎯 交付 ':'还缺 · ')+w.item+' ×1（背包有 '+have+'）'+(have?'，点这里完成愿望':'，先按上面方法去拿'),
    fn:()=>{if(!(G.bag[w.item]>0))return say('背包里还没有'+w.item+'：'+itemSource(w.item));
     G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});}
- if(w.type===2)items.push({label:'💬 陪'+who(i)+'聊聊（直接完成）',fn:()=>completeWish(i,'聊了好一会儿，'+who(i)+'的眉头舒展开了。')});
+ if(w.type===2)items.push(
+  {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
+  {label:'💬 陪'+who(i)+'聊聊村里的新鲜事',fn:()=>completeWish(i,'你把村里最近的新鲜事讲给'+who(i)+'听，讲到好笑处，两个人一起笑出声来。')});
  if(w.type===3)items.push({label:'🎮 一起玩小游戏（玩完即完成）',fn:()=>miniGame(i,true)});
  if(w.type===4)items.push(
-  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了。')},
-  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了。')},
-  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'蛋糕果然能解决一半烦恼。')});
- items.push({label:wishTracked65(i)?'📌 已追踪（任务条看进度）':'📌 接下并追踪（任务条显示）',
-   fn:()=>{trackWish65(i);wishPanel(i)}});
- if(w.item)items.push({icon:w.item,label:'🎁 去送礼界面（'+w.item+'会标🎯排最前）',fn:()=>give(i)});
- items.push({label:'💬 去聊天（先不完成愿望）',fn:()=>wishChat65(i)},
-  {label:'🚶 去找'+who(i),fn:()=>visit(i)},
-  {label:'💗 村庄生活',fn:lifePanel},{label:'关闭',fn:close});
- panelItems(w.icon+' '+who(i)+'的愿望<br>'+w.text+'<br>'+wishGuide(i,w),items);
+  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了，转身就往那个方向走，走到一半还回头冲你比了个加油的手势。')},
+  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了，决定先从每天打招呼、偶尔分享一块点心开始。')},
+  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'你们分了一块蛋糕，'+who(i)+'吃着吃着笑了：「甜的下肚，脑子清醒多了。明天，我就去试试。」')});
+ items.push({label:'先这样，晚点再说',fn:close}); // v94:愿望框只留故事选择,杂项去聊天框
+ const story93=wishStory93(i,w);
+ const prog94=w.item?'🎯 想要 '+w.item+' ×1（背包有 '+(G.bag[w.item]||0)+'）'+((G.bag[w.item]||0)?'':'<br>🧭 '+itemSource(w.item)):'';
+ panelItems(w.icon+' '+who(i)+'的愿望<br>'+story93.lead+'<br>'+story93.ask+(prog94?'<br>'+prog94:''),items);
 };
 const completeWish65base=completeWish;
 completeWish=function(i,how){
@@ -14118,11 +14183,34 @@ completeWish=function(i,how){
  if(typeof emote==='function'&&npcOut52(i))emote(i,'💗');
  hud();
 };
-// 聊天直达愿望:有愿望时聊天先开愿望对话(完成/追踪/去聊天都在里面),不再只有一句提示没入口
+// v94:愿望框只留故事选择;追踪/送礼/委托/讨鱼饵/村庄生活/去找等杂项全放专门的NPC聊天框。
+// 点NPC进聊天框(愿望入口高亮),点头顶气泡直达干净愿望框。
+function npcChatPanel94(i){
+ const w=wishActive65(i),n=npc(i),items=[];
+ if(w)items.push({icon:w.item||undefined,cls:'wishBtn',
+   label:w.icon+' 听听'+who(i)+'的愿望'+(w.item?'（想要'+w.item+' ×1，背包有 '+(G.bag[w.item]||0)+'）':'（'+WISH_TYPES[w.type][2]+'）'),
+   fn:()=>wishPanel(i)});
+ if(w)items.push({label:wishTracked65(i)?'📌 已追踪愿望（任务条看进度）':'📌 接下并追踪愿望（任务条显示）',
+   fn:()=>{trackWish65(i);npcChatPanel94(i)}});
+ items.push({label:'💬 闲聊',fn:()=>wishChat65(i)});
+ items.push({label:'🎁 送礼物'+(n.gift===G.day?'（今天已送）':''),fn:()=>give(i)});
+ items.push({label:'📜 委托与回忆',fn:()=>requests(i)});
+ if(i===6)items.push({label:'🍞 代烤蜂蜜蛋糕（水稻+鸡蛋+蜂蜜）',fn:()=>{if(bake67())close()}});
+ if(i===7)items.push({label:'🩺 诊疗回满体力（每天首次免费，之后80金）',fn:()=>{if(doctor67())close()}});
+ if(i===8)items.push({label:'🎻 请阿弦演奏一曲（回体力+好感）',fn:()=>{if(music67())close()}});
+ if(i===9)items.push({label:'🪱 讨点鱼饵心得（每天鱼饵×3）',fn:()=>{
+   if(bait80()){save();say('🪱 小李分你鱼饵×3，钓鱼自动使用');npcChatPanel94(i)}
+   else say('今天已经讨过鱼饵啦，明天再来')}});
+ items.push({label:'🚶 去找'+who(i),fn:()=>visit(i)});
+ items.push({label:'💗 村庄生活（愿望/关系/新闻）',fn:lifePanel});
+ items.push({label:'关闭',fn:close});
+ panelItems('💬 和'+who(i)+'聊天 · '+bond(i)+' '+n.love+'/100<br>'+WISH_SCENE93[i]+'。'
+  +(w?'头顶'+w.icon+'是今天的愿望，点下面第一条听TA说。':'今天没什么烦恼。'),items);
+}
 const talk65base=talk;
 talk=function(i,line){
  if(wishSkip65){wishSkip65=false;return talk65base(i,line)}
- if(!line&&!npcAsleep(i)&&wishActive65(i))return wishPanel(i);
+ if(!line&&!npcAsleep(i))return npcChatPanel94(i); // v94:点NPC进专门聊天框
  return talk65base(i,line);
 };
 // 气泡命中:气泡中心在NPC头顶26px,触摸半径14
@@ -16234,6 +16322,7 @@ function aquarium90(mode='tank',sel=-1){
    14,182,7.5,cream,'left',358);
  });
 }
+globalThis.__PF93={wishStory93,WISH_SCENE93};
 globalThis.__PF90={OUTFIT90,outfitOf90,wear90,clear90,wardrobe91,ownsOutfit91,rollOutfit91,roomLampOn90,toggleRoomLamp90,
  aquarium90,aquariumData90,aquariumRare90};
 

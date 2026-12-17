@@ -1228,7 +1228,7 @@ console.log('== NPC愿望触发完成 v65 ==');
     ok('点远处不误命中愿望',F.wishAt65(px65+60,py65-26)===-1);
     // 聊天触发:talk直接进愿望对话,有接下追踪+一起玩+去聊天
     sandbox.talk(4);
-    ok('聊天触发愿望对话',btns65().some(b=>/接下并追踪/.test(b.textContent))&&btns65().some(b=>/一起玩小游戏/.test(b.textContent)),
+    ok('聊天框有愿望入口与追踪',btns65().some(b=>/接下并追踪/.test(b.textContent))&&btns65().some(b=>/听听.*愿望/.test(b.textContent)),
       btns65().map(b=>b.textContent).join('/'));
     ok('接下追踪按钮可点',click65(/接下并追踪/));
     ok('追踪已记录',!!(G.wishTrack&&G.wishTrack.i===4&&G.wishTrack.day===G.day),JSON.stringify(G.wishTrack));
@@ -1253,7 +1253,7 @@ console.log('== NPC愿望触发完成 v65 ==');
       const w65=sandbox.todaysWish(0);
       ok('物品愿望类型'+type65+'有物品',!!(w65&&w65.item),JSON.stringify(w65));
       if(w65&&w65.item){G.bag[w65.item]=1;const gold0=G.gold;
-        sandbox.talk(0);
+        sandbox.talk(0);click65(/听听.*愿望/);
         ok('物品愿望聊天有交付按钮',btns65().some(b=>/交付/.test(b.textContent)),btns65().map(b=>b.textContent).join('/'));
         click65(/交付/);
         ok('交付扣物完成奖励',G.bag[w65.item]===0&&sandbox.todaysWish(0).done&&G.gold>gold0);}
@@ -1261,7 +1261,7 @@ console.log('== NPC愿望触发完成 v65 ==');
     }
     for(const [type65,re65] of [[2,/陪.*聊聊/],[4,/劝：/]]){
       findWish65(type65,0);G.wishDone={};
-      sandbox.talk(0);
+      sandbox.talk(0);click65(/听听.*愿望/);
       ok('愿望类型'+type65+'聊天有完成按钮',btns65().some(b=>re65.test(b.textContent)),btns65().map(b=>b.textContent).join('/'));
       click65(re65);
       ok('愿望类型'+type65+'真完成',sandbox.todaysWish(0).done===true);
@@ -2606,6 +2606,97 @@ console.log('== 自动喂食机补充引导 v92 ==');
  ok('现在喂饱真生效扣饲料',G.animals.every(a=>a.fed)&&G.feed===3,'feed='+G.feed);
  T.close();if(T.scene)T.exitScene();
  has('v92喂食机引导标记','v92:自动喂食机补充引导');
+}
+
+console.log('== 愿望前言后语 v93 ==');
+{
+ const F=sandbox.__PF93,G=T.G;
+ const text93=()=>{let t='';(function walk(e){t+=(e.textContent||'')+' '+(e.innerHTML||'')+' ';(e.children||[]).forEach(walk)})(P);return t};
+ const btns93=()=>{const out=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)out.push(c);walk(c)})})(P);return out};
+ const find93=(type,i)=>{for(let d=1;d<400;d++){G.day=d;G.wishDone={};const w=sandbox.todaysWish(i);if(w&&w.type===type)return d}return -1};
+ ok('v93愿望叙事API导出',!!F&&typeof F.wishStory93==='function');
+ if(F&&F.wishStory93){
+  G.min=600;G.w=0;G.seasonChoice=0;
+  // 全10人x6类:前言/开口/后语齐全,同类不同人前言不重样,物品类提到物品
+  let allOk=true;const leadsByType={};
+  for(let i=0;i<10;i++)for(let t=0;t<6;t++){
+   const w={type:t,item:(t===0||t===1||t===5)?'草莓':null};
+   const st=F.wishStory93(i,w);
+   if(!st||!st.lead||st.lead.length<18||!st.ask||!st.close||st.close.length<10)allOk=false;
+   if(w.item&&!(st.lead+st.ask).includes('草莓'))allOk=false;
+   (leadsByType[t]=leadsByType[t]||new Set()).add(st.lead);
+  }
+  ok('全10人x6类愿望前言后语齐全',allOk);
+  ok('同类愿望不同NPC前言不重样',Object.values(leadsByType).every(set=>set.size>=8),
+   Object.entries(leadsByType).map(([t,set])=>t+':'+set.size).join(','));
+  // 面板实景:物品愿望有前言+台词+引导,交付后有后语+奖励
+  find93(1,9);G.wishDone={};G.wishTrack=null;const w9=sandbox.todaysWish(9);
+  if(w9&&w9.item)G.bag[w9.item]=1;
+  sandbox.wishPanel(9);
+  const t1=text93();
+  ok('愿望面板有前言叙事',t1.length>140&&/小李/.test(t1)&&t1.includes(w9.item),t1.slice(0,200));
+  ok('愿望面板保留想要进度',/想要.*×1（背包有/.test(t1),t1.slice(0,200));
+  const deliver=btns93().find(b=>/交付/.test(b.textContent||''));
+  if(deliver)deliver.click();
+  const t2=text93();
+  ok('完成后有后语收尾',sandbox.todaysWish(9).done&&/幸福度/.test(t2)&&t2.length>160,t2.slice(0,220));
+  T.close();if(T.scene)T.exitScene();
+  // 心事类三个选择后果各不相同
+  const closes=new Set();
+  for(let k=0;k<3;k++){
+   find93(4,0);G.wishDone={};sandbox.wishPanel(0);
+   const opts=btns93().filter(b=>/劝：/.test(b.textContent||''));
+   if(opts[k])opts[k].click();
+   closes.add(text93().slice(0,180));T.close();if(T.scene)T.exitScene();
+  }
+  ok('心事三选择反应后果各异',closes.size===3,[...closes].join(' | ').slice(0,200));
+  // 聊天类有话题选择
+  find93(2,6);G.wishDone={};sandbox.wishPanel(6);
+  const chatOpts=btns93().filter(b=>/聊聊/.test(b.textContent||''));
+  ok('聊天愿望有话题选择',chatOpts.length>=2,chatOpts.map(b=>b.textContent).join(','));
+  if(chatOpts[0])chatOpts[0].click();
+  ok('聊天完成有后语',sandbox.todaysWish(6).done&&text93().length>140,text93().slice(0,180));
+  T.close();if(T.scene)T.exitScene();
+ }
+ has('v93愿望叙事标记','v93:愿望前言后语');
+ T.close();if(T.scene)T.exitScene();
+}
+
+console.log('== 愿望框干净/聊天框专管 v94 ==');
+{
+ const G=T.G;
+ const btns94=()=>{const out=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)out.push(c);walk(c)})})(P);return out};
+ const labels94=()=>btns94().map(b=>b.textContent||'');
+ const find94=(type,i)=>{for(let d=1;d<400;d++){G.day=d;G.wishDone={};const w=sandbox.todaysWish(i);if(w&&w.type===type)return d}return -1};
+ G.min=600;G.w=0;G.seasonChoice=0;
+ // 愿望框:只有故事+选择+关闭,不带追踪/送礼/村庄生活/去找/聊天
+ find94(1,9);G.wishDone={};G.wishTrack=null;const w94=sandbox.todaysWish(9);
+ if(w94&&w94.item)G.bag[w94.item]=1;
+ sandbox.wishPanel(9);
+ const wl=labels94();
+ ok('愿望框不带杂项功能',!wl.some(l=>/追踪|送礼|村庄生活|去找|去聊天/.test(l)),wl.join(','));
+ ok('愿望框只有选择与关闭',wl.some(l=>/交付/.test(l))&&wl.some(l=>/关闭|先这样/.test(l))&&wl.length<=3,wl.join(','));
+ T.close();if(T.scene)T.exitScene();
+ // 点NPC进专门聊天框:愿望入口/追踪/送礼/委托/讨鱼饵/村庄生活/去找都在这
+ sandbox.talk(9);
+ const cl=labels94();
+ ok('聊天框有愿望入口',cl.some(l=>/愿望/.test(l)),cl.join(','));
+ ok('聊天框有追踪/送礼/委托',cl.some(l=>/追踪/.test(l))&&cl.some(l=>/送礼/.test(l))&&cl.some(l=>/委托/.test(l)),cl.join(','));
+ ok('聊天框有讨鱼饵/村庄生活/去找',cl.some(l=>/鱼饵/.test(l))&&cl.some(l=>/村庄生活/.test(l))&&cl.some(l=>/去找/.test(l)),cl.join(','));
+ // 聊天框讨鱼饵真生效
+ G.baitDay80=0;const bait0=G.bait||0;
+ const baitBtn=btns94().find(b=>/讨.*鱼饵|鱼饵心得/.test(b.textContent||''));
+ if(baitBtn)baitBtn.click();
+ ok('聊天框讨鱼饵真加鱼饵',(G.bait||0)===bait0+3,'bait='+(G.bait||0));
+ T.close();if(T.scene)T.exitScene();
+ // 聊天框点愿望入口进干净愿望框
+ sandbox.talk(9);
+ const wishBtn=btns94().find(b=>/愿望/.test(b.textContent||'')&&!/追踪/.test(b.textContent||''));
+ if(wishBtn)wishBtn.click();
+ const wl2=labels94();
+ ok('聊天框愿望入口进干净愿望框',wl2.some(l=>/交付/.test(l))&&!wl2.some(l=>/村庄生活|追踪/.test(l)),wl2.join(','));
+ T.close();if(T.scene)T.exitScene();
+ has('v94愿望框干净标记','v94:愿望框只留故事选择');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
