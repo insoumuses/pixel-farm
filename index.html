@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v91">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v92">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -333,7 +333,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v91 · 2026-12-17';
+const VERSION='v92 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -657,7 +657,7 @@ function ranch(){const list=[[`买饲料×5 40金（有${G.feed||0}）`,()=>{if(
  AN.forEach((a,i)=>list.push([`买${a[0]} ${a[1]}金`,()=>buy(i)]));panel('牧场商人 · 金币 '+G.gold+'<br>鸡舍/畜棚建在哪里由你决定：选好后在地图上找一块草地放置。',list)}
 const baseShop=shop;shop=function(){baseShop();const b=document.createElement('button');b.textContent='🐔 牧场商人';b.onclick=ranch;P.appendChild(b)};
 function care(a){const [n,,h,grow,prod]=AN[a.t],love=Math.min(100,a.love),list=[];
- if(!a.fed)list.push([`喂食（需${need(a)}，有${G.feed||0}）`,()=>{if(!feed(a))say('饲料不够');save();care(a)}]);
+ if(!a.fed)list.push([`喂食（需${need(a)}，有${G.feed||0}）`,()=>{if(!feed(a))say('饲料不够：点自动喂食机补充（胡萝卜×1做6份/40金买5份）');save();care(a)}]);
  if(!a.pet)list.push(['抚摸',()=>{if(a.pet)return;a.pet=true;a.love=Math.min(100,a.love+4);save();care(a)}]);
  if(a.ready)list.push(['收取'+prod,()=>{if(!a.ready)return;a.ready=false;a.cd=0;const q=a.love>=60?2:1;add(prod,q);save();close();say(prod+' +'+q)}]);
  panel(`${n} · ${h!='pet'&&a.age<grow?'幼年 '+a.age+'/'+grow:'成年'} · 好感 ${love} · ${a.fed?'吃饱了':'饿着'}`,list)}
@@ -6160,7 +6160,7 @@ care=function(a){
  migrateAnimals();
  const [n,,h,grow,prod]=AN[a.t],list=[];
  if(h!=='pet'&&!a.fed){
-  list.push(['喂饲料（需'+need(a)+'，有'+(G.feed||0)+'）',()=>{if(!feed(a))say('饲料不够，去牧场小屋或商店买饲料');save();care(a)}]);
+  list.push(['喂饲料（需'+need(a)+'，有'+(G.feed||0)+'）',()=>{if(!feed(a))say('饲料不够：点自动喂食机补充，或牧场小屋→饲料制作/购买（胡萝卜×1做6份，40金买5份）');save();care(a)}]);
   if((G.feed2||0)>0)list.push(['喂高级饲料（有'+G.feed2+'，好感+品质↑）',()=>{G.feed2--;a.fed=true;a.treat=G.day;a.love=Math.min(100,(a.love||0)+6);save();say(animalName(a)+'吃得眼睛都亮了');care(a)}]);
   for(const t of TREATS)if((G.bag[t]||0)>0)list.push(['喂'+t+'（有'+G.bag[t]+'，好感↑）',()=>{G.bag[t]--;a.fed=true;a.treat=G.day;a.love=Math.min(100,(a.love||0)+5);save();say(animalName(a)+'最喜欢'+t+'了');care(a)}]);
  }
@@ -6249,7 +6249,7 @@ ranch=ranchPanel;
 // 设施交互
 function ranchFacAct(k){
  const name=RANCH_FAC[k];
- if(k==='4,8'){let n=0,left=0;for(const a of animals())if(AN[a.t][2]!=='pet'&&!a.fed)feed(a)?n++:left++;save();return say(n?('食槽喂饱了 '+n+' 只'+(left?'，还有'+left+'只缺饲料':'')):(left?'饲料不够，还有'+left+'只饿着':'大家都吃饱啦'))}
+ if(k==='4,8'){let n=0,left=0;for(const a of animals())if(AN[a.t][2]!=='pet'&&!a.fed)feed(a)?n++:left++;save();return say(n?('食槽喂饱了 '+n+' 只'+(left?'，还有'+left+'只缺饲料：点自动喂食机补充（胡萝卜×1做6份/40金买5份）':'')):(left?'饲料不够，还有'+left+'只饿着：点自动喂食机补充，或牧场小屋→饲料制作/购买':'大家都吃饱啦'))}
  if(k==='6,8'){let n=0;for(const a of animals())if((a.clean==null?80:a.clean)<100){a.clean=100;n++}save();return say(n?'水槽边给大家清洁了 '+n+' 只，干干净净':'大家都很干净')}
  if(k==='10,8')return panel('🌾 干草堆<br>晒干的草香香的，可以做饲料。',[['用胡萝卜做饲料×6',()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}close()}],['躺一会儿',()=>{close();plazaRest(10,8)}],['关闭',close]]);
  if(k==='13,10'){const pigs=animals().filter(a=>a.t===4);pigs.forEach(a=>a.love=Math.min(100,(a.love||0)+3));save();return say(pigs.length?'猪猪在泥塘里打滚，开心得哼哼（好感+3）':'泥塘是猪猪的快乐源泉，养只猪试试')}
@@ -6550,7 +6550,7 @@ const INTERACT={
  '23,29':['🌸 花坛浇水',()=>waterFlowers(23,29)],'37,29':['🌸 花坛浇水',()=>waterFlowers(37,29)],
  '28,21':['🌸 花坛浇水',()=>waterFlowers(28,21)],'32,21':['🌸 花坛浇水',()=>waterFlowers(32,21)],
  '28,25':['🌸 花坛浇水',()=>waterFlowers(28,25)],'32,25':['🌸 花坛浇水',()=>waterFlowers(32,25)],
- '12,8':['🤖 自动喂食机',()=>say(ranchLv()>=1?'自动喂食机：有饲料时每天自动喂饱大家':'升级养殖场后这里会有自动喂食机')],
+ '12,8':['🤖 自动喂食机',()=>feederPanel92()], // v92:点开补充引导面板
  '3,8':['🔥 保温灯',()=>say(ranchLv()>=2?'保温灯暖暖的，冬天动物也正常产蛋产奶':'升级养殖场 Lv2 后有保温灯')],
  '15,10':['🔥 保温灯',()=>say(ranchLv()>=2?'保温灯暖暖的，冬天动物也正常产蛋产奶':'升级养殖场 Lv2 后有保温灯')]
 };
@@ -8724,13 +8724,29 @@ decoInteract=function(x,y,d){
   say('自己钉的栅栏，敲一敲结结实实')}];
  return decoInteract14orig(x,y,d);
 };
+// v92:自动喂食机补充引导——光说没饲料不够,要说明怎么补充/怎么用并给直达入口
+function feederPanel92(){
+ const hungryList=animals().filter(a=>AN[a.t][2]!=='pet'&&!a.fed);
+ const hungry=hungryList.length,needSum=hungryList.reduce((t,a)=>t+need(a),0);
+ const list=[];
+ if(ranchLv()>=1&&hungry)list.push(['🍽 现在喂饱大家（'+hungry+'只等开饭，需'+needSum+'份，有'+(G.feed||0)+'份）',()=>{
+   let n=0,left=0;for(const a of animals())if(AN[a.t][2]!=='pet'&&!a.fed)feed(a)?n++:left++;
+   save();chime(523,659);feederPanel92();
+   say(n?('喂饱了 '+n+' 只'+(left?'，还有 '+left+' 只缺饲料，点「补充饲料」做或买':'，大家都吃饱啦')):'饲料不够，点「补充饲料」：胡萝卜×1做6份，或40金买5份')}]);
+ list.push(['🌾 补充饲料：制作 / 购买（有'+(G.feed||0)+'份）',()=>feedCraft44('全部','feeder')]);
+ list.push(['🏡 去牧场小屋（饲料总览）',()=>hutPanel37()]);
+ list.push(['🛒 去商店买饲料（40金×5份）',()=>shop()]);
+ list.push(['关闭',close]);
+ panel('🤖 自动喂食机 · 饲料有 '+(G.feed||0)+' 份'+(hungry?' · '+hungry+' 只等开饭（共需 '+needSum+' 份）':' · 大家都吃饱啦')+
+  (ranchLv()>=1?'<br>怎么用：不用手动操作，每天清晨它会自动消耗饲料把大家喂饱（鸡鸭兔每只1份，牛羊猪每只2份），饲料不够的会饿着。'+
+   '<br>怎么补充：点下面「补充饲料」——胡萝卜×1 能做 6 份（背包里有 '+(G.bag['胡萝卜']||0)+' 个），或 40金买 5 份；牧场小屋和背包里也能进饲料制作。'
+   :'<br>养殖场升到 Lv1 后它才会自动喂食（去牧场小屋升级）。现在先补充饲料，再点食槽或动物手动喂。'+
+   '<br>怎么补充：胡萝卜×1 做 6 份，或 40金买 5 份，点下面「补充饲料」直达。'),list);
+}
 const interactAt14orig=interactAt;
 interactAt=function(x,y){
  const k=x+','+y;
- if(k==='12,8')return['🤖 自动喂食机',()=>{burst(x*16+8,y*16+6,'#ffe36b');softTone14(784);
-  const hungry=animals().filter(a=>AN[a.t][2]!=='pet'&&!a.fed).length;
-  say(ranchLv()>=1?'自动喂食机嗡嗡响：饲料有 '+(G.feed||0)+' 份'+(hungry?'，还有 '+hungry+' 只等开饭':'，大家都吃饱啦')
-   :'升级养殖场后这里会有自动喂食机，现在先去食槽喂食')}];
+ if(k==='12,8')return['🤖 自动喂食机',()=>{burst(x*16+8,y*16+6,'#ffe36b');softTone14(784);feederPanel92()}];
  if(k==='3,8'||k==='15,10')return['🔥 保温灯',()=>{burst(x*16+8,y*16+4,'#ffb36b');softTone14(659);
   say(ranchLv()>=2?'保温灯暖暖的，冬天动物也正常产蛋产奶':'升级养殖场 Lv2 后有保温灯，先给小动物们添点干草')}];
  return interactAt14orig(x,y);
@@ -10683,7 +10699,7 @@ function collectAll37(h){
 function feedAll37(h){
  let n=0,left=0;
  for(const a of housed37(h))if(!a.fed)feed(a)?n++:left++;
- save();say(n?('喂饱了 '+n+' 只'+(left?'，还有'+left+'只缺饲料（去牧场小屋买）':'')):(left?'饲料不够，去牧场小屋买饲料':'大家都吃饱啦'));
+ save();say(n?('喂饱了 '+n+' 只'+(left?'，还有'+left+'只缺饲料：点自动喂食机或下面饲料制作补充':'')):(left?'饲料不够：胡萝卜×1做6份，或40金买5份，去牧场小屋→饲料制作/购买':'大家都吃饱啦'));
  buildingPanel37(h);
 }
 function upgradeBuilding37(h){
@@ -11655,7 +11671,7 @@ function feedCraft44(tab,from){
   FEED44.filter(f=>t==='全部'||f.cat===t).length,()=>feedCraft44(t)]);
  panel('🌾 饲料制作 · '+icons[tab]+tab+gold()+
   '<br>饲料有 '+(G.feed||0)+' 份 · 高级饲料 '+(G.feed2||0)+' 份。金边=现在能做/能买，点卡片看详情。',
-  [...tabs,['↩ 返回',feedFrom44==='bag'?bagPanel15:hutPanel37]]);
+  [...tabs,['↩ 返回',feedFrom44==='bag'?bagPanel15:feedFrom44==='feeder'?feederPanel92:hutPanel37]]); // v92:从喂食机来就回喂食机
  head42();
  grid44(FEED44.filter(f=>tab==='全部'||f.cat===tab).map(f=>{
   const can=has(f.g,f.mat);

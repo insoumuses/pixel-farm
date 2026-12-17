@@ -2566,5 +2566,47 @@ console.log('== NPC每日随机换装 v91 ==');
  T.close();if(T.scene)T.exitScene();
 }
 
+console.log('== 自动喂食机补充引导 v92 ==');
+{
+ const G=T.G;
+ const btns92=()=>{const out=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)out.push(c);walk(c)})})(P);return out};
+ const panelText92=()=>{let t='';(function walk(e){t+=(e.textContent||'')+' '+(e.innerHTML||'')+' ';(e.children||[]).forEach(walk)})(P);return t};
+ T.close();if(T.scene)T.exitScene();
+ // 截图场景:饲料0,7只等开饭,点喂食机不能只说没饲料
+ G.ranchLv=1;G.feed=0;G.gold=500;G.bag['胡萝卜']=2;
+ G.animals=Array.from({length:7},()=>({t:0,age:5,love:50,cd:0,fed:false}));
+ const inter=sandbox.interactAt(12,8);
+ ok('喂食机可交互',!!inter&&/自动喂食机/.test(inter[0]));
+ if(inter)inter[1]();
+ const txt=panelText92(),labels=btns92().map(b=>b.textContent||'');
+ ok('喂食机面板说明饲料0与7只等开饭',/饲料[^0-9]*0/.test(txt)&&/7\s*只/.test(txt),txt.slice(0,160));
+ ok('面板说明怎么补充(胡萝卜做/金币买)',/胡萝卜/.test(txt)&&/40金|买/.test(txt),txt.slice(0,200));
+ ok('面板说明怎么使用(每天自动喂)',/每天|清晨/.test(txt)&&/自动/.test(txt),txt.slice(0,200));
+ const refill=btns92().find(b=>/补充饲料|制作.*购买|饲料制作/.test(b.textContent||''));
+ ok('有补充饲料直达按钮',!!refill,labels.join(','));
+ if(refill)refill.click();
+ const labels2=btns92().map(b=>b.textContent||'');
+ ok('直达饲料制作/购买面板',labels2.some(l=>/返回|全部|制作|购买/.test(l))&&/饲料/.test(panelText92()),labels2.join(','));
+ // 在制作面板真做饲料:点胡萝卜卡片->做1批
+ const card=btns92().find(b=>/胡萝卜做饲料/.test(b.textContent||''))||[...P.children].find(c=>/胡萝卜做饲料/.test(c.textContent||''));
+ let made=false;
+ // 卡片是div点击:遍历所有元素找onclick
+ const all92=[];(function walk(e){all92.push(e);(e.children||[]).forEach(walk)})(P);
+ const html92=e=>{let t=(e.innerHTML||'')+' '+(e.textContent||'');(e.children||[]).forEach(c=>t+=html92(c));return t};
+ const cardEl=all92.find(e=>e.onclick&&/胡萝卜做饲料/.test(html92(e)));
+ if(cardEl){cardEl.click();const doBtn=btns92().find(b=>/做 1 批/.test(b.textContent||''));if(doBtn){doBtn.click();made=G.feed>=6}}
+ ok('从喂食机引导真做出饲料',made,'feed='+G.feed);
+ T.close();if(T.scene)T.exitScene();
+ // 有饲料时面板可现在喂饱
+ G.feed=10;G.animals.forEach(a=>a.fed=false);
+ sandbox.interactAt(12,8)[1]();
+ const feedNow=btns92().find(b=>/现在喂|喂饱大家|一键喂/.test(b.textContent||''));
+ ok('有现在喂饱按钮',!!feedNow,btns92().map(b=>b.textContent).join(','));
+ if(feedNow)feedNow.click();
+ ok('现在喂饱真生效扣饲料',G.animals.every(a=>a.fed)&&G.feed===3,'feed='+G.feed);
+ T.close();if(T.scene)T.exitScene();
+ has('v92喂食机引导标记','v92:自动喂食机补充引导');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
