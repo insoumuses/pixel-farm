@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v82">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v83">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -327,11 +327,11 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
  if(Q.innerHTML)P.insertAdjacentHTML('beforeend','<br>'+Q.innerHTML+'<br>');
  if(document.fullscreenEnabled){const b=document.createElement('button');b.textContent=document.fullscreenElement?'退出全屏':'全屏游玩';b.onclick=async()=>{close();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){say('当前浏览器未打开全屏')}};P.insertBefore(b,m)}
  
- P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)')}
+ P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　过桥东:星砂矿区(铁轨直达洞口)　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)')}
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v82 · 2026-12-17';
+const VERSION='v83 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4918,10 +4918,10 @@ function travel(){
  panel('旅行地图 · 到达后点目标直接互动，或靠近按右下圆键。雪灯谷全年开放。',[
  ['我的小屋',room],['雪灯谷',snowValley],...NPC.map((_,i)=>['找'+who(i),()=>visit(i)]),
 ['⚓ 湖边码头（划船）',()=>go(26,40,1,0)],['🌼 南边草甸',()=>go(22,36,0,1)],['河湾钓鱼',()=>go(37,15,1,0)],['上游溪流钓鱼',()=>go(37,6,1,0)],['深潭池塘钓鱼',()=>go(37,24,1,0)],
- ['杂货店街机 · 三消 / 连连看',()=>go(28,10,0,-1)],['矿井入口',()=>go(43,22,0,-1)],
+ ['杂货店街机 · 三消 / 连连看',()=>go(28,10,0,-1)],['⛏️ 矿井入口（桥边）',()=>go(44,13,0,-1)],
  ['🏡 牧场小屋（牧场门口）',()=>go(6,6,-1,0)],['回农场',()=>go(7,6,0,-1)],['返回菜单',menu]])
 }
-// 商店门前的机台、旧矿站和轨道
+// 商店门前的机台(v83:矿井门面搬到桥边)
 function landmarks(){
  const [cx,cy]=cam(),t=performance.now()/1000;
  let x=456-cx,y=159-cy;
@@ -4932,29 +4932,12 @@ function landmarks(){
   p(-9,-10,18,4,'#483c7c');p(-4,-12,1,4,cream);p(-5,-13,3,2,rose);p(3,-10,3,2,mint);p(-3,-5,6,4,nightInk);p(-1,-4,2,1,sun);
   if(Math.hypot(G.x-456,G.y-152)<120){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';p(-12,-32,24,9,'#3a2414cc');p(-12,-32,24,1.4,'#b84169');ctx.fillStyle='#fff2cc';ctx.fillText('游戏机',x,y-25.5)}
  })}
- x=696-cx;y=347-cy;
- if(x<-50||x>VW+50||y<-32||y>VH+80)return;
- {const mx=x,my=y;yjob(352,()=>{const x=mx,y=my;const p=(a,b,w,h,col)=>R2(col,x+a,y+b,w,h);
- for(let i=0;i<7;i++){p(-10,i*6,20,3,'#643944');p(-9,i*6,18,1,'#c89168')}
- for(let a of [-6,5]){p(a,0,2,41,'#343348');p(a,0,1,41,'#b7ad99')}
- for(let j=0;j<5;j++){let w=36-j*5;p(-w,-11-j*8,w*2,13,'#282637');p(1-w,-11-j*8,w*2-2,7,'#4b465b');p(2-w,-11-j*8,w*2-5,2,'#787087')}
- p(-17,-30,34,32,'#131326');p(-13,-33,26,4,'#141224');
- for(let a of [-23,16]){p(a,-33,7,37,'#4e2931');p(a+1,-32,4,34,'#ac6843');p(a+2,-32,1,33,'#ecac69');p(a,-9,7,3,'#474156');p(a,-24,7,3,'#474156')}
- p(-27,-37,54,7,'#532e3b');p(-27,-36,54,3,'#cc8353');
- for(let i of [-1,1]){
-  for(let k=0;k<10;k++)p(i*(15-k),-28-k,2,4,'#955338');
-  const a=i*13;oval('#ffac3838',x+a,y-17,7+Math.sin(t*5),9);p(a-2,-24,4,11,'#40233c');p(a-2,-21,4,6,'#f78a2c');p(a-1,-20,2,4,'#fff1a6');
-  for(let j=0;j<3;j++){let h=8+(j*7+3)%10;for(let k=0;k<h;k++){let u=Math.min(3,k+1,h-k);p(i*(26+j*4)-u,-h+k-2,2*u,1,j===1?'#9171dc':'#44c7c9');p(i*(26+j*4)-u,-h+k-2,u,1,'#cefff9')}}
- }
- if(Math.hypot(G.x-696,G.y-344)<140){p(-18,-42,36,10,'#3a2414d9');p(-18,-42,36,1.6,'#dea75d');ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=cream;ctx.fillText('星砂矿井',x,y-34.5)}
- for(let j=0;j<12;j++)p(j*17%50-25,-(j*6+t*5)%33,1,1,j%2?sun:mint)
- })}
+ // v83:旧东南矿井门面撤掉,矿区搬到桥边(见文末v83层)
 }
-for(let y=18;y<=21;y++)for(let x=41;x<=45;x++)map[y][x]='cave';
-const oldSolid=solid;solid=(x,y)=>(x===28&&y===9)||(x>=41&&x<=45&&y>=18&&y<=21)||oldSolid(x,y);
+const oldSolid=solid;solid=(x,y)=>(x===28&&y===9)||oldSolid(x,y); // v83:旧东南门面实体撤掉,原地变矿场院子
 function landmark(){
  if(Math.hypot(G.x-456,G.y-152)<23)return '游戏机';
- if(Math.abs(G.x-696)<28&&Math.abs(G.y-344)<29)return '进矿井';
+ if(Math.abs(G.x-712)<30&&Math.abs(G.y-204)<26)return '进矿井'; // v83:洞口在桥东
  if(!npcHome(YAN)){const [a,b]=where(YAN);if(Math.hypot(G.x-16*a-8,G.y-16*b-8)<22)return '找村民'}
  return ''
 }
@@ -6746,7 +6729,7 @@ clampSta();
 // 根因：自动围栏的门只有一格、交互系统不识别（点门只显示草地）、鸡舍放进养殖场还会
 // 生成子围栏把人挡在外面、建筑放置不校验围栏/门是否被地形设施堵死。
 const DOOR_FRONTS5=[[7,6],[26,9],[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]];
-const PROTECTED5=new Set([...DOOR_FRONTS5,[8,6],[7,8],[8,8],[7,10],[8,10],[7,12],[8,12],[28,10],[42,22],[43,22],[44,22]].map(a=>a.join(',')));
+const PROTECTED5=new Set([...DOOR_FRONTS5,[8,6],[7,8],[8,8],[7,10],[8,10],[7,12],[8,12],[28,10],[43,12],[44,12],[45,12],[44,13]].map(a=>a.join(',')));
 function tileBad5(x,y,ignoreH){
  if(x<1||y<1||x>=W-1||y>=H-1)return 100;
  let s=0;const t=at(x,y),k=x+','+y,b=built(x,y);
@@ -7283,10 +7266,10 @@ const LIFE=[
  [[450,720,'🎣 在河边钓鱼',[36,13],'fish','嘘——鱼刚靠过来。坐我旁边，竿子借你。'],
   [720,1020,'🎣 在河湾钓鱼',[36,11],'fish','河湾的水最养鱼，我在这守了三十年。'],
   [1020,1170,'🐟 整理今天的鱼获',[35,14],'basket','今天手气不错，回去炖汤正好。']],
- [[540,840,'⛏️ 在矿井口挖矿',[41,17],'pick','矿里的石头每天都是新的，敲开才知道。'],
+ [[540,840,'⛏️ 在桥边矿区挖矿',[42,15],'pick','矿里的石头每天都是新的，敲开才知道。'],
   [840,1080,'🔨 在铁匠铺敲打',[27,10],'hammer','叮叮当当——好工具都是敲出来的。'],
   [1080,1200,'🛠️ 在广场修工具',[29,23],'hammer','谁家锄头钝了？拿来，我顺手就磨了。']],
- [[660,960,'🎨 在森林里写生',[43,10],'paint','别动——你站在光里的样子，正好入画。'],
+ [[660,960,'🎨 在森林里写生',[41,9],'paint','别动——你站在光里的样子，正好入画。'],
   [960,1200,'🎨 在公园写生采花',[26,57],'paint','公园的花开得正好，这种颜色碾碎了最温柔。'],
   [1200,1380,'🖼️ 在广场画画',[33,24],'paint','夜里的广场有星星，我想把它们都画下来。']],
  [[600,840,'🌷 照料小花园',[22,11],'flower','这盆花今天开了三朵，送你一朵？'],
@@ -8457,7 +8440,7 @@ function plainInteract14(x,y){
  if(t=='ranch'){say('🐄 牧场草场：小动物在栏里散步。鸡舍管禽兔、畜棚管牛羊猪、小屋管饲料总览，点建筑办各自的事');return true} // v27:草场不再开面板,功能在牧场小屋
  if(t=='cave'){
   burst(x*16+8,y*16+10,'#9a8ab0');softTone14(330);
-  if(once14('cave'+k)&&Math.random()<.4){add('石头',1);say('矿洞地面敲下一块石头 +1，星砂矿井在北边')}
+  if(once14('cave'+k)&&Math.random()<.4){add('石头',1);say('矿洞地面敲下一块石头 +1，过桥沿铁轨进星砂矿井')}
   else say('矿洞地面凉凉的，喊一声有回声——进星砂矿井挖矿吧');
   save();return true}
  if(t=='field'){say('这块田还没开垦，靠近按右下圆键就能开垦');return true}
@@ -10900,13 +10883,13 @@ interactAt=function(x,y){
  if(x===28&&y===9)return['🎮 游戏机',()=>{
   juicy40(x,y,true);
   panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['🐟 鱼塘连连看',arcade]])}];
- if(x>=41&&x<=45&&y>=18&&y<=19)return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}];
+ if((x>=42&&x<=46&&y>=9&&y<=11)||(x===44&&y===12))return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}]; // v83:点桥边洞口进矿井
  return interactAt40base(x,y)};
 const tileAction40base=tileAction;
 tileAction=function(x,y){
  const k=x+','+y,t=at(x,y);
  if(x===28&&y===9)return'🎮 游戏机';
- if(x>=41&&x<=45&&y>=18&&y<=19)return'⛏️ 进矿井';
+ if((x>=42&&x<=46&&y>=9&&y<=11)||(x===44&&y===12))return'⛏️ 进矿井';
  if(t==='tree'&&G.gone[k])return'🪵 树桩';
  if((t==='rock'||t==='ore')&&G.gone[k])return'🪨 碎石堆';
  if(t==='cave')return'⛏️ 矿洞地面';
@@ -13328,12 +13311,12 @@ function ddzGuestLobby48(code){
 // 不穿水/建筑/围栏),赶路时不做活动;回家走回门口才进屋,出门从
 // 门口出来;对话时面朝玩家。
 LIFE[1][0][3]=[37,13];LIFE[1][1][3]=[37,11]; // 老周站河岸,东边就是河
-LIFE[2][0][3]=[41,22]; // 铁柱站矿洞口,东边是矿石
+LIFE[2][0][3]=[42,15]; // v83:铁柱站桥边矿区院子,北边是矿石堆
 const ACT52=[ // 与LIFE逐条对齐:face=活动朝向,patrol=活动内巡逻点(走到停下才做)
  [{face:[1,0],patrol:[[10,18],[13,18],[16,18]]},{face:[0,1],patrol:[[12,21],[12,23],[15,23]]},
   {face:[1,0]},{face:[0,1]}],
  [{face:[1,0]},{face:[1,0]},{face:[1,0]}],
- [{face:[1,0]},{face:[0,-1]},{face:[0,1]}],
+ [{face:[0,-1]},{face:[0,-1]},{face:[0,1]}],
  [{face:[1,0]},{face:[0,1],patrol:[[30,25],[28,25],[32,25]]},{face:[0,-1]}],
  [{face:[1,0],patrol:[[22,11],[22,13],[24,13]]},{face:[0,-1]},{face:[0,1]},{face:[0,1]}],
  [{face:[0,-1]},{face:[0,1],patrol:[[29,20],[27,20],[31,20],[29,22]]},{face:[-1,0]}]];
@@ -15552,6 +15535,210 @@ globalThis.__PF82={
    recover:!!p.recover82,goal:goal82(i),hold:!!p.hold82,wait:p.wait82||null,
    path:p.path52,pathKey:p.pathKey52,retry:p.retry82||0,prog:p.prog82||null,stuck:p.stuck52||0}}
 };
+
+
+// ===== v83:矿区搬到桥边 =====
+// 用户:矿区太简陋,设置在桥附近,地上加铁轨引导一眼看出是矿区,入口太简单。
+// 改法:桥东(x41-46,y6-17)整片做矿区——北边矿崖+木撑洞口正对桥头,
+// v83:铁轨从桥头引导进洞口(桥头东行→北转入洞,另有支线南下矿场院子),
+// 院里矿车/矿石堆/矿灯/指示牌,南边旧矿场保留可挖矿石,存档gone不丢。
+const MINE83={front:[44,12],rails:[[41,12],[42,12],[43,12],[44,12]],
+ yardOre:[[42,14],[46,13],[46,16],[43,17]],
+ carts:[[46,12],[41,15],[44,16]],lamps:[[42,13],[46,15]]};
+for(let y=6;y<=11;y++)for(let x=42;x<=46;x++)map[y][x]='wall'; // 矿崖实体
+map[6][41]='tree';map[8][41]='tree';
+for(const y of [7,9,10,11])map[y][41]='g'; // 崖西林间小径(小雪写生点[41,9])
+for(let y=13;y<=17;y++)for(let x=41;x<=46;x++)map[y][x]='cave'; // 矿场院子碎石地
+map[14][42]='ore';map[13][46]='ore';map[16][46]='ore';map[17][43]='rock'; // 院里可挖矿石堆
+const solid83base=solid;
+solid=function(x,y){
+ if(MINE83.carts.some(([a,b])=>a===x&&b===y))return true; // 矿车83实体
+ if(MINE83.lamps.some(([a,b])=>a===x&&b===y))return true; // 矿灯柱实体
+ return solid83base(x,y)};
+const load83base=load;
+load=function(){load83base();
+ // 旧存档站在新矿崖里:挪到洞口前,不丢进度不回老家
+ if(!(G.boat&&G.boat.riding)&&G.x>=42*16&&G.x<47*16&&G.y>=6*16&&G.y<12*16){
+  G.x=44*16+8;G.y=13*16+8}
+ // 旧存档在矿区地块上建的装饰:全额退款撤下,不与矿车/洞口穿模
+ if(G.deco)for(const k of Object.keys(G.deco)){
+  const [x,y]=k.split(',').map(Number);
+  if(x>=41&&x<=46&&y>=6&&y<=17){const d=DECO[G.deco[k].t];if(d)G.gold+=d[1];delete G.deco[k]}}};
+function mineGround83(cx,cy,t){
+ const X=x=>x-cx,Y=y=>y-cy;
+ // 矿场院子:暖色碎石地+边缘石块+车辙,和草地一眼分开
+ R2('#7d6c55',X(656),Y(208),96,80);R2('#8a7a5f',X(658),Y(210),92,76);
+ for(let i=0;i<90;i++){const hx=660+(i*37)%88,hy=212+(i*53)%72;
+  R2(i%3?'#00000022':'#ffffff20',X(hx),Y(hy),2.4,1.2)}
+ for(let x=658;x<750;x+=7){R2('#5d564c',X(x),Y(207),5,3);R2('#9a9284',X(x),Y(207),5,1.2);
+  R2('#5d564c',X(x),Y(286),5,3);R2('#9a9284',X(x),Y(286),5,1.2)}
+ oval('rgba(90,140,170,.35)',X(676),Y(276),10,3); // 院里小水洼反光
+ oval('rgba(255,255,255,.35)',X(673),Y(275),4,1.2);
+ // 道砟带:桥头→洞口 + 支线南下 + 东延到矿车
+ R2('#453c30',X(648),Y(190),106,19);R2('#574d3e',X(648),Y(191),106,16);
+ R2('#4c4438',X(704),Y(176),16,96);R2('#574d3e',X(705),Y(176),13,96);
+ for(let i=0;i<70;i++){const hx=652+(i*29)%100,hy=194+(i*17)%12;
+  R2(i%2?'#00000030':'#ffffff1c',X(hx),Y(hy),2,1.1)}
+ for(let i=0;i<50;i++){const hx=706+(i*13)%12,hy=180+(i*31)%88;
+  R2(i%2?'#00000030':'#ffffff1c',X(hx),Y(hy),2,1.1)}
+ // 枕木
+ for(let x=654;x<752;x+=7){if(x>700&&x<724)continue;
+  R2('#4a2f1c',X(x),Y(193),4.4,14);R2('#6b4423',X(x),Y(193),4.4,2)}
+ for(let y=180;y<270;y+=7){if(y>190&&y<210)continue;
+  R2('#4a2f1c',X(705),Y(y),14,4.4);R2('#6b4423',X(705),Y(y),2,4.4)}
+ // 钢轨(双股+高光):横段
+ for(const ry of [195,202]){R2('#23232b',X(648),Y(ry),106,3.2);R2('#e8ecf2',X(648),Y(ry),106,1.4)}
+ // 竖段(北入洞口/南下院子)
+ for(const rx of [708,714]){R2('#2e2e36',X(rx),Y(174),2.6,98);R2('#c8ccd4',X(rx),Y(174),1,98)}
+ // 转弯弧段把横竖轨接顺
+ for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;
+  for(const r of [4,10]){const px=712-Math.cos(a)*r- (r===4?4: -2),py=200-Math.sin(a)*0+ (r===4? -4:2);
+   R2('#c8ccd4',X(712-Math.sin(a)*(r+2)),Y(196+ (1-Math.cos(a))*2 + (r===10?6:0)),2.2,2.2)}}
+ // 道岔扳道器
+ R2('#3a3a44',X(726),Y(210),5,5);R2('#c0392b',X(728),Y(203),2,8);oval('#e0452f',X(729),Y(202),2.4,2.4);
+ // 矿石堆下碎石圈
+ for(const [ox,oy] of MINE83.yardOre){
+  oval('#00000030',X(ox*16+8),Y(oy*16+13),11,3.4);
+  for(let i=0;i<6;i++)R2(i%2?'#f09a40':'#8d8d8d',X(ox*16+2+(i*5)%12),Y(oy*16+11+(i*3)%4),2,1.6)}
+}
+function mineCart83(cx,cy,wx,wy,loaded,flip){
+ const x=wx-cx,y=wy-cy,f=flip?-1:1;
+ shadow40(x,y+2,13,3);
+ for(const dx of [-8,6]){oval('#24242c',x+dx*f,y,4.4,4.4);oval('#8d929c',x+dx*f,y,1.8,1.8)} // 铁轮
+ R2('#3a2414',x-13,y-14,26,13); // 车斗外框
+ R2('#6e4a2c',x-12,y-13,24,11);R2('#8a5f38',x-12,y-13,24,3);
+ for(let i=-8;i<12;i+=5)R2('#00000033',x+i,y-12,1.2,10); // 竖板缝
+ R2('#2e2e36',x-13,y-15,26,2.4);R2('#565b66',x-13,y-15,26,1); // 铁包边
+ R2('#2e2e36',x-13,y-4,26,2);
+ if(loaded){ // 满载矿石:铜橙/青绿/金黄块
+  const cols=['#f09a40','#44c7c9','#ffd23c','#8d8d8d','#c47a3d'];
+  for(let i=0;i<9;i++){const lx=x-10+(i*5)%20,ly=y-19+((i*7)%5);
+   R2('#3c3c46',lx-1,ly,5,4.6);R2(cols[i%5],lx,ly,3.6,3.2);R2('#ffffff88',lx,ly,1.4,1.2)}}
+ R2('#4a2f1c',x+13*f,y-9,5*f,2); // 推把
+}
+function mineLamp83(cx,cy,wx,wy,t){
+ const x=wx-cx,y=wy-cy,sw=Math.sin(t*1.8+wx)*1.2;
+ shadow40(x,y+1,6,2);
+ R2('#4a2f1c',x-1.4,y-24,2.8,24);R2('#6b4423',x-1.4,y-24,1.2,24);
+ R2('#4a2f1c',x-1.4,y-25,10,2.4); // 横臂
+ R2('#2e2e36',x+7+sw,y-23,1.2,4);
+ const dark=daylight().dark;
+ if(dark>.25)oval(`rgba(255,180,70,${(.16+.2*dark).toFixed(2)})`,x+7.6+sw,y-15,13,11);
+ R2('#2e2e36',x+4.6+sw,y-19,6.4,8);R2('#ffb84d',x+5.6+sw,y-18,4.4,6);
+ R2('#fff1a6',x+6.6+sw,y-17,2.4,4);R2('#2e2e36',x+4+sw,y-20.4,7.6,1.8);
+}
+function mineCliff83(cx,cy,t){
+ const X=x=>x-cx,Y=y=>y-cy;
+ shadow40(X(708),Y(210),48,5);
+ // 矿崖主体:分层岩壁(上窄下宽阶梯边)+岩层带+裂缝
+ for(let row=0;row<18;row++){const y=104+row*5.8,inset=Math.max(0,(10-row))*1.6;
+  const x0=666+inset,x1=752-inset*.4;
+  R2(row%3?'#5d5660':'#6b6270',X(x0),Y(y),x1-x0,6.2);
+  R2('#8a8090',X(x0),Y(y),x1-x0,1.6);
+  R2('#0000002e',X(x0),Y(y+4.8),x1-x0,1.4);
+  for(let i=0;i<5;i++){const hx=x0+6+((row*37+i*53)%Math.max(8,(x1-x0-14)));
+   R2(i%2?'#00000026':'#ffffff14',X(hx),Y(y+2+(i%3)),5,1.4)}}
+ // 崖顶草皮+松树剪影
+ R2('#3f7a34',X(678),Y(100),72,6);R2('#55a040',X(678),Y(100),72,2.4);
+ for(const tx of [686,716,740]){R2('#4a2f1c',X(tx),Y(92),3,9);
+  for(let j=0;j<4;j++){const w=16-j*3.4;R2(j%2?'#1f5c2e':'#2b6b33',X(tx+1.5-w/2),Y(78+j*4.4),w,5)}}
+ if(season()===3)R2('rgba(240,248,255,.8)',X(678),Y(99),72,2.6);
+ // 岩壁矿脉:铜橙/青绿晶簇+星砂闪点
+ const veins=[[680,128],[742,122],[676,164],[744,168],[688,108],[736,146]];
+ veins.forEach(([vx,vy],i)=>{
+  R2('#3c3c46',X(vx-2),Y(vy-2),9,8);
+  R2(i%2?'#44c7c9':'#f09a40',X(vx),Y(vy),5,4.6);
+  R2('#ffffffaa',X(vx),Y(vy),2,1.6);
+  if((t*1.4+i)%2<.25)R2('#fff6c9',X(vx+6),Y(vy-3),1.8,1.8)});
+ for(let i=0;i<7;i++){const cxk=682+(i*23)%62,cyk=116+(i*41)%78;
+  R2('#00000040',X(cxk),Y(cyk),1.4,9+(i%3)*4)} // 裂缝
+ // 洞口:深邃黑拱+内壁纵深+洞内铁轨汇聚+晶光
+ for(let row=0;row<7;row++){const w=46-row*5.4;
+  R2('#17141f',X(712-w/2),Y(132+row*3.4),w,3.8)}
+ R2('#17141f',X(689),Y(150),46,58);
+ R2('#241f30',X(692),Y(150),5,58);R2('#241f30',X(727),Y(150),5,58); // 内壁
+ R2('#0d0b13',X(700),Y(156),24,52);
+ for(const [gx,gy] of [[702,168],[720,160],[712,182],[706,194]])
+  if((t+gx)%3<1.6)R2('#9fe8ff',X(gx),Y(gy),1.8,1.8); // 洞内星砂微光
+ for(const sgn of [-1,1])for(let i=0;i<6;i++) // 洞内铁轨向深处汇聚
+  R2('#8d929c',X(712+sgn*(4+i*.9)-1),Y(176+i*5.4),2,4.4);
+ // 木撑洞口83:双立柱+横梁+斜撑+楔子,撑起整个洞门
+ for(const px of [684,734]){R2('#3a2414',X(px),Y(136),7,72);
+  R2('#7a4a26',X(px+1),Y(136),4.6,72);R2('#a8763f',X(px+1),Y(136),1.6,72);
+  for(let yy=146;yy<204;yy+=13)R2('#2e2e36',X(px),Y(yy),7,2.6)} // 铁箍
+ R2('#3a2414',X(680),Y(126),64,11);R2('#7a4a26',X(681),Y(127),62,8);
+ R2('#a8763f',X(681),Y(127),62,2.2);
+ for(let i=0;i<8;i++)R2('#00000030',X(686+i*7.4),Y(130+(i%2)*3),4,1.2); // 木纹
+ for(const sgn of [-1,1])for(let i=0;i<7;i++) // 斜撑
+  R2('#6b4423',X(712+sgn*(13+i*2.6)-2),Y(137+i*2.6),5,3.4);
+ // 招牌:横梁上木牌「星砂矿井」+镐子纹
+ R2('#4a2f1c',X(689),Y(127),46,10);R2('#8a5a30',X(690),Y(128),44,8);
+ ctx.font='700 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+ ctx.fillText('⛏ 星砂矿井',X(712),Y(134.5),44);
+ // 洞口两侧挂矿灯(摇曳+夜里发光)
+ for(const lx of [688,736]){const sw=Math.sin(t*2+lx)*1.4,dark=daylight().dark;
+  R2('#2e2e36',X(lx+sw),Y(137),1.2,5);
+  if(dark>.2)oval(`rgba(255,180,70,${(.15+.22*dark).toFixed(2)})`,X(lx+.6+sw),Y(148),12,10);
+  R2('#2e2e36',X(lx-2.6+sw),Y(142),6.4,8);R2('#ffb84d',X(lx-1.6+sw),Y(143),4.4,6);
+  R2('#fff1a6',X(lx-.6+sw),Y(144),2.4,4)}
+ // 崖边挡土墙+脚手架梯子+吊桶滑轮
+ for(let i=0;i<4;i++){R2('#7d7466',X(662),Y(188+i*5),22,4.6);R2('#b7ae9f',X(662),Y(188+i*5),22,1.4);
+  R2('#7d7466',X(740),Y(188+i*5),14,4.6);R2('#b7ae9f',X(740),Y(188+i*5),14,1.4)}
+ for(const lx of [742,748])R2('#6b4423',X(lx),Y(150),2,58);
+ for(let yy=156;yy<206;yy+=7)R2('#8a5a30',X(742),Y(yy),8,2); // 梯档
+ R2('#6b4423',X(664),Y(142),20,3.4); // 吊臂
+ R2('#2e2e36',X(667),Y(145),1.2,16+(Math.sin(t*.9)*2));
+ R2('#565b66',X(663),Y(161+(Math.sin(t*.9)*2)),9,8); // 吊桶
+ R2('#f09a40',X(665),Y(159+(Math.sin(t*.9)*2)),5,3);
+ // 洞口浮尘
+ for(let i=0;i<6;i++){const dx=696+((i*17+t*7)%32),dy=196-((t*5+i*13)%44);
+  R2('rgba(255,240,200,.35)',X(dx),Y(dy),1.6,1.6)}
+}
+function mineSign83(cx,cy,t){
+ const x=662-cx,y=238-cy; // 桥头东端指示牌(院子西北角,不被桥/矿崖挡)
+ shadow40(x,y+1,8,2.4);
+ R2('#4a2f1c',x-1.6,y-16,3.2,16);R2('#6b4423',x-1.6,y-16,1.4,16);
+ R2('#4a2f1c',x-4,y-28,30,13);R2('#8a5a30',x-3,y-27,28,11);
+ R2('#5a3a1a',x-3,y-27,28,2);
+ ctx.font='700 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+ ctx.fillText('⛏ 矿区 →',x+11,y-19,27);
+}
+const draw83base=draw;
+draw=function(){
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ if(760-cx>-20&&640-cx<VW+20&&300-cy>-20&&70-cy<VH+30){
+  gnd(()=>mineGround83(cx,cy,t)); // 地面层:铁轨/院子永不盖人
+  yjob(196,()=>mineCliff83(cx,cy,t));
+  yjob(238,()=>mineSign83(cx,cy,t));
+  yjob(206,()=>mineCart83(cx,cy,46*16+8,13*16,1,0));
+  yjob(222,()=>mineLamp83(cx,cy,42*16+4,14*16,t));
+  yjob(254,()=>mineCart83(cx,cy,41*16+8,16*16,0,1));
+  yjob(254,()=>mineLamp83(cx,cy,46*16+4,16*16,t));
+  yjob(270,()=>mineCart83(cx,cy,44*16+8,17*16,1,0));
+ }
+ draw83base();
+};
+const interact83base=interactAt;
+interactAt=function(x,y){
+ if(MINE83.carts.some(([a,b])=>a===x&&b===y))
+  return['🛒 矿车',()=>{juicy40(x,y,true);softTone14(320);
+   say('🛒 矿车装满了矿石，沿铁轨推过桥就能运回村里')}];
+ if(MINE83.lamps.some(([a,b])=>a===x&&b===y))
+  return['🏮 矿灯',()=>{juicy40(x,y,true);softTone14(880);
+   say('🏮 矿灯烧得正旺，夜里照着铁轨和洞口')}];
+ if(x===41&&y===14)
+  return['🪧 矿区指示牌',()=>{juicy40(x,y,true);
+   say('🪧 沿铁轨往东走，北转就是星砂矿井洞口')}];
+ return interact83base(x,y)};
+const tileAction83base=tileAction;
+tileAction=function(x,y){
+ if(MINE83.carts.some(([a,b])=>a===x&&b===y))return'🛒 矿车';
+ if(MINE83.lamps.some(([a,b])=>a===x&&b===y))return'🏮 矿灯';
+ if(x===41&&y===14)return'🪧 矿区指示牌';
+ if(y===12&&x>=41&&x<=43)return'🛤 矿车铁轨';
+ if(x===44&&y>=13&&y<=15)return'🛤 矿车铁轨';
+ return tileAction83base(x,y)};
+globalThis.__PF83={MINE83,landmark83:()=>landmark(),mineGround83,mineCliff83,mineCart83};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
