@@ -4419,7 +4419,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v128客厅上下文不含卧室床',cells.includes(40)&&!cells.includes(12)&&!cells.includes(8),cells.join(','));
   const R=sandbox.__PF126;
   for(const d of F.DOORS128.filter(d=>d.from==='living'))
-   ok('v128客厅门完整在全屏内 '+d.to,d.x-15>=3&&d.x+15<=299&&d.y-24>=3&&d.y+28<=165,JSON.stringify(d));
+   ok('v128客厅门完整在全屏内 '+d.to,d.x-d.w/2>=3&&d.x+d.w/2<=299&&d.y-d.h/2>=3&&d.y+d.h/2<=165,JSON.stringify(d));
   ok('v128每间房全屏',Object.values(F.GRID128).every(g=>g.ox+g.cols*g.cw>=296&&g.oy+g.rows*g.ch>=162));
  }
 }
@@ -4530,12 +4530,12 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v132左边厨房门',L.kitchen&&L.kitchen.side==='left'&&L.kitchen.x<40,JSON.stringify(L.kitchen));
   ok('v132右边卧室门',L.bedroom&&L.bedroom.side==='right'&&L.bedroom.x>260,JSON.stringify(L.bedroom));
   ok('v132正前方卫浴门',L.bathroom&&L.bathroom.side==='north'&&L.bathroom.x>130&&L.bathroom.x<170&&L.bathroom.y<55,JSON.stringify(L.bathroom));
-  ok('v132三门都在墙段内',Object.values(L).every(d=>F.doorInWall132(d)),JSON.stringify(L));
-  ok('v132回客厅门也嵌墙',F.DOORS132.filter(d=>d.from!=='living').every(d=>F.doorInWall132(d)));
+  ok('v144三门只留地标无墙湾',F.WALLS132.length===0,JSON.stringify(F.WALLS132));
+  ok('v144回客厅也只留地标',F.DOORS132.filter(d=>d.from!=='living').every(d=>d.sign));
   ok('v132门牌地标',Object.values(L).every(d=>d.sign&&d.sign.length>=2));
   const B=sandbox.__PF129.homeBlocked129;
   ok('v132左右墙挡住不能穿',B('living',24,96,[])&&B('living',278,96,[]));
-  ok('v132正前方墙湾挡住',B('living',150,58,[]));
+  ok('v144正前方无墙湾可走近',!B('living',150,54,[]));
   ok('v132门前站位能走',!B('living',52,96,[])&&!B('living',250,96,[])&&!B('living',150,72,[]));
  }
 }
@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v143'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v144'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4645,7 +4645,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  const doors=sandbox.__PF132.DOORS132.filter(d=>d.from==='living');
  if(F.landmark135)for(const d of doors){const r=F.landmark135(d);
-  ok('v135地标标签紧凑不裁切:'+d.sign,r.x>=3&&r.x+r.w<=299&&r.w<=46&&r.h<=13&&r.y>=52,JSON.stringify(r));
+  ok('v135地标标签紧凑不裁切:'+d.sign,r.x>=3&&r.x+r.w<=299&&r.w<=52&&r.h<=40&&r.y>=7,JSON.stringify(r));
   ok('v135地标标签带方向:'+d.sign,/[◀▶▲]/.test(r.text),r.text);}
  ok('v135不再画门扇',!src.includes('drawDoor135')&&!src.includes('门扇嵌在墙段里'));
  ok('v135地标在地板层绘制人物之上层之下',src.includes('v143:地标像素贴墙内缘'));
@@ -4659,9 +4659,9 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v136地标几何导出',typeof F.landmark136==='function'&&typeof F.drawLandmark136==='function');
  ok('v136无深色凹口填充',!src.includes('#4a2f28')&&!src.includes('#2e1d18'));
  if(F.landmark136)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark136(d),l=r.label,t=r.threshold;
-  if(d.side==='left')ok('v136左地标贴左墙内缘:'+d.sign,l.x+l.w===39&&t.x===39&&l.y+l.h/2===96,JSON.stringify(r));
-  if(d.side==='right')ok('v136右地标贴右墙内缘:'+d.sign,l.x===263&&t.x+t.w===263&&l.y+l.h/2===96,JSON.stringify(r));
-  if(d.side==='north')ok('v136正前方地标贴墙湾下缘:'+d.sign,l.y+l.h===64&&t.y===64&&l.x+l.w/2===150,JSON.stringify(r));}
+  if(d.side==='left')ok('v136左地标贴左墙内缘:'+d.sign,l.x+l.w===27&&t.x===27&&l.y+l.h/2===96,JSON.stringify(r));
+  if(d.side==='right')ok('v136右地标贴右墙内缘:'+d.sign,l.x===275&&t.x+t.w===275&&l.y+l.h/2===96,JSON.stringify(r));
+  if(d.side==='north')ok('v136正前方地标贴墙湾下缘:'+d.sign,l.y+l.h===43&&t.y===47&&l.x+l.w/2===150,JSON.stringify(r));}
 }
 
 {
@@ -4879,27 +4879,44 @@ console.log('== 滚雪球大战 v116 ==');
  const F=sandbox.__PF143||{};
  ok('v143模块导出',typeof F.landmark143==='function'&&typeof F.clearLandmarkFurniture143==='function'&&typeof F.landmarkClear143==='function');
  if(F.landmark143)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark143(d),l=r.label,t=r.threshold;
-  if(d.side==='left')ok('v143左牌右缘=左墙内缘39:'+d.sign,l.x+l.w===39&&t.x===39&&l.y+l.h/2===96,JSON.stringify(r));
-  if(d.side==='right')ok('v143右牌左缘=右墙内缘263:'+d.sign,l.x===263&&t.x+t.w===263&&l.y+l.h/2===96,JSON.stringify(r));
-  if(d.side==='north')ok('v143北牌下缘=墙湾下缘64:'+d.sign,l.y+l.h===64&&t.y===64&&l.x+l.w/2===150,JSON.stringify(r));
-  ok('v143地标牌不伸进房间:'+d.sign,d.side==='left'?l.x+l.w<=39:d.side==='right'?l.x>=263:l.y+l.h<=64,JSON.stringify(r));}
+  if(d.side==='left')ok('v143左牌右缘=左墙内缘27:'+d.sign,l.x+l.w===27&&t.x===27&&l.y+l.h/2===96,JSON.stringify(r));
+  if(d.side==='right')ok('v143右牌左缘=右墙内缘275:'+d.sign,l.x===275&&t.x+t.w===275&&l.y+l.h/2===96,JSON.stringify(r));
+  if(d.side==='north')ok('v143北牌下缘=墙湾下缘52:'+d.sign,l.y+l.h===43&&t.y===47&&l.x+l.w/2===150,JSON.stringify(r));
+  ok('v143地标牌不伸进房间:'+d.sign,d.side==='left'?l.x+l.w<=27:d.side==='right'?l.x>=275:l.y+l.h<=52,JSON.stringify(r));}
  if(F.landmarkClear143){
-  ok('v143卫浴门前桌格不清',F.landmarkClear143(27)===false);
-  ok('v143左右门前格不清',F.landmarkClear143(24)===false&&F.landmarkClear143(31)===false);
+  ok('v144墙内牌不占家具格',F.landmarkClear143(27)===true);
+  ok('v144收窄墙湾家具可近墙',F.landmarkClear143(24)===true&&F.landmarkClear143(31)===false);
   ok('v143房门前格不清',F.landmarkClear143(51)===false&&F.landmarkClear143(52)===false);
   ok('v143普通格可放',F.landmarkClear143(37)===true&&F.landmarkClear143(42)===true);
  }
  if(F.clearLandmarkFurniture143){
-  const r={items:{27:0,24:11,31:3,37:6},rot:{},pos:40};
+  const r={items:{51:0,52:11,37:6},rot:{},pos:40};
   F.clearLandmarkFurniture143(r);
   const ids=Object.values(r.items);
-  ok('v143压地标家具迁走不丢失',[0,11,3,6].every(id=>ids.includes(id))&&r.items[27]==null&&r.items[24]==null&&r.items[31]==null&&r.items[37]===6,JSON.stringify(r.items));
+  ok('v143压地标家具迁走不丢失',[0,11,6].every(id=>ids.includes(id))&&r.items[51]==null&&r.items[52]==null&&r.items[37]===6,JSON.stringify(r.items));
   ok('v143迁后家具全清地标',Object.keys(r.items).every(k=>F.landmarkClear143(+k)),JSON.stringify(r.items));
  }
  ok('v143无顶部房间牌压窗',!src.includes('signRect126(curRoom126)'));
  ok('v143底部无长方向句',!src.includes('左厨房 右卧室 正前方卫浴，点家具使用')&&!src.includes('点家具使用，走门回客厅'));
  const fd=F.frontDoor143&&F.frontDoor143();
  ok('v143房门牌贴底墙',!!fd&&fd.y+fd.h===165&&fd.x+fd.w/2===150,JSON.stringify(fd));
+}
+
+{
+ // v144 地标墙内嵌牌重设计 + 每版本自动刷新:v143薄牌不明显,且pf131r同会话只重载一次导致连续发版仍看旧页
+ has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
+ has('v144每版本刷新标记','v144:每版本自动刷新');
+ const F=sandbox.__PF144||{};
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v144');
+ if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
+  ok('v144内嵌牌足够醒目:'+d.sign,l.h>=36&&r.icon&&r.name,JSON.stringify(r));
+  if(d.side==='left')ok('v144左墙湾收窄右缘27:'+d.sign,l.x===3&&l.x+l.w===27&&l.y+l.h/2===96&&t.x===27,JSON.stringify(r));
+  if(d.side==='right')ok('v144右墙湾收窄左缘275:'+d.sign,l.x===275&&l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===275,JSON.stringify(r));
+  if(d.side==='north')ok('v144北墙湾收窄下缘52:'+d.sign,l.x===124&&l.x+l.w===176&&l.y+l.h===43&&t.y===47,JSON.stringify(r));}
+ ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
+ has('v144只留地标标记','v144:只留地标无突出墙湾');
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v144')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v144')")&&sw.includes('pixel-farm:v144:'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
