@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v63">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v64">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -134,7 +134,7 @@ for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
  else if(x>40&&y<16&&(x*7+y*13)%5==0)t='tree';
  else if(x>40&&y>17&&x%3==0&&y%2==0)t=(x+y)%4?'rock':'ore';
  else if(x>40&&y>17)t='cave';
- else if(x>24&&x<36&&y>18&&y<28)t='plaza';
+ else if(x>=23&&x<=37&&y>=17&&y<=29)t='plaza'; // v64:广场扩建 11x9→15x13,旧设施坐标全保留
  else if(x<20&&y<10&&(x*11+y*7)%17==0)t='tree';
  map[y][x]=t}}
 function house(x,y,door){for(let i=0;i<4;i++)for(let j=0;j<3;j++)map[y+j][x+i]='wall';map[y+2][x+1]=door}
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v63 · 2026-12-17';
+const VERSION='v64 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4992,7 +4992,7 @@ draw=function(){
  villageDraw();
  const built=G.builtVillage;if(!built)return;
  const [cx,cy]=cam(),t=performance.now()/1000;
- if(cx>36*16||cx+VW<24*16||cy>28*16||cy+VH<16*16)return; // v40:广场区域外整层跳过
+ if(cx>38*16||cx+VW<22*16||cy>30*16||cy+VH<16*16)return; // v64:扩建后剔除范围 // v40:广场区域外整层跳过
  const at2=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
  if(built.board)yjob(17*16+14,()=>{const [x,y]=at2(28,17);
   oval('#00000038',x+1,y+10,12,2.6);R2('#4a2f1c',x-7,y-1,3,11);R2('#4a2f1c',x+4,y-1,3,11);
@@ -5390,6 +5390,7 @@ nextDay=function(){
 // 新矿石与加工品价格（矿井/熔炼用）
 Object.assign(PRICE,{铁矿:45,银矿:110,金矿:260,星砂:420,星砂水晶:600,化石:180,铜锭:70,铁锭:160,银锭:380,金锭:850,星砂锭:1500,炸药:90});
 // 广场基础设施：常驻设施 + 村长建设在此基础上升级
+const PLAZA64={x0:23,x1:37,y0:17,y1:29}; // v64:广场扩建边界
 const PLAZA={
  '30,19':['🕰 时钟塔',()=>panel('🕰 广场时钟塔<br>现在 '+fmtMin(clockMin())+' · 第'+G.day+'天 '+SE[season()]+'季 · '+WE[G.w]+'<br>'+NPC.map((_,i)=>who(i)+' '+npcStateText(i)).join('　'),[['看看村民作息',villagers],['关闭',close]])],
  '30,23':['⛲ 许愿池',()=>{
@@ -5411,7 +5412,9 @@ const PLAZA={
  '32,27':['🥤 自动售货机',()=>panel('🥤 自动售货机 · 金币 '+G.gold,[['气泡水 25金（体力+18）',()=>plazaBuy(25,18,'气泡水')],['热可可 40金（体力+30）',()=>plazaBuy(40,30,'热可可')],['关闭',close]])],
  '28,17':['📋 公告栏',()=>{
    const q=villageQuest();
-   panel('📋 广场公告栏<br>今日全村委托：'+q.item+'×'+q.qty+(q.done?'（已完成）':'（有 '+(G.bag[q.item]||0)+'）')+'<br>天气 '+WE[G.w]+' · '+SE[season()]+'季 · 村庄繁荣 '+(G.village||0)+'<br>村长建设在办公室办理，广场设施会越来越热闹。',[['去找村长',()=>visit(5)],['关闭',close]])}]
+   panel('📋 广场公告栏<br>今日全村委托：'+q.item+'×'+q.qty+(q.done?'（已完成）':'（有 '+(G.bag[q.item]||0)+'）')+'<br>天气 '+WE[G.w]+' · '+SE[season()]+'季 · 村庄繁荣 '+(G.village||0)+'<br>村长建设在办公室办理，广场设施会越来越热闹。',[['去找村长',()=>visit(5)],['关闭',close]])}],
+ '24,28':['🪑 长椅休息',()=>plazaRest(24,28)],'36,28':['🪑 长椅休息',()=>plazaRest(36,28)], // v64:南侧新长椅
+ '24,18':['🌳 造型绿植',()=>topiary64(24,18)],'36,18':['🌳 造型绿植',()=>topiary64(36,18)] // v64:北侧绿植
 };
 function plazaRest(tx,ty){
  const gain=recoverSta(20,'rest');
@@ -5420,6 +5423,13 @@ function plazaRest(tx,ty){
  say(gain>0?'坐下歇了一会儿，体力 +'+gain+'（'+Math.floor(G.sta)+'/'+maxSta()+'）':
   G.sta>=maxSta()?'已经休息得很精神啦，坐着看看广场吧':'今天在长椅上歇够啦，再坐也回不了体力，吃点东西或睡觉吧')
 }
+function topiary64(tx,ty){ // v64:摇绿植真有收获,每日一次
+ G.topiaryDay=G.topiaryDay||{};const k=tx+','+ty;
+ if(G.topiaryDay[k]===G.day)return say('绿植今天摇过啦，叶子沙沙响');
+ G.topiaryDay[k]=G.day;burst(tx*16+8,ty*16+2,'#8fd86a');chime(659,880);
+ if(Math.random()<.5){add('野花',1);say('摇下了一朵野花，收下啦')}
+ else{const g=5+Math.floor(Math.random()*11);G.gold+=g;say('树叶里掉出 '+g+' 金，大概是许愿的人丢的')}
+ save()}
 function plazaBuy(gold,sta,name){
  if(G.gold<gold)return say('金币不够');
  G.gold-=gold;const gain=recoverSta(sta);save();chime(784,1047);say(name+'下肚，体力 +'+gain)
@@ -5466,26 +5476,43 @@ const drawBatch2=draw;
 draw=function(){
  drawBatch2();
  const [cx,cy]=cam(),t=performance.now()/1000,built=G.builtVillage||{};
- if(cx>36*16||cx+VW<24*16||cy>28*16||cy+VH<16*16)return; // v40:广场外不入队几十个闭包
+ if(cx>38*16||cx+VW<22*16||cy>30*16||cy+VH<16*16)return; // v64:扩建后剔除范围 // v40:广场外不入队几十个闭包
  const P2=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
  const shadow=(x,y,rx,ry=2.6)=>oval('#00000038',x+1,y,rx,ry);
  // 十字路：暖砂岩步道嵌在石板里，带石缘与接缝（不再是白色贴条）
- for(let tx=25;tx<=35;tx++){if(tx===30)continue;const [x,y]=P2(tx,23);
+ for(let tx=23;tx<=37;tx++){if(tx===30)continue;const [x,y]=P2(tx,23);
   gnd(()=>{R2('#b8a888',x-8,y-4,16,8);R2('#c9b995',x-8,y-4,16,1.2);R2('#8f8268',x-8,y+3,16,1);
   R2('#a39374',x-8,y-4,1,8);if(tx%2)R2('#00000014',x-3,y-1,5,1)})}
- for(let ty=19;ty<=27;ty++){if(ty===23||ty===19)continue;const [x,y]=P2(30,ty);
+ for(let ty=17;ty<=29;ty++){if(ty===23||ty===19)continue;const [x,y]=P2(30,ty);
   gnd(()=>{R2('#b8a888',x-4,y-8,8,16);R2('#c9b995',x-4,y-8,1.2,16);R2('#8f8268',x+3,y-8,1,16);
   R2('#a39374',x-4,y-8,8,1);if(ty%2)R2('#00000014',x-1,y-3,1,5)})}
+ // v64:广场镶边——双线边框+四角纹章+喷泉同心环,地面层不盖人
+ gnd(()=>{const [ax,ay]=P2(23,17),[bx,by]=P2(37,29);
+  for(const [ox,oy,w2,h2] of [[ax-8,ay-8,bx-ax+16,1.6],[ax-8,by+6.4,bx-ax+16,1.6],
+   [ax-8,ay-8,1.6,by-ay+16],[bx+6.4,ay-8,1.6,by-ay+16]])
+   {R2('#8f8268',ox,oy,w2,h2);R2('#c9b995',ox,oy,w2,Math.min(.7,h2))}});
+ for(const [tx,ty] of [[23,17],[37,17],[23,29],[37,29]]){const [x,y]=P2(tx,ty);
+  gnd(()=>{oval('#a39374',x,y,6.4,4.6);oval('#c9b995',x,y,5,3.4);oval('#8f8268',x,y,2.2,1.6)})}
+ {const [x,y]=P2(30,23);gnd(()=>{for(const r2 of[20,26,32]){ // 喷泉同心镶环
+   ctx.strokeStyle=r2===26?'#a39374':'#8f826888';ctx.lineWidth=1.4;ctx.beginPath();
+   ctx.ellipse(x,y+3,r2,r2*.52,0,0,6.2832);ctx.stroke()}})}
  // 花坛（地面基座 + 花朵入深度层）
- for(const [tx,ty] of [[25,19],[35,19],[25,23],[35,23]]){
+ for(const [tx,ty] of [[25,19],[35,19],[25,23],[35,23],[23,17],[37,17],[23,29],[37,29]]){ // v64:四角花坛
   const [x,y]=P2(tx,ty);
   gnd(()=>{R2('#5a3a22',x-8,y+1,16,6);R2('#7a5230',x-8,y+1,16,2);oval('#3a8a35',x,y+1,7.5,3.6)});
   yjob(ty*16+13,()=>{shadow(x,y+7,8,2);
    for(let j=0;j<5;j++){const fx=x-6+j*3;R2('#2f7a2e',fx,y,1,3);
     oval(['#ff6f91','#ffe36b','#c58cff','#fff','#ff9e5e'][j],fx+.5,y-1+Math.sin(t*2+j+tx)*.5,1.9,1.9);
     R2('#fff8',fx,y-1.6,1,1)}})}
+ // v64:喷泉花园环——四块绿篱花坛环绕许愿池,十字路口留空
+ for(const [tx,ty] of [[28,21],[32,21],[28,25],[32,25]]){const [x,y]=P2(tx,ty);
+  gnd(()=>{R2('#5a3a22',x-8,y+2,16,5.4);R2('#7a5230',x-8,y+2,16,1.8)});
+  yjob(ty*16+13,()=>{shadow(x,y+7,8.4,2);
+   oval('#2f6b2a',x,y+1,8,4.4);oval('#3f8a35',x-1,y-.4,6.6,3.6);oval('#55a845',x-2,y-1.6,4.4,2.4);
+   for(let j=0;j<5;j++)oval(['#ff6f91','#ffe36b','#fff','#c58cff','#ff9e5e'][j],
+    x-5.6+j*2.8,y-.6+((j*3)%2)*1.8+Math.sin(t*2+j+tx)*.3,1.5,1.5)})}
  // 常驻路灯
- for(const [tx,ty] of [[26,27],[34,27]]){const [x,y]=P2(tx,ty);
+ for(const [tx,ty] of [[26,27],[34,27],[23,21],[37,21],[23,25],[37,25]]){const [x,y]=P2(tx,ty); // v64:东西两侧新路灯
   yjob(ty*16+14,()=>drawLampPost(x,y,lampOn(tx,ty)))}
  // 时钟塔：石基座、塔身侧面、塔顶
  yjob(19*16+14,()=>{const [x,y]=P2(30,19);
@@ -5510,11 +5537,23 @@ draw=function(){
   oval('#6f6a61',x,y+6.8,14.6,1.8);
   for(let j=0;j<5;j++)oval('#ffd86b',x-8+j*4,y+3.4+((j*7)%3)*.7,1.1,.7)}); // 池底许愿币闪光
  // 长椅：靠背、座面厚度、铁艺腿；有人坐时画坐姿
- for(const [tx,ty] of [[27,22],[33,22]]){const [x,y]=P2(tx,ty);
+ for(const [tx,ty] of [[27,22],[33,22],[24,28],[36,28]]){const [x,y]=P2(tx,ty);
   yjob(ty*16+13,()=>drawBench63(x,y,t,!!(restPose&&restPose.tx===tx&&restPose.ty===ty)))} // v63:长椅座面遮腿
  // 凉亭：柱子、双层顶、座台
  yjob(25*16+14,()=>{const [x,y]=P2(25,25); // v63:凉亭前栏遮腿
   drawGazebo63(x,y,t,!!(restPose&&restPose.tx===25&&restPose.ty===25))});
+ // v64:造型绿植——陶盆+双层球冠+小花,摇一摇有收获(topiary64)
+ for(const [tx,ty] of [[24,18],[36,18]]){const [x,y]=P2(tx,ty);
+  yjob(ty*16+14,()=>{shadow(x,y+8,8,2.4);
+   R2('#8a4a30',x-4.6,y+2,9.2,6);R2('#b06a42',x-5.4,y+.6,10.8,2.2);R2('#6b3a24',x-4.6,y+6.4,9.2,1.4);
+   R2('#5a3a22',x-1,y-3,2,4.4);
+   oval('#2f6b2a',x,y-4.6,7.4,6.2);oval('#3f8a35',x-1.2,y-6,5.8,4.8);oval('#63b04a',x-2.4,y-7.6,3.8,3);
+   for(let j=0;j<6;j++)oval(['#ff6f91','#ffe36b','#fff'][j%3],
+    x-5+((j*37)%10),y-8.6+((j*23)%6)+Math.sin(t*1.6+j+tx)*.3,1.2,1.2)})}
+ // v64:东侧临河栏杆(入口 y23 留空),逐格入深度层
+ for(let ty=18;ty<=28;ty++){if(ty===23)continue;const [x,y]=P2(37,ty);
+  yjob(ty*16+14,()=>{const rx=x+6.8;R2('#4a3a28',rx-1,y-6,2,13);R2('#6b563c',rx-1,y-6,.9,13);
+   R2('#5a4632',rx-1.6,y-7.4,3.2,1.8);R2('#6b563c',rx,y-4.6,9.6,1.5);R2('#5a4632',rx,y-.6,9.6,1.3)})}
  // 秋千：A 字架 + 绳索座椅 + 骑手（玩家/小妍/空荡）
  yjob(25*16+14,()=>drawSwing(cx,cy,t));
  // 集市摊位：柜台侧面、遮阳棚厚度、货物
@@ -6132,6 +6171,12 @@ const INTERACT={
  '25,27':['💡 路灯',()=>toggleLamp(25,27)],'35,27':['💡 路灯',()=>toggleLamp(35,27)],
  '25,19':['🌸 花坛浇水',()=>waterFlowers(25,19)],'35,19':['🌸 花坛浇水',()=>waterFlowers(35,19)],
  '25,23':['🌸 花坛浇水',()=>waterFlowers(25,23)],'35,23':['🌸 花坛浇水',()=>waterFlowers(35,23)],
+ '23,21':['💡 路灯',()=>toggleLamp(23,21)],'37,21':['💡 路灯',()=>toggleLamp(37,21)],
+ '23,25':['💡 路灯',()=>toggleLamp(23,25)],'37,25':['💡 路灯',()=>toggleLamp(37,25)],
+ '23,17':['🌸 花坛浇水',()=>waterFlowers(23,17)],'37,17':['🌸 花坛浇水',()=>waterFlowers(37,17)],
+ '23,29':['🌸 花坛浇水',()=>waterFlowers(23,29)],'37,29':['🌸 花坛浇水',()=>waterFlowers(37,29)],
+ '28,21':['🌸 花坛浇水',()=>waterFlowers(28,21)],'32,21':['🌸 花坛浇水',()=>waterFlowers(32,21)],
+ '28,25':['🌸 花坛浇水',()=>waterFlowers(28,25)],'32,25':['🌸 花坛浇水',()=>waterFlowers(32,25)],
  '12,8':['🤖 自动喂食机',()=>say(ranchLv()>=1?'自动喂食机：有饲料时每天自动喂饱大家':'升级养殖场后这里会有自动喂食机')],
  '3,8':['🔥 保温灯',()=>say(ranchLv()>=2?'保温灯暖暖的，冬天动物也正常产蛋产奶':'升级养殖场 Lv2 后有保温灯')],
  '15,10':['🔥 保温灯',()=>say(ranchLv()>=2?'保温灯暖暖的，冬天动物也正常产蛋产奶':'升级养殖场 Lv2 后有保温灯')]
@@ -6365,7 +6410,7 @@ function nightOverlay(){
  if(night){
   for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){
    const px=hx*16-cx+32,py=hy*16-cy+40;if(px<-40||px>VW+40||py<-24||py>VH+24)continue;glow14(px,py,34,17,.34)} // 窗光晕染(缓存径向贴图)
-  const lamps=[[26,27],[34,27]];
+  const lamps=[[26,27],[34,27],[23,21],[37,21],[23,25],[37,25]];
   if(G.builtVillage&&G.builtVillage.lamp)lamps.push([25,20],[35,20],[25,27],[35,27]);
   for(const [tx,ty] of lamps)if(lampOn(tx,ty)){
    const x=tx*16+8-cx,y=ty*16+8-cy;if(x<-34||x>VW+34||y<-34||y>VH+34)continue;glow14(x,y-10,30,22,.5)}
@@ -8749,6 +8794,8 @@ function migrate27(){
   if(a.x&&(a.x<x0||a.x>x1||a.y<y0||a.y>y1)){
    a.x=Math.max(x0,Math.min(x1,a.x));a.y=Math.max(y0,Math.min(y1,a.y));a.tx=null}}
  if(farmhouseAt27(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=6*16+8;G.y=6*16+8;face=[-1,0]}
+ const pk64=Math.floor(G.x/16)+','+Math.floor(G.y/16); // v64:旧存档站在新长椅/绿植格→挪到喷泉南,不卡死
+ if(['24,28','36,28','24,18','36,18'].includes(pk64)){G.x=30*16+8;G.y=24*16+8;face=[0,1]}
 }
 const load27base=load;
 load=function(){load27base();try{migrate27()}catch(e){}};
@@ -13303,6 +13350,7 @@ globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
 globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
+globalThis.__PF64={PLAZA64,PLAZA,at,get solid(){return solid}};
 globalThis.__PF63={GAZEBO_LAYERS63,drawGazebo63,drawBench63};
 globalThis.__PF62={ddzActionGeom62,ddzCanBeat62,ddzNoBeat62};
 globalThis.__PF61={ddzFxKind61,ddzPlaneSfx61,ddzFxSfx61};

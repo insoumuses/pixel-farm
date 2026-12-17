@@ -1186,5 +1186,23 @@ console.log('== 广场凉亭纵深 v63 ==');
   has('v63喷泉前沿','v63:喷泉前沿');
 }
 
+console.log('== 广场扩建精致化 v64 ==');
+{
+  const F=sandbox.__PF64;
+  ok('__PF64导出',!!F);
+  if(F){
+    ok('广场扩至15x13',F.PLAZA64.x0===23&&F.PLAZA64.x1===37&&F.PLAZA64.y0===17&&F.PLAZA64.y1===29);
+    ok('四角皆广场砖',[[23,17],[37,17],[23,29],[37,29]].every(([x,y])=>F.at(x,y)==='plaza'));
+    ok('旧设施位置保留',F.PLAZA['30,23']&&F.PLAZA['25,25']&&F.PLAZA['30,19']&&F.PLAZA['35,25']);
+    ok('西侧小路东侧河道不变',F.at(22,23)==='path'&&F.at(38,23)==='water');
+    ok('四向入口畅通',!F.solid(23,23)&&!F.solid(37,23)&&!F.solid(30,17)&&!F.solid(30,29));
+    ok('新长椅绿植为实体可交互',!!F.PLAZA['24,28']&&!!F.PLAZA['36,28']&&!!F.PLAZA['24,18']&&F.solid(24,28)&&F.solid(24,18));
+  }
+  has('v64广场扩建','v64:广场扩建');
+  has('v64喷泉花园环','v64:喷泉花园环');
+  has('v64广场镶边','v64:广场镶边');
+  has('v64旧存档不卡新设施','v64:旧存档站在新长椅');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
