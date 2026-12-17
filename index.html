@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v62">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v63">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v62 · 2026-12-17';
+const VERSION='v63 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5505,23 +5505,16 @@ draw=function(){
   R2('#7d776c',x-1.8,y-6,3.6,9);R2('#a8a29a',x-1.8,y-6,1.4,9);oval('#bdb8ae',x,y-6,5.8,2.2);oval('#8d8a84',x,y-5.5,5.8,1.8);
   for(let j=0;j<8;j++){const a=j/8*Math.PI*2,q=(t*.8+j/8)%1;
    R2('#cfeeff',x+Math.cos(a)*9.5*q,y-7+Math.sin(a)*2.5*q+q*q*9.5,1.4,2)}
-  oval('#ffffff60',x,y+1.6,5+Math.sin(t*3)*1.2,1.6)});
+  oval('#ffffff60',x,y+1.6,5+Math.sin(t*3)*1.2,1.6);
+  oval('#8d877b',x,y+5.6,14.6,3.4);oval('#b7b0a2',x,y+5,14.6,2.6); // v63:喷泉前沿压住水面下缘
+  oval('#6f6a61',x,y+6.8,14.6,1.8);
+  for(let j=0;j<5;j++)oval('#ffd86b',x-8+j*4,y+3.4+((j*7)%3)*.7,1.1,.7)}); // 池底许愿币闪光
  // 长椅：靠背、座面厚度、铁艺腿；有人坐时画坐姿
  for(const [tx,ty] of [[27,22],[33,22]]){const [x,y]=P2(tx,ty);
-  yjob(ty*16+13,()=>{shadow(x,y+6,10,2.4);
-   R2('#4a2f1c',x-8,y-8,2,10);R2('#4a2f1c',x+6,y-8,2,10);
-   R2('#8a5a30',x-9,y-8,18,2.6);R2('#a8763f',x-9,y-8,18,1);R2('#8a5a30',x-9,y-4.4,18,2.2);
-   R2('#6b4423',x-9,y+.4,18,3);R2('#96683c',x-9,y+.4,18,1.2);
-   R2('#3c3c46',x-7.5,y+3.4,2,4);R2('#3c3c46',x+5.5,y+3.4,2,4);
-   if(restPose&&restPose.tx===tx&&restPose.ty===ty)drawSeated(x,y-2,t)})}
+  yjob(ty*16+13,()=>drawBench63(x,y,t,!!(restPose&&restPose.tx===tx&&restPose.ty===ty)))} // v63:长椅座面遮腿
  // 凉亭：柱子、双层顶、座台
- yjob(25*16+14,()=>{const [x,y]=P2(25,25);
-  shadow(x,y+8,13,3);R2('#8a8071',x-10,y+4,20,4);R2('#b7ae9f',x-10,y+4,20,1.4);
-  for(const dx of [-8,6]){R2('#5a3a22',x+dx,y-7,2.6,12);R2('#8a5a30',x+dx,y-7,1.2,12)}
-  R2('#6b4423',x-7,y+1,14,3);R2('#96683c',x-7,y+1,14,1.2);
-  if(restPose&&restPose.tx===25&&restPose.ty===25)drawSeated(x,y-1,t);
-  R2('#8c3a2e',x-12,y-11,24,4.6);R2('#b5503a',x-12,y-11,24,1.8);
-  R2('#a84838',x-8,y-15,16,4);R2('#d97a52',x-8,y-15,16,1.6);oval('#e8c25a',x,y-16,2,2)});
+ yjob(25*16+14,()=>{const [x,y]=P2(25,25); // v63:凉亭前栏遮腿
+  drawGazebo63(x,y,t,!!(restPose&&restPose.tx===25&&restPose.ty===25))});
  // 秋千：A 字架 + 绳索座椅 + 骑手（玩家/小妍/空荡）
  yjob(25*16+14,()=>drawSwing(cx,cy,t));
  // 集市摊位：柜台侧面、遮阳棚厚度、货物
@@ -5945,10 +5938,49 @@ function drawLampPost(x,y,on){
  if(on)R2('#fff6d8',x-1.6,y-12,2.2,2.6);
  R2('#2e343c',x-5.4,y-15.4,10.8,1.8)
 }
+const GAZEBO_LAYERS63=['platform','backRail','backPillars','roofShadow','seated','frontRail','frontPillars','roof']; // v63:凉亭绘制层序,坐姿夹在后栏与前栏之间
+function drawBench63(x,y,t,seated){ // v63:靠背在后,座面前沿+扶手压住大腿,不再纸片
+ oval('#00000038',x+1,y+7,10.5,2.4);
+ R2('#4a2f1c',x-8,y-9,2.2,11);R2('#4a2f1c',x+5.8,y-9,2.2,11);
+ R2('#8a5a30',x-9.5,y-9,19,2.8);R2('#b07a45',x-9.5,y-9,19,1.1);
+ R2('#8a5a30',x-9.5,y-5,19,2.4);R2('#00000026',x-9.5,y-2.9,19,.8);
+ R2('#6b4423',x-9.5,y+.2,19,2.6); // 座面后半(人坐在上面)
+ if(seated)drawSeated(x,y-2.4,t,.55);
+ R2('#96683c',x-9.5,y+2.2,19,2.4);R2('#c08a4e',x-9.5,y+2.2,19,1); // v63:长椅座面遮腿(前沿压大腿)
+ R2('#5a3a22',x-9.5,y+4.4,19,1);
+ for(const dx of[-10.4,8.2]){R2('#6b4423',dx+x,y-3.4,2.2,7.6);R2('#96683c',dx+x-.4,y-4.2,3,1.6)} // 扶手在两侧前景
+ R2('#3c3c46',x-7.5,y+5,2,3.4);R2('#3c3c46',x+5.5,y+5,2,3.4)}
+function drawGazebo63(x,y,t,seated){ // v63:平台台阶/后栏/后柱/屋檐投影/坐姿/前栏/前柱/双层顶
+ oval('#00000040',x+1.5,y+9,15,3.2);
+ R2('#7d7668',x-13,y+6,26,3.6);R2('#9a958c',x-13,y+6,26,1.2); // 台阶
+ R2('#8d877b',x-11,y+3,22,3.4);R2('#b7ae9f',x-11,y+3,22,1.2); // 平台面
+ R2('#5a4632',x-9.5,y-.6,19,4);R2('#6f563c',x-9.5,y-.6,19,1.4); // 亭内木地板(暗)
+ for(const dx of[-9,6.6]){R2('#4a2f1c',x+dx,y-9,2.4,12.4);R2('#6b4423',x+dx,y-9,1,12.4)} // 后柱(细暗)
+ R2('#6b4423',x-9,y-2.6,18,1.8);R2('#8a5a30',x-9,y-2.6,18,.8); // 后栏上横
+ for(let j=0;j<6;j++)R2('#5a3a22',x-7.4+j*3,y-1,1.3,3.6); // 后栏竖条
+ R2('#96683c',x-7.5,y+.6,15,2.2);R2('#6b4423',x-7.5,y+2.6,15,1); // 亭内长凳
+ R2('rgba(38,22,10,.30)',x-9.5,y-9,19,8.4); // 屋檐投影罩住亭内上半
+ if(seated)drawSeated(x,y-1.6,t,.52);
+ R2('rgba(38,22,10,.16)',x-10,y-10.5,20,5.5); // 投影下缘压过头顶,人在亭下
+ for(let j=0;j<7;j++)R2('#6b4423',x-9.6+j*3.1,y+3.4,1.4,3.4); // 前栏竖条(遮小腿)
+ R2('#8a5a30',x-11,y+2.6,22,1.9);R2('#b07a45',x-11,y+2.6,22,.9); // 前栏上横压大腿
+ R2('#6b4423',x-11,y+6.2,22,1.5);
+ for(const dx of[-11.6,8.6]){R2('#5a3a22',x+dx,y-10,3,16.6);R2('#96683c',x+dx,y-10,1.3,16.6); // 前柱(粗亮)
+  R2('#4a2f1c',x+dx-.5,y-11,4,1.8);R2('#4a2f1c',x+dx-.5,y+5.4,4,1.6)} // 柱头柱础
+ R2('#3a2414',x-14.5,y-12.6,29,2.4); // 屋檐底影
+ for(let r2=0;r2<3;r2++){const w2=29-r2*3.4;R2(r2?'#a84838':'#8c3a2e',x-w2/2,y-16.6+r2*1.7,w2,2);
+  R2('#d97a52',x-w2/2,y-16.6+r2*1.7,w2,.8)}
+ for(let j=0;j<9;j++)R2('#00000030',x-13+j*3.2,y-13.4,1,2.6); // 瓦垄
+ for(let r2=0;r2<2;r2++){const w2=17-r2*4;R2(r2?'#b5503a':'#a84838',x-w2/2,y-20+r2*1.8,w2,2.1);
+  R2('#e08a5e',x-w2/2,y-20+r2*1.8,w2,.8)}
+ oval('#e8c25a',x,y-21,2.1,2.1);R2('#b8860b',x-.6,y-24,1.2,2.4); // 宝顶
+ for(const dx of[-13.4,13.4]){line2(x+dx,y-12.4,x+dx,y-9.6,'#3a2414'); // 檐角灯笼
+  oval(daylight().lamp?'#ffca7a':'#c0392b',x+dx,y-8.2+Math.sin(t*2+dx)*.4,2,2.4);
+  if(daylight().lamp)oval('#ffd86b33',x+dx,y-8.2,6,5)}}
 // --- 坐姿（长椅/凉亭/干草/树荫）---
-function drawSeated(x,y,t){
- oval('#00000030',x,y+7,8,2.2);
- avatar(ctx,x,y-4,.57,G.look,[0,1],0);
+function drawSeated(x,y,t,sc=.57){
+ oval('#00000030',x,y+7,8*sc/.57,2.2);
+ avatar(ctx,x,y-4,sc,G.look,[0,1],0);
  const kick=Math.sin(t*2.4)*2.4;
  R2('#334379',x-4.4,y+1.6,3,5.4);R2('#334379',x+1.4,y+1.6,3,5.4);
  R2('#2b160f',x-4.8,y+6.6+kick*.4,3.8,1.8);R2('#2b160f',x+1,y+6.6-kick*.4,3.8,1.8);
@@ -13271,6 +13303,7 @@ globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
 globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
+globalThis.__PF63={GAZEBO_LAYERS63,drawGazebo63,drawBench63};
 globalThis.__PF62={ddzActionGeom62,ddzCanBeat62,ddzNoBeat62};
 globalThis.__PF61={ddzFxKind61,ddzPlaneSfx61,ddzFxSfx61};
 globalThis.__PF60={propTrayGeom60,propTray60};

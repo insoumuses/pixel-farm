@@ -1169,5 +1169,22 @@ console.log('== 出牌居中过字防误触 v62 ==');
   has('v62要不起高亮过','v62:要不起高亮过');
 }
 
+console.log('== 广场凉亭纵深 v63 ==');
+{
+  const F=sandbox.__PF63;
+  ok('__PF63导出',!!F);
+  if(F){
+    const L=F.GAZEBO_LAYERS63;
+    ok('凉亭层序后栏<坐姿<前栏',L.indexOf('backRail')<L.indexOf('seated')&&L.indexOf('seated')<L.indexOf('frontRail'));
+    ok('凉亭层序坐姿<前柱<屋顶',L.indexOf('seated')<L.indexOf('frontPillars')&&L.indexOf('frontPillars')<L.indexOf('roof'));
+    ok('凉亭有屋顶投影层',L.includes('roofShadow'));
+    let threw=false;try{F.drawGazebo63(100,100,1,true);F.drawGazebo63(100,100,1,false);F.drawBench63(60,60,1,true)}catch(e){threw=true}
+    ok('凉亭长椅绘制不抛错',!threw);
+  }
+  has('v63凉亭前栏遮腿','v63:凉亭前栏遮腿');
+  has('v63长椅座面遮腿','v63:长椅座面遮腿');
+  has('v63喷泉前沿','v63:喷泉前沿');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
