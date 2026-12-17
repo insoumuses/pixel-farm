@@ -1469,5 +1469,64 @@ console.log('== 公园扩图 v66 ==');
  has('v70小枫标记','v70:小枫年轻男性');
 }
 
+
+// v71 新房/公园颤动(一帧延迟)+房子贴图+公园粗糙
+{
+ console.log('== 新房公园不抖/纵深 v71 ==');
+ const ctx71=els.c.getContext();
+ const rec71={img:[],txt:[]};
+ const oldDI71=ctx71.drawImage,oldFT71=ctx71.fillText;
+ ctx71.drawImage=function(...a){rec71.img.push(a)};
+ ctx71.fillText=function(t,...a){rec71.txt.push(String(t))};
+ let t71=900000;
+ const frame71=()=>{rec71.img.length=0;rec71.txt.length=0;T.frame(t71+=16.7);
+  return {img:rec71.img.slice(),txt:rec71.txt.slice()}};
+ T.close();
+ // 远处跑几帧排空上一帧残留队列
+ T.G.x=120;T.G.y=104;for(let i=0;i<4;i++)frame71();
+ // 传送到小枫面包房前:新房必须在同一帧画出(晚一帧=走动时相对世界颤动)
+ T.G.x=8*16+8;T.G.y=45*16+8;
+ let f71=frame71();
+ const houses71=f71.img.filter(a=>a.length===5&&a[3]===68&&a[4]===60);
+ ok('新房同帧画出(不晚一帧)',houses71.length>=1,'houses='+houses71.length);
+ // 移动相机:房子位移必须与地面(同帧参照)严格反向等量,相对偏移恒定
+ let prevH71=null,prevS71=null,maxErr71=0,frames71=0,spr71=null;
+ for(let i=0;i<24;i++){
+  T.G.x+=8;f71=frame71();
+  const hs=f71.img.filter(a=>a.length===5&&a[3]===68&&a[4]===60);
+  if(!spr71&&hs.length)spr71=hs.sort((a,b)=>Math.abs(a[1]-190)-Math.abs(b[1]-190))[0][0];
+  const h=hs.find(a=>a[0]===spr71);
+  const g=f71.img.find(a=>a.length===9);
+  if(h&&g){const rs=g[3]/g[7];
+   if(prevH71!=null&&Math.abs(g[1]-prevS71)<40){ // 地面缓存重建帧源坐标跳变,跳过
+    const err=Math.abs((h[1]-prevH71)+(g[1]-prevS71)/rs);
+    maxErr71=Math.max(maxErr71,err);frames71++}
+   prevH71=h[1];prevS71=g[1]}
+ }
+ ok('走动时新房与地面相对偏移恒定',frames71>10&&maxErr71<0.51,
+  'frames='+frames71+' maxErr='+maxErr71.toFixed(2));
+ // 公园:传送后首帧设施/大门同帧画出,且只有一个田园公园标签(无游乐区小牌叠字)
+ T.G.x=120;T.G.y=104;for(let i=0;i<4;i++)frame71();
+ T.G.x=22*16+8;T.G.y=52*16+8;
+ f71=frame71();
+ ok('公园大门同帧画出',f71.txt.filter(t=>t.includes('🎡 田园公园')).length===1,
+  f71.txt.join('|'));
+ ok('公园无重复小牌叠字',!f71.txt.some(t=>t==='田园公园'||t.includes('游乐区')),
+  f71.txt.join('|'));
+ ctx71.drawImage=oldDI71;ctx71.fillText=oldFT71;
+ // 结构守卫:三层都必须先入队再调底层(冲刷在底层帧末)
+ for(const n of [66,67,68]){
+  const seg=src.slice(src.indexOf('const draw'+n+'base=draw;'));
+  const body=seg.slice(0,seg.lastIndexOf('draw'+n+'base();',seg.indexOf('globalThis.__PF'+n)>0?seg.indexOf('globalThis.__PF'+n):seg.length));
+  ok('draw'+n+'先入队再调底层',/yjob|gnd\(/.test(body)&&
+   !/^const draw\d+base=draw;\ndraw=function\(\)\{\n draw\d+base\(\);/.test(seg),
+   body.slice(0,80));
+ }
+ has('v71不抖标记','v71:新房公园先入队');
+ has('v71房子接地标记','v71:房子接地纵深');
+ has('v71公园精致标记','v71:公园精致化');
+}
+
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
