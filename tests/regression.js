@@ -2157,5 +2157,38 @@ console.log('== 矿区搬桥边 v83 ==');
   }
 }
 
+
+console.log('== 聊天免费拿鱼竿 v84 ==');
+{
+  const G=T.G,saveMin=G.min,saveTools=JSON.stringify(G.tools||{}),saveBait=G.bait||0;
+  const saveIntro=G.npc&&G.npc[1]?G.npc[1].introDone:0;
+  has('v84聊天送鱼竿标记','v84:聊天免费拿鱼竿');
+  has('v84引导写聊天拿鱼竿','找老周或小李聊天，免费拿鱼竿');
+  T.close();if(sandbox.exitScene)sandbox.exitScene();T.homeCtx=null;
+  G.min=600;G.tools=G.tools||{};delete G.tools['鱼竿'];G.bait=0;
+  if(G.npc&&G.npc[1])G.npc[1].introDone=0;
+  sandbox.talk(0);
+  ok('和无关村民聊天不送鱼竿',!G.tools['鱼竿']&&G.bait===0);
+  if(sandbox.exitScene)sandbox.exitScene();T.close();
+  sandbox.talk(9);
+  ok('开局和小李聊天免费得鱼竿+鱼饵',G.tools['鱼竿']===1&&G.bait===3,
+    'tools='+JSON.stringify(G.tools)+' bait='+G.bait);
+  ok('小李送竿后老周专业委托不再重复要竿',!G.npc||!G.npc[1]||G.npc[1].introDone===1);
+  if(sandbox.exitScene)sandbox.exitScene();T.close();
+  sandbox.talk(1);
+  ok('已有鱼竿再聊老周不重复送竿/鱼饵',G.tools['鱼竿']===1&&G.bait===3,'bait='+G.bait);
+  if(sandbox.exitScene)sandbox.exitScene();T.close();
+  delete G.tools['鱼竿'];G.bait=0;if(G.npc&&G.npc[1])G.npc[1].introDone=0;
+  sandbox.talk(1);
+  ok('旧存档无竿和老周聊天也能拿',G.tools['鱼竿']===1&&G.bait===3);
+  if(sandbox.exitScene)sandbox.exitScene();T.close();
+  delete G.tools['鱼竿'];G.bait=0;G.min=0;
+  sandbox.talk(1);
+  ok('老周睡着时聊天不隔空送竿',!G.tools['鱼竿']&&G.bait===0);
+  T.close();if(sandbox.exitScene)sandbox.exitScene();
+  G.min=saveMin;G.tools=JSON.parse(saveTools);G.bait=saveBait;
+  if(G.npc&&G.npc[1])G.npc[1].introDone=saveIntro;
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

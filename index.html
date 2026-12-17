@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v83">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v84">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v83 · 2026-12-17';
+const VERSION='v84 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4872,7 +4872,7 @@ box(5,5,118,21,nightInk,mint);txt('雪灯谷 '+v.lit.length+' / 5',64,16,10,crea
   box(5,165,374,23,nightInk,cream);txt(note,192,177,9,v.done?sun:cream)
 },(x,y)=>{
 if(Math.hypot(x-322,y-158)<28){
-if(!owned('鱼竿')){note='冰湖下有鱼影…先找老周学钓鱼拿鱼竿';return}
+if(!owned('鱼竿')){note='冰湖下有鱼影…先找老周或小李聊天，免费拿鱼竿';return}
 if(G.sta<8){note='体力不足，先吃点东西';return}
 G.sta-=8;advanceTime15(staminaMinutes15(8));fishing('雪灯谷冰湖');return}
 const i=lights.findIndex(([a,b])=>Math.abs(x-a)<17&&Math.abs(y-b)<21);
@@ -4957,11 +4957,11 @@ let homeCtx=null,roomActive=false,roomNode=null,roomActionLabel='使用',roomInt
 const isRoomScene=()=>!!(scene&&roomNode&&scene.node===roomNode);
 function owned(tool){return !!(G.tools&&G.tools[tool])}
 const TOOL_TEACHER={'锄头':0,'水壶':0,'种子':0,'鱼竿':1,'镐子':2,'斧头':2};
-function lockHint(tool){const i=TOOL_TEACHER[tool];return i==null?'还没有'+tool:'还没有'+tool+'，去找'+who(i)+'完成'+PROF[i].name+'专业委托吧'}
+function lockHint(tool){if(tool==='鱼竿')return '还没有鱼竿，去找老周或小李聊天，免费拿鱼竿';const i=TOOL_TEACHER[tool];return i==null?'还没有'+tool:'还没有'+tool+'，去找'+who(i)+'完成'+PROF[i].name+'专业委托吧'}
 const PROF=[
  {name:'🌱 农耕',desc:'种田、浇水与种子',intro:{items:['野花','蘑菇'],qty:1,reward:'锄头 + 水壶 + 种子袋'},
   tiers:[[1,'肥料×3'],[2,'本季种子×8'],[3,'锄头升级'],[5,'洒水器×1'],[8,'种子大礼包 + 500金']]},
- {name:'🎣 钓鱼',desc:'鱼竿、鱼饵与稀有鱼线索',intro:{items:['蘑菇','贝壳'],qty:1,reward:'鱼竿'},
+ {name:'🎣 钓鱼',desc:'鱼竿、鱼饵与稀有鱼线索',intro:{items:['蘑菇','贝壳'],qty:1,reward:'鱼竿（和老周/小李聊天免费拿）'},
   tiers:[[1,'鱼饵×3'],[2,'鱼竿升级'],[3,'稀有鱼线索 + 鱼饵×3'],[5,'鱼饵×5 + 300金'],[8,'鱼竿升级 + 500金']]},
  {name:'⛏️ 采矿锻造',desc:'镐子、斧头与矿石',intro:{items:['石头','贝壳'],qty:2,reward:'镐子'},
   tiers:[[1,'斧头'],[2,'铜矿×8'],[3,'镐子升级'],[5,'宝石×1'],[8,'斧头升级 + 500金']]},
@@ -5168,7 +5168,7 @@ function tutorial(){
  const pages=[
   ['欢迎来到像素小田园','左下轮盘走动，右下圆键互动；','电脑可用 WASD/方向键走动，空格互动。','底部「✨自动」会选对工具，点远处会走过去。'],
   ['先去见村长','广场北边是村长办公室（金色屋顶）。','村长会发安家费，还管全村委托和建设。'],
-  ['工具要向村民学','阿梅教农耕（锄头/水壶），老周教钓鱼，','铁柱教采矿，小雪教采集，小妍教烹饪。','完成他们的专业委托，就能拿到工具。'],
+  ['工具要向村民学','阿梅教农耕（锄头/水壶），老周或小李聊天就送鱼竿，','铁柱教采矿，小雪教采集，小妍教烹饪。','其他工具完成专业委托，就能拿到。'],
   ['种田的循环','开垦 → 播种 → 浇水 → 等几天收获。','作物只在合适的季节生长，雨天自动浇水。','收获卖给商店，或交付村民委托。'],
   ['委托与专业','每位村民都有专业：委托做得越多，','奖励越好——鱼饵、工具升级、稀有线索……','点村民「委托与回忆」查看进度。'],
   ['累了就睡觉','时间主要随劳动推进：干活花体力，时钟才走；','站着、看菜单、聊天几乎不走时。','体力用完或天黑了，回小屋点床睡觉。'],
@@ -5327,7 +5327,7 @@ hud=function(){
  let objective='';
  if(!npc(5).introDone)objective='🎯 去村长办公室报到（广场北边金色屋顶）';
  else if(!owned('锄头'))objective='🎯 找阿梅完成农耕专业委托，拿锄头';
- else if(!owned('鱼竿'))objective='🎯 找老周完成钓鱼专业委托，拿鱼竿';
+ else if(!owned('鱼竿'))objective='🎯 找老周或小李聊天，免费拿鱼竿';
  else if(!owned('镐子'))objective='🎯 找铁柱完成采矿专业委托，拿镐子';
  else if(!owned('斧头'))objective='🎯 帮铁柱完成 1 次委托，拿斧头';
  if(objective)Q.innerHTML=objective+(Q.innerHTML?'<br>'+Q.innerHTML:'')
@@ -8924,7 +8924,7 @@ function questInfo24(){
  let objective='';
  if(!npc(5).introDone)objective='去村长办公室报到（广场北边金色屋顶），完成专业委托解锁工具';
  else if(!owned('锄头'))objective='找阿梅完成农耕专业委托，拿锄头';
- else if(!owned('鱼竿'))objective='找老周完成钓鱼专业委托，拿鱼竿';
+ else if(!owned('鱼竿'))objective='找老周或小李聊天，免费拿鱼竿';
  else if(!owned('镐子'))objective='找铁柱完成采矿专业委托，拿镐子';
  else if(!owned('斧头'))objective='帮铁柱完成 1 次委托，拿斧头';
  if(objective)lines.push('🧭 引导：'+objective);
@@ -9372,7 +9372,7 @@ function disembarkOrSail29(){
 }
 function fishBoat29(){
  if(boatGraceActive29()||!boatRiding28()||open||scene)return;
- if(!owned('鱼竿'))return say('船上钓鱼要先有鱼竿（找老周学）');
+ if(!owned('鱼竿'))return say('船上钓鱼要先有鱼竿（找老周或小李聊天免费拿）');
  const cost=Math.ceil(8*(1-.25*lv('鱼竿')));
  if(G.sta<cost)return say('体力不够钓鱼了，靠岸上岸休息吧');
  sail29=null;boatVX29=boatVY29=0;
@@ -9650,7 +9650,7 @@ const BRIDGE30={x0:602,x1:662,y:192}; // 桥面像素范围(盖住两端小路�
 const onBridge30=()=>!boatRiding28()&&at(Math.floor(G.x/16),Math.floor(G.y/16))==='bridge';
 function fishBridge30(){
  if(open||scene)return;
- if(!owned('鱼竿'))return say('桥上钓鱼要先有鱼竿（找老周学）');
+ if(!owned('鱼竿'))return say('桥上钓鱼要先有鱼竿（找老周或小李聊天免费拿）');
  const cost=Math.ceil(8*(1-.25*lv('鱼竿')));
  if(G.sta<cost)return say('体力不够钓鱼了，桥头歇会儿吧');
  G.sta-=cost;advanceTime15(staminaMinutes15(cost));
@@ -14769,7 +14769,7 @@ function boatFishCancel78(msg){
 function startBoatFish78(){
  if(boatGraceActive29()||transition31||open||scene||boatFish78)return;
  if(!boatRiding28())return;
- if(!owned('鱼竿'))return say('船上钓鱼要先有鱼竿（找老周学）');
+ if(!owned('鱼竿'))return say('船上钓鱼要先有鱼竿（找老周或小李聊天免费拿）');
  const rod=lv('鱼竿'),cost=Math.ceil(8*(1-.25*rod));
  if(G.sta<cost)return say('体力不够钓鱼了，靠岸上岸休息吧');
  // 浮漂落点:船侧前方水面,逐角度找水格,不抛到岸上/岛上
@@ -15739,6 +15739,26 @@ tileAction=function(x,y){
  if(x===44&&y>=13&&y<=15)return'🛤 矿车铁轨';
  return tileAction83base(x,y)};
 globalThis.__PF83={MINE83,landmark83:()=>landmark(),mineGround83,mineCliff83,mineCart83};
+
+
+// ===== v84:聊天免费拿鱼竿 =====
+// 用户:钓鱼竿让玩家开局通过聊天就能获得。不再先交蘑菇/贝壳做专业委托:
+// 和老周(1)或小李(9)任一人聊天(醒着时)就免费送鱼竿+鱼饵×3,旧存档无竿同样生效;
+// 已有鱼竿不重复送,睡着时不隔空送,送竿后老周专业委托标记完成不再重复要竿。
+function rodChat84(i){
+ if((i!==1&&i!==9)||owned('鱼竿')||npcAsleep(i))return null;
+ grantTool('鱼竿');G.bait=(G.bait||0)+3;G.rodChat84=i;
+ if(npc(1))npc(1).introDone=1;
+ like(npc(i),2);save();chime(523,659,784,1047);hud();
+ return i===1?'「还没鱼竿？这根送你，鱼饵也拿上。去河边下竿，浮漂沉下去就提竿！」🎣 获得鱼竿+鱼饵×3'
+            :'「没竿怎么钓鱼？这根送你，再给你鱼饵×3。河边湖边都能钓，浮漂沉了就提！」🎣 获得鱼竿+鱼饵×3';
+}
+const talk84base=talk;
+talk=function(i,line){
+ const gift84=rodChat84(i);
+ return talk84base(i,gift84||line);
+};
+globalThis.__PF84={rodChat84};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
