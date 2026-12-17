@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v32">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v33">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -304,7 +304,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v32 · 2026-12-17';
+const VERSION='v33 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -8500,7 +8500,7 @@ function ensureBoat28(){
  else if(!G.boat.riding&&!boatWaterFree28(G.boat.x,G.boat.y)){
   // v32:系泊的船船体不能压上岸,吸附到最近的开阔水面格中心
   let busy32=false;try{busy32=!!(recall31||transition31)}catch(e){}
-  if(!busy32){let best32=null,bs32=1e18;
+  if(!busy32&&!boatSettle33(G.boat)){let best32=null,bs32=1e18;
    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
     if(at(x,y)!=='water'||!boatWaterFree28(x*16+8,y*16+8))continue;
     const d32=Math.hypot(x*16+8-G.boat.x,y*16+8-G.boat.y);
@@ -8511,9 +8511,49 @@ function ensureBoat28(){
 function boatRiding28(){return !!(G.boat&&G.boat.riding)}
 function boatTilePass29(x,y){ // 水面,或河上石桥下(y12,x38-40)可穿桥而过
  return at(x,y)==='water'||at(x,y)==='bridge'} // v30:船从桥洞下穿过
-function boatWaterFree28(px,py){
- return [[-5,-1],[5,-1],[-5,4],[5,4]].every(([a,b])=>
-  boatTilePass29(Math.floor((px+a)/16),Math.floor((py+b)/16)));
+// v33:整船碰撞——旧判定只有中心±5px小盒,32px长的船身斜着贴岸时大半压上草地。
+// 改为按船头朝向旋转的船体采样点(船头/船尾/两侧舷),全部落在水面/桥洞才算自由;
+// 码头格允许船舷贴靠(系泊本就挨着码头),但船心必须在水面/桥洞,不能开上码头。
+const HULL33=[[-14,0],[-12,-5],[-12,5],[-6,-7],[-6,7],[2,-7],[2,7],
+ [9,-5.5],[9,5.5],[15,-2.5],[15,2.5],[17,0]];
+function boatHeadingNow33(){try{return boatHeading31}catch(e){return (G.boat&&G.boat.dir)||0}}
+function boatWaterFree28(px,py,heading){
+ const ct=at(Math.floor(px/16),Math.floor(py/16));
+ if(ct!=='water'&&ct!=='bridge')return false;
+ const h=heading==null?boatHeadingNow33():heading,c=Math.cos(h),sn=Math.sin(h);
+ return HULL33.every(([a,b])=>{
+  const t=at(Math.floor((px+a*c-b*sn)/16),Math.floor((py+a*sn+b*c)/16));
+  return t==='water'||t==='bridge'||t==='dock'});
+}
+// v33:尾迹——限量涟漪。旧版每帧按概率生成+半径涨到24px的实心白椭圆且画在
+// 船和人上面,几十个叠成白色大方块爆炸。改:距离触发、总量封顶26、空心细圈、
+// 950ms淡出,绘制走地面层(船底下)。
+let wakeAcc33=0,wakeBump33=0,wakeSide33=1,oarSign33=0;
+function spawnWake33(x,y,sc){
+ boatWake29.push({x,y,t:performance.now(),s:sc||1});
+ while(boatWake29.length>26)boatWake29.shift();
+}
+function drawWake33(cx,cy){
+ const now=performance.now();
+ boatWake29=boatWake29.filter(w=>now-w.t<950);
+ for(const w of boatWake29){
+  const age=(now-w.t)/950,r=(3+age*7)*(w.s||1),a=.34*(1-age);
+  if(w.x-cx<-30||w.x-cx>VW+30||w.y-cy<-30||w.y-cy>VH+30)continue;
+  ctx.strokeStyle='rgba(235,248,255,'+a.toFixed(2)+')';ctx.lineWidth=1;
+  ctx.beginPath();ctx.ellipse(w.x-cx,w.y-cy,r,r*.38,0,0,6.2832);ctx.stroke();
+  ctx.strokeStyle='rgba(235,248,255,'+(a*.65).toFixed(2)+')';
+  ctx.beginPath();ctx.ellipse(w.x-cx,w.y-cy,r*.6,r*.23,0,0,6.2832);ctx.stroke();
+ }
+}
+// v33:船体压岸时把船心推回最近的整船自由位置(转向/系泊/召回靠岸共用),
+// 不瞬移到远处格心。sync=true 时玩家在船上一起挪。
+function boatSettle33(b,sync){
+ if(boatWaterFree28(b.x,b.y))return true;
+ for(let r=2;r<=30;r+=2)for(let i=0;i<16;i++){
+  const a=i/16*Math.PI*2,x=b.x+Math.cos(a)*r,y=b.y+Math.sin(a)*r;
+  if(boatWaterFree28(x,y)){b.x=x;b.y=y;if(sync){G.x=x;G.y=y}return true}
+ }
+ return false;
 }
 // BFS 水路:从船所在格到目标水面格,返回像素途经点(压缩共线)
 function waterPath29(tx,ty){
@@ -8611,7 +8651,7 @@ function boatStep28(jx29,jy29,dt){
   if(Math.abs(boatVX29)>Math.abs(boatVY29))face=[Math.sign(boatVX29)||1,0];
   else if(Math.abs(boatVY29)>2)face=[0,Math.sign(boatVY29)];
   boatOar29+=moved*.16;
-  if(Math.random()<moved*.5)boatWake29.push({x:G.x-face[0]*9,y:G.y+4,r:2,a:.5});
+  wakeAcc33+=moved;if(wakeAcc33>8){wakeAcc33=0;spawnWake33(G.x-face[0]*13,G.y+4)}
   if((jx29||jy29||sail29)&&Math.random()<dt*1.6&&live())toneSoft(320,210,.16,.018);
  }
 }
@@ -8845,8 +8885,7 @@ draw=function(){
  draw29base();
  const [cx,cy]=cam(),t=performance.now()/1000,b=ensureBoat28();
  const vis=(wx,wy,m=30)=>wx-cx>-m&&wx-cx<VW+m&&wy-cy>-m&&wy-cy<VH+m;
- boatWake29=boatWake29.filter(w=>(w.a-=.008)>0);
- for(const w of boatWake29){w.r+=.35;if(vis(w.x,w.y))oval('rgba(255,255,255,'+Math.max(0,w.a).toFixed(2)+')',w.x-cx,w.y-cy,w.r,w.r*.36)}
+ gnd(()=>drawWake33(cx,cy)); // v33:涟漪在地面层,船和人上面不再盖白块
  // 河口水流:白色流线顺河向南汇入湖里,看得出连通
  for(let i=0;i<14;i++){
   const fy=((t*22+i*37)%176),wx=(38.3+(i%3)*.8)*16,wy=28*16+fy;
@@ -9117,6 +9156,7 @@ function boardBoat31(){
  if(boatGraceActive29()||transition31||open||scene)return;
  const b=ensureBoat28();
  if(b.riding)return;
+ boatSettle33(b); // v33:系泊船若压岸先就近推回水面
  const dist=Math.hypot(b.x-G.x,b.y-G.y);
  if(dist>52)return recallBoat31(true); // 船远:空船划回来,不瞬移不被困
  release();
@@ -9165,8 +9205,8 @@ function updateRecall31(dt){
  }
  if(!recall31.pts.length){
   const thenBoard=recall31.thenBoard;recall31=null;sailMarker31=null;
-  b.dir=boatHeading31;
-  burst(b.x,b.y,'#9fe0ff');
+  b.dir=boatHeading31;boatSettle33(b); // v33:靠岸后整船在水里,不压岸
+  spawnWake33(b.x,b.y+4,1.3);
   if(thenBoard&&Math.hypot(b.x-G.x,b.y-G.y)<=64)boardBoat31();
   else say('⛵ 小船靠岸啦，点船或按圆键上船');
   save();hud();return;
@@ -9175,18 +9215,34 @@ function updateRecall31(dt){
  const sp=Math.min(56,16+d*2.2);
  boatHeading31=angLerp31(boatHeading31,Math.atan2(dy,dx),1-Math.exp(-dt*4));
  b.x+=dx/d*sp*dt;b.y+=dy/d*sp*dt;b.dir=boatHeading31;
- if(Math.random()<dt*7)boatWake29.push({
-  x:b.x-Math.cos(boatHeading31)*13,y:b.y-Math.sin(boatHeading31)*13+3,r:2,a:.45});
+ wakeAcc33+=sp*dt;if(wakeAcc33>9){wakeAcc33=0;
+  spawnWake33(b.x-Math.cos(boatHeading31)*13,b.y-Math.sin(boatHeading31)*13+3)}
 }
 function disembark31(){
- const b=ensureBoat28(),land=nearestLand28();
+ const b=ensureBoat28();
+ let land=nearestLand28();
+ if(!land){ // v33:整船贴岸时船心可能还在河心格,两格内找岸跨步上岸,不卡在水上
+  const tx=Math.floor(G.x/16),ty=Math.floor(G.y/16),cands=[];
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+   const x=tx+dx,y=ty+dy,t=at(x,y),k=x+','+y;
+   if(t==='water'||t==='bridge'||solid(x,y)||ISLAND29[k]||MEADOW29[k]==='bench'||deco()[k])continue;
+   cands.push([t==='dock'?0:t==='sand'?1:t==='path'?2:3,
+    Math.hypot(x*16+8-G.x,y*16+8-G.y),x,y]);
+  }
+  cands.sort((a,c)=>a[0]-c[0]||a[1]-c[1]);
+  if(cands.length)land=[cands[0][2],cands[0][3]];
+ }
  if(!land)return say('这里离岸太远，点岸边会自动划过去上岸');
  if(transition31)return;
  // 船系泊在靠岸水面:优先停靠点,不漂走不挡码头
  const moor=MOOR29.find(([mx,my])=>Math.hypot(mx*16+8-G.x,my*16+8-G.y)<40);
- if(moor){b.x=moor[0]*16+8;b.y=moor[1]*16+8}
- else{b.x=G.x;b.y=G.y}
- b.dir=boatHeading31;
+ if(moor){b.x=moor[0]*16+8;b.y=moor[1]*16+8;
+  boatHeading31=moor===MOOR29[0]?Math.PI/2:0} // v33:系泊船头与码头平行,不斜插岸边
+ else{b.x=G.x;b.y=G.y;
+  const tang=Math.atan2(land[1]*16+8-G.y,land[0]*16+8-G.x)+Math.PI/2;
+  boatHeading31=Math.abs(((tang-boatHeading31+Math.PI*3)%(Math.PI*2))-Math.PI)<Math.PI/2
+   ?tang:tang+Math.PI} // 船身与岸线平行停靠
+ b.dir=boatHeading31;boatSettle33(b); // 整船推回水面,永不压草地
  startTransition31('disembark',land[0]*16+8,land[1]*16+8);
  boatGrace29=performance.now()+650;
  if(live())toneSoft(523,392,.15,.03);
@@ -9205,7 +9261,7 @@ function finishTransition31(){
  }else{
   b.x=G.x;b.y=G.y;faceFromHeading31();
  }
- burst(G.x,G.y+4,'#9fe0ff');
+ spawnWake33(G.x,G.y+5,1.3); // v33:小涟漪,不再方块粒子
  save();hud();
 }
 function boatStep31(jx31,jy31,dt){
@@ -9228,7 +9284,9 @@ function boatStep31(jx31,jy31,dt){
   else{
    while(sail29&&sail29.pts.length){
     const [wx,wy]=sail29.pts[0];
-    if(Math.hypot(wx-G.x,wy-G.y)<(sail29.pts.length>1?11:6))sail29.pts.shift();
+    // v33:整船碰撞下船头先贴岸,船心到不了停靠格中心;靠岸下船15px内即算到达
+    const reach33=sail29.pts.length>1?11:(sail29.then==='disembark'?15:9);
+    if(Math.hypot(wx-G.x,wy-G.y)<reach33)sail29.pts.shift();
     else break;
    }
    if(sail29&&!sail29.pts.length){
@@ -9250,10 +9308,13 @@ function boatStep31(jx31,jy31,dt){
  const sp=Math.hypot(boatVX29,boatVY29);
  if(sp>76){boatVX29*=76/sp;boatVY29*=76/sp}
  const ox=G.x,oy=G.y;
+ const bump33=()=>{const now=performance.now();
+  if(sp>26&&now-wakeBump33>400){wakeBump33=now;
+   spawnWake33(G.x+Math.cos(boatHeading31)*15,G.y+Math.sin(boatHeading31)*15+3,1.1)}};
  if(boatWaterFree28(G.x+boatVX29*dt,G.y))G.x+=boatVX29*dt;
- else{boatVX29*=.25;if(sp>26)burst(G.x,G.y+4,'#cfeaff')}
+ else{boatVX29*=.25;bump33()} // v33:撞岸只有一圈小涟漪,不再白色方块爆炸
  if(boatWaterFree28(G.x,G.y+boatVY29*dt))G.y+=boatVY29*dt;
- else{boatVY29*=.25;if(sp>26)burst(G.x,G.y+4,'#cfeaff')}
+ else{boatVY29*=.25;bump33()}
  b.x=G.x;b.y=G.y;
  const moved=Math.hypot(G.x-ox,G.y-oy),speed=dt>0?moved/dt:0;
  boatRow31+=((rowing&&speed>4?1:0)-boatRow31)*(1-Math.exp(-dt*3));
@@ -9264,11 +9325,19 @@ function boatStep31(jx31,jy31,dt){
   faceFromHeading31();
  }
  b.dir=boatHeading31;
+ if(!boatWaterFree28(G.x,G.y))boatSettle33(b,true); // v33:原地转向船尾扫岸时整船推回水里
  if(moved>0){
   advanceTime15(moved*TIME15.walkMinPerPx*.6);
   boatOar29+=dt*(1.2+speed*.11)*Math.max(.25,boatRow31);
-  if(Math.random()<moved*.55)boatWake29.push({
-   x:G.x-Math.cos(boatHeading31)*14,y:G.y-Math.sin(boatHeading31)*14+4,r:2,a:.5});
+  wakeAcc33+=moved;
+  if(wakeAcc33>8){wakeAcc33=0;wakeSide33=-wakeSide33; // 距离触发,左右交替,总量封顶
+   const c33=Math.cos(boatHeading31),s33=Math.sin(boatHeading31);
+   spawnWake33(G.x-c33*14-s33*wakeSide33*3.5,G.y-s33*14+c33*wakeSide33*3.5+3)}
+  const oarS33=Math.sign(Math.sin(boatOar29));
+  if(rowing&&boatRow31>.4&&oarS33&&oarSign33&&oarS33!==oarSign33){
+   const c33=Math.cos(boatHeading31),s33=Math.sin(boatHeading31);
+   for(const sd33 of [-1,1])spawnWake33(G.x-c33*7-s33*sd33*14,G.y-s33*7+c33*sd33*14+3,.7)} // 桨尖小水花
+  oarSign33=oarS33||oarSign33;
   if(rowing&&Math.random()<dt*1.7&&live())toneSoft(320,210,.16,.018);
  }
 }
@@ -9383,42 +9452,65 @@ person=function(px,py,shirt,hair,f,step,hat){
  const lean=Math.sin(boatOar29)*2.2*boatRow31;
  const lx=Math.cos(boatHeading31)*lean,ly=Math.sin(boatHeading31)*lean*.4;
  ctx.save();
- ctx.beginPath();ctx.rect(px-15,py-32-hop,30,35-hop+bob);ctx.clip();
- avatar(ctx,px+lx,py+4+bob-hop,.57,G.look,f,0); // step=0:不迈腿不摆臂跑
+ ctx.beginPath();ctx.rect(px-16,py-36-hop,32,41-hop+bob);ctx.clip();
+ avatar(ctx,px+lx,py+1+bob-hop,.64,G.look,f,0); // v33:坐高一点,头脸躯干完整可见;step=0不迈腿
  ctx.restore();
  if(G.names?.[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
   ctx.globalAlpha=.82;R2('#35243399',px-15,py-27-hop,30,8);
   ctx.fillStyle='#ffedbc';ctx.fillText(who(),px,py-21-hop,28);ctx.globalAlpha=1}
- // 前船舷压住腰部:人是坐在船里,不是站在船上
- const hw=13*Math.abs(Math.cos(boatHeading31))+7*Math.abs(Math.sin(boatHeading31));
- R2('#5a3a1a',px-hw,py+1.6+bob-hop,hw*2,2.6);
- R2('#c99a5a',px-hw,py+1.6+bob-hop,hw*2,1);
+ // v33:近侧船舷弧线压住腰部(任何朝向都像坐在船里,不再横一条杠)
+ const hw=12*Math.abs(Math.cos(boatHeading31))+8*Math.abs(Math.sin(boatHeading31));
+ ctx.strokeStyle='#5a3a1a';ctx.lineWidth=3;ctx.beginPath();
+ ctx.ellipse(px,py+2.6+bob-hop,hw,4.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+ ctx.strokeStyle='#c99a5a';ctx.lineWidth=1.2;ctx.beginPath();
+ ctx.ellipse(px,py+1.8+bob-hop,hw,4.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
 };
 // 船身朝向移动方向:旋转绘制船体/双桨/尾旗,与人同相位起伏
 function drawBoat31(x,y,t){
- const bob=boatBob31(t),b=ensureBoat28();
- oval('#00000030',x,y+6,14,3.2);
- ctx.save();ctx.translate(x,y+bob);ctx.rotate(boatHeading31);
- const p=(c,px,py,w,h)=>R2(c,px,py,w,h);
- // 双桨:划水时同步摆动,静止时歇在水面
+ // v33:船体改多边形整船绘制。旧版旋转矩形拼船+负高矩形画桨,斜向/贴岸时
+ // 船身、桨、旗看起来散架。现:尖船头流线船体+内舱甲板+座板+双桨线条,
+ // 任何朝向都是完整一条船;影子随船头旋转。
+ const bob=boatBob31(t),b=ensureBoat28(),h=boatHeading31;
+ ctx.save();ctx.translate(x,y+6.5);ctx.rotate(h);
+ ctx.fillStyle='rgba(10,30,50,.22)';ctx.beginPath();
+ ctx.ellipse(0,0,17.5,7,0,0,6.2832);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(x,y+bob);ctx.rotate(h);
  const stroke=Math.sin(boatOar29)*(.25+.55*boatRow31);
+ // 双桨(船体之下先画):桨杆+桨叶,划水同步摆,静止歇在水面
  for(const sd of [-1,1]){
-  ctx.save();ctx.translate(-1,sd*6);ctx.rotate(sd*(.5+stroke*.45));
-  p('#6b4423',-1.4,0,2.8,sd*11);p('#8a5a30',-2.4,sd*10,4.8,sd*4);
-  ctx.restore();
+  const tx=-7-stroke*4.5,ty=sd*15.5;
+  ctx.strokeStyle='#6b4423';ctx.lineWidth=2.2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-2,sd*4.5);ctx.lineTo(tx,ty);ctx.stroke();
+  ctx.save();ctx.translate(tx,ty);ctx.rotate(sd*.5+stroke*.3);
+  ctx.fillStyle='#8a5a30';ctx.beginPath();
+  ctx.ellipse(0,sd*2.2,2.1,3.6,0,0,6.2832);ctx.fill();
+  ctx.strokeStyle='#4a2f1c';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
  }
- // 船体:尖船头(+x)/方船尾,分层木板
- const rows=[[-15,4.5],[-13,6.5],[-9,7.6],[-4,8.2],[2,8],[8,6.8],[13,4.6],[16,2.2]];
- for(let i=0;i<rows.length-1;i++){
-  const [x1,h1]=rows[i],[x2,h2]=rows[i+1];
-  p(i%2?'#7a4a26':'#8a5a30',x1,-h1,x2-x1,h1*2);
-  p('#00000026',x1,-h1,x2-x1,1.2);p('#00000030',x1,h1-1.2,x2-x1,1.2);
- }
- p('#5a3a1a',-15,-5,3,10); // 船尾板
- p('#c99a5a',-14,-6.4,29,1.6);p('#c99a5a',-14,4.8,29,1.6); // 船舷
- p('#a8763f',-9,-5.4,4,10.8);p('#a8763f',4,-5.4,4,10.8); // 座板
- p('#6b4423',-13.5,-1,1.2,2);
- p('#6b4423',-15.6,-8,1.2,8);p('#e0455f',-15.6,-8,-4.4,3); // 尾旗
+ // 船体外形:方船尾→两侧舷→尖船头
+ const hullPath=(k)=>{ctx.beginPath();
+  ctx.moveTo(-15*k,-6*k);ctx.lineTo(5*k,-8*k);
+  ctx.quadraticCurveTo(14*k,-6.4*k,18*k,0);
+  ctx.quadraticCurveTo(14*k,6.4*k,5*k,8*k);
+  ctx.lineTo(-15*k,6*k);ctx.quadraticCurveTo(-17*k,0,-15*k,-6*k);ctx.closePath()};
+ hullPath(1);ctx.fillStyle='#8a5a30';ctx.fill();
+ ctx.strokeStyle='#4a2f1c';ctx.lineWidth=1.7;ctx.stroke();
+ // 内舱:深色甲板+木板缝
+ hullPath(.82);ctx.fillStyle='#6b4423';ctx.fill();
+ ctx.strokeStyle='#54331a';ctx.lineWidth=1;
+ for(const ly of [-3.6,0,3.6]){ctx.beginPath();
+  ctx.moveTo(-12,ly);ctx.lineTo(ly===0?13:9,ly);ctx.stroke()}
+ // 船舷高光沿外形走一圈
+ hullPath(.94);ctx.strokeStyle='rgba(201,154,90,.85)';ctx.lineWidth=1.3;ctx.stroke();
+ // 座板两块(人坐中间一块附近)
+ for(const sx of [-9.5,3.5]){ctx.fillStyle='#a8763f';
+  ctx.fillRect(sx,-6,4.4,12);ctx.strokeStyle='#4a2f1c';ctx.lineWidth=.8;
+  ctx.strokeRect(sx,-6,4.4,12)}
+ // 船尾板+小旗
+ ctx.fillStyle='#5a3a1a';ctx.fillRect(-15.6,-5,2.6,10);
+ ctx.strokeStyle='#4a2f1c';ctx.lineWidth=1.3;ctx.beginPath();
+ ctx.moveTo(-14.4,0);ctx.lineTo(-14.4,-9.5);ctx.stroke();
+ ctx.fillStyle='#e0455f';ctx.beginPath();ctx.moveTo(-14.4,-9.5);
+ ctx.lineTo(-19,-7.6);ctx.lineTo(-14.4,-5.8);ctx.closePath();ctx.fill();
  ctx.restore();
 }
 drawBoat29=drawBoat31;
@@ -9461,28 +9553,17 @@ draw=function(){
    oval('rgba(255,255,255,.8)',mx,my,2.4,1.2);
    R2('#6b4423',mx-.6,my-13,1.4,13);R2('#e0455f',mx+.8,my-13,6,4)});
  }else if(sailMarker31&&now>=sailMarker31.until)sailMarker31=null;
- // 船边提示:岸上走近浮出上船,船上靠岸浮出上岸(滞回不闪)
- const bx=b.riding?G.x:b.x,by=b.riding?G.y:b.y;
- if(!b.riding&&Math.hypot(bx-G.x,by-G.y)<56&&vis(bx,by,70))
-  yjob(by+18,()=>{ctx.globalAlpha=.95;const text='⛵ 上船',w=54;
-   R2('#3a2414cc',bx-cx-w/2,by-cy-30,w,12);R2('#3f86c9',bx-cx-w/2,by-cy-30,w,1.8);
-   ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
-   ctx.fillText(text,bx-cx,by-cy-21,w-4);ctx.globalAlpha=1});
- if(b.riding){
-  if(nearestLand28())shoreLabel31=true;
-  else if(!nearLand29())shoreLabel31=false;
-  if(shoreLabel31&&vis(bx,by,70))
-   yjob(by+18,()=>{ctx.globalAlpha=.95;const text='⚓ 上岸',w=54;
-    R2('#3a2414cc',bx-cx-w/2,by-cy-32,w,12);R2('#3f86c9',bx-cx-w/2,by-cy-32,w,1.8);
-    ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
-    ctx.fillText(text,bx-cx,by-cy-23,w-4);ctx.globalAlpha=1});
- }
+ // v33:不再浮动「上船/上岸」横幅——右下圆键已经写明动作,横幅只会和按钮
+ // 重复并盖住船。提示只留圆键一处。
 };
 globalThis.__PF31={boardBoat31,recallBoat31,disembark31,boatStep31,sailTo31,
  waterPath31,drawBoat31,boardPromptNow31,updateRecall31,clearGrace:()=>{boatGrace29=0},
  get heading(){return boatHeading31},get transition(){return transition31},
  get recall(){return recall31},get marker(){return sailMarker31},
  get row(){return boatRow31}};
+globalThis.__PF33={HULL33,spawnWake33,drawWake33,boatSettle33,
+ get wake(){return boatWake29},
+ setHeading:(h)=>{boatHeading31=h}};
 
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
