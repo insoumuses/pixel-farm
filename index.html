@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v18">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v19">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -244,7 +244,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v18 · 2026-12-17';
+const VERSION='v19 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null; // 动态分辨率档位/摇杆当前手指
@@ -1819,6 +1819,30 @@ function fruitDraw(k,x,y,size=20){
   rect(x-size*.16,y+size*.02,2,3,'#5a3a10');rect(x+size*.1,y+size*.02,2,3,'#5a3a10');
   rect(x-2,y+size*.2,4,1.6,'#5a3a10');glint(x+size*.26,y-size*.3,1.6,sun);return
  }
+ if(k<6){ // v19:消消乐水果与合成大西瓜统一 A 光滑卡通画风
+  const map=[1,3,5,-1,0,2][k]; // 草莓/橙子/梨/葡萄/蓝莓/柠檬
+  if(map>=0){suikaDrawFruit(map,x,y,size*.44);return}
+  // 葡萄:光滑果串
+  ink.save();ink.translate(x,y);const u=size/20;
+  ink.strokeStyle='#5d8a34';ink.lineWidth=1.6*u;ink.lineCap='round';
+  ink.beginPath();ink.moveTo(0,-7*u);ink.quadraticCurveTo(1*u,-10*u,3*u,-10.5*u);ink.stroke();
+  ink.beginPath();ink.ellipse(4.6*u,-9.6*u,3.4*u,1.7*u,-.5,0,6.2832);
+  ink.fillStyle='#57b84a';ink.fill();ink.strokeStyle='#357a2e';ink.lineWidth=u;ink.stroke();
+  for(const[gx,gy]of[[-4.6,-3.4],[0,-4.6],[4.6,-3.4],[-2.4,1.2],[2.4,1.2],[0,5.8]]){
+   const gg=ink.createRadialGradient(gx*u-1.4*u,gy*u-1.6*u,.6*u,gx*u,gy*u,4.4*u);
+   gg.addColorStop(0,'#e3c2ff');gg.addColorStop(.55,'#a86fe0');gg.addColorStop(1,'#7444ad');
+   ink.beginPath();ink.arc(gx*u,gy*u,4.1*u,0,6.2832);ink.fillStyle=gg;ink.fill();
+   ink.strokeStyle='#5a3490';ink.lineWidth=.9*u;ink.stroke();
+   ink.beginPath();ink.ellipse(gx*u-1.5*u,gy*u-1.8*u,1.2*u,.7*u,-.6,0,6.2832);
+   ink.fillStyle='rgba(255,255,255,.65)';ink.fill();
+  }
+  ink.fillStyle='#3a2430';
+  ink.beginPath();ink.ellipse(-1.6*u,1.4*u,.62*u,.9*u,0,0,6.2832);ink.fill();
+  ink.beginPath();ink.ellipse(1.6*u,1.4*u,.62*u,.9*u,0,0,6.2832);ink.fill();
+  ink.beginPath();ink.arc(0,2.8*u,1.15*u,.18*Math.PI,.82*Math.PI);
+  ink.strokeStyle='#3a2430';ink.lineWidth=.8*u;ink.stroke();
+  ink.restore();return
+ }
  ink.drawImage(fruitSprite(k),x-size/2,y-size/2,size,size)
 }
 let orchardSkyCache=null;
@@ -2376,8 +2400,8 @@ function orchard(){
 }
 let orchardResizeBound=false,orchardResetView=null;
 
-// ===== v18 合成大西瓜:精致像素水果 + 舒适操作(横屏手游) =====
-// SUIKA-PIXEL-BEGIN (纯逻辑/像素绘制,Node 测试可直接抽取验证)
+// ===== v19 合成大西瓜:A 干净光滑卡通水果 + 舒适操作(横屏手游) =====
+// SUIKA-BEGIN (纯逻辑/水果绘制,Node 测试可直接抽取验证)
 const SUIKA=[
  ['蓝莓',7,'#5a6ac2'],['草莓',10,'#ff576b'],['柠檬',13,'#ffe36b'],['橙子',16,'#ffac37'],
  ['苹果',19,'#e0452f'],['梨',22,'#97d348'],['桃子',26,'#ffb0a0'],['菠萝',30,'#f2d23c'],
@@ -2390,104 +2414,226 @@ const suikaClampX=(x,r)=>Math.max(SUIKA_GEOM.X0+r,Math.min(SUIKA_GEOM.X1-r,x));
 function suikaHex(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
 function suikaMix(a,b,t){const A=suikaHex(a),B=suikaHex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
 function suikaShade(hex,f){const A=suikaHex(hex);return 'rgb('+A.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(',')+')'}
-// 逐像素水果:36×36 网格,果身占半径 .88(上方留茎叶),图案/表情按等级
-function suikaFruitPixel(tier,gx,gy){
- const N=36,u=(gx+.5)/N*2-1,v=(gy+.5)/N*2-1;
- const bu=u/.88,bv=(v-.08)/.88; // 果身坐标
- // 茎与叶(果身上方)
- const stem=(Math.abs(u)<.045&&v<-.72&&v>-.98);
- const leaf=(cx,cy,rx,ry)=>((u-cx)/rx)**2+((v-cy)/ry)**2<1;
- if(tier===7){ // 菠萝冠叶:三片尖叶
-  if(leaf(0,-.88,.1,.2)||leaf(-.17,-.82,.09,.16)||leaf(.17,-.82,.09,.16))return suikaShade('#3f9e4d',1-(gy%3)*.08);
- }else if(tier===1){ // 草莓叶萼
-  if(bv<-.78&&Math.abs(bu)<.62&&((gx>>1)%2===0||bv<-.92))return suikaShade('#43a047',.92+(gx%3)*.07);
- }else if(tier===9){ // 南瓜粗茎
-  if(Math.abs(u-.02)<.07&&v<-.7&&v>-.95)return suikaShade('#6d8f3a',.9+gx%2*.12);
- }else if([3,4,5,6,10].includes(tier)){
-  if(stem)return '#6b4a2a';
-  if(leaf(.16,-.86,.17,.07))return suikaShade('#57b24a',.94+(gx%3)*.06);
+// A 干净光滑卡通水果:256 精灵预渲染(果身中心 128,140 半径 104),绘制时平滑缩放
+const SUIKA_PAL=[
+ ['#a9b8f5','#6d81e0','#42539f','#333f7d'],['#ff8d9d','#f94f63','#c92c44','#9c1f36'],
+ ['#fff6b0','#ffe066','#f2b83b','#c98f22'],['#ffc46b','#ff9e2c','#e56f10','#b55408'],
+ ['#ff9a7a','#f4503c','#c62f22','#93200f'],['#d3f79b','#9ed94e','#68ad2c','#4c8320'],
+ ['#ffd9c2','#ffb59d','#f4877a','#cf6558'],['#ffe98a','#f7cf3f','#dd9f1e','#b37a10'],
+ ['#e6f7c0','#b9e58c','#82bd55','#5d9440'],['#ffb056','#f5821f','#d65f08','#a64704'],
+ ['#6fd68a','#35a856','#1f7a3d','#145c2c']];
+function suikaPaintFruit(c,tier){
+ const CX=128,CY=140,R=104,P=(x,y)=>[CX+x*R,CY+y*R];
+ const [light,base,dark,rim]=SUIKA_PAL[tier];
+ const bez=(p0,p1,p2,p3)=>{c.moveTo(...P(...p0));c.bezierCurveTo(...P(...p1),...P(...p2),...P(...p3))};
+ const bezTo=(p1,p2,p3)=>c.bezierCurveTo(...P(...p1),...P(...p2),...P(...p3));
+ function outline(){
+  c.beginPath();
+  if(tier===1){ // 草莓:宽肩心形收圆尖
+   bez([0,-.80],[-.55,-.88],[-.98,-.62],[-.96,-.18]);
+   bezTo([-.94,.34],[-.52,.86],[0,1.0]);bezTo([.52,.86],[.94,.34],[.96,-.18]);
+   bezTo([.98,-.62],[.55,-.88],[0,-.80]);
+  }else if(tier===2){ // 柠檬横椭圆尖头
+   bez([-1.04,0],[-.70,-1.02],[.70,-1.02],[1.04,0]);
+   bezTo([.70,1.02],[-.70,1.02],[-1.04,0]);
+  }else if(tier===4){ // 苹果:顶凹双颊
+   bez([0,-.72],[-.34,-.94],[-.92,-.86],[-.97,-.28]);
+   bezTo([-1.0,.42],[-.55,.96],[-.16,.94]);bezTo([-.05,.90],[.05,.90],[.16,.94]);
+   bezTo([.55,.96],[1.0,.42],[.97,-.28]);bezTo([.92,-.86],[.34,-.94],[0,-.72]);
+  }else if(tier===5){ // 梨:上窄下宽
+   bez([0,-.92],[-.42,-.90],[-.56,-.52],[-.72,-.10]);
+   bezTo([-1.0,.30],[-.88,.94],[0,.98]);bezTo([.88,.94],[1.0,.30],[.72,-.10]);
+   bezTo([.56,-.52],[.42,-.90],[0,-.92]);
+  }else if(tier===6){ // 桃子:圆润微凹
+   bez([0,-.80],[-.40,-.96],[-.98,-.80],[-.99,-.20]);
+   bezTo([-1.0,.52],[-.52,.98],[0,.99]);bezTo([.52,.98],[1.0,.52],[.99,-.20]);
+   bezTo([.98,-.80],[.40,-.96],[0,-.80]);
+  }else{
+   const rx=tier===7?.85:tier===9?1.05:1,ry=tier===7?1:tier===9?.88:1;
+   c.ellipse(CX,CY,rx*R,ry*R,0,0,6.2832);
+  }
+  c.closePath();
  }
- // 果身形状
- let w=1,h=1;
- if(tier===1)w=1-.34*Math.pow(Math.max(0,bv),1.4);       // 草莓下尖
- if(tier===2){w=1.02;h=.9}                                // 柠檬横椭圆
- if(tier===5)w=1-.24*Math.max(0,-bv);                     // 梨上窄下宽
- if(tier===7)w=.86;                                       // 菠萝竖椭圆
- if(tier===9)h=.9;                                        // 南瓜扁圆
- const d2=(bu/w)**2+(bv/h)**2;
- if(d2>1)return null;
- const dist=Math.sqrt(d2);
- let col=SUIKA[tier][2];
- // 各等级特征图案
- if(tier===0){ // 蓝莓:顶部冠座 + 霜粉
-  if(bv<-.62&&Math.abs(bu)<.3)col='#3d4a96';
-  else if((gx*7+gy*13)%11===0)col='#8fa0e8';
- }else if(tier===1){ // 草莓籽
-  if(bv>-.7&&(gx%4===1)&&((gy+((gx>>2)%2)*2)%4===1))col='#ffe9b8';
- }else if(tier===2){ // 柠檬毛孔与两端
-  if((gx*5+gy*9)%13===0)col='#f2c94c';
-  if(Math.abs(bu)>.82)col='#fff3a0';
- }else if(tier===3){ // 橙子毛孔
-  if((gx*7+gy*11)%9===0)col='#f08c1e';
- }else if(tier===4){ // 苹果顶部凹陷
-  if(bv<-.8&&Math.abs(bu)<.25)col='#b72e1e';
- }else if(tier===5){ // 梨斑点
-  if((gx*11+gy*7)%17===0)col='#7a5a34';
- }else if(tier===6){ // 桃子:上深下浅 + 果缝
-  col=suikaMix('#ff8f7a','#ffd9b0',Math.max(0,Math.min(1,(bv+.7)/1.5)));
-  if(Math.abs(bu-.14*Math.sin(bv*2.2))<.022&&bv>-.85)col='#eda08c';
-  return suikaFace(tier,bu,bv,suikaPixelShade(col,bu,bv,dist),dist);
- }else if(tier===7){ // 菠萝格纹
-  if(((gx+gy)%5===0)||((gx-gy+36)%5===0))col='#d9a92e';
-  else if((gx+gy)%5===2&&(gx-gy+36)%5===2)col='#ffe98a';
- }else if(tier===8){ // 哈密瓜网纹
-  if(((gx+gy)%4===0)||((gx-gy+36)%4===0))col='#eef7c8';
- }else if(tier===9){ // 南瓜棱
-  const rib=Math.sin(bu*Math.PI*3.2);
-  col=rib>.55?'#c95f0a':rib<-.55?'#f58d26':'#e87912';
- }else if(tier===10){ // 西瓜条纹(波浪竖纹)
-  if(Math.sin((bu+.07*Math.sin(bv*3))*Math.PI*3.1)>.32)col='#1e6a34';
+ function leaf(cx,cy,len,wid,ang,col1='#5cb84d',col2='#3d8a34'){
+  const tip=[cx+len*Math.cos(ang),cy+len*Math.sin(ang)],px=-Math.sin(ang),py=Math.cos(ang);
+  c.beginPath();c.moveTo(cx,cy);
+  c.bezierCurveTo(cx+len*.45*Math.cos(ang)+wid*px,cy+len*.45*Math.sin(ang)+wid*py,
+   tip[0]-len*.18*Math.cos(ang)+wid*.4*px,tip[1]-len*.18*Math.sin(ang)+wid*.4*py,tip[0],tip[1]);
+  c.bezierCurveTo(tip[0]-len*.18*Math.cos(ang)-wid*.4*px,tip[1]-len*.18*Math.sin(ang)-wid*.4*py,
+   cx+len*.45*Math.cos(ang)-wid*px,cy+len*.45*Math.sin(ang)-wid*py,cx,cy);
+  c.fillStyle=col1;c.fill();c.strokeStyle=col2;c.lineWidth=3;c.stroke();
+  c.beginPath();c.moveTo(cx,cy);c.lineTo(tip[0]-len*.08*Math.cos(ang),tip[1]-len*.08*Math.sin(ang));
+  c.strokeStyle='rgba(47,110,44,.6)';c.lineWidth=2.4;c.stroke();
  }
- return suikaFace(tier,bu,bv,suikaPixelShade(col,bu,bv,dist),dist);
-}
-function suikaPixelShade(col,bu,bv,dist){
- if(dist>.94)return col.startsWith('#')?suikaShade(col,.52):col; // 描边
- const light=(-bu-bv)/2; // 左上光源
- let f=1+light*.3-dist*dist*.16;
- f=Math.round(f*5)/5; // 五档色阶,像素感
- if(col.startsWith('#'))return suikaShade(col,f);
- const m=col.match(/\d+/g).map(Number);
- return 'rgb('+m.map(x=>Math.max(0,Math.min(255,Math.round(x*f)))).join(',')+')';
-}
-function suikaFace(tier,bu,bv,base,dist){
- if(dist>.94)return base;
- const dark='#33202e';
- // 腮红
- for(const s of [-1,1]){
-  if(((bu-s*.54)/.13)**2+((bv-.16)/.075)**2<1)return 'rgba(255,150,150,.55)';
+ function stem(x,y,h=.30,lean=.12,w=.055,col='#7a5230'){
+  c.beginPath();
+  bez([x-w,y],[x-w+lean*.4,y-h*.6],[x+lean-w,y-h],[x+lean,y-h-.04]);
+  bezTo([x+lean+w,y-h],[x+w+lean*.4,y-h*.6],[x+w,y]);
+  bezTo([x+w*.4,y+.03],[x-w*.4,y+.03],[x-w,y]);
+  c.closePath();c.fillStyle=col;c.fill();c.strokeStyle='#5d3d22';c.lineWidth=2.4;c.stroke();
  }
- // 眼睛(蓝莓困倦弧线 / 柠檬桃子眨眼 / 其余圆眼带高光)
- for(const s of [-1,1]){
-  const ex=s*.34,ey=-.06;
-  if(tier===0){if(Math.abs(bv-ey+.05*Math.cos((bu-ex)*9))<.035&&Math.abs(bu-ex)<.13)return dark;continue}
-  if((tier===2||tier===6)&&s>0){if(Math.abs(bv-ey)<.032&&Math.abs(bu-ex)<.13)return dark;continue}
-  if(((bu-ex)/.075)**2+((bv-ey)/.105)**2<1){
-   if(((bu-ex+.028)/.032)**2+((bv-ey+.04)/.042)**2<1)return '#ffffff';
-   return dark;
+ function face(fy,spread=.34,open=false,wink=false,sleepy=false){
+  const dk='#3a2430';c.lineCap='round';
+  for(const s of[-1,1]){
+   const[ex,ey]=P(s*spread,fy);
+   if(sleepy||(wink&&s>0)){
+    c.beginPath();c.arc(ex,ey-.02*R,.11*R,.15*Math.PI,.85*Math.PI);
+    c.strokeStyle=dk;c.lineWidth=.035*R;c.stroke();
+   }else{
+    c.beginPath();c.ellipse(ex,ey,.075*R,.11*R,0,0,6.2832);c.fillStyle=dk;c.fill();
+    c.beginPath();c.ellipse(ex-.025*R,ey-.05*R,.028*R,.04*R,0,0,6.2832);c.fillStyle='#fff';c.fill();
+    c.beginPath();c.ellipse(ex+.03*R,ey+.045*R,.018*R,.024*R,0,0,6.2832);
+    c.fillStyle='rgba(255,255,255,.8)';c.fill();
+   }
+   const[bx,by]=P(s*.56,fy+.22);
+   c.beginPath();c.ellipse(bx,by,.13*R,.07*R,0,0,6.2832);
+   c.fillStyle=tier>=9?'rgba(255,150,165,.86)':'rgba(255,140,150,.5)';c.fill();
+  }
+  const[mx,my]=P(0,fy+.13);
+  if(open){
+   c.beginPath();c.ellipse(mx,my+.03*R,.15*R,.13*R,0,0,Math.PI);c.closePath();
+   c.fillStyle='#8a3b34';c.fill();
+   c.beginPath();c.ellipse(mx,my+.085*R,.09*R,.055*R,0,0,Math.PI);c.closePath();
+   c.fillStyle='#ff9d8a';c.fill();
+  }else{
+   c.beginPath();c.arc(mx,my-.03*R,.13*R,.18*Math.PI,.82*Math.PI);
+   c.strokeStyle=dk;c.lineWidth=.038*R;c.stroke();
   }
  }
- // 嘴:小弧 / 大果张嘴笑 / 南瓜咧嘴
- if(tier>=8){
-  if((bu/.16)**2+((bv-.2)/.12)**2<1&&bv>.14)return '#7a3b2e';
-  if((bu/.1)**2+((bv-.24)/.06)**2<1&&bv>.2)return '#ff9d8a';
- }else{
-  const md=Math.hypot(bu,bv-.1);
-  if(Math.abs(md-.15)<.04&&bv>.12)return dark;
+ // 顶部装饰(果身后)
+ if(tier===7)for(const[ang,ln]of[[-2.35,.44],[-2.0,.52],[-1.57,.56],[-1.14,.52],[-0.79,.44]])
+  leaf(CX,CY-.92*R,ln*R,.16*R,ang,'#57b84a','#357a2e');
+ if([3,4,5,6].includes(tier)){stem(0,-.78);leaf(CX+.10*R,CY-1.04*R,.52*R,.17*R,-.35)}
+ if(tier===0)leaf(CX+.06*R,CY-.96*R,.40*R,.14*R,-.5);
+ if(tier===2)leaf(CX-.05*R,CY-.80*R,.44*R,.15*R,-2.6);
+ if(tier===8){
+  c.strokeStyle='#6d8f3a';c.lineCap='round';c.lineWidth=.07*R;
+  c.beginPath();c.moveTo(...P(0,-.92));c.lineTo(...P(.02,-1.10));c.stroke();
+  c.lineWidth=.06*R;c.beginPath();c.moveTo(...P(-.14,-1.10));c.lineTo(...P(.18,-1.10));c.stroke();
  }
- // 高光
- if(((bu+.42)/.15)**2+((bv+.46)/.1)**2<1)return 'rgba(255,255,255,.5)';
- if(((bu+.3)/.07)**2+((bv+.62)/.05)**2<1)return 'rgba(255,255,255,.75)';
- return base;
+ if(tier===10){ // 卷茎 + 叶
+  c.beginPath();
+  for(let i=0;i<=40;i++){const t=i/40,a=-Math.PI/2+t*Math.PI*1.7,rr=(.20-.13*t)*R;
+   const x=CX+.16*R+rr*Math.cos(a),y=CY-1.02*R+rr*Math.sin(a);
+   i?c.lineTo(x,y):c.moveTo(x,y)}
+  c.strokeStyle='#5d8a34';c.lineWidth=.05*R;c.lineCap='round';c.stroke();
+  leaf(CX-.02*R,CY-1.0*R,.46*R,.16*R,-2.75);
+ }
+ // 果身渐变
+ outline();
+ const g=c.createRadialGradient(CX-.45*R,CY-.52*R,.12*R,CX+.1*R,CY+.08*R,1.5*R);
+ g.addColorStop(0,light);g.addColorStop(.55,base);g.addColorStop(1,dark);
+ c.fillStyle=g;c.fill();
+ // 图案(裁剪到果身)
+ c.save();outline();c.clip();
+ if(tier===0){ // 蓝莓冠座星
+  const[cx,cy]=P(0,-.74);c.beginPath();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=(i%2?.10:.20)*R;
+   const x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a)*.72;i?c.lineTo(x,y):c.moveTo(x,y)}
+  c.closePath();c.fillStyle='#42539f';c.fill();
+  c.beginPath();c.ellipse(cx,cy,.05*R,.035*R,0,0,6.2832);c.fillStyle='#2f3c7d';c.fill();
+ }else if(tier===1){ // 草莓籽:整齐行列,避开脸
+  c.fillStyle='rgba(255,233,184,.95)';
+  for(const[ry,n]of[[-.52,5],[-.30,6],[-.08,6],[.14,5],[.36,4],[.56,3],[.74,2]]){
+   const wdt=.80*(1-.45*Math.max(0,ry));
+   for(let i=0;i<n;i++){const sx=n>1?-wdt+2*wdt*i/(n-1):0;
+    if(Math.abs(sx)<.62&&ry>-.42&&ry<.30)continue;
+    const[x,y]=P(sx,ry);
+    c.beginPath();c.ellipse(x,y,.028*R,.045*R,0,0,6.2832);c.fill()}
+  }
+ }else if(tier===2||tier===3){ // 柑橘毛孔
+  c.fillStyle=dark;c.globalAlpha=.28;
+  for(let i=0;i<46;i++){const a=i*2.39996,rr=.88*Math.sqrt((i+.5)/46);
+   const[x,y]=P(rr*Math.cos(a)*(tier===3?1:1.02),rr*Math.sin(a)*(tier===3?.92:.80));
+   c.beginPath();c.arc(x,y,3,0,6.2832);c.fill()}
+  c.globalAlpha=1;
+ }else if(tier===5){ // 梨斑点
+  c.fillStyle='rgba(122,154,58,.45)';
+  for(let i=0;i<30;i++){const a=i*2.39996,rr=.85*Math.sqrt((i+.5)/30);
+   const[x,y]=P(rr*Math.cos(a)*.8,rr*Math.sin(a)*.92+.05);
+   c.beginPath();c.arc(x,y,3,0,6.2832);c.fill()}
+ }else if(tier===6){ // 桃缝
+  c.beginPath();bez([.10,-.78],[.30,-.30],[.30,.35],[.06,.92]);
+  c.strokeStyle='rgba(232,138,118,.7)';c.lineWidth=.035*R;c.lineCap='round';c.stroke();
+  c.beginPath();bez([.15,-.78],[.35,-.30],[.35,.35],[.11,.92]);
+  c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=.02*R;c.stroke();
+ }else if(tier===7){ // 菠萝格纹
+  c.strokeStyle='rgba(201,143,28,.6)';c.lineWidth=.028*R;
+  for(let k=-8;k<=8;k++){
+   c.beginPath();c.moveTo(...P(k*.24-1.1,-1.05));c.lineTo(...P(k*.24+1.1,1.05));c.stroke();
+   c.beginPath();c.moveTo(...P(k*.24+1.1,-1.05));c.lineTo(...P(k*.24-1.1,1.05));c.stroke();
+  }
+  c.fillStyle='rgba(168,116,15,.5)';
+  for(let ix=-3;ix<=3;ix++)for(let iy=-4;iy<=4;iy++){
+   const[x,y]=P(ix*.24+(iy%2?.12:0),iy*.24);
+   c.beginPath();c.arc(x,y,4,0,6.2832);c.fill()}
+ }else if(tier===8){ // 哈密瓜网纹
+  c.strokeStyle='rgba(242,248,216,.6)';c.lineWidth=.022*R;
+  for(let k=-7;k<=7;k++){
+   c.beginPath();
+   for(let i=0;i<=20;i++){const v=i/10-1,[x,y]=P(k*.26+.05*Math.sin(v*5+k),v);
+    i?c.lineTo(x,y):c.moveTo(x,y)}
+   c.stroke();c.beginPath();
+   for(let i=0;i<=20;i++){const v=i/10-1,[x,y]=P(v,k*.26+.05*Math.sin(v*5+k*2));
+    i?c.lineTo(x,y):c.moveTo(x,y)}
+   c.stroke();
+  }
+ }else if(tier===9){ // 南瓜棱:沟影 + 棱光
+  c.lineCap='round';
+  for(const gx of[-.66,-.34,0,.34,.66]){
+   c.beginPath();bez([gx*.28,-.88],[gx*1.18,-.34],[gx*1.18,.38],[gx*.28,.86]);
+   c.strokeStyle='rgba(179,77,5,.65)';c.lineWidth=.045*R;c.stroke();
+   c.beginPath();bez([gx*.28+.07,-.88],[gx*1.18+.07,-.34],[gx*1.18+.07,.38],[gx*.28+.07,.86]);
+   c.strokeStyle='rgba(255,205,130,.38)';c.lineWidth=.03*R;c.stroke();
+  }
+ }else if(tier===10){ // 西瓜波浪条纹
+  c.fillStyle='rgba(23,107,49,.9)';
+  [-.78,-.47,-.16,.16,.47,.78].forEach((sx,k)=>{
+   c.beginPath();
+   for(let i=0;i<=20;i++){const v=-1+i/10,
+     wdt=.105*(.55+.45*Math.sqrt(Math.max(0,1-v*v))),
+     [x,y]=P(sx+.055*Math.sin(v*4.2+k*1.3)-wdt,v);
+    i?c.lineTo(x,y):c.moveTo(x,y)}
+   for(let i=20;i>=0;i--){const v=-1+i/10,
+     wdt=.105*(.55+.45*Math.sqrt(Math.max(0,1-v*v))),
+     [x,y]=P(sx+.055*Math.sin(v*4.2+k*1.3)+wdt,v);
+    c.lineTo(x,y)}
+   c.closePath();c.fill();
+  });
+ }
+ // 高光(裁剪内)
+ c.save();c.translate(...P(-.42,-.50));c.rotate(-.32);
+ c.beginPath();c.ellipse(0,0,.17*R,.10*R,0,0,6.2832);
+ c.fillStyle=tier===10?'rgba(255,255,255,.55)':'rgba(255,255,255,.48)';c.fill();
+ c.beginPath();c.ellipse(.20*R,-.14*R,.05*R,.035*R,0,0,6.2832);
+ c.fillStyle='rgba(255,255,255,.65)';c.fill();c.restore();
+ c.restore();
+ // 草莓叶萼 / 南瓜粗茎(果身上方)
+ if(tier===1){
+  for(const[ang,ln]of[[-2.95,.50],[-2.5,.56],[-2.05,.52],[-1.09,.52],[-0.64,.56],[-0.19,.50]])
+   leaf(CX,CY-.80*R,ln*R,.19*R,ang,'#4fae4a','#2f7a30');
+  stem(0,-.88,.22,.05,.042,'#4c8a3a');
+ }
+ if(tier===9){
+  c.beginPath();
+  bez([-.13,-.80],[-.16,-1.06],[-.02,-1.20],[.16,-1.22]);
+  bezTo([.26,-1.10],[.20,-.92],[.14,-.80]);bezTo([0,-.74],[-.06,-.74],[-.13,-.80]);
+  c.closePath();c.fillStyle='#7d9a44';c.fill();
+  c.strokeStyle='#55702c';c.lineWidth=3;c.stroke();
+  c.strokeStyle='rgba(85,112,44,.6)';c.lineWidth=.025*R;
+  for(const t of[.25,.5,.75]){
+   c.beginPath();bez([-.13+.27*t,-.82],[-.10+.24*t,-1.02],[.02+.14*t,-1.16],[.10+.06*t,-1.20]);c.stroke();
+  }
+  c.beginPath();c.ellipse(...P(.11,-1.215),.09*R,.055*R,0,0,6.2832);
+  c.fillStyle='#9ab85e';c.fill();c.strokeStyle='#55702c';c.lineWidth=2.4;c.stroke();
+ }
+ // 描边 + 脸
+ outline();c.strokeStyle=rim;c.lineWidth=.030*R;c.lineJoin='round';c.stroke();
+ if(tier===1)face(-.20,.32);
+ else if(tier===0)face(.02,.34,false,false,true);
+ else if(tier===2||tier===6)face(-.02,.34,false,true);
+ else if(tier>=8)face(-.02,.34,true);
+ else face(-.02);
 }
 // 物理:240Hz 子步,位置修正按质量分配(不过冲),带旋转/挤压/落地事件
 function suikaStep(bodies,dt,events){
@@ -2543,23 +2689,20 @@ function suikaStep(bodies,dt,events){
  }
  if(bodies.length>80)bodies.splice(0,bodies.length-80);
 }
-globalThis.__suikaTest={SUIKA,SUIKA_GEOM,SUIKA_COOL,suikaScore,suikaReward,suikaClampX,suikaFruitPixel,suikaStep};
-// SUIKA-PIXEL-END
+globalThis.__suikaTest={SUIKA,SUIKA_GEOM,SUIKA_COOL,suikaScore,suikaReward,suikaClampX,suikaPaintFruit,suikaStep};
+// SUIKA-END
 const suikaSprites=[];
 function suikaSprite(tier){
  if(suikaSprites[tier])return suikaSprites[tier];
- const cv=document.createElement('canvas');cv.width=cv.height=144;
- const c=cv.getContext('2d');
- for(let gy=0;gy<36;gy++)for(let gx=0;gx<36;gx++){
-  const col=suikaFruitPixel(tier,gx,gy);
-  if(col){c.fillStyle=col;c.fillRect(gx*4,gy*4,4,4)}
- }
+ const cv=document.createElement('canvas');cv.width=cv.height=256;
+ suikaPaintFruit(cv.getContext('2d'),tier);
  return suikaSprites[tier]=cv;
 }
 function suikaDrawFruit(tier,x,y,r,ang=0,sx=1,sy=1,alpha=1){
- const size=2*r/.88;
+ const size=2*r/.8125; // 精灵 256 中果身直径占 .8125,中心在 .547 处
  ink.save();ink.globalAlpha=alpha;ink.translate(x,y);ink.rotate(ang);ink.scale(sx,sy);
- ink.drawImage(suikaSprite(tier),-size/2,-size/2-.04*size,size,size);
+ ink.imageSmoothingEnabled=true;ink.imageSmoothingQuality='high'; // 光滑画风:平滑缩放
+ ink.drawImage(suikaSprite(tier),-size/2,-size*.547,size,size);
  ink.restore();
 }
 function suika(){
