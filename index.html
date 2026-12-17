@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v48">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v49">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -70,7 +70,7 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P b{font-size:1.12em;line-height:1.5;color:#ffe9b8}
 #P button{padding:10px 15px;margin:5px 4px;min-height:44px;line-height:1.4;border-radius:10px;font-size:.98em}
 #HB button{line-height:1.3;padding:2px 1px}
-@media (orientation:portrait){#P{inset:4% 4%}#P button{padding:11px 13px}}
+@media (orientation:portrait){#P{inset:6% 4%;padding:12px 14px;font-size:.96em}#P button{padding:10px 12px;min-height:44px}}
 @media (orientation:landscape) and (max-height:500px){
  html,body{font-size:clamp(13px,2.9vh,16px)}#P{inset:3% 8%;padding:12px 16px}#P button{min-height:40px;padding:8px 13px}}
 
@@ -252,6 +252,7 @@ const PRICE={木材:6,石头:5,铜矿:18,宝石:250,小鱼:18,鲈鱼:55,金鲤:2
 // v17 面板导航栈:不再渲染「返回菜单/返回X」按钮,✕(和Esc)就是返回上一级;
 // 主菜单✕=关闭;世界里打开的面板(商店/NPC/床等)✕=关闭,除非它有自己的返回目标。
 let panelStack=[],panelFrame=null,panelExplicitBack=null,panelPending=null,panelCreator=null,panelGoingBack=false;
+let panelRestoreScroll49=0,panelCurrentNorm49=null;const panelScrollMap49={}; // v49:同页刷新/返回列表保留滚动(内容建完后恢复,防真机钳制回顶)
 const panelNorm=t=>String(t).split('<br>')[0].replace(/[0-9]/g,'#');
 function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相同=同页刷新;标题key优先,保证命名/箭头两种打开方式key一致
  const M=[['🌾 菜单',()=>menu()],['🎒 背包',()=>bagPanel15()],['📜 委托与村民',()=>questPanel15()],['🗺 地图',()=>mapPanel15()],
@@ -262,11 +263,11 @@ function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相�
   ['🛒 杂货商店',()=>shop()],['购买',()=>buyMenu()],['出售',()=>sellMenu()],
   ['🍳 小厨房',()=>kitchen()],['🧺 餐篮',()=>eat()],['🎁 礼物工坊',()=>workshop()],
   ['⚒️ 铁匠铺',()=>smith()],['🔨 木匠',()=>carpenter()],['🌱 种子商店',()=>buySeeds()],
-  ['🌾 饲料制作',()=>feedCraft44()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
+  ['🌾 饲料制作',()=>feedCraft44()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['🐔 鸡舍',()=>buildingPanel37('coop')],['🐄 畜棚',()=>buildingPanel37('barn')],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
  for(const [k,fn] of M)if(norm.startsWith(k))return [fn,k];
  if(creator&&creator.name)return [creator,creator.name];
  return [null,null]}
-function panel(title,list){open=true;stop();document.body.classList.add('panelOpen');const keepScroll32=P.style.display==='block'?P.scrollTop:0;J.style.pointerEvents='none';A.style.pointerEvents='none';J.style.visibility='hidden';A.style.visibility='hidden';P.style.display='block';P.innerHTML=''; // 摇杆层级高于面板,开面板藏起免遮挡;第十二批修复注释吞掉面板显示/清空语句
+function panel(title,list){open=true;stop();document.body.classList.add('panelOpen');const keepScroll32=P.style.display==='block'?P.scrollTop:0;const prevNorm49=panelCurrentNorm49;J.style.pointerEvents='none';A.style.pointerEvents='none';J.style.visibility='hidden';A.style.visibility='hidden';P.style.display='block';P.innerHTML=''; // 摇杆层级高于面板,开面板藏起免遮挡;第十二批修复注释吞掉面板显示/清空语句
  let explicit=null;const items=[];
  for(const it of list||[]){if(/返回/.test(it[0]))explicit=explicit||it[1];else items.push(it)} // 返回按钮删掉,目标交给✕
  const norm=panelNorm(title),[reopen,pkey]=panelReopenFor(norm,panelCreator);
@@ -275,10 +276,19 @@ function panel(title,list){open=true;stop();document.body.classList.add('panelOp
  else if(panelPending){if(panelFrame)panelStack.push(panelFrame);panelFrame={reopen,norm,key:pkey}}
  else{panelStack=[];panelFrame={reopen,norm,key:pkey}} // 世界/M键新开:清栈
  panelExplicitBack=explicit;panelPending=null;panelCreator=null;
- P.scrollTop=keepScroll32&&panelFrame&&panelFrame._norm32===norm?keepScroll32:0;if(panelFrame)panelFrame._norm32=norm; // v32:同页刷新保留滚动位置
+ // v49:同页刷新(标题norm相同:买/喂/收/做菜/吃东西等)保留滚动;换页/切页签/新开回顶部。
+ // 旧版在内容追加前就设scrollTop,真机因内容高度不足被钳制为0,购买后自动回顶。
+ if(prevNorm49)panelScrollMap49[prevNorm49]=keepScroll32;
+ panelRestoreScroll49=prevNorm49===norm?keepScroll32:(panelScrollMap49[norm]||0);
+ panelCurrentNorm49=norm;
+ if(panelFrame)panelFrame._norm32=norm;
  const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','返回上一级');x.onclick=()=>{const now=performance.now();if(now-(panel._xT32||0)<300)return;panel._xT32=now;panelBack()}; // v32:✕防连点退两级
  P.appendChild(x);P.insertAdjacentHTML('beforeend','<b>'+String(title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('&lt;br>','<br>')+'</b><br>' );
- for(const [label,fn,dis] of items){const b=document.createElement('button');b.textContent=label;if(dis){b.className='dis';b.onclick=()=>say(typeof dis==='string'?dis:'现在还不能这样做')}else b.onclick=()=>{panelPending=panelFrame;panelCreator=fn;fn();queueMicrotask(()=>{panelPending=null})};P.appendChild(b)}} // v32:禁用态+pending残留清理
+ for(const [label,fn,dis] of items){const b=document.createElement('button');b.textContent=label;if(dis){b.className='dis';b.onclick=()=>say(typeof dis==='string'?dis:'现在还不能这样做')}else b.onclick=()=>{panelPending=panelFrame;panelCreator=fn;fn();queueMicrotask(()=>{panelPending=null})};P.appendChild(b)} // v32:禁用态+pending残留清理
+ P.scrollTop=panelRestoreScroll49; // 内容建完再恢复,高度够才不被钳制
+ const restore49=panelRestoreScroll49;
+ queueMicrotask(()=>{if(P.style.display==='block'&&panelRestoreScroll49===restore49)P.scrollTop=restore49}); // 调用方随后追加卡片墙等DOM后补恢复
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(P.style.display==='block'&&panelRestoreScroll49===restore49)P.scrollTop=restore49})}
 function panelBack(){
  while(panelStack.length){const f=panelStack.pop();panelFrame=f;
   if(f.reopen){panelGoingBack=true;panelPending=null;panelCreator=null;f.reopen();
@@ -287,7 +297,7 @@ function panelBack(){
  const ex=panelExplicitBack;panelExplicitBack=null;
  if(ex){panelStack=[];panelFrame=null;panelPending=null;panelCreator=ex;ex();return}
  close()}
-function close(){open=false;document.body.classList.remove('panelOpen');P.style.display='none';J.style.pointerEvents='';A.style.pointerEvents='';J.style.visibility='';A.style.visibility='';
+function close(){open=false;panelCurrentNorm49=null;for(const k in panelScrollMap49)delete panelScrollMap49[k];document.body.classList.remove('panelOpen');P.style.display='none';J.style.pointerEvents='';A.style.pointerEvents='';J.style.visibility='';A.style.visibility='';
  panelStack=[];panelFrame=null;panelExplicitBack=null;panelPending=null;panelCreator=null;panelGoingBack=false}
 // 面板里手动追加的按钮(不在list里)也走导航栈:捕获阶段先记来源,没开新面板就清掉
 P.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -308,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v48 · 2026-12-17';
+const VERSION='v49 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -10648,7 +10658,7 @@ function card41(d,onTap){
 function head42(){const h=document.createElement('div');h.className='head42';
  const x=P.querySelector('.x');let n=x?x.nextSibling:P.firstChild;
  while(n){const nx=n.nextSibling;h.appendChild(n);n=nx}
- P.appendChild(h);P.scrollTop=0}
+ P.appendChild(h);P.scrollTop=panelRestoreScroll49} // v49:卡片面板同页刷新不回顶(旧版显式清零)
 // --- 厨房:分类页签 + 卡片墙 ---
 const KITCHEN_CATS41=['全部','主食','汤羹','小食','甜点饮品','鱼类'];
 const KITCHEN_ICON41={'全部':'🍽','主食':'🍙','汤羹':'🍲','小食':'🍳','甜点饮品':'🧋','鱼类':'🐟'};

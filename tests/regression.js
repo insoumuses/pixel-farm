@@ -80,7 +80,7 @@ sandbox.visualViewport = { width: 956, height: 440, addEventListener() {} };
 vm.createContext(sandbox);
 let js = src.match(/<script>([\s\S]*)<\/script><script>/)[1];
 js += `\nglobalThis.__T={panel,panelBack,close,kitchen,eat,workshop,dishDetail41,hud,pack,unpack,save,load,
- smith,carpenter,buySeeds,buyMenu,hutPanel37,feedCraft44:typeof feedCraft44!=='undefined'?feedCraft44:null,
+ smith,carpenter,buySeeds,buyMenu,hutPanel37,buildingPanel37,feedCraft44:typeof feedCraft44!=='undefined'?feedCraft44:null,
  get stack(){return panelStack},get frame(){return panelFrame},get G(){return G},set G(v){G=v},
  get homeCtx(){return homeCtx},set homeCtx(v){homeCtx=v},get open(){return open},frame,
  get explicit(){return panelExplicitBack},
@@ -709,6 +709,60 @@ console.log('== 斗地主三人PK联机 v48(回环模拟) ==');
     has('斗地主邀请链接参数', '?ddz=');
     has('联机隐私说明', '只传游戏状态,不传个人信息');
   }
+}
+
+
+console.log('== 面板滚动保留 v49(购买后不回顶) ==');
+{
+  const btnByText = re => P.children.find(c => c.tagName === 'BUTTON' &&
+    re.test(c.textContent || ''));
+  // 鸡舍买兔:滚动保留(用户截图场景)
+  T.close(); T.G.coop = 1; T.G.barn = 1; T.G.gold = 5000; T.G.animals = [];
+  T.G.feed = 10;
+  T.buildingPanel37('coop');
+  P.scrollTop = 320;
+  const buyRabbit = btnByText(/买兔/);
+  ok('鸡舍买兔按钮存在', !!buyRabbit);
+  if (buyRabbit) buyRabbit.click();
+  ok('买兔后滚动保留320不回顶', P.scrollTop === 320, 'scrollTop=' + P.scrollTop);
+  ok('兔子真买到', T.G.animals.some(a => a.t === 7));
+  // 喂食全部刷新保留
+  P.scrollTop = 260;
+  const feedBtn = btnByText(/喂食全部/);
+  if (feedBtn) feedBtn.click();
+  ok('喂食刷新滚动保留', P.scrollTop === 260, 'scrollTop=' + P.scrollTop);
+  // 一键收取刷新保留
+  P.scrollTop = 240;
+  const collectBtn = btnByText(/一键收取/);
+  if (collectBtn) collectBtn.click();
+  ok('收取刷新滚动保留', P.scrollTop === 240, 'scrollTop=' + P.scrollTop);
+  // 畜棚买牛保留
+  T.buildingPanel37('barn'); P.scrollTop = 300;
+  const buyCow = btnByText(/买牛/);
+  if (buyCow) buyCow.click();
+  ok('畜棚买牛滚动保留', P.scrollTop === 300, 'scrollTop=' + P.scrollTop);
+  // 商店种子买种保留(卡片面板)
+  T.close(); T.G.gold = 2000; T.buySeeds(); P.scrollTop = 280;
+  const seedGrid = gridOf();
+  if (seedGrid && seedGrid.children[0]) seedGrid.children[0].click(); // 进详情
+  P.scrollTop = 120;
+  const buy1 = headBtns().find(b => /买 1 包/.test(b.textContent));
+  if (buy1) buy1.click();
+  ok('种子详情买种滚动保留', P.scrollTop === 120, 'scrollTop=' + P.scrollTop);
+  T.panelBack(); // 回种子列表:恢复列表滚动
+  ok('返回种子列表恢复滚动', P.scrollTop === 280, 'scrollTop=' + P.scrollTop);
+  // 厨房切页签回顶部(换页),同页刷新保留
+  T.close(); T.homeCtx = -1; T.kitchen(); P.scrollTop = 200;
+  const soupTab = headBtns().find(b => /汤羹/.test(b.textContent));
+  if (soupTab) soupTab.click();
+  ok('厨房切页签回顶部', P.scrollTop === 0, 'scrollTop=' + P.scrollTop);
+  // 新开面板回顶部
+  T.close(); T.buildingPanel37('coop');
+  ok('新开鸡舍面板回顶部', P.scrollTop === 0, 'scrollTop=' + P.scrollTop);
+  has('滚动内容建完后恢复', '内容建完再恢复');
+  has('卡片头不显式清零滚动', '卡片面板同页刷新不回顶');
+  has('竖屏面板不撑满', '@media (orientation:portrait){#P{inset:6% 4%');
+  T.close();
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
