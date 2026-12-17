@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v97">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v98">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -110,6 +110,17 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 #P button.x{height:44px;min-height:44px}
 #P button.dis{opacity:.45;filter:grayscale(.5)}
 @media (orientation:landscape) and (max-height:500px){#P button{min-height:44px}}
+
+/* v98:二维码左右分栏——左码右文,横屏文字/按钮/输入框不与二维码重叠 */
+#P .qrLayout97{display:flex;gap:16px;align-items:flex-start}
+#P .qrSide97{flex:0 0 min(280px,40%);text-align:center}
+#P .qrSide97 canvas{display:block;width:100%!important;height:auto!important;max-width:280px;margin:0 auto;background:#fff;border-radius:8px}
+#P .qrSide97 .qrCap97{margin-top:6px;font-size:.92em;color:#ffe9b8}
+#P .qrMain97{flex:1 1 auto;min-width:0}
+#P .qrMain97 button{display:block;width:100%;margin:6px 0;text-align:left}
+#P .qrMain97 textarea{width:100%!important;box-sizing:border-box}
+@media (orientation:portrait){#P .qrLayout97{flex-direction:column;align-items:center}
+ #P .qrSide97{flex:none;width:min(70vw,260px)}#P .qrMain97{width:100%}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -334,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v97 · 2026-12-17';
+const VERSION='v98 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -16665,7 +16676,7 @@ function scanQr95(onCode,onFail){ // 安卓Chrome网页内扫码;iOS无BarcodeDe
    await new Promise(r=>setTimeout(r,220))}})();
  }).catch(()=>onFail('相机没打开:检查相机权限,或复制联机码粘贴'))}
 let localBack95=null;
-function codeInput95(placeholder,onSubmit){
+function codeInput95(placeholder,onSubmit,parent){
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap';
  const input=document.createElement('textarea');
@@ -16679,8 +16690,20 @@ function codeInput95(placeholder,onSubmit){
  scan.onclick=()=>scanQr95(code=>{input.value=code;onSubmit(code)},
   msg=>say(msg));
  wrap.appendChild(input);wrap.appendChild(btn);wrap.appendChild(scan);
- P.appendChild(wrap);return input}
+ (parent||P).appendChild(wrap);return input}
 const LOCAL_GUIDE95='两台手机连同一WiFi,或一台开热点另一台连上。页面打开后不用服务器,数据手机之间直传,只传游戏状态。';
+
+// v98:二维码侧栏布局——把面板已有文字/按钮挪到右栏,二维码独占左栏,互不重叠
+function qrSide97(code,caption){
+ const layout=document.createElement('div');layout.className='qrLayout97';
+ const side=document.createElement('div');side.className='qrSide97';
+ try{side.appendChild(qrCanvas95(code))}catch(e){}
+ const cap=document.createElement('div');cap.className='qrCap97';
+ cap.textContent=caption||'让朋友扫这个码';side.appendChild(cap);
+ const main=document.createElement('div');main.className='qrMain97';
+ [...P.children].forEach(c=>{if(c.className!=='x')main.appendChild(c)});
+ layout.appendChild(side);layout.appendChild(main);P.appendChild(layout);
+ return main}
 // 房主:生成邀请码→等朋友回应码→直连。guests=需要连的客人个数(斗地主2,其余1)
 function localHost95({game,title,guests=1,back,onReady}){
  localBack95=back;const peers=[];let step=0,status='准备中…';
@@ -16692,7 +16715,7 @@ function localHost95({game,title,guests=1,back,onReady}){
     ...(step>=1?[['▶️ 就这样开始(AI补空位)',()=>{
       const a=hub95(peers.slice(0,step));a.role95='host';onReady(a)}]]:[]),
     ['↩ 返回',()=>{peers.forEach(p=>p.close());back()}]]);
-  try{P.appendChild(qrCanvas95(curCode))}catch(e){}
+  const main97=curCode?qrSide97(curCode,'让朋友扫这个邀请码'):P;
   codeInput95('粘贴朋友的回应码',async code=>{
    try{status='正在直连…';render();
     await peers[step].acceptAnswer(code);
@@ -16704,7 +16727,7 @@ function localHost95({game,title,guests=1,back,onReady}){
     step++;
     if(step>=guests){const a=guests>1?hub95(peers):peers[0];a.role95='host';onReady(a)}
     else startStep();
-   }catch(e){status='回应码不对,再核对一下';render()}})};
+   }catch(e){status='回应码不对,再核对一下';render()}},main97)};
  let curCode='';
  const startStep=async()=>{
   const peer=peer95({game,onStatus:s=>{status=s}});
@@ -16722,7 +16745,7 @@ function localGuest95({game,title,back,onReady}){
   panel('📷 '+title+' · 线下联机<br>'+LOCAL_GUIDE95+'<br>'+status,
    [...(answerCode?[['📋 复制回应码',()=>copyText95(answerCode,'回应码已复制')]]:[]),
     ['↩ 返回',()=>{peer.close();back()}]]);
-  if(answerCode){try{P.appendChild(qrCanvas95(answerCode))}catch(e){}}
+  if(answerCode)qrSide97(answerCode,'让房主扫这个回应码');
   else codeInput95('粘贴房主的邀请码',async code=>{
    try{status='生成回应码…';render();
     answerCode=await peer.acceptOffer(code);
@@ -17308,7 +17331,7 @@ interactAt=function(x,y){
  if(nearTile&&nearPlayer&&!busy)
   return ['🐱 岛猫',islandCatPanel97];
  return interactAt97base(x,y)};
-globalThis.__PF97={PARK_SIGN97,localHub97,islandCat97,catPet97,catFeed97,
+globalThis.__PF97={PARK_SIGN97,localHub97,qrSide97,islandCat97,catPet97,catFeed97,
  catTalk97,catFollow97,islandCatPanel97,catPos:()=>islandCatPos29(performance.now()/1000)};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);

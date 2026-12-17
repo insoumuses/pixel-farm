@@ -2844,5 +2844,26 @@ console.log('== 牌子间距/岛猫/扫码入口 v97 ==');
  has('v97标记','v97:公园牌子间距');
 }
 
+// ===== 二维码侧栏布局 v98 =====
+console.log('== 二维码侧栏 v98 ==');
+{
+ const F=sandbox.__PF97;
+ has('二维码左右分栏CSS','.qrLayout97{display:flex');
+ has('二维码侧栏定宽','.qrSide97{flex:0 0 min(280px,40%)');
+ has('右栏按钮整行不重叠','.qrMain97 button{display:block;width:100%');
+ has('竖屏二维码上下排','@media (orientation:portrait){#P .qrLayout97{flex-direction:column');
+ if(F&&F.qrSide97){
+  T.panel('📷 测试联机<br>说明文字',[['📋 复制邀请码',()=>{}]]);
+  const main=F.qrSide97(F&&sandbox.__PF95?'PF95TESTCODE':'X','让朋友扫');
+  const layout=P.children.find(c=>c.className==='qrLayout97');
+  ok('二维码布局容器生成',!!layout);
+  ok('左栏是二维码右栏是文字按钮',!!layout&&layout.children.length===2&&
+   layout.children[0].className==='qrSide97'&&layout.children[1].className==='qrMain97'&&
+   main===layout.children[1]);
+  ok('按钮挪进右栏',main.children.some(c=>c.tagName==='BUTTON'));
+  T.close();
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
