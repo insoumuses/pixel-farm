@@ -2699,5 +2699,87 @@ console.log('== 愿望框干净/聊天框专管 v94 ==');
  has('v94愿望框干净标记','v94:愿望框只留故事选择');
 }
 
+console.log('== 扫码局域网联机/朋友来村里/气球摊 v95 ==');
+{
+ const F=sandbox.__PF95||{};
+ ok('v95模块存在',!!F.qrMatrix95&&!!F.sdpPack95&&!!F.coop95&&!!F.balloon95);
+ if(F.qrMatrix95){
+  // QR往返:从矩阵反读码字,校验格式BCH/RS综合征/载荷
+  const payload='PF95O:HELLO WORLD 12345 $%*+-./:ABCXYZ';
+  const m=F.qrMatrix95(payload);
+  ok('QR矩阵尺寸合法',m&&m.length>=21&&(m.length-17)%4===0,'size='+(m&&m.length));
+  const dec=F.qrDecode95?F.qrDecode95(m):null;
+  ok('QR载荷往返一致',dec===payload,JSON.stringify(dec));
+  const long='PF95O:'+F.base45Enc95(new Uint8Array(90).map((_,i)=>(i*37+11)%256));
+  const m2=F.qrMatrix95(long);
+  ok('QR长码(90字节)往返',F.qrDecode95(m2)===long,'len='+long.length+' size='+m2.length);
+ }
+ if(F.base45Enc95){
+  const bytes=new Uint8Array([0,1,2,250,251,252,255,66]);
+  ok('Base45往返',[...F.base45Dec95(F.base45Enc95(bytes))].join()=== [...bytes].join());
+ }
+ if(F.sdpPack95){
+  const sdp=['v=0','o=- 4611733050430609486 2 IN IP4 127.0.0.1','s=-','t=0 0',
+   'a=group:BUNDLE 0','m=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0',
+   'a=ice-ufrag:AbC1','a=ice-pwd:abcdefghijklmnopqrstuv','a=ice-options:trickle',
+   'a=fingerprint:sha-256 AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99',
+   'a=setup:actpass','a=mid:0','a=sctp-port:5000',
+   'a=candidate:1 1 udp 2122260223 192.168.1.23 54321 typ host generation 0',
+   'a=candidate:2 1 udp 2122260223 abc123.local 54322 typ host generation 0'].join('\r\n');
+  const code=F.sdpPack95(sdp,'o',3);
+  ok('SDP压缩码足够短',code.length<220,'len='+code.length);
+  const back=F.sdpUnpack95(code);
+  ok('SDP往返保留ufrag/pwd/指纹/候选',back.kind==='o'&&back.game===3&&
+   back.sdp.includes('a=ice-ufrag:AbC1')&&back.sdp.includes('a=ice-pwd:abcdefghijklmnopqrstuv')&&
+   back.sdp.includes('AA:BB:CC:DD')&&back.sdp.includes('192.168.1.23 54321 typ host')&&
+   back.sdp.includes('abc123.local 54322 typ host'),back.sdp.slice(0,200));
+ }
+ if(F.hub95){
+  // 回环:合成对战经本地通道开局
+  const [a,b]=F.loopback95();
+  const host=sandbox.__PF45.session45({role:'host',id:'h',send:m=>a.send(m)});
+  const guest=sandbox.__PF45.session45({role:'guest',id:'g',send:m=>b.send(m)});
+  a.setHandler(m=>host.onMessage(m));b.setHandler(m=>guest.onMessage(m));
+  guest.hello();
+  ok('本地通道合成对战开局',host.state.phase==='playing'&&guest.state.phase==='playing'&&host.state.seed===guest.state.seed);
+  // 斗地主房主+两客人经hub
+  const [h1,g1]=F.loopback95();const [h2,g2]=F.loopback95();
+  const hub=F.hub95([h1,h2]);
+  const dhost=sandbox.__PF48?null:null;
+  ok('hub广播到两位客人',(()=>{let n=0;g1.setHandler(()=>n++);g2.setHandler(()=>n++);hub.send({t:'x'});return n===2})());
+ }
+ if(F.coop95){
+  const [a,b]=F.loopback95();
+  const host=F.coop95({role:'host',send:m=>a.send(m),name:'房主',look:[0,0,0,0,0]});
+  const guest=F.coop95({role:'guest',send:m=>b.send(m),name:'朋友',look:[1,2,3,4,5]});
+  a.setHandler(m=>host.onMessage(m));b.setHandler(m=>guest.onMessage(m));
+  guest.sendState({x:100,y:200,face:[1,0],ride:{kind:'seesaw',seat:1,phase:1.2,amp:.8,tx:14,ty:52}});
+  ok('朋友分身位置/设施同步到房主',host.state.remote&&host.state.remote.x===100&&
+   host.state.remote.ride.kind==='seesaw'&&host.state.remote.ride.seat===1);
+  host.sendState({x:50,y:60,face:[0,1],ride:{kind:'swing',seat:0,phase:2,amp:.9,tx:8,ty:52}});
+  ok('房主位置/秋千同步到朋友',guest.state.remote&&guest.state.remote.ride.kind==='swing');
+  ok('朋友参观模式不能改经济',F.coopGuestBlocked95('field')===true&&F.coopGuestBlocked95('seesaw')===false&&F.coopGuestBlocked95('balloon')===false);
+ }
+ if(F.balloon95){
+  const g1=F.balloon95({seed:42,role:'host',send:()=>{}});
+  const g2=F.balloon95({seed:42,role:'guest',send:()=>{}});
+  const b1=g1.balloonsAt(10),b2=g2.balloonsAt(10);
+  ok('气球摊同种子同气球',b1.length>0&&JSON.stringify(b1)===JSON.stringify(b2));
+  const target=b1.find(x=>!x.bomb);
+  const r1=g1.shoot(target.id,'host');const r2=g1.shoot(target.id,'guest');
+  ok('气球先到先得不重复计分',r1.ok&&!r2.ok&&g1.state.scores.host>0&&g1.state.scores.guest===0);
+  ok('气球摊入口在公园',src.includes("FAC66['25,52']='balloon'")||src.includes("'25,52':'balloon'"));
+ }
+ if(F.lake95){
+  const at=F.at;let water=0;for(let y=30;y<=48;y++)for(let x=48;x<64;x++)if(at(x,y)==='water')water++;
+  ok('东边新湖区专属扩图水面',water>=150&&F.W===64,'water='+water+' W='+F.W);
+  ok('湖心岛/双码头保留',at(35,40)==='path'&&at(27,40)==='dock'&&at(35,44)==='dock');
+  ok('公园不被湖水淹',at(22,54)!=='water'&&at(8,52)!=='water');
+  ok('扩湖后船路连通码头到岛',F.boatRoute95(29,40,35,45)===true&&F.boatRoute95(29,40,56,39)===true&&F.boatRoute95(56,39,39,20)===true);
+ }
+ has('v95扫码联机标记','v95:扫码局域网联机');
+ has('v95同WiFi热点引导','同一WiFi');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

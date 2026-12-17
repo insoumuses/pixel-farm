@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v94">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v95">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -117,7 +117,7 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 <button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
 <div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="safe"></div>
 <script>
-const W=48,H=64,KEY='pixelfarm'; // v66:地图向南扩16格建田园公园,旧坐标全保留(v29大湖/湖心岛不变)
+const W=64,H=64,KEY='pixelfarm'; // v66:地图向南扩16格建田园公园,旧坐标全保留(v29大湖/湖心岛不变)
 // 名称, 种子价, 售价, 生长天数, 季节(0春1夏2秋), 颜色
 const CROPS=[['胡萝卜',20,38,3,[0,2],'#f08a24'],['土豆',30,60,4,[0,2],'#c9a26b'],['番茄',45,95,5,[1],'#e0452f'],['玉米',55,120,6,[1],'#f2d23c'],['草莓',80,165,6,[0],'#f0395f'],['南瓜',90,210,8,[2],'#e87912'],['水稻',35,75,5,[1,2],'#d8cf72'],['向日葵',40,82,5,[1],'#ffcf1a']];
 const SE=['春','夏','秋','冬'],WE=['晴','阴','雨','暴雨','雪'],TOOLS=['手','锄头','水壶','种子','斧头','镐子','鱼竿'];
@@ -333,7 +333,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v94 · 2026-12-17';
+const VERSION='v95 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -11998,7 +11998,7 @@ function suikaLobby45(role,code){
    ['⚔️ 进入对战房间',()=>suikaBattle45(role,code)],
    ['↩ 返回',suikaMenu45]])}
 // --- 对战场景 ---
-function suikaBattle45(role,code){
+function suikaBattle45(role,code,client95){
  const {X0,X1,TOP,FLOOR}=SUIKA_GEOM;
  const myId=role+'-'+Math.random().toString(36).slice(2,9);
  let status='连接中…',bodies=[],score=0,combo=0,lastMerge=-9,cool=0,aimX=192;
@@ -12007,12 +12007,14 @@ function suikaBattle45(role,code){
  let activePtr=null,aiming=false,rewarded=false,staleWarned=false;
  let propFly57=[],propCd57=0,propSel60=null; // v57:互动道具 v60:选中态
  const session=session45({role,id:myId,send:m=>client.send(m)});
- const client=mqttClient45(code,m=>{
+ const onMsg95=m=>{
    const before=session.state.phase;
    session.onMessage(m);
    if(session.state.phase==='playing'&&before!=='playing')beginRound();
    if(session.state.phase==='won'&&before==='playing')finish('won');
- },s=>{status=s});
+ };
+ const client=client95||mqttClient45(code,onMsg95,s=>{status=s});
+ if(client95){status='线下直连';client.setHandler(onMsg95)}
  function beginRound(){
   bodies=[];score=0;combo=0;over=false;rewarded=false;timeLeft=180;
   seq=tierSeq45(session.state.seed,400);seqIdx=0;
@@ -13583,12 +13585,13 @@ function ddzCopyInvite48(code){
  if(navigator.clipboard&&navigator.clipboard.writeText)
   navigator.clipboard.writeText(invite).then(done,()=>prompt('复制邀请链接',invite));
  else prompt('复制邀请链接',invite)}
-function ddzHostLobby48(code){
+function ddzHostLobby48(code,client95){
  const hostId='host-'+Math.random().toString(36).slice(2,10);
  let status='连接中…',entered=false;
  const host=ddzHost48({hostId,send:m=>client.send(m)});
- const client=mqttClient45('DDZ'+code,m=>host.onMessage(m),
+ const client=client95||mqttClient45('DDZ'+code,m=>host.onMessage(m),
   s=>{status=s;render()});
+ if(client95){status='线下直连';client.setHandler(m=>host.onMessage(m))}
  host.state.onChange=()=>render();
  host.state.onStart=()=>enter();
  function seatLine(i){const s=host.seats[i];
@@ -13622,12 +13625,13 @@ function ddzHostLobby48(code){
   ctrl.tick();
   ddzScene47(ctrl)}
  render()}
-function ddzGuestLobby48(code){
+function ddzGuestLobby48(code,client95){
  const id='guest-'+Math.random().toString(36).slice(2,10);
  let status='连接中…',entered=false,joinT=null,pingT=null;
  const guest=ddzGuest48({id,send:m=>client.send(m)});
- const client=mqttClient45('DDZ'+code,m=>guest.onMessage(m),
+ const client=client95||mqttClient45('DDZ'+code,m=>guest.onMessage(m),
   s=>{status=s;render()});
+ if(client95){status='线下直连';client.setHandler(m=>guest.onMessage(m))}
  guest.state.onChange=()=>{
   if(guest.state.started&&guest.g)enter();
   else render()};
@@ -16325,6 +16329,712 @@ function aquarium90(mode='tank',sel=-1){
 globalThis.__PF93={wishStory93,WISH_SCENE93};
 globalThis.__PF90={OUTFIT90,outfitOf90,wear90,clear90,wardrobe91,ownsOutfit91,rollOutfit91,roomLampOn90,toggleRoomLamp90,
  aquarium90,aquariumData90,aquariumRare90};
+
+
+// ===== v95:扫码局域网联机(WebRTC直连,无信令服务器)+朋友来村里+公园气球摊+东边新湖区 =====
+// 流程:房主生成邀请码(二阶码/复制码)→朋友扫码或粘贴→朋友生成回应码→房主扫回/粘贴→直连。
+// 两台手机连同一WiFi,或一台开热点另一台连上;页面打开后不再需要服务器,游戏数据手机之间直传。
+// iOS Safari没有网页内扫码(BarcodeDetector)时,用系统相机扫码复制文字再粘贴回来;安卓Chrome可网页内扫码。
+const B45_95='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+function base45Enc95(bytes){let out='';for(let i=0;i<bytes.length;i+=2){
+ if(i+1<bytes.length){let v=bytes[i]*256+bytes[i+1];
+  out+=B45_95[v%45]+B45_95[Math.floor(v/45)%45]+B45_95[Math.floor(v/2025)]}
+ else{const v=bytes[i];out+=B45_95[v%45]+B45_95[Math.floor(v/45)]}}
+ return out}
+function base45Dec95(s){const out=[];s=String(s).replace(/\s+$/,'');
+ for(let i=0;i<s.length;i+=3){const c=s.slice(i,i+3);
+  const v=[...c].map(ch=>B45_95.indexOf(ch));
+  if(v.some(x=>x<0))throw new Error('bad code');
+  if(c.length===3){const n=v[0]+v[1]*45+v[2]*2025;out.push(Math.floor(n/256),n%256)}
+  else if(c.length===2)out.push(v[0]+v[1]*45);
+  else throw new Error('bad code')}
+ return new Uint8Array(out)}
+// --- QR编码器(字母数字模式,纠错M,版本1-7,自写无依赖) ---
+const QR95={total:[26,44,70,100,134,172,196],ec:[10,16,26,18,24,16,18],
+ blocks:[1,1,1,2,2,4,4],align:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38]],
+ rem:[0,7,7,7,7,7,0]};
+const GF95=(()=>{const exp=new Uint8Array(512),log=new Uint8Array(256);let x=1;
+ for(let i=0;i<255;i++){exp[i]=x;log[x]=i;x<<=1;if(x&256)x^=0x11d}
+ for(let i=255;i<512;i++)exp[i]=exp[i-255];return{exp,log,
+ mul:(a,b)=>a&&b?exp[log[a]+log[b]]:0}})();
+function rsDivisor95(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<res.length;j++){res[j]=GF95.mul(res[j],root);
+  if(j+1<res.length)res[j]^=res[j+1]}root=GF95.mul(root,2)}return res}
+function rsRemainder95(data,div){const res=new Array(div.length).fill(0);
+ for(const b of data){const f=b^res.shift();res.push(0);
+  div.forEach((c,i)=>res[i]^=GF95.mul(c,f))}return res}
+function qrDataCodewords95(text,ver){
+ const dataCw=QR95.total[ver-1]-QR95.ec[ver-1]*QR95.blocks[ver-1];
+ const bits=[];const push=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+ push(2,4);push(text.length,9);
+ for(let i=0;i<text.length;i+=2){
+  const a=B45_95.indexOf(text[i]);
+  if(a<0)throw new Error('qr charset');
+  if(i+1<text.length)push(a*45+B45_95.indexOf(text[i+1]),11);else push(a,6)}
+ const cap=dataCw*8;
+ if(bits.length>cap)throw new Error('qr too long');
+ push(0,Math.min(4,cap-bits.length));
+ while(bits.length%8)bits.push(0);
+ const out=[];for(let i=0;i<bits.length;i+=8)
+  out.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+ for(let pad=0xec;out.length<dataCw;pad^=0xec^0x11)out.push(pad);
+ return out}
+function qrInterleave95(text,ver){
+ const data=qrDataCodewords95(text,ver),ecLen=QR95.ec[ver-1],
+  nb=QR95.blocks[ver-1],total=QR95.total[ver-1];
+ const shortLen=Math.floor(total/nb),numShort=nb-(total%nb);
+ const div=rsDivisor95(ecLen),blocks=[];let k=0;
+ for(let i=0;i<nb;i++){const dc=shortLen-ecLen+(i<numShort?0:1);
+  const block=data.slice(k,k+dc);k+=dc;
+  blocks.push({data:block,ec:rsRemainder95(block,div)})}
+ const out=[];
+ for(let i=0;i<Math.max(...blocks.map(b=>b.data.length));i++)
+  for(const b of blocks)if(i<b.data.length)out.push(b.data[i]);
+ for(let i=0;i<ecLen;i++)for(const b of blocks)out.push(b.ec[i]);
+ return out}
+function qrMatrix95(text){
+ text=String(text).toUpperCase();
+ let ver=0;
+ for(let v=1;v<=7;v++){const dataCw=QR95.total[v-1]-QR95.ec[v-1]*QR95.blocks[v-1];
+  const need=4+9+Math.floor(text.length/2)*11+(text.length%2)*6;
+  if(need<=dataCw*8){ver=v;break}}
+ if(!ver)throw new Error('qr too long');
+ const size=17+4*ver,codewords=qrInterleave95(text,ver);
+ let best=null,bestPen=1e18;
+ for(let mask=0;mask<8;mask++){
+  const m=Array.from({length:size},()=>new Array(size).fill(null));
+  const set=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size)m[y][x]=!!v};
+  // 定位图案+分隔
+  for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])
+   for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+    const d=Math.max(Math.abs(dx),Math.abs(dy));
+    set(cx+dx,cy+dy,d!==2&&d!==4)}
+  for(let i=0;i<size;i++){if(m[6][i]===null)set(i,6,i%2===0);
+   if(m[i][6]===null)set(6,i,i%2===0)}
+  for(const cy of QR95.align[ver-1])for(const cx of QR95.align[ver-1]){
+   if((cx===6&&cy===6)||(cx===6&&cy===size-7)||(cx===size-7&&cy===6))continue;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+    set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  // 格式信息占位(先留空位,填数据后写)
+  const reserved=(x,y)=>m[y][x]!==null;
+  for(let i=0;i<9;i++){if(m[8][i]===null)m[8][i]=false;
+   if(m[i][8]===null)m[i][8]=false}
+  for(let i=0;i<8;i++){m[8][size-1-i]=false;m[size-1-i][8]=false}
+  if(ver>=7)for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+   m[i][size-11+j]=false;m[size-11+j][i]=false}
+  // 数据位流
+  const bits=[];
+  for(const b of codewords)for(let i=7;i>=0;i--)bits.push((b>>>i)&1);
+  for(let i=0;i<QR95.rem[ver-1];i++)bits.push(0);
+  const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,
+   (x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(y/2)+Math.floor(x/3))%2===0,
+   (x,y)=>{const p=x*y;return p%2+p%3===0},
+   (x,y)=>{const p=x*y;return(p%2+p%3)%2===0},
+   (x,y)=>((x+y)%2+(x*y)%3)%2===0][mask];
+  let bi=0,pair95=0;
+  for(let right=size-1;right>=1;right-=2,pair95++){
+   if(right===6)right=5;
+   for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){
+    const x=right-j,upward=pair95%2===0,
+     y=upward?size-1-vert:vert;
+    if(m[y][x]===null){
+     let bit=bi<bits.length?bits[bi++]:0;
+     if(maskFn(x,y))bit^=1;
+     m[y][x]=!!bit}}}
+  // 格式信息:M=00
+  const fdata=(0<<3)|mask;let rem=fdata;
+  for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
+  const fbits=((fdata<<10)|(rem&0x3ff))^0x5412;
+  const gb=i=>(fbits>>>i)&1;
+  for(let i=0;i<=5;i++)set(8,i,gb(i));
+  set(8,7,gb(6));set(8,8,gb(7));set(7,8,gb(8));
+  for(let i=9;i<15;i++)set(14-i,8,gb(i));
+  for(let i=0;i<8;i++)set(size-1-i,8,gb(i));
+  for(let i=8;i<15;i++)set(8,size-15+i,gb(i));
+  set(8,size-8,1);
+  if(ver>=7){let r=ver;
+   for(let i=0;i<12;i++)r=(r<<1)^(((r>>>11)&1)*0x1f25);
+   const vbits=(ver<<12)|(r&0xfff);
+   for(let i=0;i<18;i++){const bit=(vbits>>>i)&1;
+    set(size-11+i%3,Math.floor(i/3),bit);
+    set(Math.floor(i/3),size-11+i%3,bit)}}
+  // 惩罚评分选掩码
+  let pen=0,dark=0;
+  const runPen=line=>{let p=0,run=1;
+   for(let i=1;i<=line.length;i++){
+    if(i<line.length&&line[i]===line[i-1])run++;
+    else{if(run>=5)p+=run-2;run=1}}return p};
+  for(let y=0;y<size;y++){pen+=runPen(m[y]);
+   pen+=runPen(m.map(r=>r[y]));
+   for(let x=0;x<size;x++){if(m[y][x])dark++;
+    if(x+1<size&&y+1<size&&m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])pen+=3}}
+  pen+=Math.abs(dark*20-size*size*10)/(size*size)*10;
+  if(pen<bestPen){bestPen=pen;best=m}}
+ return best}
+function qrDecode95(m){ // 回归用反读:格式位→掩码→码字→载荷
+ const size=m.length,ver=(size-17)/4;
+ let fbits=0;const setBit=(i,v)=>{if(v)fbits|=1<<i};
+ for(let i=0;i<=5;i++)setBit(i,m[i][8]);
+ setBit(6,m[7][8]);setBit(7,m[8][8]);setBit(8,m[8][7]);
+ for(let i=9;i<15;i++)setBit(i,m[8][14-i]);
+ const raw=fbits^0x5412,mask=(raw>>>10)&7;
+ // 功能模块图(与编码同规则重建)
+ const fn=Array.from({length:size},()=>new Array(size).fill(false));
+ const mark=(x,y)=>{if(x>=0&&x<size&&y>=0&&y<size)fn[y][x]=true};
+ for(const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])
+  for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)mark(cx+dx,cy+dy);
+ for(let i=0;i<size;i++){mark(i,6);mark(6,i)}
+ for(const cy of QR95.align[ver-1])for(const cx of QR95.align[ver-1]){
+  if((cx===6&&cy===6)||(cx===6&&cy===size-7)||(cx===size-7&&cy===6))continue;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)mark(cx+dx,cy+dy)}
+ for(let i=0;i<9;i++){mark(8,i);mark(i,8)}
+ for(let i=0;i<8;i++){mark(size-1-i,8);mark(8,size-1-i)}
+ if(ver>=7)for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+  mark(size-11+j,i);mark(i,size-11+j)}
+ const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,
+  (x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(y/2)+Math.floor(x/3))%2===0,
+  (x,y)=>{const p=x*y;return p%2+p%3===0},
+  (x,y)=>{const p=x*y;return(p%2+p%3)%2===0},
+  (x,y)=>((x+y)%2+(x*y)%3)%2===0][mask];
+ const bits=[];let pair95=0;
+ for(let right=size-1;right>=1;right-=2,pair95++){
+  if(right===6)right=5;
+  for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){
+   const x=right-j,upward=pair95%2===0,y=upward?size-1-vert:vert;
+   if(!fn[y][x])bits.push((m[y][x]?1:0)^(maskFn(x,y)?1:0))}}
+ const cw=[];for(let i=0;i+8<=bits.length;i+=8)
+  cw.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+ // 去交织
+ const ecLen=QR95.ec[ver-1],nb=QR95.blocks[ver-1],total=QR95.total[ver-1];
+ const shortLen=Math.floor(total/nb),numShort=nb-(total%nb);
+ const blocks=Array.from({length:nb},(_,i)=>({data:[],ec:[],
+  dc:shortLen-ecLen+(i<numShort?0:1)}));
+ let k=0;
+ for(let i=0;i<Math.max(...blocks.map(b=>b.dc));i++)
+  for(const b of blocks)if(i<b.dc)b.data.push(cw[k++]);
+ for(let i=0;i<ecLen;i++)for(const b of blocks)b.ec.push(cw[k++]);
+ const div=rsDivisor95(ecLen);
+ for(const b of blocks){
+  const syn=rsRemainder95([...b.data,...b.ec],div);
+  if(syn.some(x=>x))return null}
+ const data=blocks.flatMap(b=>b.data);
+ const db=[];for(const b of data)for(let i=7;i>=0;i--)db.push((b>>>i)&1);
+ let p=0;const take=n=>{let v=0;for(let i=0;i<n;i++)v=v*2+db[p++];return v};
+ if(take(4)!==2)return null;
+ const len=take(9);let out='';
+ while(out.length<len){
+  if(len-out.length>=2){const v=take(11);out+=B45_95[Math.floor(v/45)]+B45_95[v%45]}
+  else out+=B45_95[take(6)]}
+ return out}
+function qrCanvas95(text,px=252){
+ const m=qrMatrix95(text),n=m.length,cv=document.createElement('canvas');
+ const cell=Math.max(2,Math.floor(px/(n+8)));
+ cv.width=cv.height=cell*(n+8);
+ cv.style.cssText='display:block;margin:8px auto;width:'+cv.width+'px;height:'+
+  cv.height+'px;background:#fff;border-radius:8px';
+ const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+ g.fillStyle='#111';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)
+  if(m[y][x])g.fillRect((x+4)*cell,(y+4)*cell,cell,cell);
+ return cv}
+// --- SDP压缩:只留ufrag/pwd/指纹/候选,重建最小SDP ---
+function sdpPack95(sdp,kind,game){
+ const get=re=>(sdp.match(re)||[])[1]||'';
+ const ufrag=get(/a=ice-ufrag:(\S+)/),pwd=get(/a=ice-pwd:(\S+)/);
+ const fp=get(/a=fingerprint:sha-256 ([0-9A-Fa-f:]+)/)
+  .split(':').map(h=>parseInt(h,16));
+ const cands=[];
+ for(const line of sdp.split(/\r?\n/)){
+  const mm=line.match(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/);
+  if(mm)cands.push([mm[1],+mm[2],mm[3]==='host'?0:1])}
+ const enc=new TextEncoder(),bytes=[1,game||0];
+ const putStr=s=>{const b=enc.encode(s);bytes.push(b.length,...b)};
+ putStr(ufrag);putStr(pwd);bytes.push(...fp.slice(0,32));
+ bytes.push(Math.min(4,cands.length));
+ for(const [addr,port,typ] of cands.slice(0,4)){
+  bytes.push(typ);putStr(addr);bytes.push(port>>8,port&255)}
+ return 'PF95'+(kind==='o'?'O':'A')+':'+base45Enc95(new Uint8Array(bytes))}
+function sdpUnpack95(code){
+ code=String(code).trim().toUpperCase();
+ const mm=code.match(/PF95([OA]):([0-9A-Z $%*+\-.\/:]+)/);
+ if(!mm)throw new Error('不是联机码');
+ const bytes=base45Dec95(mm[2].replace(/\s+$/,''));
+ let p=0;const ver=bytes[p++],game=bytes[p++];
+ if(ver!==1)throw new Error('联机码版本不对');
+ const dec=new TextDecoder();
+ const getStr=()=>{const n=bytes[p++];const s=dec.decode(bytes.slice(p,p+n));p+=n;return s};
+ const ufrag=getStr(),pwd=getStr();
+ const fp=[...bytes.slice(p,p+32)].map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(':');p+=32;
+ const nc=bytes[p++],cands=[];
+ for(let i=0;i<nc;i++){const typ=bytes[p++],addr=getStr(),
+  port=(bytes[p]<<8)|bytes[p+1];p+=2;
+  cands.push('a=candidate:'+(i+1)+' 1 udp '+(typ?1686052607:2122260223)+
+   ' '+addr+' '+port+' typ '+(typ?'srflx':'host')+' generation 0')}
+ const kind=mm[1]==='O'?'o':'a';
+ const sdp=['v=0','o=- '+Math.floor(Math.random()*1e15)+' 2 IN IP4 127.0.0.1',
+  's=-','t=0 0','a=group:BUNDLE 0','a=msid-semantic: WMS',
+  'm=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0',
+  'a=ice-ufrag:'+ufrag,'a=ice-pwd:'+pwd,'a=ice-options:trickle',
+  'a=fingerprint:sha-256 '+fp,
+  'a=setup:'+(kind==='o'?'actpass':'active'),'a=mid:0','a=sctp-port:5000',
+  'a=max-message-size:262144',...cands,''].join('\r\n');
+ return{kind,game,sdp}}
+// --- WebRTC直连通道(接口与mqttClient45一致:send/close/setHandler) ---
+function peer95({game=0,onStatus=()=>{}}={}){
+ let pc=null,chan=null,handler=null,queue=[],closed=false;
+ const api={connected:false,
+  setHandler(fn){handler=fn},
+  send(obj){const s=JSON.stringify(obj);
+   if(chan&&chan.readyState==='open'){try{chan.send(s);return}catch(e){}}
+   if(queue.length<60)queue.push(s)},
+  close(){closed=true;try{chan&&chan.close()}catch(e){}
+   try{pc&&pc.close()}catch(e){}}};
+ function wire(ch){chan=ch;ch.onopen=()=>{api.connected=true;
+   onStatus('已直连');for(const s of queue)try{ch.send(s)}catch(e){}queue=[]};
+  ch.onmessage=e=>{try{handler&&handler(JSON.parse(e.data))}catch(err){}};
+  ch.onclose=()=>{api.connected=false;if(!closed)onStatus('直连断开了')}}
+ function makePc(){pc=new RTCPeerConnection({iceServers:[]});
+  pc.onconnectionstatechange=()=>{
+   if(pc.connectionState==='failed')onStatus('直连失败:确认同一WiFi/热点,再重试');
+   if(pc.connectionState==='connected')onStatus('已直连')};
+  return pc}
+ function waitIce(){return new Promise(res=>{
+  if(!pc||pc.iceGatheringState==='complete')return res();
+  const t=setTimeout(res,3500);
+  pc.onicegatheringstatechange=()=>{
+   if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}}})}
+ api.createOffer=async()=>{makePc();wire(pc.createDataChannel('pf95'));
+  await pc.setLocalDescription(await pc.createOffer());await waitIce();
+  return sdpPack95(pc.localDescription.sdp,'o',game)};
+ api.acceptOffer=async code=>{const {sdp}=sdpUnpack95(code);makePc();
+  pc.ondatachannel=e=>wire(e.channel);
+  await pc.setRemoteDescription({type:'offer',sdp});
+  await pc.setLocalDescription(await pc.createAnswer());await waitIce();
+  return sdpPack95(pc.localDescription.sdp,'a',game)};
+ api.acceptAnswer=async code=>{const {sdp}=sdpUnpack95(code);
+  await pc.setRemoteDescription({type:'answer',sdp})};
+ return api}
+function hub95(peers){let handler=null;
+ peers.forEach(p=>p.setHandler(m=>handler&&handler(m)));
+ return{send(obj){peers.forEach(p=>p.send(obj))},
+  setHandler(fn){handler=fn},
+  close(){peers.forEach(p=>p.close())},
+  get connected(){return peers.some(p=>p.connected)}}}
+function loopback95(){ // 回归回环:两端互发
+ const mk=()=>({handler:null,peer:null,connected:true,
+  setHandler(fn){this.handler=fn},
+  send(obj){const h=this.peer&&this.peer.handler;
+   if(h)h(JSON.parse(JSON.stringify(obj)))},
+  close(){}});
+ const a=mk(),b=mk();a.peer=b;b.peer=a;return[a,b]}
+// --- 扫码/粘贴连接界面 ---
+function copyText95(text,okMsg){
+ const done=()=>say(okMsg||'已复制,发给朋友粘贴即可');
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(text).then(done,()=>prompt('复制联机码',text));
+ else prompt('复制联机码',text)}
+function scanQr95(onCode,onFail){ // 安卓Chrome网页内扫码;iOS无BarcodeDetector走系统相机复制
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  onFail('这台手机浏览器不支持网页内扫码:用系统相机扫对方二维码,复制文字后粘贴回来');return}
+ const det=new BarcodeDetector({formats:['qr_code']});
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
+  panel('📷 对准朋友的二维码…',[['↩ 取消扫码',()=>{stop95();localBack95&&localBack95()}]]);
+  const v=document.createElement('video');v.srcObject=stream;v.playsInline=true;
+  v.style.cssText='display:block;margin:8px auto;width:min(72vw,300px);border-radius:10px';
+  P.appendChild(v);v.play().catch(()=>{});
+  let alive=true;
+  function stop95(){alive=false;stream.getTracks().forEach(t=>t.stop())}
+  scanQr95.stop=stop95;
+  (async()=>{while(alive){try{const codes=await det.detect(v);
+    if(codes&&codes[0]&&codes[0].rawValue){stop95();onCode(codes[0].rawValue);return}}
+   catch(e){}
+   await new Promise(r=>setTimeout(r,220))}})();
+ }).catch(()=>onFail('相机没打开:检查相机权限,或复制联机码粘贴'))}
+let localBack95=null;
+function codeInput95(placeholder,onSubmit){
+ const wrap=document.createElement('div');
+ wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap';
+ const input=document.createElement('textarea');
+ input.placeholder=placeholder;input.rows=3;
+ input.style.cssText='width:min(78vw,340px);padding:8px;border-radius:10px;'+
+  'border:2px solid #ffce79;background:#fff8ec;color:#4a3520;font-size:13px';
+ const btn=document.createElement('button');btn.textContent='确定';
+ btn.onclick=()=>{const v=input.value.trim();
+  if(!v)return say('先扫码或粘贴联机码');onSubmit(v)};
+ const scan=document.createElement('button');scan.textContent='📷 扫码';
+ scan.onclick=()=>scanQr95(code=>{input.value=code;onSubmit(code)},
+  msg=>say(msg));
+ wrap.appendChild(input);wrap.appendChild(btn);wrap.appendChild(scan);
+ P.appendChild(wrap);return input}
+const LOCAL_GUIDE95='两台手机连同一WiFi,或一台开热点另一台连上。页面打开后不用服务器,数据手机之间直传,只传游戏状态。';
+// 房主:生成邀请码→等朋友回应码→直连。guests=需要连的客人个数(斗地主2,其余1)
+function localHost95({game,title,guests=1,back,onReady}){
+ localBack95=back;const peers=[];let step=0,status='准备中…';
+ const render=()=>{
+  panel('📷 '+title+' · 线下联机<br>'+LOCAL_GUIDE95+'<br>'+
+   (guests>1?'第 '+(step+1)+' 位朋友(共'+guests+'位):':'')+
+   '让朋友扫这个码,或复制联机码发给他;朋友会给你一个回应码,扫回来或粘贴到下面。<br>状态:'+status,
+   [['📋 复制邀请码',()=>copyText95(curCode,'邀请码已复制')],
+    ...(step>=1?[['▶️ 就这样开始(AI补空位)',()=>{
+      const a=hub95(peers.slice(0,step));a.role95='host';onReady(a)}]]:[]),
+    ['↩ 返回',()=>{peers.forEach(p=>p.close());back()}]]);
+  try{P.appendChild(qrCanvas95(curCode))}catch(e){}
+  codeInput95('粘贴朋友的回应码',async code=>{
+   try{status='正在直连…';render();
+    await peers[step].acceptAnswer(code);
+    status='等直连打通…';render();
+    const t0=Date.now();
+    while(!peers[step].connected&&Date.now()-t0<12000)
+     await new Promise(r=>setTimeout(r,200));
+    if(!peers[step].connected){status='没连上:确认同一WiFi/热点,回应码别过期,重试';render();return}
+    step++;
+    if(step>=guests){const a=guests>1?hub95(peers):peers[0];a.role95='host';onReady(a)}
+    else startStep();
+   }catch(e){status='回应码不对,再核对一下';render()}})};
+ let curCode='';
+ const startStep=async()=>{
+  const peer=peer95({game,onStatus:s=>{status=s}});
+  peers[step]=peer;status='生成邀请码…';curCode='';
+  try{curCode=await peer.createOffer();status='等朋友扫码';render()}
+  catch(e){status='生成失败,重试';render()}};
+ startStep()}
+// 客人:扫房主邀请码→生成回应码给房主扫→等直连
+function localGuest95({game,title,back,onReady}){
+ localBack95=back;let status='扫房主的邀请码,或粘贴邀请码';
+ const peer=peer95({game,onStatus:s=>{status=s;render()}});
+ let answerCode='';
+ const render=()=>{
+  if(peer.connected){peer.role95='guest';onReady(peer);return}
+  panel('📷 '+title+' · 线下联机<br>'+LOCAL_GUIDE95+'<br>'+status,
+   [...(answerCode?[['📋 复制回应码',()=>copyText95(answerCode,'回应码已复制')]]:[]),
+    ['↩ 返回',()=>{peer.close();back()}]]);
+  if(answerCode){try{P.appendChild(qrCanvas95(answerCode))}catch(e){}}
+  else codeInput95('粘贴房主的邀请码',async code=>{
+   try{status='生成回应码…';render();
+    answerCode=await peer.acceptOffer(code);
+    status='让房主扫这个回应码,或复制发给他;扫完自动直连';render();
+    const t0=Date.now();
+    while(!peer.connected&&Date.now()-t0<60000)
+     await new Promise(r=>setTimeout(r,300));
+    if(peer.connected){peer.role95='guest';onReady(peer)}
+    else{status='还没连上:确认同一WiFi/热点,让房主扫回应码';render()}
+   }catch(e){status='邀请码不对,再核对一下';render()}})};
+ render()}
+function localMenu95(game,title,back,onReady,guests=1){
+ panel('📷 '+title+' · 线下扫码联机<br>'+LOCAL_GUIDE95+
+  '<br>一方当房主生成邀请码,另一方扫码后生成回应码,房主扫回应码即直连。',
+  [['🏠 我当房主(生成邀请码)',()=>localHost95({game,title,guests,back,onReady})],
+   ['🙋 我是朋友(扫房主的码)',()=>localGuest95({game,title,back,onReady})],
+   ['↩ 返回',back]])}
+// --- 朋友来村里:房主世界同步,朋友分身同游(公园设施一起玩) ---
+// 范围:同步双方位置/朝向/外观/公园骑乘状态;朋友是参观模式,不能动房主的存档和经济
+// (朋友的操作只发生在自己手机的村子里,参观模式下经济类交互直接拦下,只留公园设施/气球摊)。
+function coop95({role,send,name,look}){
+ const state={remote:null,remoteAt:0};
+ return{state,role,
+  sendState(local){send({t:'coopPos',name,look,...local})},
+  onMessage(m){if(!m||m.t!=='coopPos')return;
+   state.remote=m;state.remoteAt=Date.now()}}}
+function coopGuestBlocked95(kind){
+ return !['swing','seesaw','slide','roundabout','spring','balloon',
+  'bench','picnic','sign'].includes(kind)}
+let coopLive95=null; // {role,adapter,coop,timer}
+function coopLocalState95(){
+ return{x:Math.round(G.x),y:Math.round(G.y),face,
+  ride:parkRide66?{kind:parkRide66.kind,seat:parkRide66.seat,
+   phase:+parkRide66.phase.toFixed(2),amp:+parkRide66.amp.toFixed(2),
+   tx:parkRide66.tx,ty:parkRide66.ty}:null}}
+function coopStart95(role,adapter){
+ coopStop95();
+ const coop=coop95({role,send:m=>adapter.send(m),name:who(),look:G.look});
+ coopLive95={role,adapter,coop};
+ adapter.setHandler(m=>{
+  if(m&&m.t==='coopPos')coop.onMessage(m);
+  else balloonNet95(m,role)});
+ clearTransient87();close();
+ G.x=(role==='host'?21:23)*16+8;G.y=54*16+8;face=[0,-1];camX=null;hud();save();
+ say(role==='host'?'朋友来村里啦!你们在公园碰头,一起玩秋千跷跷板气球摊':
+  '到朋友村里啦!参观模式:一起逛公园玩设施,不能动朋友的存档');
+ coopLive95.timer=setInterval(()=>{
+  if(!coopLive95)return;
+  coop.sendState(coopLocalState95());
+  // 跷跷板同坐:朋友坐另一头时以房主相位为准,两边一起起伏
+  const r=coop.state.remote;
+  if(r&&r.ride&&parkRide66&&r.ride.kind===parkRide66.kind){
+   if(parkRide66.kind==='seesaw'&&role==='guest')
+    parkRide66.phase=r.ride.phase;
+   if(parkRide66.kind==='swing'&&r.ride.seat===parkRide66.seat){
+    parkRide66.seat=1-parkRide66.seat;
+    say('朋友坐了那边,你换到另一边秋千并排荡')}};
+ },130)}
+function coopStop95(){
+ if(!coopLive95)return;
+ clearInterval(coopLive95.timer);
+ try{coopLive95.adapter.close()}catch(e){}
+ coopLive95=null}
+function coopMenu95(){
+ panel('🏡 朋友来村里 · 线下同游<br>'+LOCAL_GUIDE95+
+  '<br>朋友的分身会进你的村子,一起逛公园:跷跷板坐两头、秋千并排荡、滑梯转盘摇摇马、气球摊比分数。朋友是参观模式,不能动你的存档和金币。',
+  [['🏠 我当房主(朋友来我村里)',()=>localHost95({game:3,title:'朋友来村里',
+     back:coopMenu95,onReady:a=>coopStart95('host',a)})],
+   ['🙋 去朋友村里(扫房主的码)',()=>localGuest95({game:3,title:'去朋友村里',
+     back:coopMenu95,onReady:a=>coopStart95('guest',a)})],
+   ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');menu()}]]:[]),
+   ['↩ 返回菜单',menu]])}
+// 朋友分身绘制(入实体队列按脚底排序,不纸片)
+const draw95base=draw;
+draw=function(){
+ const r=coopLive95&&coopLive95.coop.state.remote;
+ if(r&&!scene){
+  const [cx,cy]=cam(),px=r.x-cx,py=r.y-cy;
+  if(px>-30&&px<VW+30&&py>-40&&py<VH+30)
+   yjob(r.y+6,()=>{
+    shadow40(px,py+6,7,2);
+    avatar(ctx,px,py-1,.57,r.look||defaultLook,r.face||[0,1],
+     performance.now()/180);
+    ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
+    ctx.globalAlpha=.9;R2('#35243399',px-17,py-26,34,8);
+    ctx.fillStyle='#ffe580';
+    ctx.fillText('朋友·'+(r.name||''),px,py-20,32);ctx.globalAlpha=1})}
+ draw95base();
+ drawLakeLife95()};
+// --- 公园气球摊:单人/线下联机同步分数(房主判先到先得) ---
+const BALLOON_COLORS95=[['#ff5f7a',10],['#ffb340',10],['#4fc3f7',15],
+ ['#9be15d',15],['#c792ff',20],['#ffd93b',50]];
+function balloon95({seed,role='host',send=()=>{}}){
+ const rng=rng45(seed),schedule=[];
+ for(let i=0;i<70;i++){
+  const bomb=rng()<.12,gold=!bomb&&rng()<.07;
+  schedule.push({id:i,t0:i*.62+rng()*.4,x:36+rng()*312,
+   speed:26+rng()*22,r:gold?10:12+rng()*5,
+   ci:gold?5:Math.floor(rng()*5),bomb,
+   sway:rng()*6.28})}
+ const state={scores:{host:0,guest:0},hit:{},over:false};
+ return{state,schedule,
+  balloonsAt(t){return schedule.filter(b=>{
+    const y=196-(t-b.t0)*b.speed;
+    return t>=b.t0&&y>-24&&!state.hit[b.id]})
+   .map(b=>({...b,y:196-(t-b.t0)*b.speed,
+    bx:b.x+Math.sin(t*1.7+b.sway)*7}))},
+  shoot(id,by){
+   const b=schedule[id];if(!b||state.hit[id])return{ok:false};
+   state.hit[id]=by;
+   const pts=b.bomb?-20:BALLOON_COLORS95[b.ci][1];
+   state.scores[by]=(state.scores[by]||0)+pts;
+   return{ok:true,pts,bomb:b.bomb}},
+  applyRemote(m){ // 客人收到房主判定
+   if(m.t==='balloonHit'&&!state.hit[m.id]){
+    state.hit[m.id]=m.by;state.scores=m.scores}}}} 
+let balloonLive95=null;
+function balloonNet95(m,role){
+ if(!m)return;
+ if(m.t==='balloonStart'&&role==='guest')
+  balloonScene95({seed:m.seed,role:'guest'});
+ else if(m.t==='balloonReq'&&role==='host'&&coopLive95){
+  const seed=1+Math.floor(Math.random()*1e9);
+  coopLive95.adapter.send({t:'balloonStart',seed});
+  balloonScene95({seed,role:'host'})}
+ else if(balloonLive95){
+  if(m.t==='balloonShoot'&&balloonLive95.role==='host'){
+   const r=balloonLive95.game.shoot(m.id,'guest');
+   if(r.ok)coopLive95.adapter.send({t:'balloonHit',id:m.id,by:'guest',
+    scores:balloonLive95.game.state.scores})}
+  else if(m.t==='balloonHit'&&balloonLive95.role==='guest')
+   balloonLive95.game.applyRemote(m)}}
+function balloonStall95(){
+ if(coopLive95){
+  if(coopLive95.role==='host'){
+   const seed=1+Math.floor(Math.random()*1e9);
+   coopLive95.adapter.send({t:'balloonStart',seed});
+   balloonScene95({seed,role:'host'})}
+  else{coopLive95.adapter.send({t:'balloonReq'});
+   say('喊朋友一起打气球,等房主开局…')}}
+ else balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo'})}
+function balloonScene95({seed,role}){
+ const game=balloon95({seed,role});
+ const live={game,role,t:0,over:false,rewarded:false,pops:[]};
+ balloonLive95=live;
+ const DUR=45;
+ function finish(){
+  if(live.rewarded)return;live.rewarded=true;live.over=true;
+  const mine=role==='guest'?game.state.scores.guest:game.state.scores.host;
+  const gold=arcadeGold32(Math.max(0,Math.min(80,Math.round(mine/10))));
+  save();
+  say('🎈 气球摊结束!你 '+mine+' 分'+
+   (role!=='solo'?' · 朋友 '+(role==='guest'?game.state.scores.host:game.state.scores.guest)+' 分':'')+
+   ',奖金 +'+gold+'金')}
+ function paint(dt){
+  if(!live.over)live.t+=dt;
+  if(live.t>=DUR&&!live.over)finish();
+  rect(0,0,384,192,'#2b1d3a');
+  rect(0,0,384,34,'#7a3b2e'); // 摊位棚顶
+  for(let i=0;i<12;i++)rect(i*32,0,16,34,i%2?'#a34a38':'#8a4030');
+  txt('🎈 气球摊 · 点气球射飞镖,金气球50分,黑炸弹别碰!',192,17,11,sun);
+  const bs=game.balloonsAt(live.t);
+  for(const b of bs){
+   const col=b.bomb?'#333344':BALLOON_COLORS95[b.ci][0];
+   disk(b.bx,b.y,b.r,col,b.r*1.12);
+   disk(b.bx-b.r*.35,b.y-b.r*.4,b.r*.28,'rgba(255,255,255,.55)');
+   line(b.bx,b.y+b.r*1.12,b.bx+Math.sin(live.t*3+b.sway)*3,b.y+b.r*1.12+9,'#d8c9a8',1);
+   if(b.bomb)txt('💣',b.bx,b.y,11,cream);
+   else if(b.ci===5)txt('★',b.bx,b.y,11,'#8a5a00')}
+  live.pops=live.pops.filter(p=>(p[2]-=dt)>0);
+  for(const p of live.pops)txt(p[3],p[0],p[1]-=(dt*22),11,p[4]);
+  txt('⏱ '+Math.max(0,Math.ceil(DUR-live.t))+'秒',40,48,12,cream);
+  txt('你 '+(role==='guest'?game.state.scores.guest:game.state.scores.host)+' 分',
+   330,48,12,sun);
+  if(role!=='solo')txt('朋友 '+(role==='guest'?game.state.scores.host:game.state.scores.guest)+' 分',
+   330,64,10,mint);
+  if(live.over){
+   rect(0,60,384,80,'rgba(21,15,41,.72)');
+   const mine=role==='guest'?game.state.scores.guest:game.state.scores.host;
+   const theirs=role==='guest'?game.state.scores.host:game.state.scores.guest;
+   txt(role==='solo'?'🎈 '+mine+' 分!':mine>theirs?'🏆 你赢啦!':mine<theirs?'💪 朋友更准':'🤝 平局',
+    192,92,18,sun);
+   txt('奖金已发,点关闭回公园',192,116,10,cream)}}
+ function tap(x,y){
+  if(live.over)return;
+  const bs=game.balloonsAt(live.t);
+  let best=null,bd=1e9;
+  for(const b of bs){const d=Math.hypot(b.bx-x,b.y-y);
+   if(d<b.r+7&&d<bd){bd=d;best=b}}
+  if(!best)return;
+  if(role==='guest'&&coopLive95){
+   coopLive95.adapter.send({t:'balloonShoot',id:best.id});
+   live.pops.push([best.bx,best.y,.7,'🎯',mint]);return}
+  const r=game.shoot(best.id,'host');
+  if(r.ok){
+   if(coopLive95)coopLive95.adapter.send({t:'balloonHit',id:best.id,
+    by:'host',scores:game.state.scores});
+   live.pops.push([best.bx,best.y,.8,
+    r.bomb?'💥 -20':'+'+r.pts,r.bomb?'#ff8fa3':sun]);
+   if(live())toneSoft(r.bomb?160:760+Math.random()*300,120,.14,.03)}}
+ wake();enterScene(paint,tap,false);
+ document.body.classList.add('arcadeOpen')}
+// 气球摊进公园设施表(25,52游乐区空位)
+FAC66['25,52']='balloon';FAC_LABEL66.balloon='🎈 气球摊';
+const interactAt95base=interactAt;
+interactAt=function(x,y){
+ const kind=FAC66[x+','+y];
+ if(kind==='balloon')return['🎈 气球摊',balloonStall95];
+ if(coopLive95&&coopLive95.role==='guest'&&
+  coopGuestBlocked95(kind||at(x,y)))
+  return['👀 参观中',()=>say('参观模式:陪朋友逛公园玩设施就好,不能动朋友的存档和经济')];
+ return interactAt95base(x,y)};
+// --- 东边新湖区:地图东扩专属大湖,不挤旧地图 ---
+function lake95(){
+ for(let y=0;y<H;y++)for(let x=48;x<W;x++){
+  if(x===W-1||y===0||y===H-1){map[y][x]='tree';continue}
+  const lake=((x-56)/6.8)**2+((y-39)/8.6)**2<=1;
+  const sand=((x-56)/7.9)**2+((y-39)/9.7)**2<=1;
+  if(lake)map[y][x]='water';
+  else if(sand)map[y][x]='sand';
+  else if(y>=49)map[y][x]=(x===55?'path':'g'); // 公园东延草坪
+  else map[y][x]=(x*7+y*13)%5===0?'tree':'g'}
+ // 水道:旧湖东岸→新湖区,全程可划
+ for(let x=44;x<=52;x++)for(const y of[39,40,41])
+  if(!(x===47&&y!==40))map[y][x]='water';
+ map[39][62]='dock';map[40][62]='dock'; // 新湖东岸码头
+ for(let x=60;x<=62;x++)map[38][x]='sand';
+ return true}
+lake95();
+function boatRoute95(x0,y0,x1,y1){ // 船路BFS(水面/桥下)
+ const seen=new Set([x0+','+y0]),q=[[x0,y0]];
+ while(q.length){const [x,y]=q.shift();
+  if(x===x1&&y===y1)return true;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=x+dx,ny=y+dy,k=nx+','+ny;
+   if(seen.has(k))continue;seen.add(k);
+   if(at(nx,ny)==='water'||at(nx,ny)==='bridge')q.push([nx,ny])}}
+ return false}
+// 划船更顺:分步积分贴岸滑动不蹭角
+const boatStep95base=boatStep28;
+boatStep28=function(jx,jy,dt){
+ const n=3;for(let i=0;i<n;i++)boatStep95base(jx,jy,dt/n)};
+// --- 湖面活物:鸭鹅游水/荷花荷叶/船近避让涟漪 ---
+const lakeLife95=[];
+for(let i=0;i<7;i++)lakeLife95.push({kind:i<5?'duck':'goose',
+ x:(50+i*1.7)*16,y:(34+i*1.9)*16,ph:i*1.37,sp:.5+((i*37)%10)/22});
+const lotus95=[];
+for(let i=0;i<26;i++){const a=i*2.4,r=2.2+((i*53)%40)/9;
+ lotus95.push({x:(56+Math.cos(a)*r)*16+8,y:(39+Math.sin(a)*r*1.25)*16+8,
+  flower:i%3===0,ph:i*.9})}
+for(let i=0;i<10;i++)lotus95.push({x:(30+i*1.5)*16+8,
+ y:(36.5+(i%3)*3.4)*16,flower:i%4===0,ph:i*1.3});
+function drawLakeLife95(){
+ if(scene)return;
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ const inView=(x,y)=>x-cx>-40&&x-cx<VW+40&&y-cy>-40&&y-cy<VH+40;
+ for(const L of lotus95){if(!inView(L.x,L.y))continue;
+  if(at(Math.floor(L.x/16),Math.floor(L.y/16))!=='water')continue;
+  const bob=Math.sin(t*1.4+L.ph)*.8,x=L.x-cx,y=L.y-cy+bob;
+  oval('#2e7d4f',x,y,6,3.4);oval('#3f9d63',x-1,y-.6,4.4,2.4);
+  line(x,y,x+5,y-2.4,'#256b42',1);
+  if(L.flower){for(let k=0;k<5;k++){const a=k/5*6.28;
+    oval('#ffb7d5',x+Math.cos(a)*2.6,y-3+Math.sin(a)*1.4,2.2,1.5)}
+   disk(x,y-3.4,1.5,'#ffd93b')}}
+ const boat=G.boat&&G.boat.riding?G:null;
+ for(const d of lakeLife95){
+  d.x+=Math.cos(t*.11+d.ph)*d.sp*.16;
+  d.y+=Math.sin(t*.09+d.ph*1.7)*d.sp*.11;
+  // 船靠近自动游开+涟漪
+  let flee=0;
+  if(boat){const dx=d.x-boat.x,dy=d.y-boat.y,dist=Math.hypot(dx,dy);
+   if(dist<52&&dist>1){flee=1;d.x+=dx/dist*1.1;d.y+=dy/dist*1.1}}
+  if(at(Math.floor(d.x/16),Math.floor(d.y/16))!=='water'){
+   d.x+=(56*16-d.x)*.01;d.y+=(39*16-d.y)*.01}
+  if(!inView(d.x,d.y))continue;
+  const x=d.x-cx,y=d.y-cy+Math.sin(t*2+d.ph)*.7,
+   dir=Math.cos(t*.11+d.ph)>=0?1:-1,s=d.kind==='goose'?1.35:1;
+  // 涟漪
+  const rp=((t*.7+d.ph)%1);
+  ink.save();ink.strokeStyle='rgba(255,255,255,'+(.5*(1-rp)).toFixed(2)+')';
+  ink.lineWidth=1;ink.beginPath();
+  ink.ellipse(x,y+3,(5+rp*9)*s,(2+rp*3.4)*s,0,0,6.2832);ink.stroke();
+  ink.restore();
+  oval(d.kind==='goose'?'#f4f1e8':'#c98d4b',x,y,6.4*s,3.8*s); // 身体
+  oval(d.kind==='goose'?'#ffffff':'#e0aa63',x-dir*1.5,y-.8,4.6*s,2.6*s);
+  const hx=x+dir*6*s,hy=y-(d.kind==='goose'?5.4:3.6)*s;
+  line(x+dir*4*s,y-1,hx,hy,d.kind==='goose'?'#f4f1e8':'#2e7d5b',2.4*s); // 脖子
+  disk(hx,hy,2.5*s,d.kind==='goose'?'#ffffff':'#2e7d5b'); // 头
+  oval('#f08a24',hx+dir*3*s,hy+.6,2.2*s,1.1*s); // 嘴
+  disk(hx+dir*.8,hy-.7,.55,'#222');
+  if(flee)txt('💦',x,y-11,8,cream)}}
+// --- 入口:合成/斗地主菜单加线下扫码,主菜单加朋友来村里 ---
+suikaMenu45=function(){
+ panel('🍉 合成大西瓜<br>单人练手，或和朋友同种子对战：大合成/连锁会往对方容器里扔小果，先堆过红线输，3分钟比分数。<br>联机只传游戏状态（果子位置/分数），不传个人信息。',
+  [['🎮 单人模式',suika],
+   ['📷 线下扫码联机(面对面)',()=>localMenu95(1,'合成大西瓜',suikaMenu45,
+     adapter=>suikaBattle45(adapter.role95||'host','线下',adapter))],
+   ['🏠 创建房间（生成房间码）',()=>suikaLobby45('host',makeCode45())],
+   ['🔑 输入房间码加入',suikaJoin45],
+   ['↩ 返回菜单',menu]])}
+ddzMenu47=function(){
+ panel('🃏 斗地主<br>三人斗地主:叫地主拿底牌,地主先出,两位农民合作。炸弹/火箭/春天翻倍,赢了有金币(封顶+街机当日减半)。',
+  [['🤖 单机对战(村民随机陪打)',ddzSolo47],
+   ['📷 线下扫码PK(面对面)',()=>localMenu95(2,'斗地主三人PK',ddzMenu47,
+     adapter=>{
+      if(adapter.role95==='host')ddzHostLobby48('线下',adapter);
+      else ddzGuestLobby48('线下',adapter)},2)],
+   ['🌐 三人PK联机(房间码)',ddzOnlineMenu48],
+   ['📖 规则说明',ddzRules47],
+   ['↩ 返回菜单',menu]])}
+const menu95base=menu;
+menu=function(){
+ menu95base();
+ const b=document.createElement('button');
+ b.textContent=coopLive95?'🏡 朋友同游中(点此结束)':'🏡 朋友来村里(线下扫码同游)';
+ b.onclick=coopMenu95;P.appendChild(b)};
+const act95base=act;
+act=function(){
+ if(coopLive95&&coopLive95.role==='guest'&&!parkRide66){
+  const [tx,ty]=target(),kind=FAC66[tx+','+ty];
+  if(coopGuestBlocked95(kind||at(tx,ty))){
+   say('参观模式:陪朋友逛公园玩设施就好,不能动朋友的存档和经济');return}}
+ return act95base()};
+globalThis.__PF95={qrMatrix95,qrDecode95,base45Enc95,base45Dec95,
+ sdpPack95,sdpUnpack95,peer95,hub95,loopback95,coop95,coopGuestBlocked95,
+ balloon95,lake95,boatRoute95,localMenu95,coopMenu95,W,at};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
