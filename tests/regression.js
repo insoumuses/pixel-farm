@@ -947,6 +947,12 @@ console.log('== 斗地主过牌动画 v54 ==');
     ok('清空桌牌不动画',
       JSON.stringify(F.ddzNewPlaySeats54(['12,13','',''],['','','']))==='[false,false,false]');
   }
+    // 序列:出牌→过牌→下家出牌→状态刷新,每手只动画一次,上家桌牌不重播
+    let prev=['','',''];const seq=[['12,13','',''],['12,13','',''],['12,13','','20'],['12,13','','20'],['','',''],['12,13','','']];
+    const got=seq.map(cur=>{const r=F.ddzNewPlaySeats54(prev,cur);prev=cur;return r});
+    ok('出牌过牌下家出牌各动画一次',
+      JSON.stringify(got)==='[[true,false,false],[false,false,false],[false,false,true],[false,false,false],[false,false,false],[true,false,false]]',
+      JSON.stringify(got));
   has('v54过牌不重播','v54:过牌只出气泡,桌牌不重播');
   ok('无全局animT重置',!src.includes('lastKey=key;animT=0'));
 }
