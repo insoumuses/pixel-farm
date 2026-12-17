@@ -3919,7 +3919,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v118刹车后继续到站',Math.floor(G.x/16)===58);
  }
  has('v118矿车铃声刹车音','v118:矿车音效');
- has('v118矿车到站提示','到站啦');
+ has('v118矿车到站提示','v139:矿车无横幅');
  // 雪地广场圆键优先级:面朝雪地时附近NPC/游戏机优先于草丛/使用
  ok('v118圆键优先级模块',typeof F.context118==='function');
  if(F.context118){
@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v138'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v139'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4766,6 +4766,23 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v138站台边缘可靠上车',!!F.stationContext138()&&els.A.textContent==='🛒 乘矿车','A='+els.A.textContent);
   ok('v138圆键CSS不换行',/#A\{[^}]*white-space:nowrap/.test(src));
  }
+}
+
+
+{
+ // v139 矿车横幅紧凑/乘车人物可见/乘车与挖矿分清
+ has('v139矿车无横幅标记','v139:矿车无横幅');
+ has('v139乘车人物可见标记','v139:乘车人物可见');
+ has('v139乘车挖矿区分标记','v139:乘车挖矿区分');
+ ok('v139矿车无上车到站横幅',!src.includes('出发去矿井')&&!src.includes('上车啦')&&!src.includes('到站啦'));
+ ok('v139站台不前景盖人物',!src.includes('yjob(14*16+60'));
+ const G=T.G;T.close();if(T.scene)T.exitScene();sandbox.__PF137.debugReset137();
+ // 矿区站台边缘面朝矿石:圆键必须是挖矿,不能被乘矿车抢走
+ G.x=59.5*16;G.y=9.5*16;sandbox.__PF121.setFace121(1,0);sandbox.hudSig14='';sandbox.hud();
+ ok('v139面朝矿石是挖矿',/挖矿|矿石/.test(els.A.textContent),'A='+els.A.textContent+' target='+sandbox.target());
+ // 站台上面朝矿车:乘矿车
+ G.x=58.4*16;G.y=10.5*16;sandbox.__PF121.setFace121(-1,0);sandbox.hudSig14='';sandbox.hud();
+ ok('v139站台面朝矿车是乘矿车',els.A.textContent==='🛒 乘矿车','A='+els.A.textContent);
 }
 
 
