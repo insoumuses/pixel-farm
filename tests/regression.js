@@ -2212,5 +2212,19 @@ console.log('== 聊天免费拿鱼竿 v84 ==');
   if(G.npc&&G.npc[1])G.npc[1].introDone=saveIntro;
 }
 
+console.log('== 稀有鱼展示自然化 v86 ==');
+{
+  const F86=sandbox.__PF86;
+  has('v86展示自然化标记','v86:稀有鱼抱在身侧展示');
+  ok('__PF86导出',!!F86);
+  if(F86){
+    const p=F86.pose(100,100,3,0);
+    ok('鱼抱在身侧不举过头顶',p.fx>108&&p.fy>=86&&p.fy<=94,JSON.stringify(p));
+    ok('鱼尺寸克制不盖住人',p.scale<=1.15&&p.width<=26,JSON.stringify(p));
+    ok('双手托在鱼腹下方',p.hands.length===2&&p.hands.every(h=>h[1]>p.fy+2),JSON.stringify(p));
+    ok('展示时鱼竿放下不连线',p.rodResting===true,JSON.stringify(p));
+  }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

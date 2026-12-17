@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v85">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v86">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v85 · 2026-12-17';
+const VERSION='v86 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -14839,7 +14839,7 @@ function boatFishLand78(){
  f.phase='catch';f.t=0;
  // v79:稀有鱼(稀有及以上/闪光)先举着鱼展示,再弹渔获窗
  f.display=fish.tier>=1||f.shiny;f.displayT=f.display?2.4:0;
- if(f.display)say('✨ '+FISH_TIER[fish.tier]+'！'+fish[0]+'！举起来给大家看！');
+ if(f.display)say('✨ '+FISH_TIER[fish.tier]+'！'+fish[0]+'！抱稳了，给大家看！');
  f.catch={name:fish[0]+(f.shiny?'✨':''),prize,size,kg:rec.kg,
   record:rec.isRecord,bonus,tier:fish.tier,story:fish.story};
  save();burst(f.bobX,f.bobY-4,'#ffe36b');spawnWake33(f.bobX,f.bobY+2,1.2);
@@ -14897,6 +14897,16 @@ function updateBoatFish78(dt){
   boatFish78=null;hud();
  }
 }
+// v86:稀有鱼抱在身侧展示——旧版双手举过头顶+鱼放大1.55倍盖住人,
+// 还连着鱼竿鱼线,很违和。改:鱼抱在胸前身侧、尺寸克制、双手托腹,
+// 展示时鱼竿放下横在船边,不再连线到浮漂。
+function displayPose86(px,py,tier,t){
+ const scale=.92+tier*.07; // 传说也只有1.13,宽约25px不盖人
+ const fx=px+15,fy=py-9+Math.sin(t*2.6)*.7;
+ return {fx,fy,scale,width:22*scale,rodResting:true,
+  hands:[[fx-4,fy+5.5],[fx+6.5,fy+4.5]],
+  elbows:[[px+7,py-2],[px+11,py-1]]};
+}
 function drawBoatFish78(){
  const f=boatFish78;if(!f||!boatRiding28())return;
  const [cx,cy]=cam(),t=performance.now()/1000;
@@ -14939,6 +14949,14 @@ function drawBoatFish78(){
     bobDrawX=bx+(px-bx)*pull;bobDrawY=by+(py-by)*pull+sink;
    }
   }
+  const showing86=f.phase==='catch'&&f.display;
+  if(showing86){ // v86:展示时鱼竿放下横在船边,不连线不抢戏
+   ctx.strokeStyle='#5a3a1a';ctx.lineWidth=1.8;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(px-14,py+4.5);ctx.lineTo(px+15,py+1.5);ctx.stroke();
+   ctx.strokeStyle='#8a5a30';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(px+2,py+3.2);ctx.lineTo(px+15,py+1.5);ctx.stroke();
+   oval('#3a3a4a',px-9,py+5.6,2.4,2.4); // 线轮
+  }else{
   // 鱼线:竿尖→浮漂,带一点垂度
   ctx.strokeStyle=f.surge?'rgba(255,150,150,.95)':'rgba(255,248,220,.9)';ctx.lineWidth=f.surge?1.2:.8;
   ctx.beginPath();ctx.moveTo(tipX,tipY);
@@ -14952,6 +14970,7 @@ function drawBoatFish78(){
   ctx.moveTo(handX+(tipX-handX)*.55,handY+(tipY-handY)*.55);
   ctx.lineTo(tipX,tipY);ctx.stroke();
   R2('#c99a5a',handX-1.6,handY-1.6,3.2,3.2); // 握把/手
+  }
   // 浮漂:咬钩只剩红漂尖露出水面
   if(f.phase==='bite')R2('#f84d52',bobDrawX-1,bobDrawY-4.5,2.2,4);
   else if(f.phase!=='catch'&&f.phase!=='escape'){
@@ -14968,22 +14987,34 @@ function drawBoatFish78(){
    ctx.font='700 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff';
    ctx.fillText('?',bx,by-10.4);
   }
-  if(f.phase==='catch'&&f.display){ // v79:举着稀有鱼展示(船上坐姿双手举高)
-   const liftY=py-27+Math.sin(t*3.2)*1.2;
-   ctx.strokeStyle='#e8b88a';ctx.lineWidth=2.4;ctx.lineCap='round';
-   ctx.beginPath();ctx.moveTo(px-4,py-8);ctx.lineTo(px-7,liftY+5);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(px+4,py-8);ctx.lineTo(px+7,liftY+5);ctx.stroke();
-   const saveInk79=ink;ink=ctx;
-   try{fishArt(f.fish,px,liftY,1.55+f.fish.tier*.18,t*9)}catch(e){}
-   ink=saveInk79;
-   for(let i=0;i<8;i++){const a=t*2.6+i*.785;
-    R2(i%2?'#ffe36b':'#fff2cc',px+Math.cos(a)*17-1,liftY+Math.sin(a)*9-1,2,2)}
-   const label='✨ '+FISH_TIER[f.fish.tier]+' · '+f.fish[0]+' ✨';
-   ctx.font='700 9px '+FONT_STACK;ctx.textAlign='center';
-   const tw=ctx.measureText(label).width+14;
-   R2('#2b2118d9',px-tw/2,liftY-24,tw,13);
-   R2(FISH_TIER_COL[f.fish.tier],px-tw/2,liftY-24,tw,1.6);
-   ctx.fillStyle='#ffe36b';ctx.fillText(label,px,liftY-14.5);
+  if(f.phase==='catch'&&f.display){ // v86:稀有鱼抱在身侧展示,双手托腹
+   const pose=displayPose86(px,py,f.fish.tier,t);
+   const fx=pose.fx,fy=pose.fy;
+   // 手臂:肩→肘→手,两段折线像真抱着;袖口一截+皮肤小臂
+   const shoulders=[[px+3.5,py-7.5],[px+5,py-6]];
+   for(let a=0;a<2;a++){
+    ctx.strokeStyle='#4a7a9a';ctx.lineWidth=3;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(shoulders[a][0],shoulders[a][1]);
+    ctx.lineTo(pose.elbows[a][0],pose.elbows[a][1]);ctx.stroke();
+    ctx.strokeStyle='#e8b88a';ctx.lineWidth=2.3;
+    ctx.beginPath();ctx.moveTo(pose.elbows[a][0],pose.elbows[a][1]);
+    ctx.lineTo(pose.hands[a][0],pose.hands[a][1]);ctx.stroke();
+   }
+   const saveInk86=ink;ink=ctx;
+   try{fishArt(f.fish,fx,fy,pose.scale,t*7)}catch(e){}
+   ink=saveInk86;
+   // 手掌压在鱼腹下沿,手指微微露头
+   for(const h of pose.hands){oval('#e8b88a',h[0],h[1],2.6,1.9);
+    R2('#d99a6a',h[0]-2.2,h[1]-1.6,1.1,2.2);R2('#d99a6a',h[0]+1.2,h[1]-1.6,1.1,2.2)}
+   // 少量星光点缀在鱼周围,不再绕头顶转圈
+   for(let i=0;i<5;i++){const a=t*1.8+i*1.257;
+    R2(i%2?'#ffe36b':'#fff2cc',fx+Math.cos(a)*15-1,fy+Math.sin(a)*7-1,1.8,1.8)}
+   const label='✨ '+FISH_TIER[f.fish.tier]+' · '+f.fish[0];
+   ctx.font='700 8.5px '+FONT_STACK;ctx.textAlign='center';
+   const tw=ctx.measureText(label).width+12;
+   R2('#2b2118d9',px+4-tw/2,py-36,tw,12);
+   R2(FISH_TIER_COL[f.fish.tier],px+4-tw/2,py-36,tw,1.6);
+   ctx.fillStyle='#ffe36b';ctx.fillText(label,px+4,py-27.5);
   }
   if(f.phase==='reel'){ // 收线进度小条(船边,不挡画面)
    if(f.surge){ctx.font='700 9px '+FONT_STACK;ctx.textAlign='center';
@@ -15060,6 +15091,7 @@ globalThis.__PF78={start:startBoatFish78,tap:boatFishTap78,update:updateBoatFish
 // v79:船钓拉扯——发力周期往回拽/竿大弯/稀有度缩放点击;稀有鱼举鱼展示后弹窗
 globalThis.__PF79={forceTier:tier=>{if(boatFish78)
  boatFish78.fish=FISH.find(f=>f.tier===tier)||boatFish78.fish;boatFish78.shiny=false}};
+globalThis.__PF86={pose:displayPose86};
 
 // v70:小枫年轻男性——短发+眼镜+厨师帽,名牌♂,台词用他,立绘/小人/斗地主头像共用npcArt
 // 等菜单和状态栏的所有功能都加载后再绑定。
