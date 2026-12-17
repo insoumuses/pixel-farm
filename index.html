@@ -5707,7 +5707,7 @@ function room(host=-1,startRoom126){
       line(dx+6,dy-8,dx+11,dy-2+sw,'#ffc29a',3.4);rect(dx+9,dy-5+sw,6,4.4,'#ffe36b');
       line(dx-6,dy-8,dx-11,dy-3-sw,'#ffc29a',3.4);
       for(let j=0;j<7;j++)disk(dx-8+j*2.7,dy-6+Math.sin(t*8+j*1.8)*3.4,1.6,'#ffffffdd')}
-     else if(bp.phase==='rinse'){ // v146:淋浴站立冲净泡沫——抬手冲头,泡沫顺水滑下变少,区别于泡澡半躺
+     else if(bp.phase==='rinse'){ // v131:冲净泡沫 v146:淋浴站立抬手冲头,泡沫顺水滑下变少,区别于泡澡半躺
       line(dx-6,dy-9,dx-9,dy-18+Math.sin(t*6)*1.6,'#ffc29a',3.4);
       line(dx+6,dy-9,dx+9,dy-18-Math.sin(t*6)*1.6,'#ffc29a',3.4);
       for(let j=0;j<6;j++)disk(dx-8+j*3.2,dy-14+((t*22+j*6)%24),1.5,'rgba(255,255,255,'+(.25+bp.foam*.65)+')')}

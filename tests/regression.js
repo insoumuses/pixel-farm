@@ -4982,7 +4982,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v146圆键按站位判定',src.includes('bathStance146(i)')&&src.includes('px>42'));
  ok('v146泡澡后回浴缸旁无拉扯',src.includes('dest=null;pathQ=[];pending=-1')&&src.includes('泡澡淋浴结束回浴缸旁站位'));
  ok('v146设施盒内可走出不锁死',src.includes('万一在设施盒内允许走出来'));
- ok('v146泡澡半躺淋浴站立冲净',src.includes('泡澡半躺下沉只露肩头')&&src.includes('双臂搭缸沿放松')&&src.includes('淋浴站立冲净泡沫'));
+ ok('v146泡澡半躺淋浴站立冲净',src.includes('泡澡半躺下沉只露肩头')&&src.includes('双臂搭缸沿放松')&&src.includes('淋浴站立抬手冲头'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
