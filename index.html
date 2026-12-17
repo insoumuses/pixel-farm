@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v53">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v54">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v53 · 2026-12-17';
+const VERSION='v54 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -11979,7 +11979,8 @@ function ddzHandGeom47(n){ // v53:手牌安全边距(底部178/左54不压头像
  return{x0:54+(322-total)/2,y:134,w,h:40,step}}
 function ddzScene47(ctrl){
  let selected=new Set(),hintIdx=-1,hintList=[],auto=false,msg='',msgT=0;
- let aiT=0,animT=1,shake=0,dealT=0,rewarded=false,overChimed=false;
+ let aiT=0,shake=0,dealT=0,rewarded=false,overChimed=false;
+ let seatAnim54=[1,1,1],actAnim54=[1,1,1],prevCardKeys54=['','','']; // v54:每座位独立飞牌/气泡动画
  let lastKey='',dragMode=null,dragSeen=new Set();
  // v50:粒子/横幅/倍数跳字/AI拟人节奏/快进/手牌抖动/底牌翻牌
  let parts50=[],banner50=null,multPop50=0,prevMult50=1,prevLandlord50=-2;
@@ -12034,7 +12035,7 @@ function ddzScene47(ctrl){
  function paint(dt){
   if(ctrl.tick)ctrl.tick(dt);
   const g=ctrl.g;if(!g)return;
-  msgT-=dt;dealT+=dt;animT=Math.min(1,animT+dt*3.4);
+  msgT-=dt;dealT+=dt;seatAnim54=seatAnim54.map(v=>Math.min(1,v+dt*3.4));actAnim54=actAnim54.map(v=>Math.min(1,v+dt*3.4));
   shake=Math.max(0,shake-dt);handShake50=Math.max(0,handShake50-dt);
   multPop50=Math.max(0,multPop50-dt*2.6);
   bottomFlip50=Math.min(1,bottomFlip50+dt*2.2);
@@ -12054,8 +12055,11 @@ function ddzScene47(ctrl){
      spawn50(192,84,46,['#ffd066','#ff8a5c','#ff5c7a','#fff2cc'],85)}
     else ddzSfx50('play')}
    prevPlayKey50=playKey;
-   g.lastAction.forEach((a,i)=>{if(lastKey&&a&&a!==prevActs50[i])
-    ddzSfx50(/叫|抢/.test(a)&&!/不/.test(a)?'bid':'pass')});
+   const cardKeys54=g.lastCards.map(c=>c.join(','));
+   if(lastKey)ddzNewPlaySeats54(prevCardKeys54,cardKeys54).forEach((v,i)=>{if(v)seatAnim54[i]=0});
+   prevCardKeys54=cardKeys54; // v54:过牌只出气泡,桌牌不重播
+   g.lastAction.forEach((a,i)=>{if(lastKey&&a&&a!==prevActs50[i]){actAnim54[i]=0;
+    ddzSfx50(/叫|抢/.test(a)&&!/不/.test(a)?'bid':'pass')}});
    prevActs50=[...g.lastAction];
    if(g.landlord>=0&&prevLandlord50===-1){bottomFlip50=0;
     banner50={text:'👑 '+ctrl.names[g.landlord]+' 是地主',t:0};ddzSfx50('bid')}
@@ -12065,7 +12069,7 @@ function ddzScene47(ctrl){
     spawn50(96,12,14,['#ffd066','#fff2cc'],34)}
    prevMult50=curMult;
    aiWait50=(.62+Math.random()*.62)/(fast50?2.6:1); // v50:AI思考拟人化
-   lastKey=key;animT=0;
+   lastKey=key;
    if(!humanTurn(g))selected.clear();
    hintIdx=-1}
   // AI/托管行动(联机客人端无AI座位,ctrl.aiSeats为空)
@@ -12161,13 +12165,13 @@ function ddzScene47(ctrl){
     const w=18,step=Math.min(11.5,116/Math.max(1,cards.length));
     const total=w+step*(cards.length-1);
     const tx=alignRight?cx-38-total:cx+38;
-    const ease=1-Math.pow(1-animT,3);
+    const ease=1-Math.pow(1-seatAnim54[seat],3);
     const ox=cx-total/2,oy=44;
     cards.forEach((id,i)=>ddzDrawCard47(
      ox+(tx-ox)*ease+i*step,oy+(46-oy)*ease-Math.sin(ease*Math.PI)*7,
      w,25,id,true));
    }else if(g.lastAction[seat]){ // 气泡(带小尾巴)靠桌心
-    const bx=alignRight?cx-82:cx+34,pop=1+Math.max(0,.25-animT)*.8;
+    const bx=alignRight?cx-82:cx+34,pop=1+Math.max(0,.25-actAnim54[seat])*.8;
     ink.save();ink.translate(bx+24,47);ink.scale(pop,pop);
     ddzRr47(-24,-9.5,48,19,9,'rgba(255,253,244,.96)','#c9a05a');
     ink.fillStyle='rgba(255,253,244,.96)';ink.beginPath();
@@ -12195,11 +12199,11 @@ function ddzScene47(ctrl){
   const myCards=g.lastCards[my()]||[];
   if(myCards.length&&g.phase!=='bidding'){
    const w=20,step=Math.min(13,196/Math.max(1,myCards.length));
-   const total=w+step*(myCards.length-1),ease=1-Math.pow(1-animT,3);
+   const total=w+step*(myCards.length-1),ease=1-Math.pow(1-seatAnim54[my()],3);
    myCards.forEach((id,i)=>ddzDrawCard47(192-total/2+i*step,
     128+(74-128)*ease-Math.sin(ease*Math.PI)*9,w,26,id,true));
   }else if(g.lastAction[my()]&&g.phase!=='bidding'){
-   const pop=1+Math.max(0,.25-animT)*.8;
+   const pop=1+Math.max(0,.25-actAnim54[my()])*.8;
    ink.save();ink.translate(192,92);ink.scale(pop,pop);
    ddzRr47(-24,-9.5,48,19,9,'rgba(255,253,244,.96)','#c9a05a');
    txt(g.lastAction[my()],0,.5,10,'#4a3520','center',46);ink.restore()}
@@ -12893,7 +12897,10 @@ globalThis.__PF52={LIFE,ACT52,npcActivity,npcValid52,npcArrived52,npcOut52,
 globalThis.__PF48={ddzHost48,ddzGuest48,ddzOnlineMenu48};
 globalThis.__PF51={VOL51,setMusicVol51,setSfxVol51,applyAudio51,audioSettings,
  get musicVol(){return musicVol51},get sfxVol(){return sfxVol51}}; // v51:整体音量
+function ddzNewPlaySeats54(prev,cur){ // v54:只有新出牌的座位动画;过牌/叫抢/托管/倍数变化时桌牌键不变→不重播
+ return cur.map((k,i)=>!!k&&k!==prev[i])}
 globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
+globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF50={ddzBgmStep50,ddzMusic50,ddzSfx50,ddzAvatar50,ddzBtn50,
  ddzDrawCard47,ddzPips50,ddzCrown50}; // v50:斗地主打磨+BGM
 // 邀请链接 ?ddz=CODE:打开直接进斗地主加入页

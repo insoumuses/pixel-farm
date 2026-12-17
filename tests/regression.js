@@ -932,5 +932,24 @@ console.log('== 斗地主牌面布局 v53 ==');
   has('点空白收回选牌','v53:点空白收回选牌');
 }
 
+console.log('== 斗地主过牌动画 v54 ==');
+{
+  const F=sandbox.__PF54;
+  ok('__PF54导出',!!F);
+  if(F){
+    // 过牌:三家已出牌键不变 → 没有任何座位重播飞牌动画
+    ok('过牌不重播桌牌动画',
+      JSON.stringify(F.ddzNewPlaySeats54(['12,13','',''],['12,13','','']))==='[false,false,false]');
+    // 新出牌:只有出牌座位动画,其他座位桌牌纹丝不动
+    ok('新出牌只动画出牌座位',
+      JSON.stringify(F.ddzNewPlaySeats54(['12,13','',''],['12,13','20','']))==='[false,true,false]');
+    // 清空(一圈过完领出)不动画
+    ok('清空桌牌不动画',
+      JSON.stringify(F.ddzNewPlaySeats54(['12,13','',''],['','','']))==='[false,false,false]');
+  }
+  has('v54过牌不重播','v54:过牌只出气泡,桌牌不重播');
+  ok('无全局animT重置',!src.includes('lastKey=key;animT=0'));
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
