@@ -4441,9 +4441,43 @@ console.log('== 滚雪球大战 v116 ==');
  }
  has('v129门画在家具之上','v129:门画在家具之上');
  has('v129圆键近距','v129:圆键近距才变字');
- has('v129版本号可见','v129:版本号可见');
+ has('v129版本号可见已升级','v130:版本号避开圆键');
  has('v129点按直达兜底','v129:点按直达兜底');
- ok('v129版本字符串',(sandbox.__PF14.VERSION||'').includes('v129'),sandbox.__PF14.VERSION);
+ ok('v130版本字符串',(sandbox.__PF14.VERSION||'').includes('v130'),sandbox.__PF14.VERSION);
+}
+
+{
+ // v130 客厅圆键默认不是睡觉/家具不压门/客厅不见卧室墙块/版本号真可见/缓存刷新
+ const F=sandbox.__PF130||{};
+ ok('v130客厅上下文模块',typeof F.homeNear130==='function'&&typeof F.doorCell130==='function'&&typeof F.relocateDoorFurniture130==='function');
+ has('v130圆键默认使用','v130:客厅默认圆键');
+ has('v130家具不压门','v130:家具不压门');
+ has('v130客厅无卧室墙块','v130:客厅只见门不见卧室墙块');
+ has('v130版本号避圆键','v130:版本号避开圆键');
+ has('v130缓存刷新','v130:缓存刷新');
+ if(F.homeNear130){
+  // 客厅出生点(206,116)+默认家具:最近家具都在半径外,圆键应为默认使用而非睡觉
+  const cand=[{i:39,id:1,x:169,y:116},{i:41,id:11,x:243,y:116},{i:27,id:0,x:169,y:84},{i:38,id:6,x:132,y:116}];
+  ok('v130客厅出生点无近家具',F.homeNear130(cand,206,116,35.15)===-1);
+  // 关键家具优先级不能把半径外床拉进圆键(旧bug:raw<best+prio)
+  ok('v130床优先级不扩半径',F.homeNear130([{i:12,id:2,x:206,y:156,prio:10}],206,116,35.15)===-1);
+  ok('v130近床才睡觉候选',F.homeNear130([{i:12,id:2,x:206,y:140,prio:10}],206,116,35.15)===12);
+  ok('v130客厅标签非睡觉',F.homeLabel130('living',-1,null)==='使用'&&F.homeLabel130('living',12,2)!=='睡觉');
+  ok('v130卧室近床标签睡觉',F.homeLabel130('bedroom',12,2)==='睡觉');
+ }
+ if(F.doorCell130){
+  ok('v130旧默认椅子压卧室门被识别',F.doorCell130(25)===true);
+  ok('v130旧鱼缸贴厨房门被识别',F.doorCell130(6)===true);
+  ok('v130旧画架贴卫浴门被识别',F.doorCell130(42)===true);
+  const def=F.DEFAULT_HOME130||{};
+  ok('v130默认家具不压门',Object.keys(def).every(k=>!F.doorCell130(+k)),JSON.stringify(def));
+  const r={items:{25:1,6:9,42:11,12:2,38:6},rot:{25:1},pos:40};
+  F.relocateDoorFurniture130(r);
+  const ids=Object.values(r.items);
+  ok('v130迁移后家具不压门不丢失',Object.keys(r.items).every(k=>!F.doorCell130(+k))&&[1,9,11,2,6].every(id=>ids.includes(id)),JSON.stringify(r.items));
+  ok('v130迁移床仍在卧室',Object.entries(r.items).some(([k,v])=>v===2&&sandbox.__PF128.visible128('bedroom',+k)));
+ }
+ ok('v130版本号位置避圆键',F.VERSION_BADGE130&&F.VERSION_BADGE130.x+F.VERSION_BADGE130.w<=300&&F.VERSION_BADGE130.y<=170,JSON.stringify(F.VERSION_BADGE130));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
