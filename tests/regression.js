@@ -2838,7 +2838,7 @@ console.log('== 牌子间距/岛猫/扫码入口 v97 ==');
  }
  has('扫码联机主界面按钮','id="QR97"');
  has('扫码按钮在菜单地图下方','put(\'QR97\'');
- has('主菜单扫码入口置顶','扫码联机 / 朋友来村里');
+ has('主菜单联机入口置顶(v110房间码优先)','联机 / 朋友来村里');
  has('房主加入说清','我当房主:朋友来我村里');
  has('加入说清','我加入:去朋友村里');
  has('v97标记','v97:公园牌子间距');
@@ -3185,7 +3185,7 @@ console.log('== 单二维码 v101 ==');
 // ===== 扫码按钮文字被裁 v102 =====
 console.log('== 扫码按钮 v102 ==');
 {
- ok('扫码按钮二维码图标+全文',/<button id="QR97">🔳 扫码联机<\/button>/.test(src));
+ ok('联机按钮房间码图标+全文(v110房间码优先)',/<button id="QR97">🔑 联机<\/button>/.test(src));
  for(const [w,h] of [[956,440],[844,390],[667,375],[440,956]]){
   const b=sandbox.hudLayout(w,h);
   ok('扫码按钮够宽不裁字 '+w+'x'+h,b.QR97&&b.QR97[2]>=112,
@@ -3448,6 +3448,94 @@ console.log('== 水族馆/NPC干活/桥/地图 v106-v109 ==');
  T.close();if(T.scene)T.exitScene();
  has('v106标记','v106:水族馆建筑');has('v107标记','v107:NPC真干活');
  has('v108标记','v108:新桥');has('v109标记','v109:详细地图');
+}
+
+// ===== 客人参观中卡住/游戏机/输码入口 v110 =====
+console.log('== 客人参观中卡住/游戏机/输码入口 v110 ==');
+{
+ const F110=sandbox.__PF110||{};
+ ok('v110模块存在',typeof F110.guestContext110==='function'&&
+  typeof F110.setGuest110==='function'&&typeof F110.coopActivity110==='function');
+ if(F110.setGuest110){
+  const sent110=[];
+  F110.setGuest110({send:m=>sent110.push(m),close(){},setHandler(){}});
+  const G=T.G;T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+  // 普通地面:不再有参观中标签,点按走过去
+  G.x=24*16+8;G.y=11*16+8; // 商店/游戏机南边空地附近
+  ok('客人普通地面无参观中交互',!F110.interactAt(24,12)||!/参观中/.test(F110.interactAt(24,12)[0]),
+   JSON.stringify(F110.interactAt(24,12)&&F110.interactAt(24,12)[0]));
+  ok('客人普通地面标签是地形',!/参观/.test(F110.tileAction(24,12)),F110.tileAction(24,12));
+  // 游戏机:点按标签与圆键优先于参观限制
+  ok('客人可点游戏机',/游戏机/.test((F110.interactAt(28,9)||[])[0]||''),
+   JSON.stringify(F110.interactAt(28,9)&&F110.interactAt(28,9)[0]));
+  G.x=456;G.y=168; // 游戏机正前方,面朝商店方向也不被参观中抢走
+  sandbox.face=[0,-1];
+  const ctx110=F110.guestContext110();
+  ok('客人近游戏机圆键优先游戏机',!!ctx110&&/游戏机/.test(ctx110.label),
+   JSON.stringify(ctx110&&ctx110.label));
+  T.hud();
+  ok('客人圆键不常驻参观中',!/参观中/.test(els.A.textContent),els.A.textContent);
+  F110.act();
+  const panel110=P.children.map(c=>c._html||c.textContent||'').join('|');
+  ok('客人按圆键真开街机',/街机|切水果|斗地主/.test(panel110),panel110.slice(0,160));
+  T.close();
+  // 公园全设施含沙坑/花坛/路灯
+  for(const [x,y,name] of [[8,52,'秋千'],[14,52,'跷跷板'],[25,52,'气球'],
+      [22,59,'沙坑'],[5,52,'花坛'],[12,54,'路灯']]){
+   const it=F110.interactAt(x,y);
+   ok('客人可用公园'+name,!!it&&!/参观/.test(it[0]),JSON.stringify(it&&it[0]));}
+  // 受限目标显示具体名称,不是千篇一律参观中
+  const shopIt=F110.interactAt(26,9);
+  ok('客人受限目标有具体标签',!shopIt||!/参观中/.test(shopIt[0]),
+   JSON.stringify(shopIt&&shopIt[0]));
+  // NPC聊天优先:找一位在户外的NPC站到旁边
+  G.day=41;G.min=600;G.w=0;
+  let npc110=-1;
+  for(let i=0;i<10;i++)if(sandbox.__PF52.npcOut52(i)){npc110=i;break}
+  if(npc110>=0){
+   const [nx,ny]=sandbox.__PF65.npcPx65(npc110);
+   G.x=nx+14;G.y=ny;sandbox.face=[-1,0];
+   const c110=F110.guestContext110();
+   ok('客人近NPC圆键优先聊天',!!c110&&/聊天/.test(c110.label),
+    JSON.stringify(c110&&c110.label));
+  }else ok('客人近NPC圆键优先聊天',false,'no npc out');
+  // 活动同步:街机/公园/聊天状态进coopPos
+  ok('活动状态可同步',typeof F110.coopActivity110()==='string');
+  F110.setGuest110(null);
+ }
+ // 主屏幕版输码入口与诚实说明
+ sandbox.localHub97();
+ const hub110=P.children.map(c=>c._html||c.textContent||'').join('|');
+ ok('扫码菜单有输入房间码入口',/输入房间码/.test(hub110),hub110.slice(0,240));
+ ok('写明主屏幕版在游戏内输码',/主屏幕/.test(hub110)&&/房间码/.test(hub110),hub110.slice(0,240));
+ T.close();
+ has('v110标记','v110:客人互动优先');
+ has('Safari动态视口','100dvh');
+ has('主屏幕安装引导','添加到主屏幕');
+ ok('联机按钮以房间码为主',/🔑 联机/.test(src));
+ // 可信客人权限:钓鱼/划船/送礼放开,经济与破坏仍保护
+ if(F110.setGuest110){
+  F110.setGuest110({send(){},close(){},setHandler(){}});
+  const wit=F110.interactAt(28,38);
+  ok('客人湖边可钓鱼不挂参观',!wit||!/参观/.test(wit[0]),
+   JSON.stringify(wit&&wit[0]));
+  ok('客人商店仍保护',/参观/.test((F110.interactAt(26,8)||[])[0]||''),
+   JSON.stringify((F110.interactAt(26,8)||[])[0]));
+  sandbox.npcChatPanel94(0);
+  const chat110=P.children.map(c=>c._html||c.textContent||'').join('|');
+  ok('客人聊天可送礼',/送礼/.test(chat110),chat110.slice(0,160));
+  T.close();F110.setGuest110(null);
+ }
+ has('客人权限说明','钓鱼、划船');
+ sandbox.__PF100.arcadeMenu100();
+ const arc110=P.children.map(c=>c._html||c.textContent||'').join('|');
+ ok('街机菜单无单独刀具商店',!/刀具商店/.test(arc110),arc110.slice(0,200));
+ T.close();
+ has('切水果开始页刀具商店','▶ 开始切水果');
+ has('切水果暂停刀具商店','⏸ 暂停');
+ has('切水果结算刀具商店','🔪 刀具商店');
+ ok('安装引导函数导出',typeof F110.showInstallGuide110==='function'&&
+  typeof F110.isStandalone110==='function');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v109">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v110">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -121,10 +121,26 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 #P .qrMain97 textarea{width:100%!important;box-sizing:border-box}
 @media (orientation:portrait){#P .qrLayout97{flex-direction:column;align-items:center}
  #P .qrSide97{flex:none;width:min(82vw,330px)}#P .qrMain97{width:100%}}
+
+/* v110:Safari网页版——动态视口跟随地址栏伸缩,安全区内布局,
+   主屏幕引导横幅不挡游戏;房间码入口避免扫码进网页版 */
+html,body{height:100dvh;position:fixed;inset:0;overscroll-behavior:none}
+canvas{width:100dvw;height:100dvh}
+#P{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
+#msg{bottom:calc(132px + env(safe-area-inset-bottom))}
+#install110{position:fixed;z-index:13;left:50%;transform:translateX(-50%);
+ bottom:calc(10px + env(safe-area-inset-bottom));width:min(92vw,560px);
+ box-sizing:border-box;background:#2b2118f2;border:2px solid #ffd166;
+ border-radius:14px;padding:10px 12px;color:#fff6e6;box-shadow:0 6px 18px #0008;
+ font-size:.92em;line-height:1.55;text-align:left}
+#install110 b{color:#ffe9b8}
+#install110 .row110{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#install110 button{position:static;min-height:40px;padding:7px 12px}
+@media (orientation:portrait){#install110{bottom:calc(118px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
-<button id="M">菜单</button><button id="MAP">🗺 地图</button><button id="QR97">🔳 扫码联机</button>
+<button id="M">菜单</button><button id="MAP">🗺 地图</button><button id="QR97">🔑 联机</button>
 <div id="J"><div id="K"></div></div>
 <button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
 <div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="safe"></div>
@@ -354,7 +370,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v109 · 2026-12-17';
+const VERSION='v110 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -12128,7 +12144,7 @@ function suikaBattle45(role,code,client95){
   banner=['⚔️ 对战开始！同种子果序',1.6];
  }
  function finish(result){
-  if(rewarded)return;rewarded=true;
+  if(rewarded)return;rewarded=true;game._rewarded110=true;
   const gold=result==='won'?60:result==='draw'?30:15;
   arcadeGold32(gold);save();
   banner=[result==='won'?'🏆 你赢啦 +'+gold+'金':result==='draw'?'🤝 平局 +'+gold+'金':'💪 输了 +'+gold+'金',3];
@@ -16968,12 +16984,29 @@ function coop95({role,send,name,look}){
   sendState(local){send({t:'coopPos',name,look,...local})},
   onMessage(m){if(!m||m.t!=='coopPos')return;
    state.remote=m;state.remoteAt=Date.now()}}}
-function coopGuestBlocked95(kind){
- return !['swing','seesaw','slide','roundabout','spring','balloon',
-  'bench','picnic','sign'].includes(kind)}
+function coopGuestBlocked95(kind,x,y){
+ // v110:客人能玩公园/气球/游戏机/水族馆,普通地面照常走路点按;
+ // 只拦会改经济/进屋/下矿等目标,不再全图挂参观中。
+ if(['swing','seesaw','slide','roundabout','spring','balloon',
+  'bench','picnic','sign','sandbox','flower','lamp'].includes(kind))return false;
+ if(x===28&&y===9)return false; // 杂货店门口游戏机
+ if(x>=23&&x<=26&&y>=35&&y<=37)return false; // 水族馆建筑
+ if(['g','path','plaza','sand','bridge','dock','ranch','water'].includes(kind))
+  return false;
+ return true}
+function guestBlockedLabel95(x,y){
+ const t=at(x,y);
+ if(x>=25&&x<=28&&y>=6&&y<=9)return'👀 参观·商店';
+ if(t==='home'||t==='house'||t==='wall')return'👀 参观·房子';
+ if(t==='field'||G.soil[x+','+y])return'👀 参观·农田';
+ if(t==='water')return'👀 参观·湖边';
+ if(t==='tree')return'👀 参观·大树';
+ if(t==='rock'||t==='ore'||t==='cave')return'👀 参观·矿区';
+ if(t==='fence')return'👀 参观·牧场';
+ return'👀 参观·这里'}
 let coopLive95=null; // {role,adapter,coop,timer}
 function coopLocalState95(){
- return{x:Math.round(G.x),y:Math.round(G.y),face,
+ return{x:Math.round(G.x),y:Math.round(G.y),face,activity:coopActivity110(),
   ride:parkRide66?{kind:parkRide66.kind,seat:parkRide66.seat,
    phase:+parkRide66.phase.toFixed(2),amp:+parkRide66.amp.toFixed(2),
    tx:parkRide66.tx,ty:parkRide66.ty}:null}}
@@ -16994,8 +17027,9 @@ function coopStart95(role,adapter){
   // 跷跷板同坐:朋友坐另一头时以房主相位为准,两边一起起伏
   const r=coop.state.remote;
   if(r&&r.ride&&parkRide66&&r.ride.kind===parkRide66.kind){
-   if(parkRide66.kind==='seesaw'&&role==='guest')
-    parkRide66.phase=r.ride.phase;
+   if(role==='guest'&&['seesaw','roundabout','spring','slide']
+     .includes(parkRide66.kind)){
+    parkRide66.phase=r.ride.phase;parkRide66.amp=r.ride.amp}
    if(parkRide66.kind==='swing'&&r.ride.seat===parkRide66.seat){
     parkRide66.seat=1-parkRide66.seat;
     say('朋友坐了那边,你换到另一边秋千并排荡')}};
@@ -17007,7 +17041,7 @@ function coopStop95(){
  coopLive95=null}
 function coopMenu95(){
  panel('🏡 朋友来村里 · 线下同游<br>'+LOCAL_GUIDE95+
-  '<br>朋友的分身会进你的村子,一起逛公园:跷跷板坐两头、秋千并排荡、滑梯转盘摇摇马、气球摊比分数。朋友是参观模式,不能动你的存档和金币。',
+  '<br>朋友的分身会进你的村子,一起逛公园:跷跷板坐两头、秋千并排荡、滑梯转盘摇摇马、气球摊比分数。朋友可以逛公园、玩游戏机、钓鱼、划船、聊天送礼;不能动农田、商店、建造和你的存档金币。',
   [['🏠 我当房主:朋友来我村里(生成二维码)',()=>localHost95({game:3,title:'朋友来村里',
      back:coopMenu95,onReady:a=>coopStart95('host',a)})],
    ['🙋 我加入:去朋友村里(扫房主二维码)',()=>localGuest95({game:3,title:'去朋友村里',
@@ -17026,9 +17060,11 @@ draw=function(){
     avatar(ctx,px,py-1,.57,r.look||defaultLook,r.face||[0,1],
      performance.now()/180);
     ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
-    ctx.globalAlpha=.9;R2('#35243399',px-17,py-26,34,8);
+    const tag110='朋友·'+(r.name||'')+(r.activity?' '+r.activity:'');
+    const tw110=Math.min(86,Math.max(34,tag110.length*7+8));
+    ctx.globalAlpha=.9;R2('#35243399',px-tw110/2,py-26,tw110,8);
     ctx.fillStyle='#ffe580';
-    ctx.fillText('朋友·'+(r.name||''),px,py-20,32);ctx.globalAlpha=1})}
+    ctx.fillText(tag110,px,py-20,tw110-3);ctx.globalAlpha=1})}
  draw95base();
  drawLakeLife95()};
 // --- 公园气球摊:单人/线下联机同步分数(房主判先到先得) ---
@@ -17165,8 +17201,8 @@ interactAt=function(x,y){
  if(kind==='balloon'||(!kind&&Math.abs(x-25)<=1&&Math.abs(y-52)<=1))
   return['🎈 气球摊',balloonStall95];
  if(coopLive95&&coopLive95.role==='guest'&&
-  coopGuestBlocked95(kind||at(x,y)))
-  return['👀 参观中',()=>say('参观模式:陪朋友逛公园玩设施就好,不能动朋友的存档和经济')];
+  coopGuestBlocked95(kind||at(x,y),x,y))
+  return[guestBlockedLabel95(x,y),()=>say('参观模式:这里看看就好,去公园/游戏机玩,或找村民聊天')];
  return interactAt95base(x,y)};
 // --- 东边新湖区:地图东扩专属大湖,不挤旧地图 ---
 function lake95(){
@@ -17276,8 +17312,8 @@ const act95base=act;
 act=function(){
  if(coopLive95&&coopLive95.role==='guest'&&!parkRide66){
   const [tx,ty]=target(),kind=FAC66[tx+','+ty];
-  if(coopGuestBlocked95(kind||at(tx,ty))){
-   say('参观模式:陪朋友逛公园玩设施就好,不能动朋友的存档和经济');return}}
+  if(coopGuestBlocked95(kind||at(tx,ty),tx,ty)){
+   say('参观模式:这里看看就好,去公园/游戏机玩,或找村民聊天');return}}
  return act95base()};
 globalThis.__PF95={qrMatrix95,qrDecode95,base45Enc95,base45Dec95,
  sdpPack95,sdpUnpack95,peer95,hub95,loopback95,coop95,coopGuestBlocked95,
@@ -17426,9 +17462,9 @@ function localHub97(){
    ['🙋 我加入:去朋友村里(扫房主二维码)',()=>localGuest95({game:3,title:'去朋友村里',
      back:localHub97,onReady:a=>coopStart95('guest',a)})],
    ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');close()}]]:[]),
-   ['🍉 合成大西瓜扫码对战',()=>localMenu95(1,'合成大西瓜',localHub97,
+   ['🍉 合成大西瓜房间码对战',()=>localMenu95(1,'合成大西瓜',localHub97,
      adapter=>suikaBattle45(adapter.role95||'host','线下',adapter))],
-   ['🃏 斗地主扫码PK',()=>localMenu95(2,'斗地主三人PK',localHub97,
+   ['🃏 斗地主房间码PK',()=>localMenu95(2,'斗地主三人PK',localHub97,
      adapter=>{if(adapter.role95==='host')ddzHostLobby48('线下',adapter);
       else ddzGuestLobby48('线下',adapter)},2)],
    ['↩ 返回菜单',menu]])}
@@ -17438,7 +17474,7 @@ const menu97base=menu;
 menu=function(){
  menu97base();
  const b=document.createElement('button');
- b.textContent=coopLive95?'📷 扫码联机 · 朋友同游中':'📷 扫码联机 / 朋友来村里';
+ b.textContent=coopLive95?'🔑 联机 · 朋友同游中':'🔑 联机 / 朋友来村里';
  b.className='wishBtn';b.onclick=localHub97;
  // 插到菜单最前面(X按钮之后),一眼能找到,不再沉底
  const idx=P.children.findIndex(c=>c.className==='x');
@@ -17558,8 +17594,7 @@ function arcadeMenu100(){
      {seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100})],
    ['🎹 钢琴演奏（点琴键弹奏）',()=>pianoScene96(arcadeMenu100)],
    ['🍉 切水果（滑动切果别切炸弹）',()=>ninjaScene100(arcadeMenu100)],
-   ['🐟 鱼塘连连看',arcade],
-   ['🔪 刀具商店（切水果刀光）',()=>knifeShop101(arcadeMenu100)]])}
+   ['🐟 鱼塘连连看',arcade]])}
 // v100:切水果——滑动切半/汁液/连击/炸弹/3命/60秒/大番茄特殊果。
 // 性能:实体与粒子全有上限,无shadowBlur/逐帧渐变,背景纯色块。
 const NINJA_TIERS100=[1,2,3,5,6,7,10];
@@ -17702,9 +17737,15 @@ function ninja100({seed=1}={}){
   state.pops=state.pops.filter(p=>p[4]>0)}
  return{state,slice,update,
   spawnForTest(list){list.forEach(f=>spawnOne(f))}}}
-function ninjaScene100(back){
- const game=ninja100({seed:1+Math.floor(Math.random()*1e9)});
- let rewarded=false,closed=false,trail=[],lastPt=null,activePtr=null,lastT=0;
+function ninjaScene100(back,keepGame,keepPhase){
+ const game=keepGame||ninja100({seed:1+Math.floor(Math.random()*1e9)});
+ let phase=keepPhase||(game.state.over?'over':'start');
+ let rewarded=!!game._rewarded110,closed=false,trail=[],lastPt=null,activePtr=null,lastT=0;
+ function openKnife110(){
+  closed=true;homeCtx=null;
+  document.body.classList.remove('arcadeOpen');exitScene();
+  knifeShop101(()=>ninjaScene100(back,game,
+   game.state.over?'over':phase))}
  function finish(){
   if(rewarded)return;rewarded=true;
   const gold=arcadeGold32(Math.max(0,Math.min(60,Math.round(game.state.score/20))));
@@ -17716,8 +17757,8 @@ function ninjaScene100(back){
   exitScene();hud();if(back)back()}
  function paint(dt){
   const st=game.state;
-  if(!st.over)game.update(dt);
-  else finish();
+  if(phase==='play'&&!st.over)game.update(dt);
+  else if(st.over){phase='over';finish()}
   const shx=st.shake?(Math.random()-.5)*5*st.shake:0,
         shy=st.shake?(Math.random()-.5)*4*st.shake:0;
   ink.save();ink.translate(shx,shy);
@@ -17770,15 +17811,23 @@ function ninjaScene100(back){
   txt('命 '+'❤️'.repeat(Math.max(0,st.lives))+'🖤'.repeat(Math.max(0,3-st.lives)),52,32,11,cream);
   if(st.combo>=2)txt('🔥 连击 x'+st.combo,192,46,st.combo>=5?17:14,'#ffe36b');
   keycap(352,40,26,24,'✕',closeNinja,cream);
-  keycap(6,160,86,24,knife101().name,()=>{closed=true;homeCtx=null;
-   document.body.classList.remove('arcadeOpen');exitScene();
-   knifeShop101(()=>ninjaScene100(back))},sun);
+  if(phase==='play')
+   keycap(6,160,86,24,'⏸ 暂停',()=>{phase='pause';trail=[];lastPt=null},sun);
+  if(phase==='start'||phase==='pause'){
+   rect(0,44,384,112,'rgba(21,15,41,.82)');
+   txt(phase==='start'?'🍉 切水果':'⏸ 暂停',192,72,18,sun);
+   txt('当前刀: '+knife101().name+' · 滑动切果,别切炸弹',192,92,11,cream);
+   keycap(42,108,96,28,phase==='start'?'▶ 开始切水果':'▶ 继续',
+    ()=>{phase='play'},mint);
+   keycap(144,108,96,28,'🔪 刀具商店',openKnife110,sun);
+   keycap(246,108,96,28,'✕ 回街机',closeNinja,cream)}
   if(st.over){
    rect(0,56,384,92,'rgba(21,15,41,.78)');
    txt('🍉 '+st.score+' 分 · 切了 '+st.sliced+' 个',192,86,17,sun);
    txt(st.lives<=0?'命用完啦':'时间到!',192,106,11,cream);
-   keycap(96,118,88,26,'▶ 再来一局',()=>ninjaScene100(back),mint);
-   keycap(200,118,88,26,'✕ 回街机',closeNinja,cream)}}
+   keycap(42,118,96,26,'▶ 再来一局',()=>ninjaScene100(back),mint);
+   keycap(144,118,96,26,'🔪 刀具商店',openKnife110,sun);
+   keycap(246,118,96,26,'✕ 回街机',closeNinja,cream)}}
  wake();close();enterScene(paint,x=>{},false);
  document.body.classList.add('arcadeOpen');
  const cv=scene.cv;
@@ -17787,7 +17836,7 @@ function ninjaScene100(back){
  cv.onpointerdown=e=>{
   if(e.isPrimary===false)return;wake();
   const [x,y]=toLocal(e);
-  if(game.state.over||x>=348&&y>=36&&y<=68||x<=96&&y>=156){pressAt(x,y);return}
+  if(phase!=='play'||game.state.over||x>=348&&y>=36&&y<=68||x<=96&&y>=156){pressAt(x,y);return}
   activePtr=e.pointerId;lastPt=[x,y];trail=[[x,y]];lastT=performance.now();
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   e.preventDefault()};
@@ -17977,7 +18026,7 @@ function qrPanel101(title,code,link,statusText,buttons){
  const side=document.createElement('div');side.className='qrSide97';
  if(link){try{side.appendChild(qrCanvas95(link,300))}catch(e){}
   const cap=document.createElement('div');cap.className='qrCap97';
-  cap.textContent='朋友用手机相机扫这个码,就自动加入';
+  cap.textContent='也可以扫码加入(次要方式)';
   side.appendChild(cap)}
  const main=document.createElement('div');main.className='qrMain97';
  const st=document.createElement('div');
@@ -17993,11 +18042,12 @@ function qrHost101({game,title,guests=1,back,onReady,clientFactory}){
  let ui=null;
  const room=room101({game,role:'host',code,guests,clientFactory,
   onStatus:s=>ui&&ui.setStatus('房间码 '+code+' · '+s+
-   '\n朋友扫码后会自动进来,不用再扫回来。'),
+   '\n把房间码告诉朋友,在游戏里输入就能加入;扫码也可以。'),
   onReady:a=>{a.role95='host';onReady(a)}});
- ui=qrPanel101(title+' · 扫码加入',code,link,
-  '房间码 '+code+' · 等朋友扫码…\n朋友扫码后会自动进来,不用再扫回来。',
-  [['📋 复制邀请链接',()=>copyText95(link,'邀请链接已复制,发给朋友点开自动加入')],
+ ui=qrPanel101(title+' · 房间码加入',code,link,
+  '房间码 '+code+' · 把这6位告诉朋友\n朋友打开游戏→联机→输入房间码,就能加入(主屏幕版也一样)。二维码在左边,扫码也可以,但iPhone扫码只进Safari、不进主屏幕版。',
+  [['🔑 复制房间码 '+code,()=>copyText95(code,'房间码已复制,朋友在游戏里输入就能加入')],
+   ['📋 复制邀请链接(次要)',()=>copyText95(link,'邀请链接已复制,发给朋友点开自动加入')],
    ['⚙️ 高级:局域网直连(没网时)',()=>{room.close();
      localHost95({game,title,guests,back,onReady})}],
    ['↩ 返回',()=>{room.close();back()}]])}
@@ -18011,33 +18061,33 @@ function qrGuest101({game,title,back,onReady,code:joinCode,clientFactory}){
    '房间码 '+code+' · 正在加入朋友的房间…',
    [['↩ 返回',()=>{room.close();back()}]])}; 
  if(joinCode)return join(joinCode);
- panel('📷 '+title+' · 加入朋友<br>用手机相机扫房主的二维码会自动加入;也可以粘贴邀请链接或输入6位房间码。',
+ panel('🔑 '+title+' · 输入房间码加入<br>输入房主的6位房间码就能加入,主屏幕版也用这个,不用扫码。<br>iPhone用相机扫二维码只会在Safari打开游戏,不会自动跳进主屏幕版,存档也是分开的。也可以粘贴邀请链接。',
   [['⚙️ 高级:局域网直连(没网时)',()=>
      localGuest95({game,title,back,onReady})],
    ['↩ 返回',back]]);
- codeInput95('粘贴邀请链接或6位房间码',v=>{
+ codeInput95('输入6位房间码',v=>{
   const p=parseQr101(v,game);
   if(!p)return say('链接或房间码不对,再核对一下');
   join(p.code)})}
 // 入口统一走单二维码;旧localHost95/localGuest95只作高级兜底
 localMenu95=function(game,title,back,onReady,guests=1){
- panel('📷 '+title+' · 扫码联机<br>一人出二维码,朋友扫码就自动加入,不用扫回来。异地也能玩,两边有网就行。',
-  [['🏠 我当房主:出二维码让朋友扫',()=>qrHost101({game,title,guests,back,onReady})],
-   ['🙋 我加入:扫朋友的二维码',()=>qrGuest101({game,title,back,onReady})],
+ panel('🔑 '+title+' · 房间码联机<br>房主生成6位房间码,朋友在游戏里输入就能加入,主屏幕版也一样。异地也能玩,两边有网就行。二维码只是次要方式。',
+  [['🏠 我当房主:生成房间码',()=>qrHost101({game,title,guests,back,onReady})],
+   ['🔑 输入房间码加入',()=>qrGuest101({game,title,back,onReady})],
    ['↩ 返回',back]])};
 coopMenu95=function(){
- panel('🏡 朋友来村里<br>朋友扫一个二维码就进你的村子,一起逛公园玩秋千跷跷板气球摊。朋友是参观模式,不能动你的存档和金币。',
-  [['🏠 我当房主:出二维码让朋友扫',()=>qrHost101({game:3,title:'朋友来村里',
+ panel('🏡 朋友来村里<br>房主生成6位房间码,朋友在游戏里输入就进你的村子,一起逛公园玩秋千跷跷板气球摊、玩游戏机、找村民聊天。朋友是参观模式,不能动你的存档和金币。<br>主屏幕版也输房间码:iPhone扫码只进Safari,不会自动进主屏幕版。二维码只是次要方式。',
+  [['🏠 我当房主:生成房间码',()=>qrHost101({game:3,title:'朋友来村里',
      back:coopMenu95,onReady:a=>coopStart95('host',a)})],
-   ['🙋 我加入:扫朋友的二维码',()=>qrGuest101({game:3,title:'去朋友村里',
+   ['🔑 输入房间码进朋友村里',()=>qrGuest101({game:3,title:'去朋友村里',
      back:coopMenu95,onReady:a=>coopStart95('guest',a)})],
    ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');close()}]]:[]),
    ['↩ 返回菜单',menu]])};
 localHub97=function(){
- panel('📷 扫码联机 · 朋友来村里<br>出一个二维码,朋友用手机相机扫码就自动进你的村子,不用扫回来。异地也能玩。',
-  [['🏠 我当房主:朋友来我村里(出二维码)',()=>qrHost101({game:3,title:'朋友来村里',
+ panel('🔑 联机 · 朋友来村里<br>房主生成6位房间码,朋友打开游戏输入房间码就进你的村子。主屏幕版也一样,不用扫码。异地也能玩。<br>iPhone扫二维码只会在Safari打开,不会自动跳进主屏幕版,所以房间码是主要方式,二维码只是次要。',
+  [['🏠 我当房主:生成房间码',()=>qrHost101({game:3,title:'朋友来村里',
      back:localHub97,onReady:a=>coopStart95('host',a)})],
-   ['🙋 我加入:去朋友村里(扫房主二维码)',()=>qrGuest101({game:3,title:'去朋友村里',
+   ['🔑 输入房间码进朋友村里',()=>qrGuest101({game:3,title:'去朋友村里',
      back:localHub97,onReady:a=>coopStart95('guest',a)})],
    ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');close()}]]:[]),
    ['🍉 合成大西瓜扫码对战',()=>localMenu95(1,'合成大西瓜',localHub97,
@@ -18364,6 +18414,134 @@ mapPanel15=function(){
   '🔵 湖泊/河流 · 🟡 NPC（圆点+名字）· 🔴 你（红圈）· 🌲 树林 · ⛏️ 矿区</div>')};
 globalThis.__PF109={mapMarkers109,go109};
 
+
+
+// ===== v110:客人互动优先+房间码为主要入口 =====
+// 截图问题:客人站在商店/游戏机旁,提示和圆键常驻👀参观中,游戏机点不开。
+// 根源是参观拦截把非公园地块全吞了。现:普通地面照常走,游戏机/公园/
+// 气球/水族馆/NPC聊天按距离+朝向优先,受限目标显示具体名称。
+// 房间码是主要加入方式(主屏幕版在游戏内输码),二维码降为次要:
+// iOS扫码链接只进Safari,不会自动唤起主屏幕版,存档也分开。
+let lastArcade110=0,lastChat110=0;
+const arcadeMenu110base=arcadeMenu100;
+arcadeMenu100=function(){lastArcade110=Date.now();return arcadeMenu110base()};
+const npcChat110base=npcChatPanel94;
+npcChatPanel94=function(i){lastChat110=Date.now();return npcChat110base(i)};
+function guest110(){return !!(coopLive95&&coopLive95.role==='guest')}
+function coopActivity110(){
+ if(parkRide66)return FAC_LABEL66[parkRide66.kind]||'🎡 公园';
+ if(balloonLive95)return'🎈 气球摊';
+ if(scene)return'🎮 游戏中';
+ if(open&&panelFrame&&String(panelFrame.key||'').startsWith('npcChat'))
+  return'💬 聊天中';
+ if(open&&Date.now()-lastChat110<120000&&panelFrame)return'💬 聊天中';
+ if(open&&Date.now()-lastArcade110<120000)return'🎮 游戏机';
+ return''}
+function guestContext110(){
+ if(!guest110()||open||scene||parkRide66||swingRide||autoWalk||
+  bm!==null||buildPlace)return null;
+ const cands=[],[tx,ty]=target();
+ const add=(label,x,y,r,fn,boost=0)=>{
+  const d=Math.hypot(x-G.x,y-G.y);
+  if(d<r)cands.push({label,fn,score:d-boost})};
+ // NPC聊天:身边有人先聊天,不被地面/商店标签抢走
+ NPC.forEach((_,i)=>{
+  if(!npcOut52(i))return;
+  const [nx,ny]=where(i);
+  add('💬 聊天',nx*16+8,ny*16+8,27,()=>talk(i),10)});
+ // 游戏机:商店门口机台,面朝商店也优先显示游戏机
+ add('🎮 游戏机',456,152,38,()=>arcadeMenu100(),
+  tx===28&&ty===9?18:8);
+ // 水族馆
+ add('🐠 水族馆',(AQUA106.x+2)*16,(AQUA106.y+3)*16,46,
+  ()=>aquarium90(),aquaAt106(tx,ty)?18:0);
+ // 钓鱼/划船:面朝水面优先钓鱼,靠近船优先上船
+ if(at(tx,ty)==='water')
+  add('🎣 钓鱼',tx*16+8,ty*16+8,30,()=>act95base(),20);
+ if(G.boat&&!G.boat.riding)
+  add('⛵ 上船',G.boat.x,G.boat.y,34,()=>act95base(),16);
+ // 公园设施+气球摊:朝向目标或附近设施
+ for(const [k,kind] of Object.entries(FAC66)){
+  const [fx,fy]=k.split(',').map(Number);
+  const it=interactAt(fx,fy);if(!it)continue;
+  add(it[0],fx*16+8,fy*16+8,34,it[1],fx===tx&&fy===ty?18:0)}
+ if(Math.abs(tx-25)<=1&&Math.abs(ty-52)<=1)
+  add('🎈 气球摊',25*16+8,52*16+8,40,balloonStall95,18);
+ cands.sort((a,b)=>a.score-b.score);
+ return cands[0]||null}
+const hud110base=hud;
+hud=function(){
+ hud110base();
+ if(open||scene||parkRide66)return;
+ const c=guestContext110();
+ if(c){A.textContent=shortActLabel(c.label);
+  A.setAttribute&&A.setAttribute('aria-label',c.label)}};
+const act110base=act;
+act=function(){
+ if(guest110()&&!open&&!scene&&!parkRide66&&!swingRide){
+  const c=guestContext110();
+  if(c)return c.fn();
+  const [tx,ty]=target(),kind=FAC66[tx+','+ty];
+  if(coopGuestBlocked95(kind||at(tx,ty),tx,ty))
+   return say('参观模式:这里看看就好,去公园/游戏机玩,或找村民聊天');
+  // 普通地面按圆键不做农活,只给去向提示,不再挂参观中
+  if(!interactAt(tx,ty)&&!PLAZA[tx+','+ty]&&!deco()[tx+','+ty])
+   return say('👀 参观中:逛逛村子吧,公园设施、游戏机都能玩,村民也能聊天')}
+ return act110base()};
+const tapWorld110base=tapWorld;
+tapWorld=function(wx,wy){
+ if(guest110()&&!open&&!scene&&bm===null&&!buildPlace){
+  const tx=Math.floor(wx/16),ty=Math.floor(wy/16),d=deco()[tx+','+ty];
+  // 自建经济装饰(扫路捡金/洒水/收蜜)客人只看不拿
+  if(d&&[1,5,6].includes(d.t))
+   return say('参观模式:这是朋友的村子,看看就好');
+  const an=animals().find(a=>a.x&&Math.hypot(a.x-wx,a.y-wy)<14);
+  const ni=NPC.findIndex((_,i)=>npcOut52(i)&&
+   Math.hypot(where(i)[0]*16+8-wx,where(i)[1]*16+8-wy)<15);
+  if(an&&ni<0)return say('🐾 隔着围栏摸摸'+animalName(an)+'，它蹭了蹭你的手')}
+ return tapWorld110base(wx,wy)};
+function setGuest110(adapter){
+ if(!adapter){coopLive95=null;return null}
+ coopLive95={role:'guest',adapter,
+  coop:coop95({role:'guest',send:m=>adapter.send(m),name:who(),look:G.look})};
+ return coopLive95}
+function isStandalone110(){
+ try{return !!(navigator.standalone||
+  (window.matchMedia&&matchMedia('(display-mode: standalone)').matches))}
+ catch(e){return false}}
+function isIosSafari110(){
+ const ua=navigator.userAgent||'';
+ return /iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&
+  !/CriOS|FxiOS|EdgiOS/.test(ua)}
+function showInstallGuide110(force){
+ if(!document.body||isStandalone110())return false;
+ let hideUntil=0;
+ try{hideUntil=+localStorage.getItem('pf110-install-hide')||0}catch(e){}
+ if(!force&&(!isIosSafari110()||Date.now()<hideUntil))return false;
+ const old=document.getElementById('install110');if(old)old.remove();
+ const box=document.createElement('div');box.id='install110';
+ box.innerHTML='<b>📱 网页版小提示</b><br>'+
+  'Safari地址栏会占画面,横屏玩更舒服。想全屏:点Safari的<b>分享</b>按钮→<b>添加到主屏幕</b>,以后从主屏幕打开。'+
+  '<br>联机不用扫码:房主给6位房间码,在游戏里点「🔑 联机→输入房间码」加入,不会再跳进网页版。';
+ const row=document.createElement('div');row.className='row110';
+ const later=document.createElement('button');later.textContent='知道了';
+ later.onclick=()=>{box.remove();
+  try{localStorage.setItem('pf110-install-hide',
+   String(Date.now()+7*864e5))}catch(e){}};
+ const never=document.createElement('button');never.textContent='不再提示';
+ never.onclick=()=>{box.remove();
+  try{localStorage.setItem('pf110-install-hide',
+   String(Date.now()+365*864e5))}catch(e){}};
+ row.appendChild(later);row.appendChild(never);box.appendChild(row);
+ document.body.appendChild(box);return true}
+try{
+ addEventListener('orientationchange',()=>setTimeout(()=>resize(),80));
+ addEventListener('pageshow',()=>resize());
+ setTimeout(()=>showInstallGuide110(false),1600);
+}catch(e){}
+globalThis.__PF110={guest110,guestContext110,coopActivity110,setGuest110,
+ showInstallGuide110,isStandalone110,isIosSafari110,
+ interactAt,tileAction,act,tapWorld,coopGuestBlocked95};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
