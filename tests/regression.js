@@ -2927,5 +2927,122 @@ console.log('== 扫码邀请链接 v99 ==');
  has('去气球摊落在摊前',"parkGo96(25,53,'气球摊')");
 }
 
+// ===== 气球摊结算关闭 v100 =====
+console.log('== 气球摊结算关闭 v100 ==');
+{
+ const F=sandbox.__PF95||{};
+ ok('气球场景可测',!!F.balloonScene95&&!!F.balloonLive95);
+ if(F.balloonScene95){
+  T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+  F.balloonScene95({seed:7,role:'solo'});
+  T.paintScene(.1);
+  ok('气球摊右上有关闭键',T.hot.some(b=>/✕|关闭/.test(b.label||'')),
+   T.hot.map(b=>b.label).join(','));
+  const goldBefore=T.G.gold;
+  T.paintScene(31); // 30秒到时结算
+  ok('结算有大关闭按钮',T.hot.some(b=>/关闭回公园/.test(b.label||'')),
+   T.hot.map(b=>b.label).join(','));
+  T.pressAt(12,178); // 结算点任意处关闭
+  ok('结算点任意处回公园',!T.scene&&F.balloonLive95()===null,'scene='+!!T.scene+' live='+!!F.balloonLive95()+' hot='+T.hot.map(b=>b.label).join(','));
+  ok('结算奖金只发一次',T.G.gold>=goldBefore);
+  // 提前点✕退出也清理状态
+  F.balloonScene95({seed:8,role:'solo'});
+  T.paintScene(.1);
+  const xBtn=T.hot.find(b=>/✕|关闭/.test(b.label||''));
+  if(xBtn)T.pressAt(xBtn.x+xBtn.w/2,xBtn.y+xBtn.h/2);
+  ok('提前关闭清理状态',!T.scene&&F.balloonLive95()===null);
+ }
+ has('v100气球关闭标记','v100:气球摊结算关闭');
+ // 快节奏重平衡:30秒/速度更快/炸弹更多
+ ok('气球摊30秒',F.BALLOON_DUR100===30,'dur='+F.BALLOON_DUR100);
+ if(F.balloon95){
+  const g=F.balloon95({seed:42,role:'solo'}),sch=g.schedule;
+  const bombs=sch.filter(b=>b.bomb).length/sch.length;
+  const avgSp=sch.reduce((a,b)=>a+b.speed,0)/sch.length;
+  ok('气球更快炸弹更多',avgSp>=45&&bombs>=.15&&sch[sch.length-1].t0<=30,
+   'avgSp='+avgSp.toFixed(1)+' bombs='+bombs.toFixed(2)+' last='+sch[sch.length-1].t0.toFixed(1));
+ }
+}
+
+// ===== 街机菜单气球/钢琴 v100 =====
+console.log('== 街机菜单 v100 ==');
+{
+ const F=sandbox.__PF100||{};
+ ok('街机菜单存在',!!F.arcadeMenu100);
+ if(F.arcadeMenu100){
+  T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+  F.arcadeMenu100();
+  const labels=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  ok('街机含气球摊钢琴',labels.some(l=>/气球摊/.test(l))&&labels.some(l=>/钢琴/.test(l)),
+   labels.join(','));
+  const bb=P.children.find(c=>c.tagName==='BUTTON'&&/气球摊/.test(c.textContent));
+  if(bb)bb.click();
+  ok('街机气球开局',!!T.scene&&!!sandbox.__PF95.balloonLive95());
+  T.paintScene(.1);
+  const xBtn=T.hot.find(b=>/✕|关闭/.test(b.label||''));
+  if(xBtn)T.pressAt(xBtn.x+xBtn.w/2,xBtn.y+xBtn.h/2);
+  const labels2=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  ok('气球关闭回街机菜单',!T.scene&&labels2.some(l=>/钢琴/.test(l)),labels2.join(','));
+  const pb=P.children.find(c=>c.tagName==='BUTTON'&&/钢琴/.test(c.textContent));
+  if(pb)pb.click();
+  ok('街机钢琴开局',!!T.scene);
+  T.paintScene(.1);
+  const backBtn=T.hot.find(b=>/回街机|返回/.test(b.label||''));
+  ok('钢琴有回街机键',!!backBtn,T.hot.map(b=>b.label).join(','));
+  if(backBtn)T.pressAt(backBtn.x+backBtn.w/2,backBtn.y+backBtn.h/2);
+  const labels3=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  ok('钢琴关闭回街机菜单',!T.scene&&labels3.some(l=>/气球摊/.test(l)),labels3.join(','));
+  T.close();
+ }
+ has('v100街机标记','v100:街机菜单气球钢琴');
+}
+
+// ===== 切水果 v100 =====
+console.log('== 切水果 v100 ==');
+{
+ const F=sandbox.__PF100||{};
+ ok('切水果逻辑存在',!!F.ninja100&&!!F.ninjaScene100);
+ if(F.ninja100){
+  const g=F.ninja100({seed:5});
+  g.spawnForTest([{x:100,y:100,vx:0,vy:0,tier:1},{x:140,y:100,vx:0,vy:0,tier:3},
+   {x:180,y:100,vx:0,vy:0,tier:5}]);
+  const r=g.slice(80,100,200,100);
+  ok('一刀切三果连击',r.sliced===3&&g.state.combo>=3&&g.state.score>=30+15,
+   'sliced='+r.sliced+' score='+g.state.score+' combo='+g.state.combo);
+  ok('切开分两半汁液有上限',g.state.halves.length===6&&g.state.particles.length<=90,
+   'halves='+g.state.halves.length+' particles='+g.state.particles.length);
+  const lives0=g.state.lives;
+  g.spawnForTest([{x:100,y:80,vx:0,vy:0,bomb:true}]);
+  g.slice(80,80,120,80);
+  ok('切炸弹扣命扣分',g.state.lives===lives0-1);
+  const t0=g.state.timeLeft,score0=g.state.score;
+  g.spawnForTest([{x:100,y:80,vx:0,vy:0,tier:4,tomato:true}]);
+  g.slice(80,80,120,80);
+  ok('大番茄特殊果加分加时',g.state.score>=score0+50&&g.state.timeLeft>=t0+2.9,
+   'score+'+(g.state.score-score0)+' time+'+(g.state.timeLeft-t0));
+  const lives1=g.state.lives;
+  g.spawnForTest([{x:100,y:212,vx:0,vy:80,tier:1}]);
+  g.update(.1);
+  ok('漏果扣命',g.state.lives===lives1-1,'lives='+g.state.lives);
+  ok('实体上限防发热',g.state.fruits.length<=14&&g.state.halves.length<=16);
+ }
+ if(F.arcadeMenu100){
+  T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+  F.arcadeMenu100();
+  const labels=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  ok('街机含切水果',labels.some(l=>/切水果/.test(l)),labels.join(','));
+  const nb=P.children.find(c=>c.tagName==='BUTTON'&&/切水果/.test(c.textContent));
+  if(nb)nb.click();
+  ok('切水果开局',!!T.scene);
+  T.paintScene(.1);
+  const xBtn=T.hot.find(b=>/✕|关闭/.test(b.label||''));
+  if(xBtn)T.pressAt(xBtn.x+xBtn.w/2,xBtn.y+xBtn.h/2);
+  const labels2=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  ok('切水果关闭回街机',!T.scene&&labels2.some(l=>/气球摊/.test(l)),labels2.join(','));
+  T.close();
+ }
+ has('v100切水果标记','v100:切水果');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

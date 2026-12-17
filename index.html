@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v99">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v100">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -345,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v99 · 2026-12-17';
+const VERSION='v100 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5095,7 +5095,7 @@ function landmark(){
 const fieldAct=act;act=function(){
  if(open)return;
  if(bm===null)switch(landmark()){
-  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['🐟 鱼塘连连看',arcade]])
+  case '游戏机':return arcadeMenu100()
   case '进矿井':return cave();
   case '找村民':return talk(YAN)
  }
@@ -9030,7 +9030,7 @@ function workshop15(){
 function bookPanel15(){
  panel('📚 图鉴与休闲',
   [['🏆 成就',achieve],['🐟 鱼类图鉴',fishBook],['🐠 水族馆',()=>aquarium90()],['🎁 钓鱼宝藏图鉴',treasureBook],
-   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['↩ 返回菜单',menu]]);
+   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['🎈 气球摊',()=>balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo',back:bookPanel15})],['🎹 钢琴演奏',()=>pianoScene96(bookPanel15)],['🍉 切水果',()=>ninjaScene100(bookPanel15)],['↩ 返回菜单',menu]]);
 }
 function settings15(){
  panel('⚙️ 设置 · 像素小田园 '+VERSION,
@@ -11126,7 +11126,7 @@ const interactAt40base=interactAt;
 interactAt=function(x,y){
  if(x===28&&y===9)return['🎮 游戏机',()=>{
   juicy40(x,y,true);
-  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['🐟 鱼塘连连看',arcade]])}];
+  arcadeMenu100()}];
  if((x>=42&&x<=46&&y>=6&&y<=8)||(x===44&&y===9))return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}]; // v85:点北移洞口进矿井
  return interactAt40base(x,y)};
 const tileAction40base=tileAction;
@@ -16949,14 +16949,15 @@ draw=function(){
  draw95base();
  drawLakeLife95()};
 // --- 公园气球摊:单人/线下联机同步分数(房主判先到先得) ---
+const BALLOON_DUR100=30;
 const BALLOON_COLORS95=[['#ff5f7a',10],['#ffb340',10],['#4fc3f7',15],
  ['#9be15d',15],['#c792ff',20],['#ffd93b',50]];
 function balloon95({seed,role='host',send=()=>{}}){
  const rng=rng45(seed),schedule=[];
- for(let i=0;i<70;i++){
-  const bomb=rng()<.12,gold=!bomb&&rng()<.07;
-  schedule.push({id:i,t0:i*.62+rng()*.4,x:36+rng()*312,
-   speed:26+rng()*22,r:gold?10:12+rng()*5,
+ for(let i=0;i<76;i++){ // v100:30秒快节奏,气球更快更密炸弹更多
+  const bomb=i%5===4||rng()<.08,gold=!bomb&&rng()<.08; // 每5个保底1炸弹
+  schedule.push({id:i,t0:Math.min(29.5,i*.39+rng()*.25),x:36+rng()*312,
+   speed:38+rng()*30,r:gold?9:11+rng()*4,
    ci:gold?5:Math.floor(rng()*5),bomb,
    sway:rng()*6.28})}
  const state={scores:{host:0,guest:0},hit:{},over:false};
@@ -17000,15 +17001,24 @@ function balloonStall95(){
   else{coopLive95.adapter.send({t:'balloonReq'});
    say('喊朋友一起打气球,等房主开局…')}}
  else balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo'})}
-function balloonScene95({seed,role}){
+function balloonScene95({seed,role,back}){
  const game=balloon95({seed,role});
- const live={game,role,t:0,over:false,rewarded:false,pops:[]};
+ const live={game,role,t:0,over:false,rewarded:false,pops:[],closed:false};
  balloonLive95=live;
- const DUR=45;
+ const DUR=30; // v100:30秒一局
+ // v100:气球摊结算关闭——大按钮+右上✕+结算点任意处,状态清理不卡死
+ function closeBalloon100(){
+  if(live.closed)return;live.closed=true;
+  if(!live.over)finish(); // 提前退出按当前分数结算,不重复发奖
+  if(balloonLive95===live)balloonLive95=null;
+  homeCtx=null; // 回公园,不被残留室内上下文拉回屋里
+  document.body.classList.remove('arcadeOpen');
+  exitScene();hud();
+  if(back)back();else say('🎈 回到公园啦')}
  function finish(){
   if(live.rewarded)return;live.rewarded=true;live.over=true;
   const mine=role==='guest'?game.state.scores.guest:game.state.scores.host;
-  const gold=arcadeGold32(Math.max(0,Math.min(80,Math.round(mine/10))));
+  const gold=arcadeGold32(Math.max(0,Math.min(70,Math.round(mine/8)))); // v100:短局奖励补偿
   save();
   say('🎈 气球摊结束!你 '+mine+' 分'+
    (role!=='solo'?' · 朋友 '+(role==='guest'?game.state.scores.host:game.state.scores.guest)+' 分':'')+
@@ -17041,9 +17051,11 @@ function balloonScene95({seed,role}){
    const theirs=role==='guest'?game.state.scores.host:game.state.scores.guest;
    txt(role==='solo'?'🎈 '+mine+' 分!':mine>theirs?'🏆 你赢啦!':mine<theirs?'💪 朋友更准':'🤝 平局',
     192,92,18,sun);
-   txt('奖金已发,点关闭回公园',192,116,10,cream)}}
+   txt('奖金已发,点任意处或按按钮关闭',192,112,10,cream);
+   keycap(132,122,120,26,'✕ 关闭回公园',closeBalloon100,sun)}
+  keycap(352,6,26,24,'✕',closeBalloon100,cream)}
  function tap(x,y){
-  if(live.over)return;
+  if(live.over)return closeBalloon100(); // v100:结算点任意处关闭
   const bs=game.balloonsAt(live.t);
   let best=null,bd=1e9;
   for(const b of bs){const d=Math.hypot(b.bx-x,b.y-y);
@@ -17186,7 +17198,8 @@ act=function(){
  return act95base()};
 globalThis.__PF95={qrMatrix95,qrDecode95,base45Enc95,base45Dec95,
  sdpPack95,sdpUnpack95,peer95,hub95,loopback95,coop95,coopGuestBlocked95,
- balloon95,lake95,boatRoute95,localMenu95,coopMenu95,W,at};
+ balloon95,balloonScene95,BALLOON_DUR100,balloonLive95:()=>balloonLive95,
+ lake95,boatRoute95,localMenu95,coopMenu95,W,at};
 
 // ===== v96:阿弦真演奏+音乐屋钢琴 =====
 // 旧版假演奏:4个下滑音+立刻发奖。现:完整曲目小提琴合成(锯齿波+颤音+低通),
@@ -17268,7 +17281,7 @@ music67=function(){
 // v96:音乐屋钢琴——两八度真琴键,触摸发声
 const pianoKeys96=[];
 for(let m=60;m<=84;m++)pianoKeys96.push(m);
-function pianoScene96(){
+function pianoScene96(back){
  const fromRoom=homeCtx===8;
  let pressed=-1,pressT=0,demoT=-1,demoIdx=0;
  const demo=[60,60,67,67,69,69,67,65,65,64,64,62,62,60];
@@ -17297,8 +17310,9 @@ function pianoScene96(){
    rect(x,52,14,58,on?'#6a4a8a':'#241a30')}
   keycap(16,162,110,22,'▶ 阿弦示范一首',()=>{
    demoT=0;demoIdx=0},mint);
-  keycap(258,162,110,22,'↩ 回音乐屋',()=>{
-   if(fromRoom)room(8);else{homeCtx=null;exitScene()}},cream)}
+  keycap(258,162,110,22,back?'↩ 回街机':'↩ 回音乐屋',()=>{
+   if(back){homeCtx=null;exitScene();back()}
+   else if(fromRoom)room(8);else{homeCtx=null;exitScene()}},cream)}
  function tap(x,y){
   if(y<52||y>148)return;
   for(const m of pianoKeys96){ // 黑键优先
@@ -17448,6 +17462,197 @@ interactAt=function(x,y){
  return interactAt97base(x,y)};
 globalThis.__PF97={PARK_SIGN97,localHub97,qrSide97,islandCat97,catPet97,catFeed97,
  catTalk97,catFollow97,islandCatPanel97,catPos:()=>islandCatPos29(performance.now()/1000)};
+
+// ===== v100:街机菜单气球钢琴+切水果 =====
+// 气球摊/钢琴进街机菜单,复用公园/音乐屋同一套逻辑,关闭回街机。
+function arcadeMenu100(){
+ panel('🎮 杂货店街机 · 选个游戏吧',
+  [['🍎 果园消消乐（闯关/无尽/限时）',orchard],
+   ['🍉 合成大西瓜（单人/联机）',suikaMenu45],
+   ['🃏 斗地主（单机/三人PK）',ddzMenu47],
+   ['🎈 气球摊（30秒射飞镖）',()=>balloonScene95(
+     {seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100})],
+   ['🎹 钢琴演奏（点琴键弹奏）',()=>pianoScene96(arcadeMenu100)],
+   ['🍉 切水果（滑动切果别切炸弹）',()=>ninjaScene100(arcadeMenu100)],
+   ['🐟 鱼塘连连看',arcade],
+   ['↩ 返回菜单',menu]])}
+// v100:切水果——滑动切半/汁液/连击/炸弹/3命/60秒/大番茄特殊果。
+// 性能:实体与粒子全有上限,无shadowBlur/逐帧渐变,背景纯色块。
+const NINJA_TIERS100=[1,2,3,5,6,7,10];
+const NINJA_JUICE100={1:'#ff5f7a',2:'#ffe36b',3:'#ffb340',4:'#e0452f',
+ 5:'#c9e89a',6:'#ffb3cf',7:'#ffe36b',10:'#ff5f7a'};
+function ninja100({seed=1}={}){
+ const rng=rng45(seed);
+ const state={fruits:[],halves:[],particles:[],pops:[],score:0,lives:3,
+  timeLeft:60,combo:0,comboT:0,over:false,spawnT:.4,flash:0,sliced:0};
+ let nextId=1;
+ function spawnOne(force){
+  if(state.fruits.length>=14)return;
+  const bomb=force&&force.bomb!==undefined?force.bomb:rng()<.14;
+  const tomato=!bomb&&(force&&force.tomato||rng()<.06);
+  state.fruits.push({id:nextId++,
+   x:force&&force.x!==undefined?force.x:50+rng()*284,
+   y:force&&force.y!==undefined?force.y:206,
+   vx:force&&force.vx!==undefined?force.vx:(rng()*70-35),
+   vy:force&&force.vy!==undefined?force.vy:-(235+rng()*55),
+   tier:tomato?4:(force&&force.tier!==undefined?force.tier
+    :NINJA_TIERS100[Math.floor(rng()*NINJA_TIERS100.length)]),
+   bomb:!!bomb,tomato:!!tomato,
+   r:tomato?17:13+rng()*5,rot:rng()*6.28,vr:rng()*2-1})}
+ function juice(x,y,col,n){
+  for(let i=0;i<n&&state.particles.length<90;i++){
+   const a=rng()*6.28,sp=30+rng()*90;
+   state.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30,
+    life:.45+rng()*.3,col,r:1.4+rng()*2})}}
+ function slice(x0,y0,x1,y1){
+  if(state.over)return{sliced:0};
+  const segLen=Math.hypot(x1-x0,y1-y0);
+  if(segLen<8)return{sliced:0};
+  let sliced=0;
+  for(const f of[...state.fruits]){
+   const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;
+   let u=L2?((f.x-x0)*dx+(f.y-y0)*dy)/L2:0;u=Math.max(0,Math.min(1,u));
+   const d=Math.hypot(f.x-(x0+u*dx),f.y-(y0+u*dy));
+   if(d>f.r+3)continue;
+   state.fruits.splice(state.fruits.indexOf(f),1);
+   if(f.bomb){
+    state.lives--;state.score=Math.max(0,state.score-30);
+    state.combo=0;state.flash=.35;
+    juice(f.x,f.y,'#ffb347',22);
+    state.pops.push([f.x,f.y-14,'💥 炸弹!命-1','#ff8fa3',.9]);
+    if(state.lives<=0)state.over=true;
+    continue}
+   sliced++;state.sliced++;
+   state.combo=state.comboT>0?state.combo+1:1;state.comboT=.4;
+   let pts=f.tomato?50:10;
+   if(f.tomato){state.timeLeft+=3;
+    state.pops.push([f.x,f.y-18,'🍅 大番茄1号 +50 时间+3','#ffe36b',1])}
+   state.score+=pts;
+   const ang=Math.atan2(dy,dx);
+   for(const side of[-1,1]){
+    if(state.halves.length>=16)state.halves.shift();
+    state.halves.push({x:f.x,y:f.y,
+     vx:f.vx+Math.cos(ang+side*1.57)*55,
+     vy:f.vy*.4+Math.sin(ang+side*1.57)*40-25,
+     tier:f.tier,r:f.r,rot:f.rot,vr:side*(2.4+rng()*2),side,ang})}
+   juice(f.x,f.y,NINJA_JUICE100[f.tier]||'#ff5f7a',f.tomato?18:11);
+   if(!f.tomato)state.pops.push([f.x,f.y-12,'+10','#fff2cc',.55])}
+  if(sliced>=3){
+   const bonus=sliced*5;state.score+=bonus;
+   state.pops.push([192,58,'🔥 '+sliced+'连切 +'+bonus,'#ffe36b',.9])}
+  return{sliced}}
+ function update(dt){
+  dt=Math.min(.05,dt);
+  if(state.over)return;
+  state.timeLeft-=dt;
+  if(state.timeLeft<=0){state.timeLeft=0;state.over=true;return}
+  state.comboT=Math.max(0,state.comboT-dt);
+  if(state.comboT===0)state.combo=0;
+  state.flash=Math.max(0,state.flash-dt);
+  state.spawnT-=dt;
+  if(state.spawnT<=0){
+   state.spawnT=.85+rng()*.55;
+   const n=1+Math.floor(rng()*3)+(state.timeLeft<20&&rng()<.5?1:0);
+   for(let i=0;i<n;i++)spawnOne()}
+  for(const f of[...state.fruits]){
+   f.vy+=265*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;
+   if(f.x<18){f.x=18;f.vx=Math.abs(f.vx)}
+   if(f.x>366){f.x=366;f.vx=-Math.abs(f.vx)}
+   if(f.y>214){
+    state.fruits.splice(state.fruits.indexOf(f),1);
+    if(!f.bomb&&!f.tomato){
+     state.lives--;state.combo=0;
+     state.pops.push([f.x,168,'漏掉啦 命-1','#ff8fa3',.8]);
+     if(state.lives<=0)state.over=true}}}
+  for(const h of state.halves){h.vy+=265*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.rot+=h.vr*dt}
+  state.halves=state.halves.filter(h=>h.y<224);
+  for(const p of state.particles){p.vy+=300*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
+  state.particles=state.particles.filter(p=>p.life>0);
+  for(const p of state.pops)p[4]-=dt;
+  state.pops=state.pops.filter(p=>p[4]>0)}
+ return{state,slice,update,
+  spawnForTest(list){list.forEach(f=>spawnOne(f))}}}
+function ninjaScene100(back){
+ const game=ninja100({seed:1+Math.floor(Math.random()*1e9)});
+ let rewarded=false,closed=false,trail=[],lastPt=null,activePtr=null;
+ function finish(){
+  if(rewarded)return;rewarded=true;
+  const gold=arcadeGold32(Math.max(0,Math.min(60,Math.round(game.state.score/20))));
+  save();say('🍉 切水果结束!'+game.state.score+' 分,奖金 +'+gold+'金')}
+ function closeNinja(){
+  if(closed)return;closed=true;
+  if(game.state.over)finish();
+  homeCtx=null;document.body.classList.remove('arcadeOpen');
+  exitScene();hud();if(back)back()}
+ function paint(dt){
+  const st=game.state;
+  if(!st.over)game.update(dt);
+  else finish();
+  rect(0,0,384,192,'#2a1e2e');
+  rect(0,150,384,42,'#3d2b3a');rect(0,150,384,3,'#5a4252');
+  for(let i=0;i<8;i++)rect(i*52+8,164,30,2,'#00000033');
+  if(st.flash>0)rect(0,0,384,192,'rgba(255,90,60,'+(st.flash*.9)+')');
+  for(const h of st.halves){
+   ink.save();ink.translate(h.x,h.y);ink.rotate(h.rot);
+   ink.beginPath();ink.rect(h.side>0?0:-h.r*1.4,-h.r*1.4,h.r*1.4,h.r*2.8);ink.clip();
+   suikaDrawFruit(h.tier,0,0,h.r);ink.restore();
+   ink.save();ink.translate(h.x,h.y);ink.rotate(h.rot);
+   disk(0,0,h.r*.62,NINJA_JUICE100[h.tier]||'#ff5f7a',h.r*.62);
+   disk(0,0,h.r*.4,'#fff4dc',h.r*.4);ink.restore()}
+  for(const f of st.fruits){
+   ink.save();ink.translate(f.x,f.y);ink.rotate(f.rot);
+   if(f.bomb){
+    disk(0,2,f.r,'#2b2438',f.r*.94);
+    disk(-f.r*.34,-f.r*.3,f.r*.3,'#6b5a8a',f.r*.24);
+    rect(-2,-f.r-3,4,5,'#8a6a40');
+    line(0,-f.r-3,f.r*.5,-f.r-8,sun,1.6);
+    glint(f.r*.55,-f.r-8,2.4,'#ffb347');
+   }else suikaDrawFruit(f.tier,0,0,f.r);
+   ink.restore();
+   if(f.tomato)txt('★',f.x,f.y-f.r-7,10,'#ffe36b')}
+  for(const p of st.particles)disk(p.x,p.y,p.r,p.col,p.r);
+  if(trail.length>1){
+   ink.strokeStyle='rgba(220,245,255,.9)';ink.lineWidth=2.6;
+   ink.lineCap='round';ink.beginPath();
+   trail.forEach(([x,y],i)=>i?ink.lineTo(x,y):ink.moveTo(x,y));ink.stroke();
+   ink.strokeStyle='rgba(120,200,255,.45)';ink.lineWidth=5;ink.stroke()}
+  for(const p of st.pops)txt(p[2],p[0],p[1],11,p[3]);
+  txt('🍉 切水果 · 滑动切果,别切炸弹!',118,15,11,sun);
+  txt('⏱ '+Math.ceil(st.timeLeft)+'秒',330,15,12,cream);
+  txt('分 '+st.score,330,32,12,sun);
+  txt('命 '+'❤️'.repeat(Math.max(0,st.lives))+'🖤'.repeat(Math.max(0,3-st.lives)),52,32,11,cream);
+  if(st.combo>=3)txt('🔥 连击 x'+st.combo,192,44,13,'#ffe36b');
+  keycap(352,40,26,24,'✕',closeNinja,cream);
+  if(st.over){
+   rect(0,56,384,92,'rgba(21,15,41,.78)');
+   txt('🍉 '+st.score+' 分 · 切了 '+st.sliced+' 个',192,86,17,sun);
+   txt(st.lives<=0?'命用完啦':'时间到!',192,106,11,cream);
+   keycap(96,118,88,26,'▶ 再来一局',()=>ninjaScene100(back),mint);
+   keycap(200,118,88,26,'✕ 回街机',closeNinja,cream)}}
+ wake();close();enterScene(paint,x=>{},false);
+ document.body.classList.add('arcadeOpen');
+ const cv=scene.cv;
+ const toLocal=e=>{const r=cv.getBoundingClientRect();
+  return[(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
+ cv.onpointerdown=e=>{
+  if(e.isPrimary===false)return;wake();
+  const [x,y]=toLocal(e);
+  if(game.state.over||x>=348&&y>=36&&y<=68){pressAt(x,y);return}
+  activePtr=e.pointerId;lastPt=[x,y];trail=[[x,y]];
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  e.preventDefault()};
+ cv.onpointermove=e=>{
+  if(e.pointerId!==activePtr||!lastPt)return;
+  const [x,y]=toLocal(e);
+  game.slice(lastPt[0],lastPt[1],x,y);
+  lastPt=[x,y];trail.push([x,y]);
+  if(trail.length>14)trail.shift();
+  e.preventDefault()};
+ const endSwipe=e=>{
+  if(e.pointerId!==activePtr)return;
+  activePtr=null;lastPt=null;trail=[]};
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endSwipe}
+globalThis.__PF100={arcadeMenu100,ninja100,ninjaScene100};
 
 // ===== v99:扫码邀请链接自动加入+回应码回传 =====
 // 朋友用系统相机扫邀请二维码→打开游戏链接#PF99O.…→自动以客人身份加入,
