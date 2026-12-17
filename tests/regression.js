@@ -4008,7 +4008,7 @@ console.log('== 滚雪球大战 v116 ==');
   delete G2.soil['10,10'];
   has('v119洒水器幽灵覆盖预览','v119:洒水覆盖预览');
   has('v119幽灵真造型','v119:幽灵真造型');
-  has('v119家居按钮图片图标','v119:家居图标按钮');
+  has('v119家居按钮图片图标','v131:右侧按钮按房间');
 }
 
 {
@@ -4443,7 +4443,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v129圆键近距','v129:圆键近距才变字');
  has('v129版本号可见已升级','v130:版本号避开圆键');
  has('v129点按直达兜底','v129:点按直达兜底');
- ok('v130版本字符串',(sandbox.__PF14.VERSION||'').includes('v130'),sandbox.__PF14.VERSION);
+ ok('v131版本字符串',(sandbox.__PF14.VERSION||'').includes('v131'),sandbox.__PF14.VERSION);
 }
 
 {
@@ -4478,6 +4478,45 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v130迁移床仍在卧室',Object.entries(r.items).some(([k,v])=>v===2&&sandbox.__PF128.visible128('bedroom',+k)));
  }
  ok('v130版本号位置避圆键',F.VERSION_BADGE130&&F.VERSION_BADGE130.x+F.VERSION_BADGE130.w<=300&&F.VERSION_BADGE130.y<=170,JSON.stringify(F.VERSION_BADGE130));
+}
+
+{
+ // v131 泡澡淋浴真动画:入水下沉/搓洗泡沫/蒸汽泡泡/冲净,不是站着淋水
+ const F=sandbox.__PF131||{};
+ ok('v131洗浴动画模块',typeof F.bathPhase131==='function');
+ has('v131入水下沉','v131:入水下沉');
+ has('v131搓洗泡沫','v131:搓洗泡沫');
+ has('v131蒸汽泡泡','v131:蒸汽泡泡');
+ has('v131冲净泡沫','v131:冲净泡沫');
+ if(F.bathPhase131){
+  const tub=sandbox.__PF124.anim124('tub'),sh=sandbox.__PF124.anim124('shower');
+  ok('v131泡澡淋浴时长够演',tub.dur>=3&&sh.dur>=2.6,tub.dur+'/'+sh.dur);
+  const t0=F.bathPhase131('tub',0,tub.dur),t1=F.bathPhase131('tub',tub.dur*.18,tub.dur),
+        t2=F.bathPhase131('tub',tub.dur*.5,tub.dur),t3=F.bathPhase131('tub',tub.dur*.9,tub.dur);
+  ok('v131泡澡阶段入水搓洗放松',t0.phase==='enter'&&t2.phase==='scrub'&&t3.phase==='relax',[t0,t2,t3].map(x=>x.phase).join(','));
+  ok('v131入水逐渐下沉',t0.sink<t1.sink&&t1.sink<=t2.sink&&t2.sink>=.95,[t0,t1,t2].map(x=>x.sink.toFixed(2)).join(','));
+  ok('v131泡澡搓洗蒸汽泡泡',t2.scrub>0&&t2.steam>=3&&t2.bubbles>=6,JSON.stringify(t2));
+  const s0=F.bathPhase131('shower',0,sh.dur),s1=F.bathPhase131('shower',sh.dur*.35,sh.dur),
+        s2=F.bathPhase131('shower',sh.dur*.65,sh.dur),s3=F.bathPhase131('shower',sh.dur*.92,sh.dur);
+  ok('v131淋浴阶段进水搓头搓身冲净',s0.phase==='enter'&&s1.phase==='hair'&&s2.phase==='body'&&s3.phase==='rinse',[s0,s1,s2,s3].map(x=>x.phase).join(','));
+  ok('v131淋浴泡沫先增后冲净',s1.foam>0&&s2.foam>=s1.foam&&s3.foam<s2.foam,[s1,s2,s3].map(x=>x.foam.toFixed(2)).join(','));
+  ok('v131淋浴水流蒸汽',s1.water>0&&s2.steam>=2&&s3.water>0,JSON.stringify(s2));
+ }
+}
+
+{
+ // v131 右侧按钮按房间:只留相关动作,客厅没有睡觉/厨房,卧室才睡觉衣柜,厨房才做饭吃饭
+ const F=sandbox.__PF131||{};
+ ok('v131房间按钮表',!!F.ROOM_BUTTONS131);
+ has('v131房间按钮渲染','v131:右侧按钮按房间');
+ if(F.ROOM_BUTTONS131){
+  const B=F.ROOM_BUTTONS131,hasB=(r,k)=>B[r].some(x=>x.includes(k));
+  ok('v131客厅按钮相关',hasB('living','工坊')&&hasB('living','出门')&&!hasB('living','睡觉')&&!hasB('living','厨房')&&!hasB('living','吃饭')&&!hasB('living','衣柜'),B.living.join(','));
+  ok('v131卧室按钮相关',hasB('bedroom','睡觉')&&hasB('bedroom','衣柜')&&!hasB('bedroom','厨房')&&!hasB('bedroom','吃饭'),B.bedroom.join(','));
+  ok('v131厨房按钮相关',hasB('kitchen','厨房')&&hasB('kitchen','吃饭')&&!hasB('kitchen','睡觉')&&!hasB('kitchen','衣柜'),B.kitchen.join(','));
+  ok('v131卫浴按钮相关',!hasB('bathroom','睡觉')&&!hasB('bathroom','厨房')&&!hasB('bathroom','吃饭')&&!hasB('bathroom','衣柜')&&!hasB('bathroom','工坊'),B.bathroom.join(','));
+  ok('v131每房保留摆放移动',Object.values(B).every(v=>v.some(x=>x.includes('摆放'))&&v.some(x=>x.includes('移动'))));
+ }
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

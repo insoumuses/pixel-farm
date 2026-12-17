@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v130">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v131">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -398,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v130 · 2026-12-18';
+const VERSION='v131 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4905,11 +4905,29 @@ function path124(start,target,items={}){ // BFS寻路:不穿墙/设施/家具,�
    prev.set(n,cur);if(n===target){const path=[];let x=n;while(x>=0){path.unshift(x);x=prev.get(x)}return path}
    q.push(n)}}
  return null}
-const ANIM124={toilet:{dur:1.7,pose:'sit'},tub:{dur:2.1,pose:'soak'},shower:{dur:1.7,pose:'shower'},
+const ANIM124={toilet:{dur:1.7,pose:'sit'},tub:{dur:3.2,pose:'soak'},shower:{dur:2.8,pose:'shower'},
  stove:{dur:1.4,pose:'cook'},counter:{dur:1.2,pose:'cook'},sinkK:{dur:1.1,pose:'wash'},
  sinkB:{dur:1.1,pose:'wash'},fridge:{dur:1,pose:'open'},mirror:{dur:1,pose:'pose'},
  chair:{dur:1.6,pose:'sit'},sofa:{dur:1.8,pose:'sit'},easel:{dur:1.2,pose:'paint'}};
 const anim124=k=>ANIM124[k]||null;
+// v131:洗浴真动画阶段——泡澡入水下沉→搓洗泡沫→蒸汽泡泡放松;淋浴进水→搓头→搓身→冲净泡沫
+function bathPhase131(kind,t,dur){const u=Math.max(0,Math.min(1,t/Math.max(.1,dur)));
+ const ease=x=>x*x*(3-2*x);
+ if(kind==='tub'){
+  if(u<.25)return{phase:'enter',u,sink:ease(u/.25),scrub:0,steam:2,bubbles:4,foam:.2,splash:Math.sin(u/.25*Math.PI)};
+  if(u<.75)return{phase:'scrub',u,sink:1,scrub:1,steam:4,bubbles:9,foam:.6+.4*Math.sin((u-.25)/.5*Math.PI),splash:.25};
+  return{phase:'relax',u,sink:1-.12*ease((u-.75)/.25),scrub:0,steam:5,bubbles:7,foam:.35,splash:.1}}
+ if(u<.16)return{phase:'enter',u,sink:ease(u/.16),water:ease(u/.16),scrub:0,steam:1,bubbles:2,foam:0};
+ if(u<.48)return{phase:'hair',u,sink:1,water:1,scrub:1,steam:2,bubbles:5,foam:ease((u-.16)/.32)*.8};
+ if(u<.78)return{phase:'body',u,sink:1,water:1,scrub:1,steam:3,bubbles:7,foam:.8+.2*ease((u-.48)/.3)};
+ return{phase:'rinse',u,sink:1,water:1,scrub:.35,steam:3,bubbles:4,foam:1-ease((u-.78)/.22)}}
+// v131:右侧按钮按房间——只留相关动作,客厅无睡觉厨房,卧室睡觉衣柜,厨房做饭吃饭,卫浴只整理
+const ROOM_BUTTONS131={
+ living:['🪑 摆放','✋ 移动','📦 收起','🟫 地板','🎁 工坊','🚪 出门'],
+ bedroom:['🛏 睡觉','👗 衣柜','🪑 摆放','✋ 移动','📦 收起','🟫 地板'],
+ kitchen:['🍳 厨房','🍚 吃饭','🪑 摆放','✋ 移动','📦 收起','🟫 地板'],
+ bathroom:['🪑 摆放','✋ 移动','📦 收起','🟫 地板']};
+globalThis.__PF131={bathPhase131,ROOM_BUTTONS131};
 // v124:画架涂鸦——选色画,笔画存档,画架上显示保存的涂鸦
 const DOODLE_COLORS124=['#37475b','#e0455f','#f28c28','#feb450','#64aa65','#3a9ad8','#7a4ad8','#ff9ecb'];
 function doodleAdd124(pts,c){if(!pts||!pts.length)return;
@@ -5190,14 +5208,14 @@ function room(host=-1){
  function startAct124(kind,i,done){ // v124:设施互动动画——先演完再结算/开面板,不是点一下出字
   if(act124)return;
   const cfg=anim124(kind);if(!cfg){done();return}
-  act124={kind,i,t:0,dur:cfg.dur,pose:cfg.pose,done,ox:px,oy:py};
+  act124={kind,i,t:0,dur:cfg.dur,pose:cfg.pose,done,ox:px,oy:py,sx:px,sy:py,tx:px,ty:py};
   dest=null;pathQ=[];pending=-1;
   const fx=X(i),fy=Y(i);
   if(cfg.pose==='sit'){px=fx;py=fy+2;dir=[0,1]}
-  else if(cfg.pose==='soak'){px=fx+12;py=fy-2;dir=[0,1]}
-  else if(cfg.pose==='shower'){px=fx;py=fy+4;dir=[0,1]}
+  else if(cfg.pose==='soak'){act124.tx=fx+12;act124.ty=fy-2;px=act124.tx;py=act124.ty;dir=[0,1]} // v131:入水下沉从浴缸边滑进去
+  else if(cfg.pose==='shower'){act124.tx=fx;act124.ty=fy+4;px=act124.tx;py=act124.ty;dir=[0,1]}
   else{dir=[0,-1];if(Math.hypot(px-fx,py-fy)>26){px=fx;py=fy+23}}
-  note=({toilet:'🚽 坐好了…',tub:'🛁 泡进热水里…',shower:'🚿 热水淋下来…',stove:'🍳 开火做饭…',
+  note=({toilet:'🚽 坐好了…',tub:'🛁 慢慢泡进热水里，搓搓肩膀…',shower:'🚿 热水淋下来，搓头搓身冲干净…',stove:'🍳 开火做饭…',
    counter:'🔪 切菜备料…',sinkK:'🚰 洗手洗碗…',sinkB:'🪥 洗脸刷牙…',fridge:'🧊 打开冰箱…',
    mirror:'🪞 照照镜子…',chair:'🪑 坐下歇歇…',sofa:'🛋 窝进沙发…',easel:'🎨 拿起画笔…'})[kind]||'互动中…';
   softTone14(kind==='tub'||kind==='shower'?523:659);
@@ -5410,18 +5428,53 @@ function room(host=-1){
      if(a.kind==='toilet'){for(let j=0;j<4;j++)disk(px-6+j*4,py+3-Math.sin(t*9+j)*1.4,1.3,'#bfe3ea');
       txt('💧',px+13,py-12+Math.sin(t*5)*2,9,cream)}
      else txt('💤',px+12,py-16+Math.sin(t*3)*2,9,cream);
-    }else if(a&&a.pose==='soak'){ // 泡澡:只露头肩,泡泡蒸汽小鸭
-     avatar(ink,px,py-6,.82*(guest?1:grid128().f),undefined,[0,1],0);
-     disk(px,py+5,15,'#8fd0e8',5);
-     for(let j=0;j<7;j++)disk(px-12+j*4,py+2+Math.sin(t*4+j*1.7)*1.4,2,'#ffffffdd');
-     disk(px+11,py+1+Math.sin(t*3)*1.2,2.6,'#ffe36b',2);rect(px+13,py,2.4,1.2,'#f28c28');
-     for(let j=0;j<3;j++)disk(px-7+j*7,py-20-Math.sin(t*2.6+j)*2.4,1.8,'#ffffff99');
-    }else if(a&&a.pose==='shower'){ // 淋浴:站花洒下,水帘+抬手搓头
-     avatar(ink,px,py-1,.82*(guest?1:grid128().f),undefined,[0,1],0);
-     for(let j=0;j<7;j++)for(let k2=0;k2<3;k2++)
-      rect(px-9+j*3,py-22+((t*42+k2*9+j*3)%30),1.2,3,'#9fe0ffcc');
-     rect(px-11,py-17+Math.sin(t*8)*1.6,4,7,'#ffc29a');rect(px+7,py-17-Math.sin(t*8)*1.6,4,7,'#ffc29a');
-     for(let j=0;j<4;j++)disk(px-8+j*5,py+8,1.6,'#ffffffcc');
+    }else if(a&&a.pose==='soak'){ // v131:入水下沉→搓洗泡沫→蒸汽泡泡放松,水波小鸭
+     const bp=bathPhase131('tub',t,a.dur),sc=.82*(guest?1:grid128().f);
+     const dx=a.sx+(a.tx-a.sx)*bp.sink,dy=a.sy+(a.ty-a.sy)*bp.sink+(1-bp.sink)*-6+bp.sink*4;
+     // 水面涟漪随入水扩散
+     for(let j=0;j<3;j++){const rr=6+((t*14+j*9)%20);ink.strokeStyle='rgba(190,235,250,'+(.55-rr/55)+')';ink.lineWidth=1.4;
+      ink.beginPath();ink.ellipse(a.tx,a.ty+7,rr*1.5,rr*.42,0,0,7);ink.stroke()}
+     avatar(ink,dx,dy-8+bp.sink*5,sc,undefined,[0,1],0);
+     // v131:搓洗泡沫——双臂轮流搓肩膀,泡沫团随手
+     if(bp.scrub){const sw=Math.sin(t*10)*3;
+      line(dx-6,dy-6,dx-11,dy-1+sw,'#ffc29a',3.4);line(dx+6,dy-6,dx+11,dy-1-sw,'#ffc29a',3.4);
+      for(const sgn of[-1,1])for(let j=0;j<4;j++)
+       disk(dx+sgn*11+Math.sin(t*10+j*2)*1.6,dy-2+sgn*sw*.7+Math.cos(t*9+j)*1.6,1.7,'#ffffffee')}
+     else if(bp.phase==='relax'){line(dx-6,dy-5,dx-14,dy+2,'#ffc29a',3.2);line(dx+6,dy-5,dx+14,dy+2,'#ffc29a',3.2);
+      txt('😌',dx+15,dy-18+Math.sin(t*2.4)*1.6,9,cream)}
+     // 水面盖住下半身,泡泡浮沉破裂
+     disk(a.tx,a.ty+6,17,'#8fd0e8',5.5);disk(a.tx,a.ty+4.6,16,'#bfe9f7',4.6);
+     for(let j=0;j<bp.bubbles;j++){const bx=a.tx-15+j*(30/Math.max(1,bp.bubbles-1))+Math.sin(t*2.2+j*1.9)*1.6;
+      disk(bx,a.ty+3.4+Math.sin(t*3.4+j*1.7)*1.5,1.5+((j*7)%3)*.55,'#ffffff'+(bp.foam>.5?'ee':'bb'))}
+     if(bp.splash>.35)for(let j=0;j<7;j++) // 入水水花
+      disk(a.tx-13+j*4.4,a.ty-1-Math.sin(bp.splash*Math.PI+j*.5)*6,1.3,'#cdeef7');
+     disk(a.tx+13+Math.sin(t*1.8)*2,a.ty+2+Math.sin(t*3.2)*1.3,2.6,'#ffe36b',2);
+     rect(a.tx+15+Math.sin(t*1.8)*2,a.ty+1+Math.sin(t*3.2)*1.3,2.4,1.2,'#f28c28'); // 小鸭被水波推着晃
+     for(let j=0;j<bp.steam;j++){const sx2=a.tx-12+j*6+Math.sin(t*2+j*2.1)*2.2; // v131:蒸汽泡泡
+      disk(sx2,a.ty-16-((t*9+j*7)%13),2+((j+t*2)%2),'rgba(255,255,255,.5)')}
+    }else if(a&&a.pose==='shower'){ // v131:进水→搓头泡沫→搓身海绵→冲净泡沫,蒸汽水花
+     const bp=bathPhase131('shower',t,a.dur),sc=.82*(guest?1:grid128().f);
+     const dx=a.sx+(a.tx-a.sx)*bp.sink,dy=a.sy+(a.ty-a.sy)*bp.sink;
+     avatar(ink,dx,dy-1,sc,undefined,[0,1],0);
+     // 水帘从花洒落下,强度随阶段
+     const drops=Math.round(4+bp.water*7);
+     for(let j=0;j<drops;j++)for(let k2=0;k2<3;k2++)
+      rect(dx-10+j*(20/Math.max(1,drops-1)),dy-24+((t*46+k2*10+j*3.7)%34),1.2,3.2,'rgba(159,224,255,'+(.35+bp.water*.5)+')');
+     if(bp.phase==='hair'){const sw=Math.sin(t*11)*2.6; // 双手搓头,泡沫堆在头顶
+      line(dx-6,dy-9,dx-8,dy-19+sw,'#ffc29a',3.4);line(dx+6,dy-9,dx+8,dy-19-sw,'#ffc29a',3.4);
+      for(let j=0;j<8;j++)disk(dx-7+j*2+Math.sin(t*9+j*2)*1.2,dy-21+((j*5)%3)-bp.foam*2,1.8+bp.foam,'#ffffffee')}
+     else if(bp.phase==='body'){const sw=Math.sin(t*9)*4; // 海绵搓身,泡沫抹开
+      line(dx+6,dy-8,dx+11,dy-2+sw,'#ffc29a',3.4);rect(dx+9,dy-5+sw,6,4.4,'#ffe36b');
+      line(dx-6,dy-8,dx-11,dy-3-sw,'#ffc29a',3.4);
+      for(let j=0;j<7;j++)disk(dx-8+j*2.7,dy-6+Math.sin(t*8+j*1.8)*3.4,1.6,'#ffffffdd')}
+     else if(bp.phase==='rinse'){ // v131:冲净泡沫——抬手冲净,泡沫顺水滑下变少
+      line(dx-6,dy-9,dx-9,dy-18+Math.sin(t*6)*1.6,'#ffc29a',3.4);
+      line(dx+6,dy-9,dx+9,dy-18-Math.sin(t*6)*1.6,'#ffc29a',3.4);
+      for(let j=0;j<6;j++)disk(dx-8+j*3.2,dy-14+((t*22+j*6)%24),1.5,'rgba(255,255,255,'+(.25+bp.foam*.65)+')')}
+     for(let j=0;j<bp.steam;j++)disk(dx-11+j*8+Math.sin(t*2.2+j*2)*2,dy-26-((t*8+j*6)%10),2,'rgba(255,255,255,.45)'); // 蒸汽
+     for(let j=0;j<6;j++)disk(dx-11+j*4.4,dy+9+Math.sin(t*7+j)*.8,1.5,'#cdeef7'); // 脚边水花
+     ink.strokeStyle='rgba(170,220,240,.6)';ink.lineWidth=1.3; // 地面水洼涟漪
+     ink.beginPath();ink.ellipse(dx,dy+10,13+Math.sin(t*5)*2,3.6,0,0,7);ink.stroke();
     }else if(a&&a.pose==='cook'){ // 做饭:挥铲翻炒,蒸汽火光
      avatar(ink,px,py-1,.82*(guest?1:grid128().f),undefined,[0,-1],0);
      const sw=Math.sin(t*9)*4;
@@ -5499,11 +5552,13 @@ function room(host=-1){
     if(stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
    }
   }else if(mode==='walk'){
-   // v119:家居图标按钮——图片图标代替纯文字选项
-   btn(0,'🪑 摆放',()=>change('place'));btn(1,'✋ 移动',()=>change('move'));btn(2,'📦 收起',()=>change('pack'));btn(3,'🟫 地板',()=>change('floor'));
-   btn(4,'🍳 厨房',()=>leave(()=>kitchen()),sun);btn(5,'🍚 吃饭',()=>leave(eat),sun);
-   btn(6,'👗 衣柜',()=>leave(()=>wardrobe(room)),rose);btn(7,'🎁 工坊',()=>leave(workshop),rose);
-   btn(8,'🛏 睡觉',sleep,cream);btn(9,'🚪 出门',exitHome,cream)
+   // v131:右侧按钮按房间只留相关动作(v119图标按钮)
+   const acts131={'🪑 摆放':[()=>change('place')],'✋ 移动':[()=>change('move')],'📦 收起':[()=>change('pack')],
+    '🟫 地板':[()=>change('floor')],'🍳 厨房':[()=>leave(()=>kitchen()),sun],'🍚 吃饭':[()=>leave(eat),sun],
+    '👗 衣柜':[()=>leave(()=>wardrobe(room)),rose],'🎁 工坊':[()=>leave(workshop),rose],
+    '🛏 睡觉':[sleep,cream],'🚪 出门':[exitHome,cream]};
+   (ROOM_BUTTONS131[curRoom126]||ROOM_BUTTONS131.living).forEach((label,j)=>{
+    const a=acts131[label];if(a)btn(j,label,a[0],a[1])});
   }else{
    if(mode==='place'){
     furniture.slice(page*8,page*8+8).forEach((v,j)=>{
@@ -21025,6 +21080,6 @@ globalThis.__PF123={PERSON123,DIFF123,config123,reward123,rpsPick123,fishCatch12
 
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
-</script><script>if('serviceWorker'in navigator){const had130=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had130&&!sessionStorage.getItem('pf130r')){sessionStorage.setItem('pf130r','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v130').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+</script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf131r')){sessionStorage.setItem('pf131r','1');location.reload()}});
+navigator.serviceWorker.register('sw.js?v=v131').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
