@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v33">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v34">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -304,7 +304,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v33 · 2026-12-17';
+const VERSION='v34 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -787,7 +787,7 @@ const homeMenu=menu;menu=function(){homeMenu();const b=document.createElement('b
 // 房屋名牌
 const SIGNS=[[6,3,'🏠 我的家','#2f74c0'],[25,6,'🛒 杂货商店','#c0392b'],[31,6,'阿梅的家','#8a5a30'],[16,4,'小雪的家','#8a5a30'],[33,2,'老周的家','#8a5a30'],[26,1,'铁柱的家','#8a5a30'],[17,9,'小妍的家','#bd5976'],[27,13,'🏛 村长办公室','#a8761f']];
 NPC[0][4][0]=[35,9];NPC[1][4][0]=[36,5];NPC[2][4][0]=[30,4];NPC[3][4][0]=[20,7];NPC[4][4][0]=[21,12];
-const signDraw=draw;draw=function(){signDraw();const [cx,cy]=cam();for(const [x,y,sign,col,need] of SIGNS){const resident=need?null:({31:0,33:1,26:2,16:3,17:4})[x],name=resident==null?sign:who(resident)+'的家';if(need&&!G[need])continue;const px=x*16-cx+32,py=y*16-cy+11;if(px<-40||px>VW+40||py<-30||py>VH+20)continue;const w=Math.min(64,Math.max(34,name.length*8.6+10)),dist=Math.hypot(x*16+32-G.x,y*16+24-G.y),alpha=dist<95?.95:dist<155?.5:0;if(!alpha)continue;yjob(y*16+49,()=>{ctx.globalAlpha=alpha;R2('#3a2414cc',px-w/2,py-7,w,11);R2(col,px-w/2,py-7,w,1.6);R2('#8a5a30',px-w/2,py+3,w,.8);ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';ctx.fillText(name,px,py+1.5,w-3);ctx.globalAlpha=1; // v15:地名牌7→8.5px
+const signDraw=draw;draw=function(){signDraw();const [cx,cy]=cam();const signList34=SIGNS.filter(([x,y,sign,col,need])=>!(need&&!G[need])).map(c=>[Math.hypot(c[0]*16+32-G.x,c[1]*16+24-G.y),c]).filter(c=>c[0]<155).sort((a,b)=>a[0]-b[0]).slice(0,1).map(c=>c[1]);for(const [x,y,sign,col,need] of signList34){if((x===6||need)&&typeof signNearest34==='function'&&signNearest34()!==(need||'home'))continue; /*v34名牌单显*/ const resident=need?null:({31:0,33:1,26:2,16:3,17:4})[x],name=resident==null?sign:who(resident)+'的家';if(need&&!G[need])continue;const px=x*16-cx+32,py=y*16-cy+11;if(px<-40||px>VW+40||py<-30||py>VH+20)continue;const w=Math.min(64,Math.max(34,name.length*8.6+10)),dist=Math.hypot(x*16+32-G.x,y*16+24-G.y),alpha=dist<95?.95:dist<155?.5:0;if(!alpha)continue;yjob(y*16+49,()=>{ctx.globalAlpha=alpha;R2('#3a2414cc',px-w/2,py-7,w,11);R2(col,px-w/2,py-7,w,1.6);R2('#8a5a30',px-w/2,py+3,w,.8);ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';ctx.fillText(name,px,py+1.5,w-3);ctx.globalAlpha=1; // v15:地名牌7→8.5px
  if(x==6){const b=Math.sin(performance.now()/250)*2;R2('#ffe36b',px-3,py-17+b,6,3);R2('#ffe36b',px-1.5,py-14+b,3,3)}})}};
 if(solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}
 const restAct=act;act=function(){tired=false;restAct()};
@@ -5445,7 +5445,7 @@ draw=function(){
    ctx.fillStyle='#ffe9f2';ctx.fillText(nm,x,y+1)})}
  // 名牌 / 自动喂食 / 保温灯
  yjob(7*16+14,()=>{const [x,y]=P2(9,7);const dist=Math.hypot(9*16+8-G.x,7*16+8-G.y);
-  if(dist>150)return; // 养殖场名牌只靠近时出现,不常驻抢眼
+  if(dist>150||(typeof signNearest34==='function'&&signNearest34()!=='ranch'))return; // v34:名牌单显,最近才亮
   ctx.globalAlpha=dist<95?.95:.45;
   R2('#4a2f1c',x-17,y-5,2.4,7);R2('#4a2f1c',x+15,y-5,2.4,7);
   R2('#3a2414d9',x-23,y-14,46,10);R2('#4d7a35',x-23,y-14,46,1.6);
@@ -8425,27 +8425,63 @@ function migrate27(){
 const load27base=load;
 load=function(){load27base();try{migrate27()}catch(e){}};
 // 小屋贴图:奶油墙+绿瓦顶+木门+窗+干草捆,和村庄房子同一像素风
-function farmhouseArt27(){return sprite('farmhouse27',40,44,(p,r)=>{
- p('#0003',3,41,34,3);p('#4a2f1c',3,17,34,25);p('#f3e2bc',4,18,32,23);
- for(let i=0;i<36;i++)p('#00000010',5+r(30),19+r(20),1.5,.5);
- for(const bx of [4,18,34])p('#8a5a30',bx,18,2,23);
- p('#8a5a30',4,29,32,1.4);
- for(let i=0;i<32;i+=5){p('#8d8478',4+i,37,4.5,4);p('#b7ae9f',4+i,37,4.5,1)}
- for(let row=0;row<8;row++){const y=2+row*2.2,in_=Math.max(0,11-row*1.7);
-  p('#1e3a24',in_-.5,y,41-in_*2,3);p('#3f7d4a',in_,y,40-in_*2,2.4);
-  for(let i=in_+(row%2)*2;i<38-in_;i+=4){p('#63b04a',i,y,3,.5);p('#2c5c36',i,y+1.6,3.5,.8)}}
- p('#8fd86a',10,1.4,20,1.2);p('#0004',3,19,34,1.6);
- // 门(东侧,面朝家/北门通道)+窗(西侧)
- p('#4a2f1c',23,26,11,15);p('#7a4a26',24,27,9,14);
- for(let i=25;i<33;i+=2.5)p('#0003',i,27,.5,14);
- p('#3f913d',26,29,5,1.8);p('#e0455f',28,31,1.8,1.8);p('#ffd23c',31.6,34.5,1.5,1.5);
- p('#8d8478',22,41,13,2);
- p('#4a2f1c',7,24,10,10);p('#7ec4e8',8,25,8,8);p('#d6f2ff',9,26,2.6,2.6);
- p('#6b4423',11.4,25,1,8);p('#6b4423',8,28.6,8,1);
- p('#6b4423',6,34,12,2.4);for(let i=0;i<5;i++){p('#3f913d',7+i*2.2,33,1.8,1.4);p(['#ff6f91','#ffe36b','#fff'][i%3],7.4+i*2.2,32.2,1.4,1.4)}
- // 干草捆+饲料袋
- p('#c99a3a',4,37,7,5);p('#e8c25a',4.6,36.4,5.8,3);p('#8a6420',4,39,7,.7);
- p('#a8763f',34,36,5,6);p('#c99a5a',34.6,35.4,3.8,2);
+function farmhouseArt27(){return sprite('farmhouse34',48,52,(p,r)=>{
+ // v34:小屋重画——旧版平面矩形墙+三角屋顶像贴纸。现按「我的家」同风:
+ // 屋脊+双坡瓦面(左亮右暗)+屋檐挑出投阴、东侧侧墙、石基、门阶石板、
+ // 窗框窗帘花箱、墙面纵向明暗、烟囱、干草捆/饲料袋/挂牌,和邻屋同比例。
+ // 地面阴影(右下偏移,建筑坐进场景)
+ p('#00000030',4,48,42,3.4);p('#00000026',8,50.4,34,1.6);
+ // 东侧侧墙(暗面,阶梯斜边显体积)
+ for(let i=0;i<24;i++)p(i<3?'#c9b183':'#dcc49a',38,24+i,7-Math.floor(i/8),1.05);
+ for(let i=0;i<24;i++)p('#00000014',43-Math.floor(i/8),24+i,1,1.05);
+ p('#8a5a30',38,24,1.6,24); // 墙角立柱
+ // 正墙:纵向明暗(檐下暗→中段亮→墙脚暗)
+ p('#4a2f1c',4,22,35,27);
+ p('#e8d3a4',5,23,33,5);p('#f3e2bc',5,28,33,13);p('#e2c892',5,41,33,4);p('#d3b57e',5,45,33,3);
+ for(let i=0;i<46;i++)p('#0000000d',6+r(30),24+r(20),1.5,.5);
+ for(const bx of [5,20,36.4])p('#8a5a30',bx,23,2,25); // 木骨架立柱
+ p('#8a5a30',5,34,33,1.5); // 横梁
+ p('#00000022',5,23,33,2.2); // 屋檐投影
+ // 石基
+ for(let i=0;i<33;i+=5.5){p('#7d7466',5+i,45.4,5,3.4);p('#b7ae9f',5+i,45.4,5,1);p('#5d564c',5+i,48,5,.8)}
+ for(let i=0;i<7;i+=3.5){p('#6d6458',38+i*.8,45.4+i*.28,3.2,3);p('#a39a8a',38+i*.8,45.4+i*.28,3.2,.8)}
+ // 山墙三角(屋顶下正立面)+圆窗
+ for(let i=0;i<9;i++){const w=30-i*3.4;p('#4a2f1c',21.5-w/2-.6,21.4-i*1.55,w+1.2,1.7);p(i<2?'#e8d3a4':'#f3e2bc',21.5-w/2,21.2-i*1.55,w,1.6)}
+ p('#4a2f1c',18.6,13.6,5.8,5.8);p('#7ec4e8',19.4,14.4,4.2,4.2);p('#d6f2ff',20,15,1.6,1.6);
+ p('#6b4423',21.1,14.4,.8,4.2);p('#6b4423',19.4,16.1,4.2,.8);
+ // 双坡屋顶:左坡亮/右坡暗,瓦垄竖线+横排错缝,檐口挑出
+ for(let row=0;row<10;row++){const y=3.4+row*1.95,lx=21.5-row*2.05,rx=21.5+row*2.35;
+  p('#1e3a24',lx-1,y,rx-lx+2.6,2.5); // 瓦底暗边
+  p(row%2?'#3f7d4a':'#458a50',lx,y,21.5-lx,2.1); // 左坡
+  p(row%2?'#2c5c36':'#326842',21.5,y,rx-21.5,2.1); // 右坡(暗)
+  for(let i=lx+1+(row%2)*1.8;i<rx-1;i+=3.6){p(i<21.5?'#63b04a':'#3f7d4a',i,y,2.2,.55);p('#1e3a24',i+2.6,y,.55,2.1)}}
+ p('#8fd86a',14,2.4,15,1.5);p('#c9f2a8',15,2.4,13,.6); // 屋脊高光
+ p('#2c5c36',1,21.6,46,2.2);p('#1e3a24',1,23.2,46,1.1); // 檐口
+ for(let i=2;i<46;i+=4)p('#63b04a',i,21.6,2.6,.6);
+ // 烟囱(右坡)+静态烟团
+ p('#6d6660',29.4,2.6,7,2.4);p('#9c5a44',30.2,4.6,5.4,8);for(let y=6.2;y<12.6;y+=2.2)p('#0004',30.2,y,5.4,.5);
+ p('#ffffff66',31.8,1,3,1.6);
+ // 门(东侧正墙):门框/木板/小窗/把手/门阶
+ p('#4a2f1c',25,29,12,19.6);p('#7a4a26',26,30,10,18.6);
+ for(let i=27.6;i<36;i+=2.6)p('#0003',i,30,.55,18.6);
+ p('#96683c',26,30,10,1.2);p('#5a3a1a',26,38.6,10,1.6);
+ p('#4a2f1c',28.4,32,5.2,4.6);p('#ffe9a0',29,32.6,4,3.4);p('#6b4423',30.6,32.6,.8,3.4);
+ p('#ffd23c',34.2,40,1.6,1.6);
+ p('#8d8478',23.6,48.4,14.8,2.2);p('#b7ae9f',23.6,48.4,14.8,.8); // 门阶
+ p('#cdb079',25,50.4,12,1.4); // 门前土路
+ // 门边挂灯+小挂牌
+ p('#4a2f1c',37.6,30,1,3);p('#ffb36b',36.8,32.8,2.6,3.4);p('#ffe9a0',37.4,33.6,1.4,1.8);
+ p('#6b4423',22.4,29.6,2.2,4.4);p('#f3e2bc',22.7,30.2,1.6,3.2);p('#e0455f',23.1,31,1,1);
+ // 窗(西侧):框/窗帘/花箱
+ p('#4a2f1c',8,28,12,11);p('#7ec4e8',9,29,10,9);p('#d6f2ff',10,30,3,3);
+ p('#fff4dc',9,29,3.4,6);p('#fff4dc',15.6,29,3.4,6);p('#e8d9b8',9,29,10,1.4); // 窗帘
+ p('#6b4423',13.6,29,1,9);p('#6b4423',9,33.2,10,1);
+ p('#6b4423',7,39,14,2.6);for(let i=0;i<6;i++){p('#3f913d',8+i*2.2,38,1.9,1.5);
+  p(['#ff6f91','#ffe36b','#fff'][i%3],8.4+i*2.2,37.2,1.5,1.5)}
+ // 干草捆(左墙脚)+饲料袋/木桶(右墙脚)
+ p('#a8763f',1.6,43,7.6,5.6);p('#e8c25a',2.2,42.2,6.4,4);p('#c99a3a',2.2,44.6,6.4,1);
+ p('#8a6420',4.8,42.2,1,6.4);
+ p('#a8763f',39.6,43.4,5,5.4);p('#c99a5a',40.2,42.6,3.8,2);p('#8a6420',39.6,45.6,5,.8);
 })}
 const draw27base=draw;
 draw=function(){
@@ -8456,19 +8492,19 @@ draw=function(){
   if(x<-20||x>VW+20||y<-20||y>VH+20)continue;
   gnd(()=>{oval('#cdb079',x+8,y+11,7.5,3.4);oval('#dcc48e',x+6,y+10.4,4.6,2.2);
    oval('#cdb079',x+10,y+5.6,5.4,2.6)})}
- const hx=FARMHOUSE27.x*16-cx-4,hy=FARMHOUSE27.y*16-cy-10;
+ const hx=FARMHOUSE27.x*16-cx-8,hy=FARMHOUSE27.y*16-cy-18; // v34:48x52新贴图
  if(hx<-48||hx>VW+8||hy<-52||hy>VH+8)return;
  yjob((FARMHOUSE27.y+2)*16,()=>{
-  oval('#00000038',hx+20,hy+42,19,3);
-  blit(farmhouseArt27(),hx,hy,40,44);
-  if(season()===3)snowyRoof(hx+2,hy-2);
+  oval('#00000038',hx+24,hy+50,22,3);
+  blit(farmhouseArt27(),hx,hy,48,52);
+  if(season()===3)snowyRoof(hx+4,hy-2);
   // 名牌:靠近才亮,和村庄地名牌一致
   const dist=Math.hypot((FARMHOUSE27.x+1)*16-G.x,(FARMHOUSE27.y+1)*16-G.y);
-  const alpha=dist<110?.95:dist<170?.5:0;
+  const alpha=(typeof signNearest34==='function'&&signNearest34()!=='hut')?0:dist<110?.95:dist<170?.5:0; // v34:名牌单显
   if(alpha){ctx.globalAlpha=alpha;
-   R2('#3a2414cc',hx+2,hy-13,36,11);R2('#3f7d4a',hx+2,hy-13,36,1.6);R2('#8a5a30',hx+2,hy-3,36,.8);
+   R2('#3a2414cc',hx+6,hy-13,36,11);R2('#3f7d4a',hx+6,hy-13,36,1.6);R2('#8a5a30',hx+6,hy-3,36,.8);
    ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
-   ctx.fillText('🏡 牧场小屋',hx+20,hy-5,34);ctx.globalAlpha=1}
+   ctx.fillText('🏡 牧场小屋',hx+24,hy-5,34);ctx.globalAlpha=1}
  });
 };
 globalThis.__PF27={FARMHOUSE27,farmhouseAt27,gotoRanchHouse27,migrate27};
@@ -9565,6 +9601,99 @@ globalThis.__PF33={HULL33,spawnWake33,drawWake33,boatSettle33,
  get wake(){return boatWake29},
  setHeading:(h)=>{boatHeading31=h}};
 
+
+
+// ===== v34:北向船上人物不可见 + 家门口圆键/名牌 + 牧场小屋重画 =====
+// 用户截图:①船向北划时船里没人(只有桨和尾旗),上岸/钓鱼键都在说明人在船上;
+// ②家门口圆键显示「草丛」,鸡舍/牧场小屋/我的家/养殖场名牌挤在一起;
+// ③牧场小屋像贴图(已在 farmhouseArt27 重画:双坡瓦面/侧墙/石基/门阶)。
+// ①根源:船的 yjob 在 flushY 之后才入队(外层 draw 包装),要等下一帧才画;
+//   人物每帧新入队。向北划时人物 y 变小、排序在上一帧的船之前,船体把人盖住;
+//   向南/东西向人物 y 较大排在船后所以看得见。修法:骑手跟船同一个 yjob 里
+//   画在船体之后(层序恒定 船体<骑手<近侧船舷),单独的人物绘制在船上时跳过。
+function drawRider34(x,y,t){
+ const bob=boatBob31(t);
+ const hop=transition31?Math.sin(Math.min(1,transition31.t/transition31.dur)*Math.PI)*7:0;
+ const lean=Math.sin(boatOar29)*2.2*boatRow31;
+ const lx=Math.cos(boatHeading31)*lean,ly=Math.sin(boatHeading31)*lean*.4;
+ // 朝向:北=背面(后脑勺+肩),南=正面,东西=侧脸偏移;手臂伸向双桨
+ const c=Math.cos(boatHeading31),sn=Math.sin(boatHeading31);
+ const f=Math.abs(c)>Math.abs(sn)?[Math.sign(c)||1,0]:[0,Math.sign(sn)||1];
+ ctx.save();
+ ctx.beginPath();ctx.rect(x-16,y-36-hop,32,41-hop+bob);ctx.clip();
+ avatar(ctx,x+lx,y+1+bob-hop,.64,G.look,f,0); // step=0 不迈腿
+ ctx.restore();
+ // 双臂到桨柄(船体坐标系里桨柄约在船心两侧,屏幕上近似左右伸出)
+ ctx.strokeStyle='#8a5a3a';ctx.lineWidth=2.4;ctx.lineCap='round';
+ for(const sd of [-1,1]){ctx.beginPath();
+  ctx.moveTo(x+lx+sd*4.4,y-3+bob-hop+ly);
+  ctx.lineTo(x+lx+sd*9.5,y+1.5+bob-hop+Math.sin(boatOar29)*1.6*boatRow31);ctx.stroke()}
+ if(G.names?.[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
+  ctx.globalAlpha=.82;R2('#35243399',x-15,y-27-hop,30,8);
+  ctx.fillStyle='#ffedbc';ctx.fillText(who(),x,y-21-hop,28);ctx.globalAlpha=1}
+ // 近侧船舷弧线压腰(在骑手之上)
+ const hw=12*Math.abs(c)+8*Math.abs(sn);
+ ctx.strokeStyle='#5a3a1a';ctx.lineWidth=3;ctx.beginPath();
+ ctx.ellipse(x,y+2.6+bob-hop,hw,4.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+ ctx.strokeStyle='#c99a5a';ctx.lineWidth=1.2;ctx.beginPath();
+ ctx.ellipse(x,y+1.8+bob-hop,hw,4.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+}
+const person34base=person;
+person=function(px,py,shirt,hair,f,step,hat){
+ if(boatRiding28())return; // v34:骑手在船的 yjob 里画,层序恒定,不被船体盖
+ return person34base(px,py,shirt,hair,f,step,hat);
+};
+const drawBoat34base=drawBoat29;
+drawBoat29=function(x,y,t){
+ drawBoat34base(x,y,t);
+ if(boatRiding28())drawRider34(x,y,t); // 船体之后立刻画人,任何朝向都可见
+};
+// ②圆键优先级:家/牧场小屋/栅栏门附近,平地标签(草丛/小路/草场)让位给
+//   最近的真实设施;面对田/树/NPC/设施等有意义目标时不抢。
+function ctxAction34(){
+ if(open||scene||bm!==null||buildPlace||swingRide||boatRiding28()||autoWalk)return null;
+ const base=autoPlan14()[0];
+ const plain=['草丛','小路','广场','草场','使用','沙滩','树荫','树桩','碎石'].includes(base);
+ const [tx,ty]=target();
+ const cands=[
+  ['牧场小屋',90,106,36,()=>ranchPanel()],
+  ['进屋',120,100,30,()=>room()],
+  ['栅栏门',128,120,G.y>=110?30:0,()=>{try{gateHold5['ranch-n']=performance.now()+6000}catch(e){}
+    if(live())toneSoft(240,180,.16,.02);say('推开栅栏门，吱呀——小动物在里面安心活动')}],
+ ];
+ let best=null;
+ for(const c of cands){const d=Math.hypot(c[1]-G.x,c[2]-G.y);
+  if(d<=c[3]&&(!best||d<best[0]))best=[d,c]}
+ if(best&&(plain||best[0]<18))return best[1];
+ if(at(tx,ty)==='fence'&&plain)return ['养殖场围栏',0,0,0,
+  ()=>say('围栏结结实实，小动物只在里面活动，栅栏门走近会自动打开')];
+ return null;
+}
+const hud34base=hud;
+hud=function(){
+ hud34base();
+ if(open||scene)return;
+ const c=ctxAction34();
+ if(c&&A.textContent!==c[0]){A.textContent=c[0];
+  A.setAttribute&&A.setAttribute('aria-label',c[0])}
+};
+const act34base=act;
+act=function(){
+ const c=ctxAction34();
+ if(c)return c[4]();
+ return act34base();
+};
+// 名牌单显:家/牧场小屋/养殖场/鸡舍/畜棚同时只亮离玩家最近的一块
+function signNearest34(){
+ const pts=[['home',128,72],['hut',80,96],['ranch',152,120]];
+ if(G.coop)pts.push(['coop',192,120]);
+ if(G.barn)pts.push(['barn',240,120]);
+ let best=null,bd=1e9;
+ for(const [k,x,y] of pts){const d=Math.hypot(x-G.x,y-G.y);
+  if(d<bd){bd=d;best=k}}
+ return bd<=170?best:null;
+}
+globalThis.__PF34={drawRider34,ctxAction34,signNearest34};
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
