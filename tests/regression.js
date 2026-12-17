@@ -4089,5 +4089,59 @@ console.log('== 滚雪球大战 v116 ==');
 
 }
 
+{
+ // v121 截图:森林树整排复制/提示横条太长/圆键小路无用/种子栏挤 + 石板路铺土路
+ const F=sandbox.__PF121||{};
+ ok('v121模块存在',typeof F.treeVariant121==='function'&&typeof F.msgWidth121==='function'&&typeof F.context121==='function');
+ if(F.treeVariant121){
+  const vs=new Set(),scales=new Set(),dxs=new Set();
+  for(let y=0;y<3;y++)for(let x=0;x<24;x++){const v=F.treeVariant121(x,y);vs.add(v.v);scales.add(v.scale);dxs.add(v.dx)}
+  ok('v121森林树多种造型',vs.size>=5,[...vs].join(','));
+  ok('v121森林树大小不一',scales.size>=5&&Math.min(...scales)<.9&&Math.max(...scales)>1.1,[...scales].join(','));
+  ok('v121森林树位置错落',dxs.size>=4,[...dxs].join(','));
+  const a=F.treeVariant121(7,0),b=F.treeVariant121(7,0);
+  ok('v121树造型稳定不抖',JSON.stringify(a)===JSON.stringify(b));
+ }
+ has('v121树精灵变体','v121:森林树变体');
+ if(F.msgWidth121){
+  ok('v121短提示横条小',F.msgWidth121('扫石板路时捡到 9 金',956)<=220,F.msgWidth121('扫石板路时捡到 9 金',956));
+  ok('v121长提示不超屏',F.msgWidth121('这是一条很长很长的提示文字需要换行显示完整内容不能横贯整个屏幕挡住画面',956)<=340);
+  ok('v121窄屏提示不超屏',F.msgWidth121('扫石板路时捡到 9 金',390)<=360);
+ }
+ has('v121提示条按内容宽','v121:提示条小');
+ // 圆键:站在小路上,附近有房子/树/NPC时优先真实目标,不显示无用小路
+ if(F.context121){
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  // 铁柱家(33,2)门前小路 x22? 用截图式位置:房子南边路格附近
+  G.x=34*16+8;G.y=6*16+8; // 铁柱家南边空地/路边
+  const c=F.context121();
+  ok('v121小路圆键优先附近真实目标',!!c&&!/小路/.test(c.label),c&&c.label);
+ }
+ has('v121圆键小路让位','v121:小路圆键让位');
+ has('v121种子栏加宽单行','v121:种子栏');
+ // 石板路可直接铺在土路上替换,其他物件仍不能堵路,石板不能铺水/广场建筑
+ const dv=sandbox.__PF36.decoValid36;
+ ok('v121石板路可铺土路',dv(22,20,1,null)==='',dv(22,20,1,null)); // x22南北土路
+ ok('v121石板路可铺东西土路',dv(30,12,1,null)==='',dv(30,12,1,null)); // y12东西土路
+ ok('v121其他物件不能堵土路',dv(22,20,3,null)!=='',dv(22,20,3,null));
+ ok('v121石板路不能铺水面',dv(39,20,1,null)!=='',dv(39,20,1,null));
+ ok('v121石板路搬移也可放土路',dv(22,21,1,'5,20')==='',dv(22,21,1,'5,20'));
+ has('v121石板铺土路标记','v121:石板路铺土路');
+ // 真铺:站土路边选中土路格,扣费落石板,拆除退一半
+ {
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  G.gold=100;G.bag['石头']=5;delete G.deco['22,20'];
+  G.x=21*16+8;G.y=20*16+8; // 土路西边面朝东
+  sandbox.__PF36.pickB36(1);
+  // target由face决定:设face东
+  sandbox.__PF121.setFace121(1,0);
+  sandbox.__PF36.place36();
+  ok('v121石板真铺上土路',!!(G.deco['22,20']&&G.deco['22,20'].t===1),JSON.stringify(G.deco['22,20']));
+  ok('v121铺石板真扣费扣料',G.gold===95&&G.bag['石头']===4,G.gold+'/'+G.bag['石头']);
+  sandbox.__PF36.pickB36(-1);sandbox.__PF36.place36();
+  ok('v121土路上石板可拆退费',!G.deco['22,20']&&G.gold===97,G.gold);
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

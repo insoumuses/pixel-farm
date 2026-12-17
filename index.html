@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v120">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v121">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -144,6 +144,10 @@ canvas{width:100dvw;height:100dvh}
 #HB canvas{position:static;flex:0 0 auto} /* v120:种子栏图标脱离全屏canvas的fixed定位 */
 #HB button{min-width:0;overflow:hidden}
 #HB button span{white-space:nowrap}
+/* v121:提示条小——按内容宽,不横贯屏幕;种子栏加宽单行 */
+#msg{font-size:.9em;padding:5px 11px;border-width:1.5px;border-radius:999px;max-width:min(86vw,340px);line-height:1.35}
+#HB button:first-child{flex:.95 1 0}#HB button:last-child{flex:1.5 1 0}
+#HB button:last-child span{font-size:.94em}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -226,7 +230,7 @@ const at=(x,y)=>(map[y]||[])[x]||'tree';
 const built=(x,y)=>{for(const h of ['coop','barn']){if(!G[h])continue;const [bx,by]=buildPosOf(h);if(x>=bx&&x<bx+2&&y>=by&&y<by+2)return h}return 0};
 let solid=(x,y)=>{if(built(x,y))return true;const t=at(x,y);if(['tree','rock','ore'].includes(t))return !G.gone[x+','+y];return ['water','wall','home','shop','house','fence'].includes(t)};
 let sayQ32=[];
-function say(s){if(msgT>0&&msg.textContent&&msg.textContent!==s){if(sayQ32.length<2&&!sayQ32.includes(s))sayQ32.push(s);return}msg.textContent=s;msg.style.display='block';msgT=2.2} // v32:提示小队列,同tick不再互相吞
+function say(s){if(msgT>0&&msg.textContent&&msg.textContent!==s){if(sayQ32.length<2&&!sayQ32.includes(s))sayQ32.push(s);return}msg.textContent=s;msg.style.display='block';try{msg.style.width=msgWidth121(s,innerWidth)+'px'}catch(e){}msgT=2.2} // v121:提示条小,按内容宽 // v32:提示小队列,同tick不再互相吞
 const sum=s=>{let h=5;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const pack=()=>{const d=JSON.stringify(G);return JSON.stringify({d,s:sum(d)})};
 function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.parse(o.d);
@@ -394,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v120 · 2026-12-18';
+const VERSION='v121 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -441,7 +445,7 @@ function hudLayout(w,h){
  put('A',w-pad-act,base-act,act,act);
  put('S',0,0,1,1); // v14:种子入口并入底部小药丸,旧 S 按钮隐藏
  const left=wide?pad+joy+10:pad,right=wide?w-pad-act-10:w-pad;
- const tools=Math.min(right-left,wide?264:304); // v120:横屏工具条加宽种子栏不挤 // v118:工具条加宽,种子袋图标+文字不再逐字换行(竖屏截图)
+ const tools=Math.min(right-left,wide?292:304); // v121:种子栏加宽单行不挤 // v120:横屏工具条加宽种子栏不挤 // v118:工具条加宽,种子袋图标+文字不再逐字换行(竖屏截图)
  put('HB',left+(right-left-tools)/2,baseline-toolH,tools,toolH);
  return boxes
 }
@@ -460,7 +464,7 @@ function fitHUD(){
   el.style.fontSize=(id==='A'?Math.min(16,Math.max(12.5,v[2]/5)):id==='HB'?Math.min(13.5,Math.max(11,v[2]/12)):id==='Q'?12.5:(id==='L'||id==='R')?Math.min(13.5,Math.max(11,v[2]/13.5)):w<390?11.5:short?12:13.5)+'px'
  }
  place(bar,boxes.Q[0],boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(Math.max(boxes.Q[2],210),w-20),44); // v32:建造条44高不裁字
- place(msg,w/2,Math.max(76,h-(w>h?118:176)),Math.min(360,w-30),0);msg.style.height='auto'; // v15:提示条靠下,不盖住角色
+ place(msg,w/2,Math.max(76,h-(w>h?118:176)),msgWidth121(msg.textContent||'',w),0); // v121:提示条小msg.style.height='auto'; // v15:提示条靠下,不盖住角色
  const px=Math.min(150,w*.055),py=short?4:h*.055;
  if(P.classList&&P.classList.contains('hudPop')){ // v24:紧凑弹窗锚在顶栏下方,不占满屏
   const pw=Math.min(560,w-20),ph=Math.min(h-(short?58:66),430);
@@ -554,11 +558,34 @@ function ground(t,s,v,base){return sprite('g2'+t+s+v+base,16,16,(p,r)=>{
  else{for(let i=0;i<40;i++)p(i%2?'#ffffff14':'#00000016',r(16),r(16),.5+r(1),.5);for(let i=0;i<4;i++){const x=r(13),y=r(13);p('#00000022',x,y+1,2.5,1);p('#ffffff30',x,y,2,1)}
   if(t=='field'){for(let y=2;y<16;y+=4){p('#00000026',0,y,16,1);p('#ffffff1e',0,y+1,16,.5)}for(let i=0;i<8;i++)p('#00000030',r(14),r(14),1.5,.5)}
   if(t=='path'){p('#00000014',0,0,16,1);p('#ffffff18',0,15,16,1);for(let i=0;i<4;i++){const x=r(12),y=r(13);p('#00000028',x,y+1.5,3,.5);p('#ffffff30',x,y,2.5,1.5)}}}})}
-function treeArt(s){return sprite('tree'+s,28,34,(p,r)=>{const col=[['#2b6b33','#3f913d','#63b04a','#8fcc62'],['#184d2c','#24703a','#379247','#5cae52'],['#7a3a1e','#b05a24','#d8842f','#efb14a'],['#587a78','#86a8a2','#bcd4cf','#f4fbff']][s];
- p('#3d2614',11,20,6,13);p('#6b4423',12,20,4,13);p('#94643a',12.5,21,1,11);for(let i=0;i<9;i++)p('#3d2614',12+r(4),22+r(10),.5,2);p('#3d2614',9,31,3,2);p('#3d2614',16,31,3,2);
- const blob=(c,x,y,R)=>{for(let j=-R;j<R;j+=.5){const w=Math.round(Math.sqrt(R*R-(j+.25)*(j+.25))*2)/2;p(c,x-w,y+j,w*2,.5)}};
- const L=[[14,9,9],[8,15,7],[20,15,7],[14,17,8]];for(const [x,y,R] of L)blob('#14301c',x,y,R+.5);for(const [x,y,R] of L)blob(col[0],x,y,R);for(const [x,y,R] of L)blob(col[1],x-.5,y-1,R-1.5);
- for(let i=0;i<150;i++){const [x,y,R]=L[i%4],a=r(7),d=r(R-1),lx=x+Math.cos(a)*d,ly=y+Math.sin(a)*d,c=col[ly<y-2&&lx<x+2?3:ly>y+2?0:2];p(c,lx,ly,1.5,.5);p(c,lx+.5,ly+.5,.5,.5)}if(s===3)for(const [x,y,R] of L){blob('#b5d5ed',x,y-3,R*.71);blob('#f3fbff',x-1,y-4,R*.62)}})}
+function treeArt(s,v=0){return sprite('tree'+s+'_'+v,28,34,(p,r)=>{ // v121:森林树变体——6种造型(圆冠高低/双冠/松树/瘦高/宽冠)不再整排复制
+ const base=[['#2b6b33','#3f913d','#63b04a','#8fcc62'],['#184d2c','#24703a','#379247','#5cae52'],['#7a3a1e','#b05a24','#d8842f','#efb14a'],['#587a78','#86a8a2','#bcd4cf','#f4fbff']][s];
+ const col=v%3===1?[base[1],base[2],base[3],base[3]]:v%3===2?[base[0],base[1],base[2],base[3]]:base;
+ const lean=[0,-1.5,1.5,-.5,.5,0][v],tw=[6,5,7,4.5,5,6.5][v];
+ p('#3d2614',14-tw/2+lean*.4,20,tw,13);p('#6b4423',14-tw/2+1+lean*.4,20,tw-2,13);p('#94643a',13.5+lean*.4,21,1,11);
+ for(let i=0;i<9;i++)p('#3d2614',12+r(4)+lean*.4,22+r(10),.5,2);
+ p('#3d2614',9+lean*.4,31,3,2);p('#3d2614',16+lean*.4,31,3,2);
+ const blob=(c,x,y,R)=>{for(let j=-R;j<R;j+=.5){const w=Math.round(Math.sqrt(Math.max(0,R*R-(j+.25)*(j+.25)))*2)/2;p(c,x-w,y+j,w*2,.5)}};
+ if(v===4){ // 松树:三层三角塔
+  for(let layer=0;layer<3;layer++){const y0=2+layer*7,w0=4.5+layer*3.4;
+   for(let j=0;j<8;j++){const w=w0*(j+1)/8;p('#14301c',14-w-.5,y0+j,w*2+1,1.1);p(col[layer%2],14-w,y0+j,w*2,1)}}
+  for(let i=0;i<70;i++){const y=3+r(20),w=3+y*.42;p(s===3?'#eef7ff':col[2],14-w+r(w*2),y,1.4,.6)}
+  if(s===3)for(let layer=0;layer<3;layer++)p('#f3fbff',14-(4.5+layer*3.4)*.55,2+layer*7,(4.5+layer*3.4)*1.1,1.4);
+  return}
+ const L=[[[14,9,9],[8,15,7],[20,15,7],[14,17,8]],
+  [[12,8,7.5],[19,13,6],[9,16,6.5],[15,18,7]],
+  [[16,10,8],[9,14,6],[21,16,6.5],[13,18,7.5]],
+  [[14,7,6.5],[11,13,5.5],[17,13,5.5],[14,17,6]],
+  null,
+  [[14,11,10],[7,16,6.5],[21,16,6.5],[14,18,8.5]]][v];
+ for(const [x,y,R] of L)blob('#14301c',x+lean,y,R+.5);
+ for(const [x,y,R] of L)blob(col[0],x+lean,y,R);
+ for(const [x,y,R] of L)blob(col[1],x+lean-.5,y-1,R-1.5);
+ for(let i=0;i<150;i++){const [x,y,R]=L[i%4],a=r(7),d=r(R-1),lx=x+lean+Math.cos(a)*d,ly=y+Math.sin(a)*d,c=col[ly<y-2&&lx<x+2?3:ly>y+2?0:2];p(c,lx,ly,1.5,.5);p(c,lx+.5,ly+.5,.5,.5)}
+ if(s===3)for(const [x,y,R] of L){blob('#b5d5ed',x+lean,y-3,R*.71);blob('#f3fbff',x+lean-1,y-4,R*.62)}
+ if(s===0&&v===1)for(let i=0;i<14;i++)p('#ffb7d5',6+r(16),5+r(14),1.4,1.4); // 春天一棵带花
+ if(s===2&&v===5)for(let i=0;i<12;i++)p('#e0452f',6+r(16),8+r(12),1.4,1.4); // 秋天一棵结果
+})}
 function rockArt(ore){return sprite('rock'+ore,16,16,(p,r)=>{const shape=[[5,6],[4,9],[3,11],[2,12],[2,12.5],[1.5,13],[1.5,13],[2,12]];shape.forEach(([x,w],i)=>{p('#3c3c46',x-.5,4+i*1.25,w+1,1.75)});shape.forEach(([x,w],i)=>{p('#7c7c88',x,4.5+i*1.25,w,1.25);p('#a9a9b4',x,4.5+i*1.25,w*(i<4?.6:.3),1.25)});p('#d4d4dc',5,5.5,3,1);p('#50505c',8,8,.5,3);p('#50505c',8.5,10.5,2,.5);for(let i=0;i<14;i++)p('#0003',3+r(9),6+r(8),.5,.5);
  if(ore)for(const [x,y] of [[4,9],[10,7],[8,12]]){p('#8a4a18',x-.5,y-.5,3,3);p('#f09a40',x,y,2,2);p('#ffe2a8',x,y,1,1)}})}
 function houseArt(x){return sprite('house81'+x,68,60,(p,r)=>{ // v71:房子接地纵深——接触影/门前土坪/墙脚AO/基座草丛,坐进地面不再贴图(v69侧墙/双坡厚度/檐影/石基保留)
@@ -651,7 +678,7 @@ function draw(){updateCam();
  for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const a=hx*16-cx-2,b=hy*16-cy-10;if(a<-72||a>VW+8||b<-64||b>VH+8){PERF14.culled++;continue}yjob(hy*16+48,()=>{shadow40(a+34,b+56,30,4);blit(houseArt(hx),a,b,68,60);if(s===3)snowyRoof(a,b,1)})}
  for(const h of ['coop','barn'])if(G[h]){const [bx,by]=buildPosOf(h);yjob(by*16+32,()=>{shadow40(bx*16-cx+16,by*16-cy+32,19,3);blit(shedArt(h),bx*16-cx-4,by*16-cy-10,40,44)})}
  for(let y=cy>>4;y<=((cy+VH)>>4)+1;y++)for(let x=(cx>>4)-1;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx+8,py=y*16-cy;if(G.gone[x+','+y])continue;
-  if(t=='tree')yjob(y*16+16,()=>{shadow40(px+2,py+15,11,3);blit(treeArt(s),px-14+Math.sin(t0/900+x*.35+y*.2+Math.sin(t0/2400-(x+y)*.15))*.7,py-18,28,34)}); // v40:行进阵风扫过林子
+  if(t=='tree'){const tv=treeVariant121(x,y);yjob(y*16+16+tv.dy,()=>{shadow40(px+2+tv.dx,py+15,11*tv.scale,3);const tw2=28*tv.scale,th2=34*tv.scale;blit(treeArt(s,tv.v),px-tw2/2+tv.dx+Math.sin(t0/900+x*.35+y*.2+Math.sin(t0/2400-(x+y)*.15))*.7,py+16-th2+tv.dy,tw2,th2)})} // v121:森林树变体大小错落 // v40:行进阵风扫过林子
   else if(t=='rock'||t=='ore')yjob(y*16+14,()=>{shadow40(px+1,py+13.5,8,2.5);blit(rockArt(t=='ore'),px-8,py,16,16)})}
  if(!swingRide&&!restPose){const [tx,ty]=target(),g=.16+Math.sin(t0/250)*.07;oval(`rgba(255,233,160,${g})`,tx*16-cx+8,ty*16-cy+11,8,3.4);oval('rgba(255,255,255,.5)',tx*16-cx+8,ty*16-cy+11,2,1)}
  landmarks();
@@ -10919,7 +10946,7 @@ function decoValid36(x,y,t,ignoreKey){
  if(x<1||y<1||x>=W-1||y>=H-1)return '太靠地图边了';
  if(D[k]&&k!==ignoreKey)return '这里已经有'+DECO[D[k].t][0].split('（')[0]+'了';
  const terr=at(x,y);
- if(!['g','field','ranch'].includes(terr))return '只能放在草地/田边空地/养殖场草场';
+ if(!['g','field','ranch'].includes(terr)&&!(t===1&&terr==='path'))return t===1?'石板路只能铺草地/土路/田边/草场':'只能放在草地/田边空地/养殖场草场'; // v121:石板路铺土路直接替换土路面
  if(G.soil&&G.soil[k]&&G.soil[k].c!=null)return '这里种着作物,先收获再放'; // v119:已耕空田可放洒水器,作物格才拦
  if(G.soil&&G.soil[k]&&t!==5)return '这是耕好的田,只能放洒水器';
  if(built(x,y))return '这里已经有建筑了';
@@ -19323,7 +19350,7 @@ function updateToolHud115(){ // v115:HUD工具
    btn.style.overflow='hidden';btn.appendChild(s)}; // v118:种子袋/自动文字整行显示不逐字换行
   fill(autoBtn14,TOOL_ART115[kind]?toolIcon115(kind,l,24):null,
    kind==='手'?'✨ 自动':'自动·'+kind+'<br><small>Lv'+(l+1)+'</small>');
-  fill(seedBtn14,toolIcon115('种子',0,24),
+  fill(seedBtn14,toolIcon115('种子',0,20), // v121:种子栏图标收小文字单行
    seed[0]+' ×'+(G.seeds[G.seed]||0)); // v120:种子栏单行——图标是种子袋,文字只留作物×数量,不再挤成两列
  }catch(e){}}
 const hudorig115=hud;
@@ -20314,6 +20341,64 @@ ranchPanel=function(){const f=returnTo37;returnTo37=null;if(f)f();else ranchOne1
 ranch=ranchPanel;
 hutPanel37=function(){ranchOne120()}; // 小屋入口也直达一面板,不再多跳一层
 globalThis.__PF120={autoFeed120,bubbleAvoid120,animalSnow120,ranchArea120,ranchOne120,collectAll120};
+
+// ===== v121:森林自然化 + 提示横条小 + 小路圆键让位 + 种子栏 + 石板铺土路 =====
+// 截图:北边森林整排同款雪树像复制粘贴;「扫石板路时捡到9金」短提示横条横贯;
+// 站在小路上圆键只显示「小路」没用;种子栏文字挤。
+function treeVariant121(x,y){ // 哈希稳定:同格永远同造型,走动不抖
+ let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;h^=h>>16;h>>>=0;
+ return{v:h%6,scale:.84+((h>>3)%9)*.045,dx:((h>>7)%5)-2,dy:((h>>11)%3)-1,flip:!!(h&1)};
+}
+function msgWidth121(text,w){ // v121:提示条小——短句小药丸,长句封顶换行
+ const len=[...(text||'')].length;
+ return Math.max(104,Math.min(340,(w||360)-24,len*14.5+30));
+}
+function context121(){ // v121:小路圆键让位——平地时附近真实目标优先
+ if(open||scene||bm!==null||buildPlace||swingRide||autoWalk)return null;
+ if(typeof guest110==='function'&&guest110())return null;
+ const[tx,ty]=target(),kind=at(tx,ty);
+ const meaningful=interactAt(tx,ty)||deco()[tx+','+ty]||(G.soil&&G.soil[tx+','+ty])||
+  ['field','tree','rock','ore','water','house','shop','home','wall','fence'].includes(kind);
+ if(meaningful)return null;
+ const cands=[];
+ NPC.forEach((_,i)=>{if(!npcOut52(i))return;const[nx,ny]=where(i);
+  const d=Math.hypot(nx*16+8-G.x,ny*16+8-G.y);
+  if(d<46)cands.push({label:'💬 聊天',score:d-8,fn:()=>talk(i)})});
+ const px=Math.floor(G.x/16),py=Math.floor(G.y/16);
+ const labels={house:'🏠 拜访',shop:'🛒 商店',home:'🏠 进屋',tree:'🌳 大树',rock:'🪨 石头',ore:'⛏ 矿石',water:'🎣 钓鱼',field:'🌱 田地'};
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  if(!dx&&!dy)continue;
+  const x=px+dx,y=py+dy,t=at(x,y);
+  if(!labels[t])continue;
+  if(t==='tree'&&G.gone[x+','+y])continue;
+  const d=Math.hypot(x*16+8-G.x,y*16+8-G.y);
+  if(d>44)continue;
+  cands.push({label:labels[t],score:d,fn:()=>{
+   face=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
+   hudSig14='';act121base();}});
+ }
+ cands.sort((a,b)=>a.score-b.score);
+ return cands[0]||null;
+}
+const hud121base=hud;
+hud=function(){
+ hud121base();
+ if(open||scene)return;
+ const plain=/^(使用|草丛|小路|广场|草场|沙滩|树荫|树桩|碎石|雪地)$/.test(A.textContent||'');
+ if(!plain)return;
+ const c=context121();
+ if(c){A.textContent=shortActLabel(c.label);A.setAttribute&&A.setAttribute('aria-label',c.label)}
+};
+const act121base=act;
+act=function(){
+ if(!open&&!scene){
+  const plain=/^(使用|草丛|小路|广场|草场|沙滩|树荫|树桩|碎石|雪地)$/.test(A.textContent||'');
+  if(plain){const c=context121();if(c)return c.fn()}
+ }
+ return act121base();
+};
+globalThis.__PF121={treeVariant121,msgWidth121,context121,setFace121:(x,y)=>{face=[x,y]}};
+
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
