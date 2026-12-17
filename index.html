@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v68">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v69">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -18,7 +18,7 @@ button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transf
 .b{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
 #A{border-radius:50%;background:radial-gradient(circle at 35% 30%,#d98a4b,#a5522d 68%,#7e3a1e);border:3px solid #ffe9b8;box-shadow:0 4px 0 #0007,0 6px 14px #0006;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:6px;font-weight:700;word-break:break-all;z-index:6}/* 第八批：右下角圆形确认/使用键回归 */
 #T{margin-right:88px}#S{margin-bottom:88px}
-#M{left:calc(8px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}
+#M,#MAP{left:calc(8px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}/* v69:地图单独放在菜单下面 */
 #msg{display:none;position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000b;padding:5px 12px;border-radius:8px;pointer-events:none;white-space:nowrap}
 #P{display:none;position:fixed;inset:8% 14%;overflow:auto;touch-action:pan-y;background:#2b2118;border:3px solid #e8c77a;border-radius:10px;padding:10px;z-index:10}
 #P button{position:static;margin:3px}#P .x,.v .x{position:sticky;top:0;float:right;min-width:44px;width:44px;margin:0 0 4px 8px;font-size:20px;background:#a5522d}.v .x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}textarea{width:96%;height:60px;-webkit-user-select:text;user-select:text}
@@ -29,10 +29,10 @@ button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transf
 #P button.x{background:#a5522d}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#L,#R,#M,#J,#A,#S,#buildMode,#HB,#Q,#msg,#P{box-sizing:border-box;min-width:0;min-height:0;margin:0;right:auto;bottom:auto}
-.h,#M,#S,#A,#buildMode{padding:2px 3px;line-height:1.27;text-align:center;overflow:hidden}
+#L,#R,#M,#MAP,#J,#A,#S,#buildMode,#HB,#Q,#msg,#P{box-sizing:border-box;min-width:0;min-height:0;margin:0;right:auto;bottom:auto}
+.h,#M,#MAP,#S,#A,#buildMode{padding:2px 3px;line-height:1.27;text-align:center;overflow:hidden}
 .h{display:flex;align-items:center;justify-content:center;white-space:nowrap}
-#L{flex-direction:column}#L span{max-width:100%;overflow:visible;white-space:nowrap}#M{white-space:nowrap}
+#L{flex-direction:column}#L span{max-width:100%;overflow:visible;white-space:nowrap}#M,#MAP{white-space:nowrap}
 #K{width:40%;height:40%;left:30%;top:30%}
 #S{display:none}#HB{gap:4px;justify-content:center;background:#2b2118cc;border:2px solid #e8c77a;border-radius:999px;padding:3px;box-shadow:0 3px 8px #0004}#HB button{border-radius:999px;border:1px solid #e8c77a88;background:#3a2c1ecc}#HB button.on{background:#a5522d;border-color:#fff}
 #HB button{flex:1 1 0;width:auto;min-height:0;height:100%;font-size:inherit;line-height:1.2}
@@ -60,7 +60,7 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .h,button{text-shadow:0 1px 1px #0006;font-weight:600}
 #L,#R{font-size:.94em;line-height:1.5;padding:5px 9px}
-#M,#S{font-size:.97em;padding:7px 10px}
+#M,#MAP,#S{font-size:.97em;padding:7px 10px}
 #Q{font-size:.9em;line-height:1.6;text-shadow:0 1px 2px #000c}
 #P small{font-size:.9em;line-height:1.6;color:#f3e2c2}
 #P{color:#fff6e6}
@@ -84,7 +84,7 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P .bagChip canvas.itemIcon{width:30px;height:30px}
 @media (orientation:portrait){#P canvas.itemIcon{width:34px;height:34px}}
 /* 第十五批：状态栏盖过室内/教程黑边层；提示条改小并下移，不再横在画面中央挡人 */
-#L,#R,#M{z-index:9}
+#L,#R,#M,#MAP{z-index:9}
 #msg{font-size:.92em;padding:6px 12px;max-width:min(82vw,420px)}
 @media (orientation:portrait){.stage{align-items:flex-start;padding-top:calc(58px + env(safe-area-inset-top))}}
 /* v24:时间框点开四季、任务条点开任务提示 */
@@ -99,10 +99,10 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P.hudPop .seasonGrid button.cur{background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688}
 #P.hudPop .seasonGrid small{display:block;color:#f3e2c2;font-size:.86em}
 /* v25:街机小游戏打开时隐藏世界顶栏,不再盖住小游戏标题/进化链 */
-body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #MAP,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
 /* v32:面板/场景打开时 HUD 不再露残条误触;触摸目标抬到44px */
-body.panelOpen #M,body.panelOpen #L,body.panelOpen #R,body.panelOpen #Q,body.panelOpen #HB,body.panelOpen #T,body.panelOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
-body.sceneOpen #M,body.sceneOpen #Q,body.sceneOpen #HB,body.sceneOpen #T,body.sceneOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.panelOpen #M,body.panelOpen #MAP,body.panelOpen #L,body.panelOpen #R,body.panelOpen #Q,body.panelOpen #HB,body.panelOpen #T,body.panelOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.sceneOpen #M,body.sceneOpen #MAP,body.sceneOpen #Q,body.sceneOpen #HB,body.sceneOpen #T,body.sceneOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
 body.sceneOpen:not(.roomOpen) #L,body.sceneOpen:not(.roomOpen) #R{visibility:hidden!important;pointer-events:none!important}
 body.roomOpen #L,body.roomOpen #R{pointer-events:none!important}
 body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体力框盖住 */
@@ -112,7 +112,7 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
-<button id="M">地图/菜单</button>
+<button id="M">菜单</button><button id="MAP">🗺 地图</button>
 <div id="J"><div id="K"></div></div>
 <button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
 <div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="safe"></div>
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v68 · 2026-12-17';
+const VERSION='v69 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -361,14 +361,14 @@ let VW=380,VH=180,camX=null,camY=0,walk=0,swing=0,lx=0,ly=0,bits=[];
 function hudLayout(w,h){
  const wide=w>=515||(h<245&&w>=415),short=h<260,pad=short?5:9,top=short?36:45;
  const boxes={},put=(id,x,y,width,height)=>boxes[id]=[x,y,width,height];
- const menuW=w<370?64:86; // v17:地图/菜单一行放下
+ const menuW=w<370?64:86; // v69:地图单独放在菜单下面,菜单只写菜单
  const free=w-2*pad-menuW-8;
  const stats=Math.min(212,Math.floor(free*.58)),energy=Math.min(172,free-stats); // v17:金币6位数完整显示,不再省略号截断
- put('M',pad,pad,menuW,top);put('L',pad+menuW+4,pad,stats,top);
+ put('M',pad,pad,menuW,top);put('MAP',pad,pad+top+4,menuW,38);put('L',pad+menuW+4,pad,stats,top); // v69:地图按钮在菜单正下方
  put('R',w-pad-energy,pad,energy,top);
  const gap=free-stats-energy,center=pad+menuW+stats+8;
  if(gap>=122){const qw=Math.min(gap-8,330);put('Q',center+(gap-qw)/2,pad+(top-36)/2,qw,36)} // v32:任务条36高且与体力框留间隙
- else{const qw=Math.min(w-2*pad,430);put('Q',pad+(w-2*pad-qw)/2,pad+top+4,qw,36)}
+ else{const avail=w-2*pad-menuW-4,qw=Math.min(avail,430);put('Q',pad+menuW+4+(avail-qw)/2,pad+top+4,qw,36)} // v69:窄屏任务条让出地图按钮左列
  const toolH=short?44:54; // v32:底部药丸内钮达44px
  const joy=Math.floor(Math.min(wide?120:104,h*.45,wide?w*.16:w*.28)); // v15:竖屏摇杆略收小,仍远大于44px触摸下限
  const act=Math.floor(Math.min(wide?82:72,joy*.85)),seed=Math.min(81,Math.floor(w*.15));
@@ -486,19 +486,63 @@ function treeArt(s){return sprite('tree'+s,28,34,(p,r)=>{const col=[['#2b6b33','
  for(let i=0;i<150;i++){const [x,y,R]=L[i%4],a=r(7),d=r(R-1),lx=x+Math.cos(a)*d,ly=y+Math.sin(a)*d,c=col[ly<y-2&&lx<x+2?3:ly>y+2?0:2];p(c,lx,ly,1.5,.5);p(c,lx+.5,ly+.5,.5,.5)}if(s===3)for(const [x,y,R] of L){blob('#b5d5ed',x,y-3,R*.71);blob('#f3fbff',x-1,y-4,R*.62)}})}
 function rockArt(ore){return sprite('rock'+ore,16,16,(p,r)=>{const shape=[[5,6],[4,9],[3,11],[2,12],[2,12.5],[1.5,13],[1.5,13],[2,12]];shape.forEach(([x,w],i)=>{p('#3c3c46',x-.5,4+i*1.25,w+1,1.75)});shape.forEach(([x,w],i)=>{p('#7c7c88',x,4.5+i*1.25,w,1.25);p('#a9a9b4',x,4.5+i*1.25,w*(i<4?.6:.3),1.25)});p('#d4d4dc',5,5.5,3,1);p('#50505c',8,8,.5,3);p('#50505c',8.5,10.5,2,.5);for(let i=0;i<14;i++)p('#0003',3+r(9),6+r(8),.5,.5);
  if(ore)for(const [x,y] of [[4,9],[10,7],[8,12]]){p('#8a4a18',x-.5,y-.5,3,3);p('#f09a40',x,y,2,2);p('#ffe2a8',x,y,1,1)}})}
-function houseArt(x){return sprite('house'+x,68,60,(p,r)=>{const roof={6:['#1f4f8a','#2f74c0','#62a8ee'],25:['#2a5a55','#3f7d74','#62a196'],31:['#93385a','#c9557c','#ee86a6'],16:['#4d3a78','#6f55a8','#9a80d4'],33:['#1d4a52','#2c6d78','#4b9aa6'],26:['#4a4a50','#6c6c74','#96969e'],17:['#8c2c54','#bd5976','#eb83a0'],27:['#6d4a12','#a8761f','#e8c25a']}[x];
- p('#0003',4,56,62,4);p('#4a2f1c',2,28,64,30);p('#efdcae',3,29,62,28);for(let i=0;i<60;i++)p('#0000000f',4+r(58),30+r(24),1.5,.5);
- for(const bx of [3,21,45,63])p('#8a5a30',bx,29,2,28);p('#8a5a30',3,41,18,1.5);p('#8a5a30',47,41,16,1.5);
- for(let i=0;i<62;i+=6){p('#8d8478',3+i,52,5.5,5);p('#b7ae9f',3+i,52,5.5,1)}
- p('#4a2f1c',48,0,10,14);p('#9c5a44',49,2,8,12);for(let y=4;y<14;y+=3)p('#0004',49,y,8,.5);p('#6d6660',47,0,12,3);
- for(let row=0;row<8;row++){const y=6+row*3,in_=Math.max(0,8-row*1.5);p('#2b160f',in_-.5,y,69-in_*2,3.5);p(roof[1],in_,y,68-in_*2,3);for(let i=in_+(row%2)*2;i<66-in_;i+=4){p(roof[2],i,y,3,.5);p(roof[0],i,y+2,3.5,1);p(roof[0],i+3.5,y,.5,3)}}
- p(roof[2],9,5,50,1.5);p('#ffffff55',12,5,44,.5);p('#0004',2,30,64,2);for(const wx of[8,50]){p(roof[1],wx-3,36,2,10);p(roof[1],wx+11,36,2,10)}
- for(const wx of [8,50]){p('#4a2f1c',wx-1,35,12,12);p('#7ec4e8',wx,36,10,10);p('#d6f2ff',wx+1,37,3,3);p('#6b4423',wx+4.5,36,1,10);p('#6b4423',wx,40.5,10,1);p('#6b4423',wx-2,46,14,3);for(let i=0;i<6;i++){p('#3f913d',wx-1+i*2,45,2,1.5);p(['#ff6f91','#ffe36b','#fff'][i%3],wx-.5+i*2,44,1.5,1.5)}}
- p('#4a2f1c',27,37,14,20);p('#8a5a30',28,38,12,19);p('#3f913d',31,40,6,2);p('#3f913d',31,44,6,2);p('#e0455f',33,42,2,2);p('#ffe36b',31.5,40.5,1,1);p('#ffe36b',35.5,44.5,1,1);for(let i=31;i<40;i+=3)p('#0003',i,39,.5,18);p('#a8763f',28,38,12,1);p('#ffd23c',37,48,1.5,1.5);p('#8d8478',25,57,18,2.5);
- if(x==6){p('#4a2f1c',62,36,1.5,22);p('#e0452f',63.5,36,4,6);p('#ffe36b',64.5,38,2,2);p('#c0392b',14,50,7,5);p('#4a2f1c',17,55,1.5,4)}
- if(x==25){for(let i=0;i<64;i+=8){p('#e0452f',2+i,27,4,7);p('#fff4dc',6+i,27,4,7);p('#e0452f',2.5+i,34,3,1.5);p('#fff4dc',6.5+i,34,3,1.5)}p('#8a5a30',4,49,14,9);p('#e8912f',5,47,4,3);p('#e0452f',10,47,4,3);p('#f2d23c',14,48,3,2)}
- if(x==17){for(let i=0;i<7;i++){p('#3f913d',4+i*9,54,1,4);p(['#ff6f91','#fff','#c58cff'][i%3],3+i*9,51,3,3)}p('#fff4dc',46,32,12,9);p('#bd5976',47,33,10,1);p('#8a6cc4',47,36,7,1);p('#3b7f8c',47,39,9,1)}
- if(x==27){p('#4a2f1c',18,26,32,10);p('#f5e6b8',19,27,30,8);p('#b5503a',22,29,10,3);p('#3f913d',36,29,4,4);p('#e8912f',42,30,4,3);p('#6d4a12',31,18,6,8);p('#e8c25a',32,19,4,6)}})}
+function houseArt(x){return sprite('house69'+x,68,60,(p,r)=>{ // v69:房子立体化——侧墙/双坡屋顶厚度/檐口投影/石基/地面影,不再纸片
+ const roof={6:['#1f4f8a','#2f74c0','#62a8ee'],25:['#2a5a55','#3f7d74','#62a196'],31:['#93385a','#c9557c','#ee86a6'],16:['#4d3a78','#6f55a8','#9a80d4'],33:['#1d4a52','#2c6d78','#4b9aa6'],26:['#4a4a50','#6c6c74','#96969e'],17:['#8c2c54','#bd5976','#eb83a0'],27:['#6d4a12','#a8761f','#e8c25a'],
+  n6:['#9c4a1e','#c96a3d','#eda05e'],n7:['#2a5a4f','#3f8a7d','#74b8a6'],n8:['#3a4478','#5b6cc4','#93a2e8']}[x];
+ const wall={n6:['#f7e3c2','#e8cfa4','#c9a878'],n7:['#f2f7f0','#dde8dc','#b3c4b0'],n8:['#e8eaf7','#ccd2ec','#9aa2c9']}[x]||['#f3e2bc','#e2c892','#c9a878'];
+ // 地面影(右下偏移,房子坐进场景)
+ p('#00000030',4,55,61,3.6);p('#00000022',9,58,50,1.6);
+ // 东侧侧墙(暗面阶梯斜边显体积)+侧窗
+ for(let i=0;i<25;i++)p(i<4?wall[1]:wall[2],57,30+i,8-Math.floor(i/9),1.05);
+ for(let i=0;i<25;i++)p('#00000018',63.4-Math.floor(i/9),30+i,1.2,1.05);
+ p('#4a2f1c',58.6,37,5.4,8);p('#5b8aa8',59.4,38,3.8,6);p('#d6f2ff',59.8,38.6,1.6,1.8);
+ p('#6b4423',57,29.4,1.8,26); // 墙角立柱
+ // 正墙:纵向明暗(檐下暗→中段亮→墙脚暗)
+ p('#4a2f1c',2,29,55,27);
+ p(wall[1],3,30,53,4);p(wall[0],3,34,53,13);p(wall[1],3,47,53,5);
+ for(let i=0;i<60;i++)p('#0000000f',4+r(50),31+r(19),1.5,.5);
+ for(const bx of[3,19,42,54])p('#8a5a30',bx,30,2,22); // 木骨架立柱
+ p('#8a5a30',3,41,20,1.5);p('#8a5a30',40,41,16,1.5); // 横梁
+ // 石基(正墙+侧墙)
+ for(let i=0;i<53;i+=6){p('#7d7466',3+i,52,5.5,4);p('#b7ae9f',3+i,52,5.5,1);p('#5d564c',3+i,55.2,5.5,.8)}
+ for(let i=0;i<3;i++){p('#6d6458',57+i*2.6,52+i*.7,3.4,3.4);p('#a39a8a',57+i*2.6,52+i*.7,3.4,.8)}
+ // 山墙三角(屋顶下正立面)+圆窗
+ for(let i=0;i<9;i++){const w=44-i*5;p('#4a2f1c',29.5-w/2-.6,27.6-i*1.7,w+1.2,1.9);p(i<2?wall[1]:wall[0],29.5-w/2,27.4-i*1.7,w,1.8)}
+ p('#4a2f1c',26.6,16.4,5.8,5.8);p('#7ec4e8',27.4,17.2,4.2,4.2);p('#d6f2ff',28,17.8,1.6,1.6);
+ p('#6b4423',29.1,17.2,.8,4.2);p('#6b4423',27.4,19.1,4.2,.8);
+ // 烟囱(右坡后,先画被屋顶半盖)
+ p('#6d6660',39.4,0,11,3);p('#9c5a44',40.4,2.6,9,18);for(let y=5;y<20;y+=2.6)p('#0004',40.4,y,9,.5);
+ p('#ffffff55',42,1.2,4,1.2);
+ // 双坡屋顶:左坡亮/右坡暗,瓦垄错缝,檐口挑出带厚度
+ for(let row=0;row<12;row++){const y=4+row*2.1,lx=29.5-row*2.45,rx=29.5+row*2.9;
+  p('#2b160f',lx-1,y+.8,rx-lx+2.6,2.4); // 瓦底暗边(屋顶厚度)
+  p(row%2?roof[1]:roof[2],lx,y,29.5-lx,2); // 左坡亮
+  p(row%2?roof[0]:roof[1],29.5,y,rx-29.5,2); // 右坡暗
+  for(let i=lx+1+(row%2)*1.8;i<rx-1;i+=3.6){p(i<29.5?roof[2]:roof[1],i,y,2.2,.55);p(roof[0],i+2.6,y,.55,2)}}
+ p(roof[2],24.5,2.8,10,1.8);p('#ffffff55',26,2.8,7,.6); // 屋脊高光
+ p(roof[0],0,28.6,67,2.4);p('#2b160f',0,30.8,67,1.4); // 檐口+厚度暗边
+ for(let i=2;i<66;i+=4)p(roof[1],i,28.6,2.6,.6);
+ p('#00000026',3,32.2,53,2.6); // 屋檐投影罩墙头
+ // 窗:内嵌框/玻璃明暗/窗帘/窗台花箱
+ for(const wx of[7,44]){p('#4a2f1c',wx-1,35,12,12);p('#7ec4e8',wx,36,10,10);
+  p('#a8dcf2',wx,36,10,3);p('#d6f2ff',wx+1,37,3,3);p('#fff4dc',wx,36,2.6,6);p('#fff4dc',wx+7.4,36,2.6,6);
+  p('#6b4423',wx+4.5,36,1,10);p('#6b4423',wx,40.5,10,1);p('#6b4423',wx-2,46.6,14,2.6);
+  for(let i=0;i<6;i++){p('#3f913d',wx-1+i*2,45.6,2,1.5);p(['#ff6f91','#ffe36b','#fff'][i%3],wx-.5+i*2,44.6,1.5,1.5)}}
+ // 门:凹进门框/木板/小窗暖光/把手/门阶
+ p('#3a2414',24.4,35.4,15.2,20.6);p('#7a4a26',25.6,36.4,12.8,19.6);
+ for(let i=28;i<38;i+=2.6)p('#0003',i,36.4,.55,19.6);
+ p('#96683c',25.6,36.4,12.8,1.2);p('#5a3a1a',25.6,45,12.8,1.6);
+ p('#4a2f1c',28.6,38.4,6.8,5.4);p('#ffe9a0',29.4,39.2,5.2,3.8);p('#6b4423',31.6,39.2,.8,3.8);
+ p('#ffd23c',36.4,47,1.6,1.6);
+ p('#8d8478',22.6,55.6,18.8,2.4);p('#b7ae9f',22.6,55.6,18.8,.8); // 门阶
+ if(x==6){p('#4a2f1c',60,40,1.5,16);p('#e0452f',61.5,40,4,6);p('#ffe36b',62.5,42,2,2);p('#c0392b',13,48,7,5);p('#4a2f1c',16,53,1.5,3)}
+ if(x==25){for(let i=0;i<56;i+=8){p('#e0452f',2+i,32.4,4,6.4);p('#fff4dc',6+i,32.4,4,6.4);p('#e0452f',2.5+i,38.8,3,1.5);p('#fff4dc',6.5+i,38.8,3,1.5)}p('#8a5a30',4,48,14,7);p('#e8912f',5,46,4,3);p('#e0452f',10,46,4,3);p('#f2d23c',14,47,3,2)}
+ if(x==17){for(let i=0;i<7;i++){p('#3f913d',4+i*8,52,1,4);p(['#ff6f91','#fff','#c58cff'][i%3],3+i*8,49,3,3)}p('#fff4dc',44,32.6,12,3.4);p('#bd5976',45,33.4,10,1)}
+ if(x==27){p('#4a2f1c',17,32.4,26,4.6);p('#f5e6b8',18,33.2,24,3);p('#b5503a',20,34,9,1.6);p('#3f913d',34,33.6,4,2.4)}
+ if(x=='n6'){for(let i=0;i<48;i+=8){p('#e0452f',6+i,32.4,4,5.4);p('#fff4dc',10+i,32.4,4,5.4)}p('#e8912f',27,33,10,4.4);p('#f2c078',29,32.2,6,1.6)} // 面包房棚+面包牌
+ if(x=='n7'){p('#fff',26,32.2,12,4.8);p('#c0392b',30.6,32.8,2.8,3.6);p('#c0392b',29.4,33.8,5.2,1.6)} // 红十字牌
+ if(x=='n8'){p('#8a5a30',27,33,8,4);p('#5a3a22',34,30.6,2,5);p('#ffe36b',40,33,1.6,4);p('#ffe36b',38.6,36.4,3,2)} // 琴牌+音符
+})}
 let camTick=0,camDone=-1,lastCamT15=0;
 function updateCam(){if(camDone===camTick)return;camDone=camTick;
 const now15=performance.now(),dtMs15=lastCamT15?Math.min(100,now15-lastCamT15):16.7;lastCamT15=now15;
@@ -510,7 +554,7 @@ function draw(){updateCam();
  R2('#23402c',0,0,c.width,c.height); // v32:背景填充已盖满,省一次全屏clear
  ctx.setTransform(RS,0,0,RSY,0,0);ctx.imageSmoothingEnabled=false;
  drawGround14(cx,cy,s,grass,t0); // v14:静态地砖离屏缓存(无文字)+水面/作物/风吹草动态层
- for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const a=hx*16-cx-2,b=hy*16-cy-10;if(a<-72||a>VW+8||b<-64||b>VH+8){PERF14.culled++;continue}yjob(hy*16+48,()=>{shadow40(a+34,b+56,30,4);blit(houseArt(hx),a,b,68,60);if(s===3)snowyRoof(a,b)})}
+ for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const a=hx*16-cx-2,b=hy*16-cy-10;if(a<-72||a>VW+8||b<-64||b>VH+8){PERF14.culled++;continue}yjob(hy*16+48,()=>{shadow40(a+34,b+56,30,4);blit(houseArt(hx),a,b,68,60);if(s===3)snowyRoof(a,b,1)})}
  for(const h of ['coop','barn'])if(G[h]){const [bx,by]=buildPosOf(h);yjob(by*16+32,()=>{shadow40(bx*16-cx+16,by*16-cy+32,19,3);blit(shedArt(h),bx*16-cx-4,by*16-cy-10,40,44)})}
  for(let y=cy>>4;y<=((cy+VH)>>4)+1;y++)for(let x=(cx>>4)-1;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx+8,py=y*16-cy;if(G.gone[x+','+y])continue;
   if(t=='tree')yjob(y*16+16,()=>{shadow40(px+2,py+15,11,3);blit(treeArt(s),px-14+Math.sin(t0/900+x*.35+y*.2+Math.sin(t0/2400-(x+y)*.15))*.7,py-18,28,34)}); // v40:行进阵风扫过林子
@@ -666,7 +710,7 @@ const npcDraw=draw;draw=function(){npcDraw();const [cx,cy]=cam();
  NPC.forEach((v,i)=>{if(!npcOut52(i)||npcSwinging(i))return;const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy;if(px<-28||px>VW+28||py<-36||py>VH+28){PERF14.culled++;return}
   yjob(y*16+14,()=>{villager(i,px,py);
   const nd=Math.hypot(x*16+8-G.x,y*16+8-G.y);if(nd<85){ctx.globalAlpha=nd<55?.95:.55;
-  ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.shadowColor='#0009';ctx.shadowBlur=1.2;ctx.fillStyle='#fff';ctx.fillText(who(i)+['♀','♂','♂','♀','',''][i],px,py-20,44);ctx.shadowBlur=0;ctx.globalAlpha=1}})})};
+  ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.shadowColor='#0009';ctx.shadowBlur=1.2;ctx.fillStyle='#fff';/*v69:名字乱码修复——性别符号补齐9人,不再拼出undefined*/ctx.fillText(nameTag69(i),px,py-20,44);ctx.shadowBlur=0;ctx.globalAlpha=1}})})};
 
 // 工具升级
 const UP=['锄头','水壶','斧头','镐子','鱼竿'],COST=[[500,{铜矿:5}],[2000,{铜矿:15,宝石:1}]];
@@ -4106,6 +4150,42 @@ function npcArt(g,i,x,y,s,t){
   p(-10,-24,18,4,'#e0455f');p(-8,-26,14,3,'#e8607a');p(-1,-28,2,2,'#c03950');p(-10,-21,18,1,'#c03950');
   p(-15,0,6,6,'#c9a06a');p(-14,-1,4,1,'#c9a06a');p(-14,6,4,1,'#a87f4e');
   p(-14,1,2,2,'#e33');p(-11,1,2,2,'#39c');p(-13,4,2,2,'#fd3');p(-10,4,1,1,'#fff');
+ }else if(i===6){ // 小枫:厨师帽+栗色丸子头+橙裙白围裙+面包托盘(v69:新角色统一画风)
+  const hair='#7a4322',shade='#96603a';
+  p(-10,-20,20,24,hair);p(-9,-19,1,20,shade);p(8,-19,1,20,shade);
+  legs('#fff4dc','#7a4a2a','#fff4dc');p(-7,-5,14,9,'#e8912f');p(-8,3,16,4,'#d67d22');
+  arms('#e8912f');p(-4,-3,8,9,'#fff8ec');p(-5,-5,2,4,'#fff8ec');p(3,-5,2,4,'#fff8ec');
+  p(-4,3,8,1,'#f0dcc0');p(-1,-1,2,2,'#e0455f'); // 围裙+草莓别针
+  face(shade,true,true);p(-1,-7,2,1,'#c96a3d');
+  p(-8,-20,16,4,hair);for(let j=-7;j<=7;j+=3)p(j,-17,2,2,hair);
+  p(-3,-25,6,5,hair);p(-2,-26,4,2,shade); // 丸子头
+  p(-8,-24,16,4,'#fff');p(-10,-27,20,4,'#fff');p(-7,-29,14,3,'#fff'); // 厨师帽
+  p(-8,-21,16,1.4,'#e8dcc8');for(const j of[-6,0,6])p(j,-26,1.4,4,'#e8dcc8');
+  p(9,1,9,1.6,'#c9a06a');p(11,-2,5,3,'#e8a24a');p(12,-3,3,1.4,'#f2c078'); // 面包托盘
+ }else if(i===7){ // 林医生:短发眼镜+白大褂+红十字+听诊器+病历夹
+  const hair='#3a2a1c';
+  legs('#3f5a54','#2c2018');p(-7,-5,14,12,'#3f8a7d');arms('#f4f7f4');
+  p(-7,-5,4.6,12,'#fbfdfb');p(2.4,-5,4.6,12,'#eef2ee');p(-7,5,14,2,'#dfe6df'); // 白大褂两襟
+  p(4,-3,2,4,'#c0392b');p(3.4,-2.4,3.2,1.4,'#c0392b'); // 红十字徽
+  face(hair,false,false);p(-1,-7,2,1,'#9a5a48');
+  p(-8,-20,16,5,hair);p(-8,-16,2,4,hair);p(6,-16,2,4,hair);p(-6,-21,12,2,'#54402c');
+  for(const a of[-4,4]){p(a-3,-14,6,1,'#46545e');p(a-3,-14,1,4,'#46545e');p(a+2,-14,1,4,'#46545e');p(a-3,-10,6,1,'#46545e')} // 眼镜框
+  p(-1,-13,2,1,'#46545e');
+  p(-6,-4,1.6,5,'#333');p(4.4,-4,1.6,5,'#333');p(-6,1,12,1.4,'#333'); // 听诊器管
+  p(-1,2,2.4,2.4,'#b8c2cc');p(-.4,2.6,1.2,1.2,'#e8eef2'); // 听诊头
+  p(-15,-1,6,8,'#c9a06a');p(-14,0,4,6,'#fff8ec');p(-14,1,4,1,'#3f8a7d');p(-14,3,3,1,'#b8c2cc'); // 病历夹
+ }else if(i===8){ // 阿弦:长发+靛蓝裙+小提琴+琴弓+音符发饰
+  const hair='#23203f',shade='#3a3560';
+  p(-11,-21,22,32,hair);p(-9,-19,1,28,shade);p(8,-19,1,28,shade);p(-6,-20,1,9,shade);
+  legs('#fff4dc','#3a3560','#fff4dc');p(-7,-5,14,9,'#5b6cc4');p(-8,3,16,4,'#4a58a8');
+  arms('#5b6cc4');p(-3,-5,6,3,'#fff4dc');p(-1,-2,2,2,'#ffe36b');
+  face(shade,true,true);p(-1,-7,2,1,'#b85159');
+  p(-8,-20,16,4,hair);for(let j=-7;j<=7;j+=2)p(j,-17,2,2,hair);
+  p(6,-22,1.6,5,'#ffe36b');p(4.6,-18,3,2.4,'#ffe36b'); // 音符发饰
+  p(5,-9,9,7,'#a86a34');p(6,-10,7,2,'#c98a4a');p(8,-6,3,3,'#7a4a22'); // 琴身
+  p(13,-11,6,1.8,'#5a3a22');p(18,-12,2,2.4,'#3a2414'); // 琴颈琴头
+  for(let j=0;j<7;j++)p(-8+j*2.6,-j*1.5,2.6,1,'#e8e2d4'); // 琴弓斜线
+  p(-9,1,2,2,'#5a3a22');
  }else{ // 村长:绿帽金边+长白胡+袍子+拐杖
   legs('#4a3a28','#33261a');p(-7,-5,14,12,'#6d4a12');arms('#6d4a12');
   p(-2,-5,4,12,'#f5e6b8');p(-3,-5,1,12,'#a8761f');p(2,-5,1,12,'#a8761f');p(-7,4,14,2,'#a8761f');p(-1,4,2,2,sun);
@@ -4639,7 +4719,10 @@ const i=lights.findIndex(([a,b])=>Math.abs(x-a)<17&&Math.abs(y-b)<21);
   save()
  })
 }
-function snowyRoof(x,y){
+function snowyRoof(x,y,big69){
+ if(big69){R2('#d9f3ff',x+14,y+.6,40,3.6);R2('#fff',x+17,y,34,2);
+  R2('#c1dce8',x+1,y+27.4,65,3.6);R2('#fcffff',x+2,y+26.6,63,2.6);
+  for(let i=0;i<9;i++)R2('#e6f9ff',x+4+i*7,y+30.6,2,2+(i*3)%5);return}
  R2('#d9f3ff',x+12,y+2,44,4);R2('#fff',x+15,y+1,38,2);
  R2('#c1dce8',x+2,y+24,64,4);R2('#fcffff',x+3,y+23,62,3);
  for(let i=0;i<9;i++)R2('#e6f9ff',x+4+i*7,y+26,2,2+(i*3)%5)
@@ -8575,7 +8658,6 @@ menu=function(){
  panel('🌾 菜单 · 第'+G.day+'天 '+SE[season()]+'季 · 金币 '+G.gold+' · 体力 '+Math.floor(clampSta())+'/'+maxSta(),
   [['🎒 背包',bagPanel15],
    ['📜 委托与村民',questPanel15],
-   ['🗺 地图',mapPanel15],
    ['🔨 工坊（建造/升级）',workshop15],
    ['📚 图鉴与休闲',bookPanel15],
    ['⚙️ 设置',settings15]]);
@@ -13968,13 +14050,13 @@ globalThis.__PF66={PARK66,FAC66,H,at,solid,parkRide66:()=>parkRide66,
  startPark66,pumpPark66,stopPark66,updatePark66,goPark66};
 
 
-// ===== v67:新居民麦麦/林医生/阿弦 =====
-// v67:新居民——烘焙师麦麦(果园边面包房)、林医生(草甸诊所)、音乐家阿弦(公园小屋);
+// ===== v67:新居民小枫/林医生/阿弦 =====
+// v67:新居民——烘焙师小枫(果园边面包房)、林医生(草甸诊所)、音乐家阿弦(公园小屋);
 // 各有房子/立绘/日程/愿望/委托/专业,旧存档只有6人记录时新村民默认好感0,不覆盖旧位置。
-// v67:居民服务——麦麦代烤蜂蜜蛋糕(水稻+鸡蛋+蜂蜜,成品可吃可送),林医生诊疗80金回满体力
+// v67:居民服务——小枫代烤蜂蜜蛋糕(水稻+鸡蛋+蜂蜜,成品可吃可送),林医生诊疗80金回满体力
 // (每天首次免费),阿弦演奏一曲回体力+好感(每日一次),都是真状态变化。
 const HOUSE67={6:[7,42],7:[18,42],8:[39,58]};
-NPC.push(['麦麦',['刚出炉的面包，香气能飘到公园去！','面粉要醒，面团要揉，人也要歇。'],'#e8912f','蜂蜜',
+NPC.push(['小枫',['刚出炉的面包，香气能飘到公园去！','面粉要醒，面团要揉，人也要歇。'],'#e8912f','蜂蜜',
  [[8,45],[12,45],[22,52]]]);
 NPC.push(['林医生',['脸色不错，今天也别累过头。','体力是本钱，疼了就来诊所。'],'#3f8a7d','野花',
  [[19,45],[24,20],[30,58]]]);
@@ -13983,7 +14065,7 @@ NPC.push(['阿弦',['听，风吹过湖面也有调子。','想听什么？我�
 CHAT.push(['今天试了新配方，蜂蜜多放了一勺。','面包凉了也好吃，热的更好。','果园的果子熟了，我就烤果子派。'],
  ['多喝水，少熬夜，听医生的。','村里老人我都按时去看，你也别硬撑。','药箱里常备着糖，小朋友不哭了才给。'],
  ['新曲子写了一半，副歌总差一点。','公园的秋千吱呀声，节拍刚刚好。','弦断了不要紧，换一根继续拉。']);
-stories.push(['面包房的清晨','天没亮烤炉就热了，第一盘面包总留一个给你。','以后清晨路过，敲敲窗就有热面包。','接过面包','麦麦把最圆的那个塞给你。','明天也来，烤炉边暖和。','蜂蜜蛋糕'],
+stories.push(['面包房的清晨','天没亮烤炉就热了，第一盘面包总留一个给你。','以后清晨路过，敲敲窗就有热面包。','接过面包','小枫把最圆的那个塞给你。','明天也来，烤炉边暖和。','蜂蜜蛋糕'],
  ['诊所的窗','窗台上晾着草药，风一吹满屋子都是安心的味道。','不舒服就别硬撑，诊所的门一直开着。','点点头','林医生把脉的手很稳。','健康就是最好的收成。','野花'],
  ['公园的琴声','傍晚的公园里，阿弦的琴声能让秋千慢下来。','想听曲子就来公园，位置给你留着。','坐在旁边','一曲拉完，晚霞正好落下。','明天傍晚，还在这里。','贝壳']);
 PROF.push({name:'🍞 烘焙',desc:'代烤蛋糕与面包',intro:{items:['水稻','鸡蛋'],qty:1,reward:'蜂蜜蛋糕×1'},
@@ -13995,7 +14077,7 @@ PROF.push({name:'🍞 烘焙',desc:'代烤蛋糕与面包',intro:{items:['水稻
 SCHED.push({type:'🌅 早起型',wake:330,sleep:1290},{type:'⏰ 规律型',wake:420,sleep:1320},
  {type:'🦉 夜猫子',wake:540,sleep:1500});
 NPC_DOOR_FRONT.push([8,45],[19,45],[40,61]);
-AWAY_NOTES.push('字条：「去公园摆摊了，面包在篮子里。——麦麦」',
+AWAY_NOTES.push('字条：「去公园摆摊了，面包在篮子里。——小枫」',
  '字条：「出诊去了，急事去公园长椅找我。——林医生」',
  '字条：「去公园练琴了，听见琴声就是我。——阿弦」');
 LIFE.push([[420,720,'🍞 在面包房烤面包',[12,45],'cook','刚出炉的，趁热尝一口？'],
@@ -14010,7 +14092,7 @@ LIFE.push([[420,720,'🍞 在面包房烤面包',[12,45],'cook','刚出炉的，
 LIFE_SUM.push('7点烤面包·12点收果子·17点公园卖面包','8点看诊·14点采草药·18点公园义诊',
  '10点公园练琴·15点湖边·20点广场演奏');
 WISH_ITEMS.push(['蜂蜜','鸡蛋','水稻'],['野花','蘑菇','贝壳'],['贝壳','野花','木材']);
-DREAMS.push(['麦麦梦见面包长了翅膀，飞去给全村送早餐。','麦麦梦见烤炉会唱歌，面包跟着节拍膨胀。'],
+DREAMS.push(['小枫梦见面包长了翅膀，飞去给全村送早餐。','小枫梦见烤炉会唱歌，面包跟着节拍膨胀。'],
  ['林医生梦见草药排队报到，说自己治什么。','林医生梦见全村人都健健康康，他睡了个整觉。'],
  ['阿弦梦见琴弦是彩虹，拉一曲天就放晴。','阿弦梦见秋千和琴声合奏，公园里全是音符。']);
 HOBBY_CHAT.push('我收集了九种面粉，每种脾气都不一样。','我给村里每只猫都量过体温。','我能听出秋千吱呀的音高。');
@@ -14037,7 +14119,7 @@ wish=function(i){
 };
 const introGrant67base=introGrant;
 introGrant=function(i){
- if(i===6){add('蜂蜜蛋糕',1);return '麦麦塞给你一块蜂蜜蛋糕！以后带水稻+鸡蛋+蜂蜜来，她免费代烤'}
+ if(i===6){add('蜂蜜蛋糕',1);return '小枫塞给你一块蜂蜜蛋糕！以后带水稻+鸡蛋+蜂蜜来，她免费代烤'}
  if(i===7){G.docFree67=1;return '林医生说：下次诊疗免费。体力见底就来诊所'}
  if(i===8){return '阿弦为你拉了一曲，心情大好！以后每天都能来听'}
  return introGrant67base(i);
@@ -14046,7 +14128,7 @@ const profTierGrant67base=profTierGrant;
 profTierGrant=function(i,at){
  if(i>=6){
   if(i===6&&at!==2&&at!==5){const n=at===1?1:at===3?2:3;add('蜂蜜蛋糕',n);
-   if(at===8)G.gold+=500;return '麦麦送你蜂蜜蛋糕×'+n+(at===8?'和 500金':'')}
+   if(at===8)G.gold+=500;return '小枫送你蜂蜜蛋糕×'+n+(at===8?'和 500金':'')}
   const gold={1:200,2:200,3:300,5:500,8:800}[at]||200;
   if(i===7&&at===2){add('野花',3);return '林医生送你野花×3'}
   if(i===8&&at===1){add('贝壳',2);return '阿弦送你贝壳×2'}
@@ -14061,7 +14143,7 @@ function bake67(){
   say('代烤蜂蜜蛋糕需要水稻+鸡蛋+蜂蜜各1份');return false}
  G.bag['水稻']--;G.bag['鸡蛋']--;G.bag['蜂蜜']--;add('蜂蜜蛋糕',1);
  like(npc(6),2);save();chime(659,880);
- say('🍞 麦麦烤好了蜂蜜蛋糕！放进背包了（吃 +45体力，也能送人）');return true;
+ say('🍞 小枫烤好了蜂蜜蛋糕！放进背包了（吃 +45体力，也能送人）');return true;
 }
 function doctor67(){
  const free=G.docFree67||G.docDay67!==G.day;
@@ -14089,51 +14171,7 @@ talk=function(i,line){
  b.onclick=()=>{const ok=i===6?bake67():i===7?doctor67():music67();if(ok)close()};
  P.appendChild(b);
 };
-// 立绘/小人:新村民专属配色与标志物(厨师帽/听诊器/琴)
-function villager67(i,px,py){
- const t=performance.now()/1000,bob=moving[i]?-Math.abs(Math.sin(npcStepPhase(i)))*1.1:Math.sin(t*2+i)*.35;
- oval('#0003',px,py+6,7,2);
- const col=NPC[i][2],y=py+bob;
- R2('#3a3f4a',px-4,y+3,3,4);R2('#3a3f4a',px+1,y+3,3,4); // 腿
- R2(col,px-5,y-5,10,9);R2('#ffffff55',px-5,y-5,10,2); // 身体
- oval('#ffcead',px,y-10,5,5.4); // 脸
- R2('#222',px-2.4,y-10.6,1.2,1.6);R2('#222',px+1.2,y-10.6,1.2,1.6);
- R2('#c96a5a',px-1,y-7.4,2,1);
- if(i===6){oval('#fff',px,y-15,5.6,3.4);R2('#fff',px-5,y-14,10,2.4);
-  R2('#fff4dc',px-4,y-3,8,6);oval('#e8912f',px+6,y-1,3,2.4)} // 厨师帽+围裙+面包
- if(i===7){R2('#4a2f1c',px-5,y-15,10,3);R2('#fff',px-3.4,y-4,6.8,7);
-  R2('#c0392b',px-.8,y-2.6,1.6,4);R2('#c0392b',px-2,y-1.4,4,1.6);
-  line2(px-3,y-4,px-5,y+1,'#333');oval('#8d8a84',px-5,y+2,1.8,1.8)} // 白大褂+红十字+听诊器
- if(i===8){R2('#2b2b3a',px-5,y-15,10,3.4);R2('#2b2b3a',px+3,y-15,2.4,7);
-  oval('#8a5a30',px+6,y-3,3.6,2.6);line2(px+7,y-4,px+11,y-8,'#5a3a22');
-  line2(px-6,y-6,px+8,y+1,'#d8cfc0')} // 小提琴+琴弓
-}
-const villager67base=villager;
-villager=function(i,px,py){if(i>=6)return villager67(i,px,py);return villager67base(i,px,py)};
-const portrait67base=portrait;
-portrait=function(i,x,y,z){
- if(i<6)return portrait67base(i,x,y,z);
- ink.save();ink.translate(x,y);ink.scale(z*1.8,z*1.8);ink.translate(0,8);
- const keep=ctx; // villager67 用全局 ctx 绘制,临时切换
- try{globalThis.__ctxSwap67=1}catch(e){}
- ink.restore();
- // 直接在 ink 上画大号立绘
- const g=ink,p=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
- const o=(c,cx,cy,rx,ry)=>{g.fillStyle=c;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill()};
- g.save();g.translate(x,y);g.scale(z,z);
- p(-11,-2,22,20,NPC[i][2]);p(-11,-2,22,4,'#ffffff55');
- o('#ffcead',0,-13,10,11);
- p(-5,-14,2.4,3.4,'#222');p(2.6,-14,2.4,3.4,'#222');
- o('#ffb3a0',-7,-9,2.6,1.8);o('#ffb3a0',7,-9,2.6,1.8);
- p(-2,-8,4,1.6,'#c96a5a');
- if(i===6){o('#fff',0,-24,11,6.4);p(-10,-23,20,4.4,'#fff');p(-8,2,16,12,'#fff4dc');
-  o('#e8912f',13,8,5.6,4.2)}
- if(i===7){p(-10,-24,20,5.4,'#4a2f1c');p(-7,0,14,15,'#fff');
-  p(-1.4,3,2.8,8,'#c0392b');p(-4,5.6,8,2.8,'#c0392b');o('#8d8a84',-11,10,3.2,3.2)}
- if(i===8){p(-10,-24,20,6,'#2b2b3a');p(6,-24,4.4,15,'#2b2b3a');
-  o('#8a5a30',13,4,6.6,4.8);p(16,-6,2,11,'#5a3a22')}
- g.restore();
-};
+// v69:新角色统一画风——小人/立绘/斗地主头像全走 npcArt 同一规格,不再单独粗糙绘制
 // 房子绘制+门交互+名牌
 const draw67base=draw;
 draw=function(){
@@ -14143,17 +14181,10 @@ draw=function(){
   const [hx,hy]=HOUSE67[i],x=hx*16+32-cx,y=hy*16+24-cy;
   if(x<-70||x>VW+70||y<-60||y>VH+60)continue;
   yjob(hy*16+48,()=>{
-   oval('#00000038',x+1,y+22,34,4);
-   const roof=['#c96a3d','#3f8a7d','#5b6cc4'][i-6],wall=['#f2dfc0','#eef4ee','#e2e4f2'][i-6];
-   R2(wall,x-30,y-8,60,30);R2('#00000018',x-30,y+16,60,6);
-   for(let r=0;r<4;r++)R2(roof,x-34+r*4,y-24+r*4.4,68-r*8,5);
-   R2('#8a5a30',x-7,y+4,14,18);R2('#6b4423',x-7,y+4,14,2.4);oval('#ffe36b',x+4,y+13,1.6,1.6);
-   for(const d of[-1,1]){R2('#7ec4e8',x+d*19-6,y-2,12,10);R2('#d6f2ff',x+d*19-4,y,4,4);
-    R2('#6b4423',x+d*19-1,y-2,2,10)}
-   if(i===6){R2('#e0452f',x-24,y-14,48,5);for(let j=0;j<6;j++)R2('#fff4dc',x-24+j*8,y-14,4,5);
-    oval('#e8912f',x,y-30,7,4.4)} // 面包房条纹棚+面包招牌
-   if(i===7){R2('#fff',x-8,y-34,16,12);R2('#c0392b',x-2,y-32,4,8);R2('#c0392b',x-5,y-29,10,3)} // 红十字
-   if(i===8){oval('#8a5a30',x,y-30,6.4,4.6);R2('#5a3a22',x+4,y-38,2.4,9)} // 琴招牌
+   shadow40(x,y+26,32,4); // v69:地面影+立体房子(侧墙/檐影/石基),不再纸片
+   blit(houseArt('n'+i),x-34,y-34,68,60);
+   if(season()===3)snowyRoof(x-34,y-34,1);
+   const roof=['#c96a3d','#3f8a7d','#5b6cc4'][i-6];
    const name=who(i)+(i===6?'的面包房':i===7?'的诊所':'的小屋');
    if(Math.hypot(hx*16+32-G.x,hy*16+24-G.y)<150){
     ctx.font='600 8.5px '+FONT_STACK;const w=Math.max(40,name.length*8.6+10);
@@ -14179,7 +14210,7 @@ tapWorld=function(wx,wy){
  return tapWorld67base(wx,wy);
 };
 // 斗地主池扩到9人
-DDZ_VILLAGERS55.push({name:'麦麦',npc:6,bid:0,aggro:1,tag:'热乎乎'},
+DDZ_VILLAGERS55.push({name:'小枫',npc:6,bid:0,aggro:1,tag:'热乎乎'},
  {name:'林医生',npc:7,bid:2,aggro:.75,tag:'稳健养生'},
  {name:'阿弦',npc:8,bid:-2,aggro:1.05,tag:'节奏感强'});
 const ddzPick67base=ddzPickOpponents55;
@@ -14210,7 +14241,7 @@ globalThis.__PF67={HOUSE67,NPC,who,at,solid,npc,npcActivity,NPC_DOOR_FRONT,maxSt
 
 // ===== v68:房子各自造型 =====
 // v68:房子各自造型——不再统一形状:阿梅玫瑰拱门花架、老周渔网船锚蓝白檐、铁柱石墙厚瓦
-// 烟囱火星、小雪画架窗紫藤、小妍粉阳台像素心招牌、村长钟楼小塔旗帜、麦麦圆烤炉塔、
+// 烟囱火星、小雪画架窗紫藤、小妍粉阳台像素心招牌、村长钟楼小塔旗帜、小枫圆烤炉塔、
 // 林医生平顶红十字+无障碍坡道、阿弦斜屋顶音符风向标。门/名牌/纵深不变。
 const HOUSE_POS68={0:[31,6],1:[33,2],2:[26,1],3:[16,4],4:[17,9],5:[27,13],
  6:HOUSE67[6],7:HOUSE67[7],8:HOUSE67[8]};
@@ -14223,9 +14254,9 @@ draw=function(){
  draw68base();
  const [cx,cy]=cam(),t=performance.now()/1000;
  for(let i=0;i<9;i++){
-  const [hx,hy]=HOUSE_POS68[i],x=hx*16+32-cx,y=hy*16+24-cy;
-  if(x<-80||x>VW+80||y<-80||y>VH+80)continue;
-  yjob(hy*16+49,()=>{
+  const [hx,hy]=HOUSE_POS68[i],x=hx*16+32-cx,y0=hy*16+24-cy;
+  if(x<-80||x>VW+80||y0<-80||y0>VH+80)continue;
+  yjob(hy*16+49,()=>{const y=y0+5; // v69:装饰贴合立体房子新檐口/墙面
    if(i===0){ // 阿梅:玫瑰拱门+花架+草莓牌
     for(const d of[-1,1]){R2('#6b4423',x+d*13-1.4,y-6,2.8,28);
      for(let j=0;j<5;j++)oval(['#ff6f91','#e0455f','#ffb3c6'][j%3],x+d*13,y-4+j*6,2.6,2.6)}
@@ -14248,9 +14279,8 @@ draw=function(){
     for(let r=0;r<3;r++)for(let j=0;j<6;j++)
      R2(r%2?'#8d8a84':'#9a958c',x-31+j*10.4+(r%2)*5,y+8+r*5,9.4,4.4);
     R2('#4a4a50',x-35,y-15,70,5);R2('#6c6c74',x-35,y-15,70,1.8);
-    R2('#6f6a61',x+18,y-30,10,17);R2('#4a4a50',x+16,y-32,14,3.4);
     for(let j=0;j<4;j++){const q=(t*.7+j/4)%1;
-     oval(j%2?'#ffb03a':'#ff7847',x+23+Math.sin(q*9+j)*3,y-34-q*13,1.6-q,1.6-q)}
+     oval(j%2?'#ffb03a':'#ff7847',x+17+Math.sin(q*9+j)*3,y-38-q*13,1.6-q,1.6-q)}
     R2('#333',x-26,y-20,13,4);R2('#555',x-22,y-16,5,5);R2('#333',x-25,y-11,11,2.6);
    }else if(i===3){ // 小雪:画架窗+紫藤+画框牌
     R2('#fff4dc',x+14,y-6,17,14);R2('#8a6cc4',x+14,y-6,17,2.4);
@@ -14277,7 +14307,7 @@ draw=function(){
     line2(x+27.5,y-26,x+27.5,y-30,'#333');line2(x+27.5,y-26,x+30.6,y-24.6,'#333');
     R2('#8a5a30',x-32,y+2,15,12);R2('#fff4dc',x-30,y+4,11,8);
     R2('#c0392b',x-28,y+6,7,1.6);R2('#3f913d',x-28,y+9,5,1.6);
-   }else if(i===6){ // 麦麦:圆烤炉塔+烟
+   }else if(i===6){ // 小枫:圆烤炉塔+烟
     oval('#c96a3d',x+27,y+8,11,13);oval('#e8912f',x+27,y+4,9,10);
     oval('#3a2414',x+27,y+10,5.4,6);oval('#ff9e3a',x+27,y+12,3.6,3.4);
     R2('#9c5a44',x+23,y-16,8,12);
@@ -14291,11 +14321,9 @@ draw=function(){
     ctx.lineTo(x-8,y+22);ctx.lineTo(x-8,y+15);ctx.lineTo(x-30,y+20);ctx.fill();
     R2('#8d8a84',x-30,y+19,22,1.6);
    }else if(i===8){ // 阿弦:斜屋顶+音符风向标+琴窗
-    ctx.fillStyle='#5b6cc4';ctx.beginPath();ctx.moveTo(x-36,y-10);
-    ctx.lineTo(x+30,y-24);ctx.lineTo(x+36,y-18);ctx.lineTo(x-30,y-4);ctx.fill();
-    R2('#2b2b3a',x+8,y-34,2,13);
+    R2('#2b2b3a',x+8,y-38,2,13);
     ctx.font='700 13px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#ffe36b';
-    ctx.fillText('♪',x+14+Math.sin(t*2)*1.4,y-30);
+    ctx.fillText('♪',x+14+Math.sin(t*2)*1.4,y-34);
     oval('#8a5a30',x-24,y+6,6,4.6);R2('#5a3a22',x-19,y-2,2.2,9);
    }
   });
@@ -14303,8 +14331,48 @@ draw=function(){
 };
 globalThis.__PF68={HOUSE_STYLE68,HOUSE_SIGN68,HOUSE_POS68};
 
+
+// ===== v69:地图按钮/新角色画风/名字乱码/小枫/房子立体 =====
+// v69:地图单独放在菜单下面(菜单只写菜单,地图独立按钮);
+// v69:新角色统一画风——小枫/林医生/阿弦进 npcArt 同一规格,小人/立绘/斗地主头像共用;
+// v69:房子立体化——侧墙/双坡屋顶厚度/檐口投影/山墙/石基/地面影,9栋全改;
+// v69:名字乱码修复——头顶性别符号补齐9人;面包师改名小枫,旧存档自定义旧名迁移,好感保留。
+const GENDER69=['♀','♂','♂','♀','','','♀','♂','♀'];
+// v69:新居民故事/季节台词补齐(原只有6人,闲聊会崩/乱码)
+EP_TITLES.push(['第一炉面包','枫糖的秘密','烤炉边的冬天','明年开分店'],
+ ['药箱里的糖','草药图鉴','夜诊','健康就是收成'],
+ ['断弦之夜','湖面合奏','没写完的副歌','公园音乐会']);
+EPISODES.push(
+ [['我第一炉面包烤得像石头，邻居拿去垫了桌脚。','后来我才懂，面团要等，人也要等。','现在第一炉总留一个给你，趁热。'],
+  ['我面包里多放一勺蜂蜜，是跟奶奶学的。','她说甜要藏得住，才耐吃。','你尝出来了吗？就是那一勺。'],
+  ['冬天烤炉边最暖和，猫都来排队。','我给每只猫留一块边角料。','你冷了就来坐坐，面包管够。'],
+  ['明年我想在公园边开个小摊。','卖刚出炉的，香味飘满公园。','到时候你来当第一个客人。']],
+ [['我药箱里常备着糖，不是治病的。','小朋友打针不哭了，才给一颗。','大人嘛……你也可以有一颗。'],
+  ['我画了一本草药图鉴，画得不太像。','小雪帮我改过一次，好多了。','哪味草药治什么，问我就行。'],
+  ['半夜出诊是常事，村里人我都认得。','谁家灯半夜亮着，我就知道要去看看。','你也别熬夜，听医生的。'],
+  ['行医这些年，我最开心的不是治好病。','是看着大家健健康康下地干活。','健康就是最好的收成。']],
+ [['有次演出弦断了，我愣在台上。','后来我用三根弦拉完了整首。','缺一根弦，也能成曲子。'],
+  ['湖面是最好的听众，不打断人。','风把琴声送到对岸，又送回来。','下次你坐船，我在岸边拉给你听。'],
+  ['新曲子副歌总差一点，我写了三版。','差的那一点，好像是等一个人听。','你听听，差在哪儿？'],
+  ['我想在公园办一场小音乐会。','秋千当节拍，晚霞当灯光。','你来，位置给你留着。']]);
+SEASON_CHAT.push(
+ ['春天草莓熟了，我烤草莓派。','夏天面包要趁早卖，午后就蔫了。','秋天南瓜面包最受欢迎。','冬天烤炉边喝热牛奶，绝配。'],
+ ['春天花粉多，过敏的来诊所。','夏天多喝水，别中暑。','秋天干燥，记得润肺。','冬天冻疮别硬扛，来开药膏。'],
+ ['春天的风有调子，我记下来了。','夏夜虫鸣是天然伴奏。','秋天落叶的节拍最稳。','雪落下来，世界安静得像休止符。']);
+letters.push(['烤炉边的字条','「第一盘面包总留一个给你，敲敲窗就有。」','敲敲窗','留一篮草莓','小枫把最圆的那个塞给你。','明天也来，烤炉边暖和。'],
+ ['诊所的窗','窗台上晾着草药，风一吹满屋子都是安心的味道。','点点头','送一束野花','林医生把脉的手很稳。','健康就是最好的收成。'],
+ ['公园的琴声','傍晚的公园里，阿弦的琴声能让秋千慢下来。','坐在旁边','送一枚贝壳','一曲拉完，晚霞正好落下。','明天傍晚，还在这里。']);
+function nameTag69(i){return who(i)+(GENDER69[i]||'')}
+function migrateName69(){if(G.names&&G.names[7]==='麦麦')G.names[7]=''}
+const load69base=load;
+load=function(){load69base();try{migrateName69()}catch(e){}};
+globalThis.__PF69={who,npc,nameTag69,migrateName69,
+ art69:['npcArt6','npcArt7','npcArt8'],
+ houseDepth69:['sideWall','roofThickness','eavesShadow','foundation','groundShadow','gable']};
+
+
 // 等菜单和状态栏的所有功能都加载后再绑定。
-M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
+M.onclick=menu;MAP.onclick=()=>mapPanel15(); // v69:地图单独放在菜单下面setInterval(()=>{if(!document.hidden)hud()},250);
 onresize=resize;
 function flushSave32(){try{if(globalThis.__suikaGrant32)globalThis.__suikaGrant32()}catch(e){}save()} // v32:切后台先结算合成大西瓜再存档
 onpagehide=()=>flushSave32();

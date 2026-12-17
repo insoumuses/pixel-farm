@@ -58,7 +58,7 @@ const ctxStub = new Proxy({
 }, { get(t, k) { if (k in t) return t[k]; return typeof k === 'string' ? (() => {}) : undefined; },
      set(t, k, v) { t[k] = v; return true; } });
 const els = {};
-['c','L','R','M','J','K','A','T','S','HB','Q','msg','P','safe'].forEach(id => {
+['c','L','R','M','MAP','J','K','A','T','S','HB','Q','msg','P','safe'].forEach(id => {
   els[id] = new El(id === 'c' ? 'canvas' : 'div'); els[id].id = id; });
 const store = {};
 const sandbox = { console, Math, JSON, Date, performance, queueMicrotask, TextEncoder, TextDecoder, URLSearchParams,
@@ -966,7 +966,7 @@ console.log('== 斗地主结算层级+村民AI v55 ==');
     ok('结算按钮完整在面板内',g.btnY+g.btnH<=g.y+g.h&&g.btn1X>=g.x&&g.btn2X+g.btnW<=g.x+g.w,JSON.stringify(g));
     ok('结算面板不压顶栏',g.y>=26,JSON.stringify(g));
     const pool=F.DDZ_VILLAGERS55;
-    ok('AI对手池含全体村民',pool.length===9&&['阿梅','老周','铁柱','小雪','小妍','村长','麦麦','林医生','阿弦'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
+    ok('AI对手池含全体村民',pool.length===9&&['阿梅','老周','铁柱','小雪','小妍','村长','小枫','林医生','阿弦'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
     const seen=new Set();let distinct=true;
     for(let seed=1;seed<=60;seed++){const r=F.ddzPickOpponents55(F.ddzRng47(seed));if(r[0].name===r[1].name)distinct=false;r.forEach(v=>seen.add(v.name))}
     ok('随机对手两人不重复',distinct);
@@ -1403,6 +1403,58 @@ console.log('== 公园扩图 v66 ==');
   ok('每栋有职业标志',Object.values(F.HOUSE_SIGN68).every(v=>v&&v.length>1));
  }
  has('v68房子标记','v68:房子各自造型');
+}
+
+// v69 地图按钮单列/新角色画风统一/名字乱码/小枫改名/房子立体
+{
+ const F=sandbox.__PF69;const G=T.G;
+ ok('v69接口',!!F);
+ // HUD:地图在菜单正下方,四尺寸不重叠
+ for(const [w,h] of [[956,440],[844,390],[667,375],[440,956]]){
+  const b=sandbox.hudLayout(w,h);
+  ok(`地图按钮在菜单下方 ${w}x${h}`,!!b.MAP&&b.MAP[0]===b.M[0]&&b.MAP[1]>=b.M[1]+b.M[3],JSON.stringify(b.MAP));
+  const ids=Object.keys(b).filter(id=>id!=='S');
+  let overlap='';
+  for(let a=0;a<ids.length;a++)for(let c=a+1;c<ids.length;c++){
+   const A=b[ids[a]],B=b[ids[c]];
+   if(A[0]<B[0]+B[2]&&B[0]<A[0]+A[2]&&A[1]<B[1]+B[3]&&B[1]<A[1]+A[3])overlap=ids[a]+'/'+ids[c];}
+  ok(`HUD不重叠 ${w}x${h}`,!overlap,overlap);
+ }
+ ok('菜单按钮只写菜单',/<button id="M">菜单<\/button>/.test(src));
+ ok('地图按钮存在',/<button id="MAP">[^<]*地图<\/button>/.test(src));
+ T.close();els.MAP.click();
+ const panelText69=(()=>{let t='';const walk=e=>{t+=(e._text||'')+(e._html||'');(e.children||[]).forEach(walk)};walk(P);return t})();
+ ok('点地图按钮开地图面板',/地图 · 红点是你/.test(panelText69),panelText69.slice(0,60));
+ T.close();
+ // 名字:小枫+头顶名牌无undefined乱码
+ if(F){
+  const keepNames=G.names;G.names=null;
+  ok('面包师叫小枫',F.who(6)==='小枫',F.who(6));
+  ok('林医生阿弦名字',F.who(7)==='林医生'&&F.who(8)==='阿弦');
+  for(let i=0;i<9;i++){
+   const tag=F.nameTag69(i);
+   ok('头顶名字无乱码'+i,!!tag&&!/undefined|NaN|\uFFFD/.test(tag),tag);
+  }
+  // 旧存档自定义名是麦麦时迁移为小枫,好感保留
+  G.names=['','','','','','','麦麦','',''];
+  const loveBefore=F.npc(6).love;
+  F.migrateName69();
+  ok('旧名麦麦迁移小枫',F.who(6)==='小枫'&&F.npc(6).love===loveBefore,F.who(6));
+  G.names=keepNames;
+  // 新角色立绘与大家同一套npcArt规格
+  ok('新角色走npcArt统一画风',F.art69.join()===['npcArt6','npcArt7','npcArt8'].join(),F.art69.join());
+  ok('房子立体层齐全',['sideWall','roofThickness','eavesShadow','foundation','groundShadow','gable'].every(k=>F.houseDepth69.includes(k)),F.houseDepth69.join());
+ }
+ ok('无旧性别数组乱码源',!src.includes("['♀','♂','♂','♀','',''][i]"));
+ ok('npcArt含新角色分支',src.includes('i===6')&&/小枫:.*厨师帽/.test(src)&&/林医生:.*听诊器/.test(src)&&/阿弦:.*小提琴/.test(src));
+ ok('无独立粗糙小人绘制',!src.includes('function villager67')&&!src.includes('portrait67base'));
+ has('v69地图按钮标记','v69:地图单独放在菜单下面');
+ has('v69画风标记','v69:新角色统一画风');
+ has('v69房子标记','v69:房子立体化');
+ for(let i=6;i<9;i++){
+  let chat69='';try{chat69=sandbox.nextChat(i)}catch(e){chat69='ERR:'+e.message}
+  ok('新居民闲聊不崩无乱码'+i,!!chat69&&!/undefined|ERR/.test(chat69),chat69);
+ }
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
