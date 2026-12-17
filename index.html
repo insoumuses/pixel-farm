@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v71">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v72">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v71 · 2026-12-17';
+const VERSION='v72 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4442,6 +4442,77 @@ function pickRoomCell(items,x,y,X,Y){
   if(Math.abs(x-X(i))<=17&&Math.abs(y-Y(i))<=16){const d=Math.hypot(x-X(i),y-Y(i));
    if(pr>bp||(pr===bp&&d<bd)){best=i;bp=pr;bd=d}}}
  return best}
+
+// v72:NPC室内——每家按职业布置,不再同一套;新居民地板越界曾致空棕房(见下)
+const INTERIOR72=[
+ {sign:'阿梅家',title:'阿梅的农家小屋',floor:0,wall:['#d88857','#cb7d51'],act:'🌸 正在侍弄花草',
+  items:{0:4,2:8,4:0,8:2,9:3,20:1,22:0,24:7,30:3,37:6,39:8,49:5},
+  props:{4:{k:'berry',label:'🍓 草莓篮',note:'草莓篮满满的，阿梅说最大的留给你。'},
+   22:{k:'jam',label:'🫙 果酱架',note:'果酱一排排，标签写着日期和果子名。'},
+   24:{k:'oven',label:'🍲 农家灶台',note:'灶上炖着汤，咕嘟咕嘟冒香气。'}}},
+ {sign:'老周家',title:'老周的渔夫小屋',floor:3,wall:['#7fa8a0','#6b968d'],act:'🎣 正在补渔网',
+  items:{0:9,2:4,5:0,8:2,9:3,20:1,23:0,29:5,37:6,40:9,49:1},
+  props:{0:{k:'fish',label:'🐟 玻璃鱼缸',note:'小鱼绕着水草游，老周说这是他的天气预报。'},
+   23:{k:'fish',label:'🧺 鱼获桶',note:'桶里有冰和今早的鱼获，鳞片闪闪亮。'},
+   40:{k:'rod',label:'🎣 钓具架',note:'鱼竿按长短排好，浮漂一串串挂着。'}}},
+ {sign:'铁柱家',title:'铁柱的矿工石屋',floor:2,wall:['#9a7a68','#866552'],act:'⚒ 正在擦工具',
+  items:{0:4,3:7,6:0,8:2,20:1,22:10,29:4,37:6,39:0,49:5},
+  props:{3:{k:'forge',label:'🔥 锻造炉',note:'炉火正旺，铁块烧得通红，别靠太近。'},
+   6:{k:'bench',label:'🔨 工作台',note:'锤子钳子排得整齐，台面全是敲打的痕。'},
+   22:{k:'ore',label:'💎 矿石架',note:'矿石按颜色摆着，星砂矿灯一闪一闪。'}}},
+ {sign:'小雪家',title:'小雪的画家阁楼',floor:4,wall:['#b39ac4','#9d84b0'],act:'🎨 正在画画',
+  items:{0:11,2:8,5:4,8:2,9:3,20:1,23:11,29:5,37:6,40:8,49:12},
+  props:{0:{k:'easel',label:'🖼 画架',note:'画布上是清晨的村子，颜料还没干。'},
+   23:{k:'paint',label:'🎨 颜料桌',note:'颜料管挤得扁扁的，调色盘像小彩虹。'},
+   40:{k:'berry',label:'💜 紫藤花瓶',note:'紫藤垂下来，屋里都是淡淡的花香。'}}},
+ {sign:'小妍家',title:'小妍的游戏小屋',floor:4,wall:['#e0a0b4','#cc8aa2'],act:'🎮 正在打游戏',
+  items:{0:4,2:12,5:14,8:2,9:10,20:6,22:0,29:5,37:6,39:9,49:13},
+  props:{22:{k:'snack',label:'🍓 零食桌',note:'草莓奶昔和饼干，通关庆祝专用。'},
+   39:{k:'fish',label:'🐠 小鱼缸',note:'小鱼游过像素心摆件，吐了个泡泡。'}}},
+ {sign:'村长办公室',title:'村长办公室',floor:5,wall:['#8a9a7a','#758668'],act:'📋 正在办村务',
+  items:{0:4,3:0,6:4,8:2,20:1,23:0,29:5,37:6,39:3,49:4},
+  props:{0:{k:'archive',label:'🗂 档案柜',note:'村里的册子按年份排好，擦得没有灰。'},
+   3:{k:'desk',label:'📋 办公桌',note:'桌上摊着村务表，茶杯还冒着热气。',act:'chief'},
+   23:{k:'desk',label:'🏛 村务桌',note:'村民的申请都先放这里，村长逐张看。',act:'chief'}}},
+ {sign:'小枫面包房',title:'小枫的面包房',floor:0,wall:['#e8b06a','#d99c52'],act:'🍞 正在揉面烤面包',
+  items:{0:7,2:0,5:0,8:2,9:3,20:1,22:1,24:0,30:8,37:6,39:4,49:5},
+  props:{0:{k:'oven',label:'🔥 烤炉',note:'烤炉热乎乎的，面包香飘满屋。带水稻+鸡蛋+蜂蜜，小枫免费代烤蜂蜜蛋糕。',act:'bake'},
+   2:{k:'counter',label:'🍞 柜台',note:'柜台上摆着刚出炉的面包，玻璃罩擦得亮亮的。'},
+   5:{k:'bread',label:'🥖 面包架',note:'面包按大小排队，最圆的那个是留给你的。'},
+   24:{k:'dough',label:'🥣 揉面台',note:'面团醒得正好，撒着一层薄薄的面粉。'}}},
+ {sign:'林医生诊所',title:'林医生的诊所',floor:3,wall:['#a8c8bc','#92b4a6'],act:'🩺 正在整理病历',
+  items:{0:4,2:0,5:6,8:2,9:3,20:1,23:0,29:5,37:6,39:8,49:4},
+  props:{0:{k:'med',label:'💊 药柜',note:'药瓶标签整整齐齐，草药晾在窗边。'},
+   2:{k:'desk',label:'🩺 诊疗桌',note:'听诊器和病历夹放得整齐。体力见底就来诊疗，每天首次免费。',act:'doctor'},
+   23:{k:'bench',label:'🛏 检查台',note:'检查台铺着干净的白布，旁边有量血压的袖带。'}}},
+ {sign:'阿弦小屋',title:'阿弦的音乐小屋',floor:1,wall:['#93a3d4','#7d8fc2'],act:'🎻 正在练琴',
+  items:{0:4,2:11,5:0,8:2,9:3,20:1,23:6,29:5,37:6,40:8,49:12},
+  props:{0:{k:'archive',label:'💿 唱片柜',note:'唱片按心情分类，雨天听的那张在最前面。'},
+   2:{k:'easel',label:'🎼 乐谱架',note:'新曲子写了一半，副歌处画了个小星星。'},
+   5:{k:'violin',label:'🎻 小提琴',note:'琴身擦得发亮。请阿弦演奏一曲，回体力加好感。',act:'music'}}},
+];
+function drawProp72(k,x,y){
+ const p=(a,b,w,h,c)=>rect(x+a,y+b,w,h,c);
+ if(k==='oven'||k==='forge'){p(-9,-13,18,15,'#6b4a3a');disk(x,y-4,6,'#2b1a14',5);
+  for(let j=0;j<4;j++)p(-4+j*2,-2-Math.sin(clock*7+j)*2,2,5,j%2?'#feb450':'#fe6e35');
+  p(-11,-15,22,3,'#8a5a44');if(k==='oven')for(let j=0;j<3;j++)disk(x-5+j*5,y-17,3,'#e8a84c',2)}
+ else if(k==='counter'||k==='bread'){p(-11,-6,22,12,'#a8743c');p(-11,-9,22,4,'#d8f0f2aa');
+  for(let j=0;j<3;j++)disk(x-6+j*6,y-4,3.4,'#e8a84c',2.4);p(-11,4,22,2,'#7a5228')}
+ else if(k==='dough'){disk(x,y-4,7,'#f6e3c2',4);p(-8,-11,3,8,'#c98a4c');disk(x+6,y-8,3,'#fff',2)}
+ else if(k==='berry'||k==='jam'||k==='snack'){p(-9,-3,18,8,'#b5653b');
+  for(let j=0;j<4;j++)disk(x-6+j*4,y-5,2.6,['#f0395f','#ff8fab','#feb450','#f0395f'][j],2.4)}
+ else if(k==='fish'||k==='rod'){disk(x-3,y-6,5,'#7ccde6',3);p(1,-8,4,4,'#3478a2');
+  line(x+8,y+6,x-6,y-15,'#8a5a30',2);disk(x-6,y-15,1.6,'#e0452f')}
+ else if(k==='ore'||k==='med'){for(let j=0;j<3;j++){p(-8+j*6,-11,5,10,['#8ec8e8','#ff9ecb','#9fe8b0'][j]);
+  p(-7+j*6,-13,3,2,'#5a3a28')}}
+ else if(k==='easel'||k==='paint'){p(-8,-14,16,13,'#fff6e2');disk(x+3,y-10,3,'#feb450');
+  p(-7,-5,14,3,'#64aa65');for(let j=0;j<3;j++)disk(x-5+j*5,y+3,2,['#e0455f','#3a6ad8','#feb450'][j])}
+ else if(k==='archive'){for(let j=0;j<3;j++)p(-9,-12+j*7,18,5,['#c96a3d','#3f8a7d','#5b6cc4'][j])}
+ else if(k==='desk'||k==='bench'){p(-10,-7,20,3,'#efaa63');p(-7,-11,8,4,cream);p(3,-10,5,3,'#e0452f')}
+ else if(k==='violin'){disk(x-3,y-2,6,'#a85a28',5);disk(x+3,y-6,4.4,'#c4743a',3.6);
+  line(x+4,y-8,x+11,y-16,'#6b3a1a',2);line(x-8,y+6,x+9,y-13,'#e8d8b0',1)}
+}
+globalThis.__PF72={INTERIOR72,last:null};
 function room(host=-1){
  const guest=Number.isInteger(host)&&host>=0&&host<NPC.length;
  // 第十三批:present/sleeping 不再进屋时冻结——叫醒/睡回去/到起床时间都实时刷新,睡姿与清醒形象只出现一个
@@ -4450,13 +4521,13 @@ function room(host=-1){
  refreshState();
  if(!guest){G.x=120;G.y=104;face=[0,-1];camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible'}
  homeCtx=host;
- const decor=[8,9,10,11,12,10][host]||8;
- const r=guest?{floor:[0,3,5,4,1,2][host],pos:34,items:{0:4,2:decor,4:7,8:2,9:3,22:1,23:0,24:1,37:6,49:5,30:decor,...(host===4?{15:14}:{})}}:G.room||(G.room={floor:0,pos:34,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
+ const int72=guest?INTERIOR72[host]:null;
+ const r=guest?{floor:int72.floor,pos:34,items:{...int72.items}}:G.room||(G.room={floor:0,pos:34,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
  if(r.items[r.pos]!=null||r.pos===26){ // 落点被家具占了就找附近空地,不与家具/NPC重叠
   const empty=[];for(let i=0;i<50;i++)if(r.items[i]==null&&i!==26)empty.push(i);
   empty.sort((a,b)=>Math.abs(a%10-4)+Math.abs((a/10|0)-3)-(Math.abs(b%10-4)+Math.abs((b/10|0)-3)));
   if(empty.length)r.pos=empty[0]}
- let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床或点她：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
+ let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  const X=i=>19+i%10*24,Y=i=>59+(i/10|0)*23;
  let px=X(r.pos),py=Y(r.pos),dir=[0,1],step=0,dest=null,pending=-1,near=-1,prevNote='',noteT=0;
  if(guest&&stayEligible(host)&&stayNight())note=sleeping?'💤 '+who(host)+'睡得正香，点床：窥探梦境 / 不要打扰 / 轻轻叫醒，也可以睡在她旁边留宿':present?'🌙 今晚可以睡在'+who(host)+'旁边：点床，或靠近床按右下圆键':note;
@@ -4483,6 +4554,7 @@ function room(host=-1){
   if(present&&i===26)return who(host)+(npcGroggy(host)?' · 🥱迷糊中，聊天':' · 聊天');
   if(guest&&k===2&&stayEligible(host))return !present?'软垫床 · '+who(host)+'还没回来':stayNight()?'软垫床 · 睡在'+who(host)+'旁边':'软垫床 · 晚上可以留宿';
   if(guest&&host===4&&k===14)return present?'小妍的游戏机 · 一起玩':'小妍的游戏机 · 存档停在差一点通关';
+  if(guest&&int72.props[i])return int72.props[i].label+' · 查看';
   if(guest&&i===26)return '桌上的字条 · 查看';
   if(k===2)return '软垫床 · 睡到明天';
   if(k===7)return '红砖壁炉 · 做饭';
@@ -4498,6 +4570,12 @@ function room(host=-1){
   if(guest&&sleeping&&(k===2||i===26))return sleepPanel(host);
   if(present&&i===26)return leave(()=>talk(host));
   if(guest&&k===2&&host<5&&(stayEligible(host)||stayNight())){stayoverPanel(host,leave);return}
+  if(guest&&int72.props[i]){const pr=int72.props[i];
+   if(pr.act&&present){if(pr.act==='bake'){if(bake67())showNote('🍞 蜂蜜蛋糕烤好啦，放进背包了');else showNote(pr.note);return}
+    if(pr.act==='doctor'){if(doctor67())showNote('🩺 诊疗完，体力回满啦');else showNote(pr.note);return}
+    if(pr.act==='music'){if(music67())showNote('🎻 一曲拉完，心情大好');else showNote(pr.note);return}
+    if(pr.act==='chief')return leave(chiefPanel)}
+   showNote(pr.note+(pr.act&&!present?'（主人不在家，等他回来）':''));return}
   if(guest&&host===4&&k===14){if(present)leave(()=>miniGame(4));else showNote('小妍的游戏机还亮着，存档停在差一点通关的地方。');return}
   if(guest&&i===26){showNote(awayNote(host));return}
   if(guest&&k!=null){showNote(furnInteract14(k,true,host,showNote,leave)+(sleeping?'（轻手轻脚的,点床可窥探梦境/叫醒）':present?'':'（主人不在家,别乱翻啦）'));return}
@@ -4510,7 +4588,7 @@ function room(host=-1){
  function touch(x,y){
   if(mode==='walk'&&y>=154&&y<172&&x>=100&&x<=152)return exitHome(); // 点房门地垫直接出门
   if(mode==='walk'&&y<48&&x>=7&&x<247){ // v14:窗户/墙饰也有反馈,不是死物
-   if(x>=100&&x<=152)showNote(guest&&host===5?'村长办公室的牌子擦得亮亮的':'HOME 的小牌子,是你亲手挂的');
+   if(x>=92&&x<=156)showNote(guest?int72.title+'的牌子擦得亮亮的':'HOME 的小牌子,是你亲手挂的');
    else showNote(windowNote14());return}
   if(x<7||x>=247||y<48||y>=163)return;
   let i=Math.floor((x-7)/24)+Math.floor((y-48)/23)*10;
@@ -4581,12 +4659,14 @@ function room(host=-1){
   for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i))-keyFurnPrio(r.items[i]);if(d<best){best=d;near=i}} // 圆键目标:关键家具优先于旁边装饰
   if(guest){const d26=Math.hypot(px-X(26),py-Y(26));
    if(d26<40&&d26<=best+6){near=26;best=d26}} // 字条/主人优先于旁边的家具，圆键变字准确
+  globalThis.__PF72.last={host,px,py,present,sleeping};
   roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
   if(P.style.display!=='block'){
    syncRoomControls(); // 室内外摇杆同尺寸同位置(户外 hudLayout),不再放大
    if(A.textContent!==roomActionLabel)A.textContent=roomActionLabel}
   rect(0,0,384,192,'#281f36');box(3,3,248,165,'#975745','#f2b879');
-  for(let i=0;i<24;i++){rect(6+i*10,6,9,40,i%2?'#d88857':'#cb7d51');rect(6+i*10,7,1,38,'#f0ae73')}
+  const wall72=guest?int72.wall:['#d88857','#cb7d51'];
+  for(let i=0;i<24;i++){rect(6+i*10,6,9,40,i%2?wall72[0]:wall72[1]);rect(6+i*10,7,1,38,'#ffffff33')}
   rect(5,39,244,8,'#7a433b');rect(5,41,244,2,'#f6b273');
   for(const x of [34,169]){
    box(x,10,42,27,daylight().dark>.6?'#2c3566':daylight().dark>.22?'#e8a06a':'#9ad5dc','#663e39');
@@ -4594,10 +4674,10 @@ function room(host=-1){
    if(season()===3)for(let j=0;j<13;j++)rect(x+4+j*9%34,12+(j*13+clock*9)%21,1,1,'#fff');
    rect(x+20,11,2,25,cream);rect(x,22,42,2,cream);rect(x-3,9,48,4,redCurtain);rect(x-1,11,6,24,redCurtain);rect(x+38,11,5,24,redCurtain)
   }
-  box(104,12,39,23,'#58374a','#ffd89f');txt(guest&&host===5?'村长':'HOME',124,24,8,sun);
+  box(92,12,64,23,'#58374a','#ffd89f');txt(guest?int72.sign:'HOME',124,24,guest?7.5:8,sun,'center',60);
   if(!guest&&(G.home||0)>=1){disk(88,30,7,'#3a8a35',5);rect(85,32,6,6,'#b5653b');glint(88,24,2,'#ff9ecb')}
   if(!guest&&(G.home||0)>=2){box(150,10,34,24,'#2b4a6b','#e8c25a');disk(167,18,5,sun);rect(153,27,28,5,'#639b77')}
-  const mat=floors[r.floor];
+  const mat=floors[((r.floor%6)+6)%6]; // v72:地板下标守卫,越界不再整帧抛错
   for(let i=0;i<50;i++){
    const x=X(i)-12,y=Y(i)-11;
    rect(x,y,24,23,mat[1]);rect(x+1,y+1,23,21,mat[2]);
@@ -4609,8 +4689,11 @@ function room(host=-1){
   rect(108,159,36,7,'#8c2c54');rect(110,160,32,2,'#eb83a0');txt('房门',126,163,6,cream);
   {const jobs=[];
    for(let i=0;i<50;i++){
-    if(r.items[i]!=null){const id=r.items[i],rot=rotOf(i);jobs.push([Y(i)+8,()=>furnishing(id,X(i),Y(i),rot),keyFurnPrio(id)])}
-    if(present&&i===26)jobs.push([Y(i)+8,()=>portrait(host,X(i),Y(i)+(npcGroggy(host)?Math.sin(clock*2.2)*1.6:0),.62)]);
+    if(r.items[i]!=null){const id=r.items[i],rot=rotOf(i),pr72=guest?int72.props[i]:null;
+     jobs.push([Y(i)+8,()=>{furnishing(id,X(i),Y(i),rot);if(pr72)drawProp72(pr72.k,X(i),Y(i))},keyFurnPrio(id)])}
+    if(present&&i===26)jobs.push([Y(i)+8,()=>{portrait(host,X(i),Y(i)+(npcGroggy(host)?Math.sin(clock*2.2)*1.6:0),.62);
+     if(!npcGroggy(host)){box(X(i)-34,Y(i)-44,68,14,'#fffdf2ee','#c9a86a');
+      txt(int72.act,X(i),Y(i)-37,7.5,'#5a3a28','center',64)}}]);
     if(guest&&!present&&i===26)jobs.push([Y(i)+8,()=>{box(X(i)-9,Y(i)-7,18,14,cream,'#ac613c');rect(X(i)-6,Y(i)-3,12,1,'#984e44');rect(X(i)-6,Y(i)+1,9,1,'#b98a6a')}])
    }
    jobs.push([py+7,()=>{disk(px,py+7,9,'#21142655',3);avatar(ink,px,py-1,.82,undefined,dir,(jx||jy||dest)?step:0)}]);
@@ -4627,10 +4710,10 @@ function room(host=-1){
    box(28,118,196,34,'#fff6dcf2','#ac613c');
    txt(note,126,135,9,'#5a3a28','center',188)
   }
-  txt(guest&&host===5?'村长办公室':who(guest?host:-1)+'的小屋',257,12,9,sun,'left',94);
+  txt(guest?int72.title:who(-1)+'的小屋',257,12,9,sun,'left',120);
   const btn=(i,label,fn,color)=>keycap(256+i%2*62,20+Math.floor(i/2)*19,59,17,label,fn,color); // 选项上移，右下留给圆键
   if(guest){
-   txt(sleeping?'💤 '+who(host)+'睡着啦':!present?who(host)+'出门啦':npcGroggy(host)?'🥱 '+who(host)+'迷糊中':host===5?'村里的事都在这儿办':'今天来串门啦',316,32,9,cream);
+   txt(sleeping?'💤 '+who(host)+'睡着啦':!present?who(host)+'出门啦':npcGroggy(host)?'🥱 '+who(host)+'迷糊中':int72.act,316,32,9,cream,'center',118);
    if(host===5){
     if(present)keycap(258,42,116,21,'和村长聊天',()=>leave(()=>talk(host)),rose);
     else if(sleeping)keycap(258,42,116,21,'💤 村长睡着了 · 选项',()=>sleepPanel(host),rose);
@@ -4643,7 +4726,10 @@ function room(host=-1){
     if(host===4){keycap(258,122,116,23,'🎮 一起打游戏',()=>leave(()=>miniGame(4)),mint);keycap(258,148,116,20,'🍓 联机消消乐',()=>leave(()=>orchard()),sun)}
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
     keycap(258,96,116,23,'出门',exitHome,cream);
-    if(host!==4&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
+    if(host!==4&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose);
+    if(host>=6)keycap(258,122,116,23,host===6?'🍞 代烤蜂蜜蛋糕':host===7?'🩺 诊疗回满体力':'🎻 请阿弦演奏',
+     ()=>{const ok72=host===6?bake67():host===7?doctor67():music67();
+      showNote(ok72?'好啦，都办妥了':'还差一点，看看提示')},mint)
    }else{
     keycap(258,44,116,23,sleeping?'💤 睡眠选项（梦境/叫醒）':'📝 看字条',()=>{if(sleeping)sleepPanel(host);else showNote(awayNote(host))},rose);
     keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);

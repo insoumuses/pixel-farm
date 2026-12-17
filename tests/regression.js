@@ -1528,5 +1528,57 @@ console.log('== 公园扩图 v66 ==');
 }
 
 
+// v72 NPC室内:新居民空棕房(地板越界抛错)+各家职业布置
+{
+ console.log('== NPC室内 v72 ==');
+ const ctx72=els.c.getContext();
+ const rec72={txt:[],rect:0};
+ const oldFT72=ctx72.fillText,oldFR72=ctx72.fillRect;
+ ctx72.fillText=function(t,...a){rec72.txt.push(String(t))};
+ ctx72.fillRect=function(){rec72.rect++};
+ const wake72=[330,360,450,570,510,390,360,450,570];
+ const signs72=[];
+ for(let i=0;i<9;i++){
+  T.close();if(T.scene)T.exitScene();
+  T.G.w=0;T.G.min=wake72[i]+30; // 清醒且在家
+  rec72.txt.length=0;rec72.rect=0;
+  let err72='';
+  try{sandbox.room(i);T.paintScene(.016)}catch(e){err72=e.message}
+  ok('进屋绘制不抛错 NPC'+i,!err72,err72);
+  const F72=sandbox.__PF72;
+  ok('玩家在屋内落点 NPC'+i,!!(F72&&F72.last&&F72.last.host===i&&
+   F72.last.px>16&&F72.last.px<238&&F72.last.py>54&&F72.last.py<154),
+   JSON.stringify(F72&&F72.last));
+  ok('室内有家具与玩家绘制 NPC'+i,rec72.rect>250,'rects='+rec72.rect);
+  ok('房门与出门按钮 NPC'+i,rec72.txt.includes('房门')&&
+   T.hot.some(b=>b.label==='出门'),rec72.txt.join('|'));
+  ok('主人清醒在家在场 NPC'+i,!!(F72&&F72.last&&F72.last.present),
+   JSON.stringify(F72&&F72.last));
+  if(F72&&F72.INTERIOR72)signs72.push(F72.INTERIOR72[i].sign+'|'+
+   JSON.stringify(F72.INTERIOR72[i].items));
+  // 点房门地垫真出门
+  try{T.pressAt(126,163)}catch(e){err72=e.message}
+  ok('点房门真出门 NPC'+i,!T.scene,err72);
+ }
+ ok('9套室内招牌布局互不相同',signs72.length===9&&new Set(signs72).size===9,
+  signs72.join(' / '));
+ const F72=sandbox.__PF72;
+ ok('小枫面包房有烤炉柜台',!!(F72&&/烤炉/.test(JSON.stringify(F72.INTERIOR72[6]))&&
+  /柜台/.test(JSON.stringify(F72.INTERIOR72[6]))));
+ // 职业设施真交互:小枫烤炉格点下去有代烤提示/服务
+ T.G.w=0;T.G.min=390;rec72.txt.length=0;
+ try{sandbox.room(6);T.paintScene(.016);
+  const oven72=Object.keys(F72.INTERIOR72[6].props).find(k=>/烤炉/.test(F72.INTERIOR72[6].props[k].label));
+  const oi=+oven72,ox=19+oi%10*24,oy=59+(oi/10|0)*23;
+  T.pressAt(ox,oy);T.paintScene(.016);
+ }catch(e){}
+ ok('小枫烤炉可交互',rec72.txt.some(t=>/烤炉|代烤|蜂蜜蛋糕/.test(t)),
+  rec72.txt.join('|'));
+ if(T.scene)T.exitScene();
+ ctx72.fillText=oldFT72;ctx72.fillRect=oldFR72;
+ has('v72室内标记','v72:NPC室内');
+}
+
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
