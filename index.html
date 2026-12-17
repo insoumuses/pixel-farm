@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v86">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v87">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -321,7 +321,7 @@ function shop(){const s=season(),list=CROPS.map((c,i)=>[c,i]).filter(a=>a[0][4].
  panel(SE[s]+'季商店 · 金币 '+G.gold,list)}
 function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('×')).join(' ')||'空';
  panel('背包：'+bag,[['旅行地图',travel],['我的小屋',room],['音乐与音效',audioSettings],['恋爱手记',()=>album(partner())],['换装',()=>wardrobe()],['修改名字',names],['村民与委托',villagers],['吃点东西',eat],['果园消消乐',orchard],['鱼类图鉴',fishBook],
- ['重新开始',()=>panel('确定清除进度？',[['确定清除',()=>{G=fresh();canSave=true;homeCtx=null;save();close();tutorial()}]])]]);
+ ['重新开始',()=>panel('确定清除进度？',[['确定清除',()=>{G=fresh();canSave=true;clearTransient87();homeCtx=null;save();close();tutorial()}]])]]);
  const m=document.createElement('canvas');m.width=W*4;m.height=H*4;m.style.cssText='position:static;display:block;width:240px;height:160px';const g=m.getContext('2d');
  map.forEach((r,y)=>r.forEach((t,x)=>{g.fillStyle=COL[t]||'#5a9a47';g.fillRect(x*4,y*4,4,4)}));g.fillStyle='#f00';g.fillRect(G.x/4-3,G.y/4-3,6,6);P.appendChild(m);
  if(Q.innerHTML)P.insertAdjacentHTML('beforeend','<br>'+Q.innerHTML+'<br>');
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v86 · 2026-12-17';
+const VERSION='v87 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -924,7 +924,7 @@ if(document.body){const css=document.createElement('style');css.textContent='.f{
  const goalHud=hud;hud=function(){goalHud();const g=GOALS[G.goal||0];if(g)Q.innerHTML='🎯 '+g[0]+'<br>'+Q.innerHTML};
  const sumDay=nextDay;nextDay=function(){sumDay();const ripe=soils().filter(c=>c.c!=null&&c.g>=CROPS[c.c][3]).length,prod=animals().filter(a=>a.ready).length;cover(`🌙 第${G.day}天 · ${SE[season()]} · ${WE[G.w]}<br>可收获作物 ${ripe}　可收动物产品 ${prod}${festToday()?'<br>🎪 今天有节日，去广场！':''}<br><small>点击继续</small>`,3500)};
  setTimeout(()=>{if(!G.tutorial)return tutorial();cover('<b style="font-size:34px">🌾 像素小田园</b><br>'+(G.day>1?'第'+G.day+'天，欢迎回家':'经营你的小农场')+'<br>点击开始')},0)}
-const homeMenu=menu;menu=function(){homeMenu();const b=document.createElement('button');b.textContent='🏠 回家睡觉（脱困）';b.onclick=()=>{homeCtx=null;close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;nextDay()};P.appendChild(b)};
+const homeMenu=menu;menu=function(){homeMenu();const b=document.createElement('button');b.textContent='🏠 回家睡觉（脱困）';b.onclick=()=>{clearTransient87();homeCtx=null;close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;nextDay()};P.appendChild(b)};
 // 房屋名牌
 const SIGNS=[[6,3,'🏠 我的家','#2f74c0'],[25,6,'🛒 杂货商店','#c0392b'],[31,6,'阿梅的家','#8a5a30'],[16,4,'小雪的家','#8a5a30'],[33,2,'老周的家','#8a5a30'],[26,1,'铁柱的家','#8a5a30'],[17,9,'小妍的家','#bd5976'],[27,13,'🏛 村长办公室','#a8761f']];
 NPC[0][4][0]=[35,9];NPC[1][4][0]=[36,5];NPC[2][4][0]=[30,4];NPC[3][4][0]=[20,7];NPC[4][4][0]=[21,12];
@@ -4286,6 +4286,7 @@ function villagers(){
  }).concat([['修改名字',names],['返回菜单',menu]]))
 }
 function visit(i){
+ clearTransient87(); // v87:找村民传送前清船钓/骑乘残留
  if(npcHome(i)){
   const [dx,dy]=NPC_DOOR_FRONT[i];
   G.x=dx*16+8;G.y=dy*16+8;camX=null;face=[0,-1];G.tool=0;bm=null;bar.style.display='none';Q.style.visibility='visible';
@@ -4578,6 +4579,7 @@ function drawProp72(k,x,y){
 }
 globalThis.__PF72={INTERIOR72,last:null};
 function room(host=-1){
+ clearTransient87(); // v87:进屋前清船钓/骑乘残留(旅行面板直达小屋)
  const guest=Number.isInteger(host)&&host>=0&&host<NPC.length;
  // 第十三批:present/sleeping 不再进屋时冻结——叫醒/睡回去/到起床时间都实时刷新,睡姿与清醒形象只出现一个
  let present=false,sleeping=false;
@@ -4833,6 +4835,7 @@ function room(host=-1){
 const redCurtain='#b34451';
 // 雪灯谷终年积雪，不改变农场的日期和作物季节。
 function snowValley(){
+ clearTransient87(); // v87:旅行面板直达雪灯谷前清残留
  const lights=[[38,124],[106,85],[162,139],[236,106],[329,135]];
  const v=G.snow||(G.snow={lit:[]});
  let note=v.done?'雪人摆件已收下 · 在小屋的礼物装饰里摆放':'找出并点亮雪地里的五盏小灯';
@@ -4900,17 +4903,17 @@ function slots(){
   function put(){try{localStorage.setItem(key,pack());slots();say('已保存到存档 '+i)}catch(e){say('空间不足，请导出存档')}}
   list.push(['存档 '+i+' · '+desc+'  写入',()=>s?panel('覆盖存档 '+i+' ？',[['确定覆盖',put],['取消',slots]]):put()]);
   if(old)list.push(['读取 '+i,()=>panel('载入第 '+old.day+' 天并替换当前自动进度？',[['确认读取',()=>{
-   G=unpack(s);canSave=true;save();load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();hud();say(save()?'已读取存档 '+i:'已读取，请导出备份')
+   G=unpack(s);canSave=true;clearTransient87(true);save();load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();hud();say(save()?'已读取存档 '+i:'已读取，请导出备份')
   }],['取消',slots]])])
  }
  list.push(['返回菜单',menu]);panel('存档簿 · 选择写入的位置或读取已有存档<br>存档仅保存在当前浏览器，换设备请用导出存档。',list)
 }
 function travel(){
  function go(x,y,dx,dy){
-  if(G.boat&&G.boat.riding)return say('先上岸再快速旅行吧'); // v32:船上旅行不再瞬移船
+  // v87:船上也能快速旅行,出发前清船钓/骑船状态,船留在水面不跟人走
   for(const [u,v] of [[0,0],[0,-1],[0,1],[-1,0],[1,0]]){
    if(solid(x+u,y+v))continue;
-   G.x=(x+u)*16+8;G.y=(y+v)*16+8;face=[dx,dy];camX=null;G.tool=0;bm=null;bar.style.display='none';Q.style.visibility='visible';
+   clearTransient87();G.x=(x+u)*16+8;G.y=(y+v)*16+8;face=[dx,dy];camX=null;G.tool=0;bm=null;bar.style.display='none';Q.style.visibility='visible';
    homeCtx=null;close();stop();hud();save();return
   }
   say('附近被挡住了')
@@ -8765,9 +8768,9 @@ function questPanel15(){
 function mapPanel15(){
  panel('🗺 地图 · 红点是你<br>左上:家、牧场和牧场小屋　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)',
   [['🧭 快速旅行（地点/找村民）',travel],
-   ['⚓ 湖边码头（划船去湖心岛）',()=>{close();G.x=26*16+8;G.y=40*16+8;face=[1,0];camX=null;homeCtx=null;stop();hud();save();say('到湖边码头啦，点小船上船，摇杆划船，靠岸按圆键上岸')}],
-   ['🌼 南边草甸',()=>{close();G.x=22*16+8;G.y=36*16+8;face=[0,1];camX=null;homeCtx=null;stop();hud();save();say('南边草甸：果园、花丛和长椅，往东是湖')} ],
-   ['🏠 回家（到小屋门口）',()=>{close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;homeCtx=null;stop();hud();save();say('到家啦，点门进屋，点床睡觉')}],
+   ['⚓ 湖边码头（划船去湖心岛）',()=>{clearTransient87();close();G.x=26*16+8;G.y=40*16+8;face=[1,0];camX=null;homeCtx=null;stop();hud();save();say('到湖边码头啦，点小船上船，摇杆划船，靠岸按圆键上岸')}],
+   ['🌼 南边草甸',()=>{clearTransient87();close();G.x=22*16+8;G.y=36*16+8;face=[0,1];camX=null;homeCtx=null;stop();hud();save();say('南边草甸：果园、花丛和长椅，往东是湖')} ],
+   ['🏠 回家（到小屋门口）',()=>{clearTransient87();close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;homeCtx=null;stop();hud();save();say('到家啦，点门进屋，点床睡觉')}],
    ['↩ 返回菜单',menu]]);
  const m=document.createElement('canvas');m.width=W*4;m.height=H*4;
  m.style.cssText='position:static;display:block;width:min(320px,90%);height:auto;margin:6px auto';
@@ -8796,7 +8799,7 @@ function settings15(){
    ['✏️ 修改名字',names],
    ['📖 新手指引',tutorial],
    ['💾 存档 / 备份 / 注意事项',notesBackup],
-   ['🏠 回家睡觉（脱困）',()=>panel('确定回家睡觉到明天？（卡住时用）',[['确定，回家睡觉',()=>{homeCtx=null;close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;nextDay()}],['取消',settings15]])],
+   ['🏠 回家睡觉（脱困）',()=>panel('确定回家睡觉到明天？（卡住时用）',[['确定，回家睡觉',()=>{clearTransient87();homeCtx=null;close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;nextDay()}],['取消',settings15]])],
    ['🆕 重新开始（清除进度）',()=>panel('确定清除全部进度重新开始？此操作不可恢复！',[['确定清除',()=>{G=fresh();canSave=true;homeCtx=null;save();close();tutorial()}],['取消，保留进度',settings15]])],
    ['↩ 返回菜单',menu]]);
 }
@@ -8996,7 +8999,7 @@ globalThis.__PF24={seasonHudPanel24,questHudPanel24,questInfo24,setSeason24,clea
 const FARMHOUSE27={x:4,y:5};
 const farmhouseAt27=(x,y)=>x>=FARMHOUSE27.x&&x<FARMHOUSE27.x+2&&y>=FARMHOUSE27.y&&y<FARMHOUSE27.y+2;
 const FARMHOUSE_FRONT27=[[4,4],[5,4],[3,5],[3,6],[6,6]]; // 门前/屋旁通道,防放置堵死
-function gotoRanchHouse27(){close();G.x=6*16+8;G.y=6*16+8;face=[-1,0];camX=null;homeCtx=null;stop();hud();save();
+function gotoRanchHouse27(){clearTransient87();close();G.x=6*16+8;G.y=6*16+8;face=[-1,0];camX=null;homeCtx=null;stop();hud();save();
  say('🏡 牧场小屋到了，点小屋或按右下圆键办养殖的事')}
 const solid27base=solid;
 solid=function(x,y){return farmhouseAt27(x,y)||solid27base(x,y)};
@@ -14054,14 +14057,14 @@ interactAt=function(x,y){
    '🪧 田园公园<br>秋千、跷跷板、滑梯、旋转转盘、摇摇马都在北边游乐区；南边长椅、野餐垫、沙坑。'+
    '<br>点设施或靠近按右下圆键就能玩，玩的时候点屏幕加速，轮盘移动下来。'+
    '<br>阿梅下午来喝茶，小雪来写生，村长傍晚巡视，碰到他们可以聊聊天。',
-   [['🎠 去玩秋千',()=>{close();G.x=8*16+8;G.y=54*16+8;face=[0,-1];camX=null;hud();say('秋千在面前，点它或按圆键')}],
+   [['🎠 去玩秋千',()=>{clearTransient87();close();G.x=8*16+8;G.y=54*16+8;face=[0,-1];camX=null;hud();say('秋千在面前，点它或按圆键')}],
     ['关闭',close]])];
  }
  return interactAt66base(x,y);
 };
 // 快速旅行/地图加公园入口
 function goPark66(){
- if(G.boat&&G.boat.riding)return say('先上岸再快速旅行吧');
+ clearTransient87(); // v87:船上/骑乘中快旅先清残留状态
  close();G.x=22*16+8;G.y=50*16+8;face=[0,1];camX=null;homeCtx=null;stop();hud();save();
  say('🎡 田园公园到啦！北边游乐区，南边长椅野餐垫');
 }
@@ -15054,7 +15057,7 @@ act=function(){
 const hud78base=hud;
 hud=function(){
  hud78base();
- if(!boatFish78||open||scene)return;
+ if(!boatFish78||open||scene||!boatRiding28())return; // v87:不在船上绝不显示船钓按钮
  const label={'cast':'收竿','wait':'收竿','bite':'提竿！','reel':'收线',
   'catch':boatFish78.display?'✨展示':'好的','escape':'好的'}[boatFish78.phase]||'钓鱼';
  A.textContent=label;A.setAttribute&&A.setAttribute('aria-label',label);
@@ -15802,6 +15805,48 @@ talk=function(i,line){
  return talk84base(i,gift84||line);
 };
 globalThis.__PF84={rodChat84};
+
+// ===== v87:快速旅行清理 =====
+// 用户截图:船上钓鱼中快速回家,人到家了右下还挂着「上岸」圆键和蓝色
+// 「好的」钓鱼按钮。根源:地图面板直达传送(回家/码头/草甸)绕过了
+// travel()的船上检查,只挪人不清G.boat.riding/boatFish78;旅行地图与
+// 公园快旅则直接拒绝船上使用。改:所有快速旅行/传送入口出发前统一
+// clearTransient87()——船钓取消、骑船解除(船留在原水面系泊)、自动划行/
+// 上下船过渡/召回取消、公园骑乘/秋千/坐姿/自动走路清除、钓鱼小按钮
+// 隐藏复位;船上也能快速旅行。再加hud安全网:人已在远离船的陆地上还
+// 残留骑船/船钓(任何遗漏的传送路径),刷新即自愈,不把页面带回家。
+function clearTransient87(keepBoat){
+ boatFish78=null;boatFishCombo78=0;
+ if(G.boat&&!keepBoat)G.boat.riding=false; // 船留在原水面,点船/召回再上
+ boatVX29=boatVY29=0;sail29=null;sailMarker31=null;
+ transition31=null;recall31=null;
+ parkRide66=null;swingRide=null;restPose=null;autoWalk=null;
+ try{release()}catch(e){}
+ T.style.display='none';T.textContent='🎣 钓鱼';
+ hudSig14='';
+}
+function healTransient87(){
+ if(boatFish78&&!boatRiding28()){boatFish78=null;boatFishCombo78=0;
+  T.style.display='none';T.textContent='🎣 钓鱼';hudSig14=''}
+ if(boatRiding28()&&!transition31&&G.boat){
+  const t=at(Math.floor(G.x/16),Math.floor(G.y/16));
+  if(t!=='water'&&t!=='bridge'&&Math.hypot(G.x-G.boat.x,G.y-G.boat.y)>40)
+   clearTransient87(); // 人在陆地远离船还骑着=传送残留
+ }
+ if(parkRide66&&!open&&!scene&&
+    Math.hypot(G.x-(parkRide66.tx*16+8),G.y-(parkRide66.ty*16+8))>96){
+  parkRide66=null;if(restPose&&String(restPose.type).startsWith('park-'))restPose=null;
+  hudSig14=''}
+ if(swingRide&&!open&&!scene&&Math.hypot(G.x-SWING_X,G.y-SWING_Y)>96){
+  swingRide=null;hudSig14=''}
+}
+const hud87base=hud;
+hud=function(){
+ healTransient87();
+ hud87base();
+ if(!boatRiding28())T.style.display='none'; // 不在船上钓鱼小按钮永不残留
+};
+globalThis.__PF87={clear:clearTransient87,heal:healTransient87};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

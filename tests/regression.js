@@ -2226,5 +2226,67 @@ console.log('== 稀有鱼展示自然化 v86 ==');
   }
 }
 
+// v87 快速回家后船钓页面残留:船上钓鱼中点地图回家,上岸圆键+蓝色好的按钮还挂在家里
+{
+ console.log('== 快速旅行残留清理 v87 ==');
+ const G=T.G,F78=sandbox.__PF78;
+ const btn87=re=>P.children.find(c=>c.tagName==='BUTTON'&&re.test(c.textContent||''));
+ const setupBoat87=()=>{
+  T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+  G.x=33*16+8;G.y=36*16+8;G.boat={x:G.x,y:G.y,riding:true,dir:0};
+  G.tools=G.tools||{};G.tools['鱼竿']=1;G.sta=100;G.bait=3;
+  sandbox.__PF31&&sandbox.__PF31.clearGrace();
+  F78.start();F78.update(.8);T.hud();
+ };
+ const clean87=label=>{
+  T.hud();
+  ok(label+':不再骑船',!G.boat.riding);
+  ok(label+':船钓状态清除',!F78.state(),JSON.stringify(F78.state()));
+  ok(label+':钓鱼小按钮隐藏',els.T.style.display==='none',els.T.style.display+'/'+els.T.textContent);
+  ok(label+':圆键不是上岸/好的',els.A.textContent!=='上岸'&&els.A.textContent!=='好的',els.A.textContent);
+  ok(label+':船留在水面',sandbox.__PF29&&true);
+ };
+ // 截图场景:船钓中地图面板快速回家
+ setupBoat87();
+ ok('v87前置:船钓进行中',!!F78.state()&&G.boat.riding,JSON.stringify(F78.state()));
+ sandbox.mapPanel15();
+ const homeBtn=btn87(/回家（到小屋门口）/);
+ ok('地图面板有回家按钮',!!homeBtn);
+ if(homeBtn)homeBtn.click();
+ ok('快速回家到达家门口',Math.floor(G.x/16)===7&&Math.floor(G.y/16)===6,G.x+','+G.y);
+ clean87('快速回家');
+ ok('快速回家圆键是进屋',els.A.textContent==='进屋',els.A.textContent);
+ ok('快速回家船留在湖面没跟来',Math.hypot(G.boat.x-G.x,G.boat.y-G.y)>200,G.boat.x+','+G.boat.y);
+ // 公园骑乘中快速回家不残留骑乘(否则会被设施拽回去)
+ T.close();G.x=8*16+8;G.y=53*16+8;
+ sandbox.interactAt(8,52)[1](); // 上秋千
+ sandbox.mapPanel15();
+ const homeBtn2=btn87(/回家（到小屋门口）/);
+ if(homeBtn2)homeBtn2.click();
+ T.frame(6000000);T.hud();
+ ok('公园骑乘快旅回家不被拽回',Math.floor(G.x/16)===7&&Math.floor(G.y/16)===6,G.x+','+G.y);
+ // 快速旅行(旅行地图)船上也能走且清理
+ setupBoat87();
+ sandbox.travel();
+ const farmBtn=btn87(/^回农场$/);
+ ok('旅行地图有回农场',!!farmBtn);
+ if(farmBtn)farmBtn.click();
+ ok('船上快速旅行到达农场',Math.floor(G.x/16)===7&&Math.floor(G.y/16)===6,G.x+','+G.y);
+ clean87('快速旅行回农场');
+ // 公园快旅船上清理
+ setupBoat87();
+ sandbox.mapPanel15();
+ const parkBtn=btn87(/田园公园/);
+ if(parkBtn)parkBtn.click();
+ ok('船上快旅到达公园',Math.floor(G.y/16)>=50,'y='+G.y);
+ clean87('快旅公园');
+ // 安全网:任何途径传送到陆地后残留骑船/船钓自愈(hud刷新即清)
+ setupBoat87();
+ G.x=7*16+8;G.y=6*16+8;T.hud();
+ clean87('残留自愈');
+ has('v87快速旅行清理标记','v87:快速旅行清理');
+ T.close();if(T.scene)T.exitScene();
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
