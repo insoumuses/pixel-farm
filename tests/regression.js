@@ -3531,7 +3531,7 @@ console.log('== 客人参观中卡住/游戏机/输码入口 v110 ==');
  const arc110=P.children.map(c=>c._html||c.textContent||'').join('|');
  ok('街机菜单无单独刀具商店',!/刀具商店/.test(arc110),arc110.slice(0,200));
  T.close();
- has('切水果开始页刀具商店','▶ 开始切水果');
+ has('切水果开始页刀具商店','挥刀切开西瓜开始');
  has('切水果暂停刀具商店','⏸ 暂停');
  has('切水果结算刀具商店','🔪 刀具商店');
  ok('安装引导函数导出',typeof F110.showInstallGuide110==='function'&&
@@ -3588,6 +3588,28 @@ console.log('== 切水果特殊果 v111 ==');
   ok('双倍分期间切果20分',gd.state.score-sc0===20,'+'+(gd.state.score-sc0));
  }
  has('v111特殊果标记','v111:特殊水果');
+}
+
+// ===== 切水果开局切西瓜/物种体型 v112 =====
+console.log('== 切水果开局 v112 ==');
+{
+ const F=sandbox.__PF100||{};
+ ok('开局中央西瓜命中函数',typeof F.ninjaStartHit112==='function');
+ if(F.ninjaStartHit112){
+  ok('快划切中中央西瓜开始',F.ninjaStartHit112(130,96,254,96,.03));
+  ok('慢拖切不中西瓜',!F.ninjaStartHit112(130,96,254,96,.8));
+  ok('划偏不开始',!F.ninjaStartHit112(130,40,254,40,.03));}
+ ok('物种体型分明',F.NINJA_SIZE112&&F.NINJA_SIZE112[1]<F.NINJA_SIZE112[2]&&
+  F.NINJA_SIZE112[2]<F.NINJA_SIZE112[7]&&F.NINJA_SIZE112[7]<F.NINJA_SIZE112[10],
+  JSON.stringify(F.NINJA_SIZE112));
+ if(F.ninja100){
+  const g=F.ninja100({seed:112});
+  g.spawnForTest([{x:80,y:80,vx:0,vy:0,tier:1},{x:160,y:80,vx:0,vy:0,tier:7},
+   {x:260,y:80,vx:0,vy:0,tier:10}]);
+  const rs=g.state.fruits.map(f=>f.r);
+  ok('生成水果大小按物种',rs[0]<13.5&&rs[1]>17.5&&rs[2]>20.5,rs.join(','));}
+ has('开局切西瓜文案','挥刀切开西瓜开始');
+ has('v112体型标记','v112:物种体型分明');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
