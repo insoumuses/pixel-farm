@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v141'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v142'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4834,6 +4834,41 @@ console.log('== 滚雪球大战 v116 ==');
   has('v141恢复旧鱼竿图标标记','v141:恢复旧鱼竿图标');
   ok('v141旧鱼竿图标几何',typeof F.rodIcon141==='function'&&F.rodIcon141().rod==='#6b8a4a'&&F.rodIcon141().bobber==='#e0453a'&&F.rodIcon141().guides===0,JSON.stringify(F.rodIcon141&&F.rodIcon141()));
  }
+}
+
+{
+ // v142 钓鱼UI无重叠/一条指令/鱼竿自然
+ has('v142钓鱼UI标记','v142:钓鱼UI无重叠');
+ has('v142一条指令标记','v142:钓鱼一条指令');
+ has('v142鱼竿自然标记','v142:鱼竿自然');
+ const F=sandbox.__PF142||{};
+ ok('v142模块导出',typeof F.fishingLayout142==='function'&&typeof F.rodGeometry142==='function');
+ if(F.fishingLayout142){
+  const L=F.fishingLayout142();
+  const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  ok('v142收线面板与指令不重叠',!overlap(L.pullPanel,L.instruction)&&L.pullPanel.y+L.pullPanel.h<L.instruction.y,JSON.stringify(L));
+  ok('v142蓄力面板与指令不重叠',!overlap(L.aimPanel,L.instruction),JSON.stringify(L));
+  ok('v142状态文字不压进度条',L.statusY<L.progress.y-2,JSON.stringify(L));
+  ok('v142两条进度不重叠',L.progress.y+L.progress.h<L.tension.y,JSON.stringify(L));
+  ok('v142指令框在画面内',L.instruction.y+L.instruction.h<=190&&L.instruction.x>=0&&L.instruction.x+L.instruction.w<=384,JSON.stringify(L));
+ }
+ if(F.rodGeometry142){
+  const r=F.rodGeometry142('收',.25,12);
+  ok('v142竿尖高于握把',r.tip.y<r.handle.y-18&&r.tip.x>r.handle.x+35,JSON.stringify(r));
+  ok('v142竿弯曲适度不垂头',r.bend>0.08&&r.bend<0.55&&r.tipAngle<-0.2,JSON.stringify(r));
+  ok('v142竿身连续渐细',r.segments>=20&&r.baseWidth>r.tipWidth&&r.tipWidth>=0.8,JSON.stringify(r));
+  ok('v142旧绿竿配色',r.color==='#6b8a4a',JSON.stringify(r));
+ }
+ ok('v142无重复收线指令',!src.includes('按住屏幕收线，把张力拉进绿区')&&!src.includes("pulling?'按住收线 · 松手卸力 · 张力保持绿区'"));
+
+ ok('v142绿区动态标记',src.includes('v142:绿区移动难度'));
+ if(F.greenZone142){
+  const a=F.greenZone142(0,0),b=F.greenZone142(2,0),rare=F.greenZone142(2,3);
+  ok('v142绿区随时间移动',Math.abs(a.center-b.center)>0.03,JSON.stringify([a,b]));
+  ok('v142稀有鱼绿区更窄更快',rare.width<a.width&&rare.speed>a.speed,JSON.stringify([a,rare]));
+  ok('v142绿区不越界',a.lo>=0.05&&a.hi<=0.95&&rare.lo>=0.05&&rare.hi<=0.95,JSON.stringify([a,rare]));
+ }else ok('v142绿区函数导出',false);
+ ok('v142鱼线非虚线点阵',!src.includes('for(let i=0;i<100;i++){let q=i/100;rect(x+(bx-x)*q'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
