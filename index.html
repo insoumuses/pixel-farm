@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v44">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v45">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -308,7 +308,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v44 · 2026-12-17';
+const VERSION='v45 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4537,7 +4537,7 @@ function landmark(){
 const fieldAct=act;act=function(){
  if(open)return;
  if(bm===null)switch(landmark()){
-  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜',suika],['🐟 鱼塘连连看',arcade]])
+  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🐟 鱼塘连连看',arcade]])
   case '进矿井':return cave();
   case '找村民':return talk(YAN)
  }
@@ -8277,7 +8277,7 @@ function workshop15(){
 function bookPanel15(){
  panel('📚 图鉴与休闲',
   [['🏆 成就',achieve],['🐟 鱼类图鉴',fishBook],['🎁 钓鱼宝藏图鉴',treasureBook],
-   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜',suika],['↩ 返回菜单',menu]]);
+   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['↩ 返回菜单',menu]]);
 }
 function settings15(){
  panel('⚙️ 设置 · 像素小田园 '+VERSION,
@@ -10372,7 +10372,7 @@ const interactAt40base=interactAt;
 interactAt=function(x,y){
  if(x===28&&y===9)return['🎮 游戏机',()=>{
   juicy40(x,y,true);
-  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜',suika],['🐟 鱼塘连连看',arcade]])}];
+  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🐟 鱼塘连连看',arcade]])}];
  if(x>=41&&x<=45&&y>=18&&y<=19)return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}];
  return interactAt40base(x,y)};
 const tileAction40base=tileAction;
@@ -10977,6 +10977,384 @@ function feedDetail44(f){
   '<br><span class="fx">'+f.fx()+'</span>';
  c.appendChild(t)}
 globalThis.__PF44={feedCraft44,seedPrice44,missing44,SMELT44,FEED44};
+
+
+// ===== v45 合成大西瓜房间码联机对战 =====
+// 传输:MQTT over WebSocket 公共 broker(免账号/免付费服务器/静态站直连),
+// 手写极简 MQTT QoS0 客户端,无外部依赖。broker 由房间码哈希确定,两端一致;
+// 沙箱代理挡直连 WS 无法实测 broker,真机浏览器直连;连不上给重试,单人不受影响。
+// 隐私:房间码随机,只传游戏状态(果子位置/分数),不传任何个人信息。
+const BROKERS45=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt',
+ 'wss://test.mosquitto.org:8081/mqtt'];
+const CODE_CHARS45='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function makeCode45(rand=Math.random){
+ let s='';for(let i=0;i<6;i++)s+=CODE_CHARS45[Math.floor(rand()*CODE_CHARS45.length)%CODE_CHARS45.length];
+ return s}
+function brokerFor45(code){
+ let h=0;for(const c of String(code))h=(h*31+c.charCodeAt(0))>>>0;
+ return BROKERS45[h%BROKERS45.length]}
+function rng45(seed){let a=seed>>>0||1;return()=>{
+ a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+ t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tierSeq45(seed,n){
+ const r=rng45(seed),out=[];
+ for(let i=0;i<n;i++){const x=r();out.push(x<.34?0:x<.63?1:x<.83?2:x<.94?3:4)}
+ return out}
+function attackFor45(tier,combo){
+ let n=0;
+ if(tier>=8)n+=2;else if(tier>=6)n+=1;
+ if(combo>=4)n+=2;else if(combo>=3)n+=1;
+ return Math.min(3,n)}
+// --- 极简 MQTT 3.1.1 QoS0 编解码 ---
+const utf8_45=s=>[...new TextEncoder().encode(s)];
+function mqttLen45(n){const o=[];do{let b=n%128;n=Math.floor(n/128);if(n)b|=128;o.push(b)}while(n);return o}
+function mqttStr45(s){const b=utf8_45(s);return [b.length>>8,b.length&255,...b]}
+function mqttPacket45(type,body){return new Uint8Array([type,...mqttLen45(body.length),...body])}
+function mqttConnect45(clientId){
+ return mqttPacket45(0x10,[...mqttStr45('MQTT'),4,2,0,60,...mqttStr45(clientId)])}
+function mqttSubscribe45(topic,id=1){
+ return mqttPacket45(0x82,[id>>8,id&255,...mqttStr45(topic),0])}
+function mqttPublish45(topic,payload){
+ return mqttPacket45(0x30,[...mqttStr45(topic),...utf8_45(payload)])}
+function mqttDecode45(bytes){
+ const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+ if(b.length<2)return null;
+ let i=1,len=0,shift=0;
+ while(i<b.length){const x=b[i++];len|=(x&127)<<shift;shift+=7;if(!(x&128))break}
+ const type=b[0]>>4,body=b.slice(i,i+len);
+ if(type!==3)return{type};
+ const tl=(body[0]<<8)|body[1];
+ const topic=new TextDecoder().decode(body.slice(2,2+tl));
+ const payload=new TextDecoder().decode(body.slice(2+tl));
+ return{type,topic,payload}}
+function mqttClient45(code,onMsg,onStatus){
+ const topic='pixel-farm/v45/'+code;
+ const clientId='pf-'+Math.random().toString(36).slice(2,12);
+ let ws=null,closed=false,retry=0,pingT=null,queue=[];
+ function connect(){
+  if(closed)return;
+  onStatus&&onStatus(retry?'重连中…':'连接中…');
+  try{ws=new WebSocket(brokerFor45(code),['mqtt'])}catch(e){schedule();return}
+  ws.binaryType='arraybuffer';
+  ws.onopen=()=>{try{ws.send(mqttConnect45(clientId))}catch(e){}};
+  ws.onmessage=e=>{
+   const d=mqttDecode45(e.data);if(!d)return;
+   if(d.type===2){ // CONNACK
+    retry=0;onStatus&&onStatus('已连接');
+    try{ws.send(mqttSubscribe45(topic))}catch(err){}
+    for(const q of queue)try{ws.send(q)}catch(err){}
+    queue=[];
+    clearInterval(pingT);
+    pingT=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(err){}},25000);
+   }else if(d.type===3&&d.topic===topic){
+    try{onMsg(JSON.parse(d.payload))}catch(err){}
+   }};
+  ws.onclose=()=>{clearInterval(pingT);schedule()};
+  ws.onerror=()=>{try{ws.close()}catch(e){}};
+ }
+ function schedule(){
+  if(closed)return;
+  retry++;
+  onStatus&&onStatus('连接失败，'+Math.min(8,retry*2)+'秒后重试（可检查网络）');
+  setTimeout(connect,Math.min(8000,retry*2000));
+ }
+ connect();
+ return{
+  send(obj){
+   const pkt=mqttPublish45(topic,JSON.stringify(obj));
+   if(ws&&ws.readyState===1)try{ws.send(pkt);return}catch(e){}
+   if(queue.length<20)queue.push(pkt)},
+  close(){closed=true;clearInterval(pingT);
+   try{if(ws&&ws.readyState===1)ws.send(new Uint8Array([0xE0,0]))}catch(e){}
+   try{ws&&ws.close()}catch(e){}}};
+}
+// --- 对战会话逻辑(纯逻辑,回环测试与真机共用) ---
+function session45({role,id,send,now=()=>Date.now()}){
+ const state={phase:'lobby',seed:0,myScore:0,oppScore:0,oppBodies:[],
+  pendingAttack:0,lastSeen:0,rematchMe:false,rematchOpp:false,oppOver:false};
+ function startGame(seed){
+  state.seed=seed;state.phase='playing';state.myScore=0;state.oppScore=0;
+  state.oppBodies=[];state.pendingAttack=0;state.rematchMe=false;
+  state.rematchOpp=false;state.oppOver=false;state.lastSeen=now()}
+ const api={
+  state,
+  hello(){if(role==='guest')send({t:'hello',from:id})},
+  onMessage(m){
+   if(!m||m.from===id)return;
+   state.lastSeen=now();
+   if(m.t==='hello'&&role==='host'&&state.phase==='lobby'){
+    const seed=1+Math.floor(Math.random()*2147483646);
+    startGame(seed);send({t:'start',from:id,seed});
+   }else if(m.t==='start'&&role==='guest'){
+    startGame(m.seed);
+   }else if(m.t==='state'){
+    state.oppScore=m.score||0;state.oppBodies=m.bodies||[];
+   }else if(m.t==='attack'){
+    if(state.phase==='playing')state.pendingAttack+=Math.max(0,Math.min(5,m.n||0));
+   }else if(m.t==='over'){
+    state.oppScore=m.score||state.oppScore;state.oppOver=true;
+    if(state.phase==='playing')state.phase='won';
+   }else if(m.t==='rematch'){
+    state.rematchOpp=true;api.checkRematch();
+   }else if(m.t==='bye'){
+    if(state.phase==='playing')state.phase='won';
+   }},
+  checkRematch(){
+   if(state.rematchMe&&state.rematchOpp&&role==='host'){
+    const seed=1+Math.floor(Math.random()*2147483646);
+    startGame(seed);send({t:'start',from:id,seed});
+   }},
+  sendState(score,bodies){
+   state.myScore=score;
+   send({t:'state',from:id,score,bodies})},
+  sendAttack(n){if(n>0)send({t:'attack',from:id,n})},
+  sendOver(score){
+   if(state.phase!=='playing')return;
+   state.myScore=score;state.phase='lost';
+   send({t:'over',from:id,score})},
+  timeout(){
+   if(state.phase!=='playing')return;
+   state.phase=state.myScore>state.oppScore?'won':
+    state.myScore<state.oppScore?'lost':'draw'},
+  rematch(){
+   state.rematchMe=true;send({t:'rematch',from:id});api.checkRematch()},
+  bye(){send({t:'bye',from:id})},
+  isStale(nowMs){return state.phase==='playing'&&state.lastSeen>0&&
+   nowMs-state.lastSeen>8000},
+ };
+ return api}
+// --- 大厅:单人/创建房间/加入房间 ---
+function suikaMenu45(){
+ panel('🍉 合成大西瓜<br>单人练手，或开房间码和朋友同种子对战：大合成/连锁会往对方容器里扔小果，先堆过红线输，3分钟比分数。<br>联机只传游戏状态（果子位置/分数），不传个人信息；房间码随机，分享给朋友即可。',
+  [['🎮 单人模式',suika],
+   ['🏠 创建房间（生成房间码）',()=>suikaLobby45('host',makeCode45())],
+   ['🔑 输入房间码加入',suikaJoin45],
+   ['↩ 返回菜单',menu]])}
+function suikaJoin45(prefill=''){
+ panel('🔑 加入房间<br>输入朋友给的 6 位房间码，或直接点朋友分享的邀请链接。只传游戏状态，不传个人信息。',
+  [['↩ 返回',suikaMenu45]]);
+ const wrap=document.createElement('div');
+ wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
+ const input=document.createElement('input');
+ input.value=prefill;input.maxLength=6;input.placeholder='房间码';
+ input.style.cssText='font-size:26px;letter-spacing:6px;text-align:center;width:190px;'+
+  'padding:8px;border-radius:10px;border:2px solid #ffce79;background:#fff8ec;color:#4a3520;'+
+  'text-transform:uppercase';
+ const btn=document.createElement('button');btn.textContent='加入对战';
+ btn.onclick=()=>{
+  const code=input.value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))return say('房间码是 6 位字母数字，再核对一下');
+  suikaLobby45('guest',code)};
+ wrap.appendChild(input);wrap.appendChild(btn);P.appendChild(wrap);
+ setTimeout(()=>{try{input.focus()}catch(e){}},50)}
+function suikaLobby45(role,code){
+ const invite=location.origin+location.pathname+'?room='+code;
+ panel((role==='host'?'🏠 房间已创建':'🔑 加入房间')+'<br>'+
+  '<span style="font-size:34px;letter-spacing:8px;color:#ffe580">'+code+'</span><br>'+
+  (role==='host'?'把房间码或邀请链接发给朋友，朋友进来就自动开局。':'正在找房主，房主在房间里就会自动开局。')+
+  '<br>只传游戏状态，不传个人信息。',
+  [['📋 复制邀请链接',()=>{
+     const done=()=>say('邀请链接已复制，发给朋友点开就能加入');
+     if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(invite).then(done,()=>prompt('复制邀请链接',invite));
+     else prompt('复制邀请链接',invite)}],
+   ['⚔️ 进入对战房间',()=>suikaBattle45(role,code)],
+   ['↩ 返回',suikaMenu45]])}
+// --- 对战场景 ---
+function suikaBattle45(role,code){
+ const {X0,X1,TOP,FLOOR}=SUIKA_GEOM;
+ const myId=role+'-'+Math.random().toString(36).slice(2,9);
+ let status='连接中…',bodies=[],score=0,combo=0,lastMerge=-9,cool=0,aimX=192;
+ let seq=[],seqIdx=0,cur=0,next=0,over=false,started=false,countdown=0;
+ let timeLeft=180,stateT=0,helloT=0,attackT=0,banner=null,particles=[];
+ let activePtr=null,aiming=false,rewarded=false,staleWarned=false;
+ const session=session45({role,id:myId,send:m=>client.send(m)});
+ const client=mqttClient45(code,m=>{
+   const before=session.state.phase;
+   session.onMessage(m);
+   if(session.state.phase==='playing'&&before!=='playing')beginRound();
+   if(session.state.phase==='won'&&before==='playing')finish('won');
+ },s=>{status=s});
+ function beginRound(){
+  bodies=[];score=0;combo=0;over=false;rewarded=false;timeLeft=180;
+  seq=tierSeq45(session.state.seed,400);seqIdx=0;
+  cur=seq[seqIdx++];next=seq[seqIdx++];
+  started=true;countdown=3;staleWarned=false;
+  banner=['⚔️ 对战开始！同种子果序',1.6];
+ }
+ function finish(result){
+  if(rewarded)return;rewarded=true;
+  const gold=result==='won'?60:result==='draw'?30:15;
+  arcadeGold32(gold);save();
+  banner=[result==='won'?'🏆 你赢啦 +'+gold+'金':result==='draw'?'🤝 平局 +'+gold+'金':'💪 输了 +'+gold+'金',3];
+ }
+ function drop(){
+  if(!started||countdown>0||over||cool>0||session.state.phase!=='playing')return false;
+  const r=SUIKA[cur][1];
+  bodies.push({x:suikaClampX(aimX,r),y:TOP-12,vx:0,vy:0,r,tier:cur,age:0,over:0,
+   dead:false,ang:0,av:0,sq:0,pop:0});
+  cur=next;next=seq[seqIdx++%seq.length];cool=SUIKA_COOL;
+  return true}
+ function dropAttackFruit(){
+  const tier=Math.random()<.6?0:1,r=SUIKA[tier][1];
+  const x=X0+r+Math.random()*(X1-X0-2*r);
+  bodies.push({x,y:TOP-14,vx:0,vy:40,r,tier,age:0,over:0,dead:false,ang:0,av:0,sq:0,pop:0});
+  banner=['⚠️ 对方扔来干扰果!',1.2];
+ }
+ function handleEvents(events){
+  for(const e of events){
+   if(e.type!=='merge')continue;
+   combo=clock-lastMerge<1.2?combo+1:1;lastMerge=clock;
+   const tier=e.tier;
+   score+=tier>=SUIKA.length?1000:Math.round(suikaScore(tier)*(1+.25*(combo-1)));
+   const atk=attackFor45(tier,combo);
+   if(atk>0){session.sendAttack(atk);banner=['⚔️ 干扰果 ×'+atk+' 扔给对方!',1.3]}
+   for(let k=0;k<14&&particles.length<200;k++){
+    const ang=Math.random()*6.28,sp=24+Math.random()*60;
+    particles.push([e.x,e.y,Math.cos(ang)*sp,Math.sin(ang)*sp-30,.5])}
+  }}
+ function rr(x,y,w,h,r,fill,stroke){
+  ink.beginPath();
+  if(ink.roundRect)ink.roundRect(x,y,w,h,r);else ink.rect(x,y,w,h);
+  if(fill){ink.fillStyle=fill;ink.fill()}
+  if(stroke){ink.strokeStyle=stroke;ink.lineWidth=1.6;ink.stroke()}}
+ function paint(dt){
+  cool=Math.max(0,cool-dt);
+  if(banner&&(banner[1]-=dt)<=0)banner=null;
+  if(clock-lastMerge>1.6)combo=0;
+  // 握手:客人反复 hello 直到开局;双方心跳保活
+  helloT-=dt;
+  if(helloT<=0){helloT=1.2;
+   if(role==='guest'&&session.state.phase==='lobby')session.hello();
+   else if(session.state.phase==='playing')
+    session.sendState(score,bodies.map(b=>[b.tier,Math.round(b.x),Math.round(b.y),Math.round(b.r*10)/10,Math.round((b.ang||0)*100)/100]));
+  }
+  stateT-=dt;
+  if(started&&session.state.phase==='playing'&&stateT<=0){stateT=.14;
+   session.sendState(score,bodies.map(b=>[b.tier,Math.round(b.x),Math.round(b.y),Math.round(b.r*10)/10,Math.round((b.ang||0)*100)/100]))}
+  if(countdown>0)countdown-=dt;
+  const playing=started&&countdown<=0&&session.state.phase==='playing';
+  if(playing){
+   timeLeft-=dt;
+   if(timeLeft<=0){timeLeft=0;session.timeout();finish(session.state.phase)}
+   const events=[];suikaStep(bodies,dt,events);handleEvents(events);
+   // 干扰果逐个落下
+   attackT-=dt;
+   if(session.state.pendingAttack>0&&attackT<=0){
+    attackT=.7;session.state.pendingAttack--;dropAttackFruit()}
+   for(const b of bodies){
+    if(b.age>1&&b.y-b.r<TOP&&Math.hypot(b.vx,b.vy)<28)b.over+=dt;
+    else b.over=Math.max(0,b.over-dt*2);
+    if(b.over>2){over=true;session.sendOver(score);finish('lost');break}
+   }
+   if(session.isStale(Date.now())&&!staleWarned){
+    staleWarned=true;banner=['📡 对方好像断线了，等他重连…',2.5]}
+   if(!session.isStale(Date.now()))staleWarned=false;
+  }
+  orchardSky(384,192);
+  rect(0,0,384,192,'rgba(38,24,54,.18)');
+  // 自己的容器(大)
+  rr(X0-7,TOP-14,X1-X0+14,FLOOR-TOP+22,10,'rgba(58,36,58,.9)','#ffce79');
+  rr(X0,TOP-8,X1-X0,FLOOR-TOP+8,7,'rgba(140,190,235,.20)',null);
+  ink.save();ink.strokeStyle='rgba(255,148,173,.7)';ink.lineWidth=1.6;
+  ink.setLineDash([6,5]);ink.beginPath();ink.moveTo(X0+2,TOP);ink.lineTo(X1-2,TOP);
+  ink.stroke();ink.restore();
+  if(playing||started){
+   const r=SUIKA[cur][1],ax=suikaClampX(aimX,r);
+   if(session.state.phase==='playing'&&countdown<=0)
+    suikaDrawFruit(cur,ax,TOP-13,r,Math.sin(clock*2.2)*.06);
+   ink.save();ink.beginPath();ink.rect(X0-4,TOP-30,X1-X0+8,FLOOR-TOP+34);ink.clip();
+   for(const b of bodies)suikaDrawFruit(b.tier,b.x,b.y,b.r,b.ang||0);
+   ink.restore();
+  }
+  particles=particles.filter(q=>(q[4]-=dt)>0);
+  for(const q of particles){q[0]+=q[2]*dt;q[1]+=q[3]*dt;q[3]+=300*dt;
+   disk(q[0],q[1],1.6,'#ffe580')}
+  // 左 HUD
+  rr(4,4,94,184,9,'rgba(52,32,54,.94)','#ffce79');
+  txt('⚔️ 联机对战',51,15,11,'#ffe580','center',88);
+  txt('房间 '+code,51,29,10,cream,'center',88);
+  txt(role==='host'?'你是房主':'你是客人',51,42,9,mint,'center',88);
+  txt('我的分数',51,60,9,'#ffcda2');
+  txt(String(score),51,76,17,cream);
+  txt('下一个',51,92,8.5,'#ffcda2');
+  if(started)suikaDrawFruit(next,51,112,Math.min(13,SUIKA[next][1]));
+  txt(started?SUIKA[next][0]:'',51,130,9,cream,'center',88);
+  const mm=Math.floor(timeLeft/60),ss=String(Math.floor(timeLeft%60)).padStart(2,'0');
+  txt('⏱ '+mm+':'+ss,51,148,12,timeLeft<30?'#ff8fa3':sun);
+  txt(status,51,164,8,mint,'center',88);
+  keycap(14,170,74,17,'离开房间',leave45,'#ff9ecb');
+  // 右:对手小窗
+  rr(286,4,94,184,9,'rgba(52,32,54,.94)','#ff94ad');
+  txt('👀 对手',333,15,11,'#ffb3c0');
+  txt(String(session.state.oppScore)+' 分',333,30,13,cream);
+  const ox0=294,ox1=372,otop=44,ofloor=150;
+  const sx=(ox1-ox0)/(X1-X0),sy=(ofloor-otop)/(FLOOR-TOP);
+  rr(ox0-3,otop-8,ox1-ox0+6,ofloor-otop+14,6,'rgba(58,36,58,.9)','#ff94ad');
+  ink.save();ink.beginPath();ink.rect(ox0-2,otop-14,ox1-ox0+4,ofloor-otop+18);ink.clip();
+  for(const [tier,bx,by,br,ang] of session.state.oppBodies)
+   suikaDrawFruit(tier,ox0+(bx-X0)*sx,otop+(by-TOP)*sy,Math.max(2.4,br*sx),ang||0);
+  ink.restore();
+  ink.save();ink.strokeStyle='rgba(255,148,173,.7)';ink.setLineDash([4,4]);
+  ink.beginPath();ink.moveTo(ox0,otop);ink.lineTo(ox1,otop);ink.stroke();ink.restore();
+  if(session.state.pendingAttack>0)
+   txt('⚠️ 干扰果 ×'+session.state.pendingAttack,333,164,9,'#ff8fa3','center',88);
+  else txt(combo>1?'🔥 '+combo+' 连锁!':'大合成扔干扰果',333,164,8.5,mint,'center',88);
+  // 中央状态
+  if(session.state.phase==='lobby'){
+   rect(0,0,384,192,'rgba(21,15,41,.55)');
+   txt(role==='host'?'等待朋友加入…':'正在找房主…',192,82,16,sun);
+   txt('房间码 '+code,192,104,20,cream);
+   txt(status,192,124,10,mint,'center',300);
+  }else if(countdown>0){
+   txt(String(Math.ceil(countdown)),192,96,34,sun);
+  }else if(session.state.phase!=='playing'){
+   rect(0,0,384,192,'rgba(21,15,41,.62)');
+   const ph=session.state.phase;
+   txt(ph==='won'?'🏆 你赢啦!':ph==='draw'?'🤝 平局':'💪 这局输了',192,74,20,sun);
+   txt('我 '+score+' 分 · 对手 '+session.state.oppScore+' 分',192,96,12,cream);
+   txt(session.state.rematchOpp&&!session.state.rematchMe?'对方想再来一局!':'',192,112,10,mint);
+   keycap(112,124,76,26,session.state.rematchMe?'等对方同意…':'再来一局',
+    session.state.rematchMe?null:()=>session.rematch(),mint);
+   keycap(196,124,76,26,'离开房间',leave45,'#ffa788');
+  }
+  if(banner){
+   rr(112,52,160,26,13,'rgba(90,44,72,.92)',sun);
+   txt(banner[0],192,66,11,sun,'center',152);
+  }
+ }
+ function leave45(){
+  try{session.bye()}catch(e){}
+  client.close();exitScene()}
+ wake();enterScene(paint,()=>{},false);
+ document.body.classList.add('arcadeOpen');
+ const cv=scene.cv;
+ const toLocal=e=>{const r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
+ cv.onpointerdown=e=>{
+  if(e.isPrimary===false)return;wake();
+  const [x,y]=toLocal(e);
+  if(session.state.phase==='playing'&&countdown<=0&&x>=X0-22&&x<=X1+22){
+   activePtr=e.pointerId;aiming=true;aimX=x;
+   try{cv.setPointerCapture(e.pointerId)}catch(err){}
+   e.preventDefault();
+  }else pressAt(x,y)};
+ cv.onpointermove=e=>{if(e.pointerId!==activePtr)return;aimX=toLocal(e)[0];e.preventDefault()};
+ cv.onpointerup=e=>{
+  if(e.pointerId!==activePtr)return;
+  aimX=toLocal(e)[0];activePtr=null;aiming=false;drop();e.preventDefault()};
+ cv.onpointercancel=cv.onlostpointercapture=e=>{
+  if(e.pointerId!==activePtr)return;activePtr=null;aiming=false};
+ save();
+}
+globalThis.__PF45={BROKERS45,makeCode45,brokerFor45,rng45,tierSeq45,attackFor45,
+ mqttConnect45,mqttSubscribe45,mqttPublish45,mqttDecode45,session45,suikaMenu45};
+// 邀请链接 ?room=CODE:打开直接进加入页
+try{
+ const roomParam=new URLSearchParams(location.search).get('room');
+ if(roomParam&&/^[A-HJ-NP-Z2-9]{6}$/i.test(roomParam))
+  setTimeout(()=>suikaJoin45(roomParam.toUpperCase()),600);
+}catch(e){}
 
 globalThis.__PF41={dishCat41,canCook41,missing41,cook41,KITCHEN_CATS41};
 globalThis.__PF42={head42};

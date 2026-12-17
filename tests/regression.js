@@ -61,7 +61,7 @@ const els = {};
 ['c','L','R','M','J','K','A','T','S','HB','Q','msg','P','safe'].forEach(id => {
   els[id] = new El(id === 'c' ? 'canvas' : 'div'); els[id].id = id; });
 const store = {};
-const sandbox = { console, Math, JSON, Date, performance, queueMicrotask,
+const sandbox = { console, Math, JSON, Date, performance, queueMicrotask, TextEncoder, TextDecoder, URLSearchParams,
   setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {},
   requestAnimationFrame: () => 0, cancelAnimationFrame() {},
   localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v),
@@ -346,6 +346,77 @@ console.log('== 制作卡片 v44(铁匠/木匠/种子/饲料) ==');
     ok('饲料✕回牧场小屋', /牧场小屋/.test(deep2(P)), deep2(P).slice(0, 80));
   }
   T.close();
+}
+
+console.log('== 联机对战 v45(房间码/双客户端回环) ==');
+{
+  const PF45 = sandbox.__PF45;
+  ok('__PF45 导出', !!PF45);
+  if (PF45) {
+    // 房间码:6位无歧义字符;broker 由房间码确定(两端一致)
+    const code = PF45.makeCode45(() => 0.42);
+    ok('房间码6位', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
+    ok('broker确定性', PF45.brokerFor45(code) === PF45.brokerFor45(code) &&
+      PF45.BROKERS45.length >= 2);
+    // 同种子同果序
+    const s1 = PF45.tierSeq45(12345, 30), s2 = PF45.tierSeq45(12345, 30);
+    ok('同种子同果序', JSON.stringify(s1) === JSON.stringify(s2) &&
+      s1.every(t => t >= 0 && t <= 4));
+    ok('异种子果序不同', JSON.stringify(PF45.tierSeq45(999, 30)) !== JSON.stringify(s1));
+    // MQTT 编解码往返(手写协议)
+    const pkt = PF45.mqttPublish45('pixel-farm/v45/ABC234', '{"t":"hello"}');
+    const dec = PF45.mqttDecode45(pkt);
+    ok('MQTT发布包往返', dec && dec.type === 3 && dec.topic === 'pixel-farm/v45/ABC234' &&
+      dec.payload === '{"t":"hello"}', JSON.stringify(dec));
+    const sub = PF45.mqttSubscribe45('pixel-farm/v45/ABC234', 7);
+    ok('MQTT订阅包', sub[0] === 0x82 && sub.length > 10);
+    const conn = PF45.mqttConnect45('pf-test');
+    ok('MQTT连接包', conn[0] === 0x10);
+    // 干扰规则:大合成/连锁送果,小合成不送
+    ok('小合成不干扰', PF45.attackFor45(3, 1) === 0);
+    ok('大合成送干扰', PF45.attackFor45(7, 1) >= 1);
+    ok('连锁送干扰', PF45.attackFor45(4, 3) >= 1);
+    // 双客户端回环:两 session 经内存总线互通
+    const bus = { a: null, b: null };
+    const mk = (role, peer) => PF45.session45({
+      role, id: role + '-id',
+      send: m => { const s = peer(); if (s) s.onMessage(JSON.parse(JSON.stringify(m))); },
+    });
+    const A = mk('host', () => bus.b), B = mk('guest', () => bus.a);
+    bus.a = A; bus.b = B;
+    B.hello(); // 客人打招呼 -> 房主开局发种子
+    ok('握手后双方开局', A.state.phase === 'playing' && B.state.phase === 'playing',
+      A.state.phase + '/' + B.state.phase);
+    ok('双方种子一致', A.state.seed === B.state.seed && A.state.seed > 0);
+    ok('双方果序一致', JSON.stringify(PF45.tierSeq45(A.state.seed, 20)) ===
+      JSON.stringify(PF45.tierSeq45(B.state.seed, 20)));
+    // 状态同步:A 分数/果堆 -> B 看到对手
+    A.sendState(500, [[1, 150, 170, 10, 0], [4, 190, 160, 19, 0.5]]);
+    ok('对手状态同步', B.state.oppScore === 500 && B.state.oppBodies.length === 2);
+    // 干扰:A 大合成 -> B 收到待落干扰果
+    A.sendAttack(PF45.attackFor45(8, 1));
+    ok('干扰果送达对手', B.state.pendingAttack >= 1, 'pending=' + B.state.pendingAttack);
+    // 过线判负:B 认输过线 -> A 获胜
+    B.sendOver(800);
+    ok('过线判负对方获胜', A.state.phase === 'won' && B.state.phase === 'lost',
+      A.state.phase + '/' + B.state.phase);
+    // 再来一局:双方同意 -> 新种子开局
+    const seed1 = A.state.seed;
+    A.rematch(); B.rematch();
+    ok('再来一局重新开局', A.state.phase === 'playing' && B.state.phase === 'playing' &&
+      A.state.seed === B.state.seed && A.state.seed !== seed1);
+    // 超时比分数
+    A.sendState(900, []); B.sendState(300, []);
+    A.timeout(); B.timeout();
+    ok('超时高分胜', A.state.phase === 'won' && B.state.phase === 'lost',
+      A.state.phase + '/' + B.state.phase);
+    // 断线检测:心跳超时判定
+    const C = PF45.session45({ role: 'host', id: 'c', send: () => {} });
+    C.state.phase = 'playing'; C.state.lastSeen = 1000;
+    ok('断线检测', C.isStale(1000 + 9000) === true && C.isStale(1000 + 3000) === false);
+    has('邀请链接带房间码', '?room=');
+    has('联机隐私说明', '只传游戏状态');
+  }
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
