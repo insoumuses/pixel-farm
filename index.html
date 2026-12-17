@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v76">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v77">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v76 · 2026-12-17';
+const VERSION='v77 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1265,7 +1265,10 @@ const onBoat76=/湖心|船上/.test(spot); // v76:船上钓鱼——坐船里钓
 let state,t,fish,wait,hits,miss,pos,zone,flash,combo=0,record,size,prize,notice='',baitUsed=false,prog=0,taps=0,splash=[];
 let pattern='steady',shiny=false,kg=0,bonus='',eventNote='',fakeAt=0,fakeOn=false,scared=false;
 let power=0,powerDir=1,perfect=false,tension=0,holding=false,nibbles=[],nibbleOn=false,ripples=[],reelT=0,strain=0,castX=264; // v16:蓄力抛竿/试探/张力
-globalThis.__fishState=()=>({state,prog,taps,fish:fish&&fish[0],pattern,shiny,spot,combo,power,tension,perfect,holding,onBoat:onBoat76,castX});
+const shadowP77=()=>!onBoat76?0:state==='等'?Math.min(1,t/Math.max(.1,wait)):['咬','收','提'].includes(state)?1:0; // v77:船钓鱼影沉漂——等待期鱼影游近浮漂
+const shadowX77=()=>castX+92-78*shadowP77()+Math.sin(clock*2.2)*4*(1-shadowP77());
+const bobSink77=()=>!onBoat76?0:state==='咬'?10:(nibbleOn||fakeOn)?3.5:0; // 咬钩浮漂沉入水下,试探只轻点
+globalThis.__fishState=()=>({state,prog,taps,fish:fish&&fish[0],pattern,shiny,spot,combo,power,tension,perfect,holding,onBoat:onBoat76,castX,shadowP:shadowP77(),shadowX:shadowX77(),bobSink:bobSink77()});
 const rod=lv('鱼竿'),cost=Math.ceil(8*(1-.25*rod));
 const set=s=>{state=s;t=0};
 function cast(){
@@ -1328,7 +1331,7 @@ enterScene(dt=>{
 t+=dt;flash-=dt;splash=splash.filter(q=>(q[4]-=dt)>0);for(const q of splash){q[0]+=q[2]*dt;q[1]+=q[3]*dt;q[3]+=130*dt}
 ripples=ripples.filter(q=>(q[2]-=dt)>0);
 if(state==='瞄'){power+=powerDir*dt*.85;if(power>=1){power=1;powerDir=-1}if(power<=0){power=0;powerDir=1}}
-else if(state==='投'&&t>=1.12){set('等');ripples.push([castX,122,1.2]);if(live()){noise(.22,1100,.14);toneSoft(520,260,.2,.05)}}
+else if(state==='投'&&t>=1.12){set('等');ripples.push([castX,122,1.2]);if(onBoat76)ripples.push([castX,122,.8]);if(live()){noise(.22,1100,.14);toneSoft(520,260,.2,.05)}}
 else if(state==='等'){
 fakeOn=fakeAt>0&&t>fakeAt&&t<fakeAt+.65;
 nibbleOn=nibbles.some(n=>t>n&&t<n+.45);
@@ -1384,12 +1387,22 @@ const u=wind?Math.max(0,(t-.36)/.76):1,v=lift?t/1.25:0;
 const ang=wind?-1.1-1.24*Math.sin(Math.PI*Math.min(1,t/.6))+.8*Math.min(1,u*3):-.3-(pulling?.25+prog*.55+.1*Math.sin(t*13):0)-v*1.5;
 let x=100,y=100+bob76; // v76:竿根锚在船上,随船晃
 for(let i=0;i<32;i++){let a=ang+(pulling?.45+prog*.6:lift?.42:0)*i/32;x+=Math.cos(a)*1.7;y+=Math.sin(a)*1.7;rect(x,y,2,2,i%9<2?sun:nightInk)}
-const bx=x+(castX-x)*u-(castX-119)*v-(pulling?prog*46:0),by=(1-u)*(y+10)+u*(121+Math.sin(t*5)*2+(nibbleOn?3:0)+(state==='咬'?6:0))-Math.sin(u*Math.PI)*45-45*v-Math.sin(v*Math.PI)*53-(pulling?prog*prog*34+Math.abs(Math.sin(t*7))*prog*9:0);
+const bx=x+(castX-x)*u-(castX-119)*v-(pulling?prog*46:0),by=(1-u)*(y+10)+u*(121+Math.sin(t*5)*2+(nibbleOn&&!onBoat76?3:0)+bobSink77()+(state==='咬'&&!onBoat76?6:0))-Math.sin(u*Math.PI)*45-45*v-Math.sin(v*Math.PI)*53-(pulling?prog*prog*34+Math.abs(Math.sin(t*7))*prog*9:0);
+if(onBoat76&&wind)for(let i=1;i<11;i++){const q=i/11;rect(x+(bx-x)*q,y+10+(by-y-10)*q-Math.sin(q*Math.PI)*30,2,2,'#ffffff77')} // v77:抛竿弧线轨迹
+if(onBoat76&&['等','咬','收','提'].includes(state)){ // v77:水下鱼影游近浮漂,收线时贴着浮漂挣扎
+ const sp=shadowP77(),sx=state==='收'?bx+12:shadowX77(),sy=131+Math.sin(clock*3.1)*1.6,wag=Math.sin(clock*(state==='收'?14:7))*3;
+ disk(sx,sy,12+sp*6,'#0a2a4a99',4.5);
+ rect(sx+13+sp*5,sy-3+wag*.4,7,2,'#0a2a4a99');rect(sx+13+sp*5,sy+1-wag*.4,7,2,'#0a2a4a99'); // 摆尾
+ if(sp>.55)rect(sx-9,sy-2,2,2,'#cfefff'); // 靠近后看得见鱼眼反光
+ if(state==='咬'){ink.strokeStyle='rgba(190,240,255,.75)';ink.lineWidth=1.5;
+  ink.beginPath();ink.ellipse(castX,122,10+Math.sin(t*18)*3,3.6,0,0,6.2832);ink.stroke()} // 沉漂处水圈
+}
 if(!done&&state!=='逃'){
 for(let i=0;i<100;i++){let q=i/100;rect(x+(bx-x)*q,y+(by-y)*q+Math.sin(q*Math.PI)*(wind?8:2),1,1,cream)}
 if(!wind&&!lift){disk(bx,by+10,18,'#09234a80',4);for(let j=0;j<3;j++)rect(bx-14+j*5,by+j*2,28-j*8,1,'#ffffff91')}
 if(lift)fishArt(fish,bx,by+5,1.65,t*17);
-else{rect(bx-2,by-7+(fakeOn?3:0),5,9,cream);rect(bx-2,by-7+(fakeOn?3:0),5,5,'#f84d52')}
+else if(onBoat76&&state==='咬'){rect(bx-1,by-10,3,5,'#f84d52')} // v77:咬钩只剩漂尖露出水面
+else{rect(bx-2,by-7+(fakeOn&&!onBoat76?3:0),5,9,cream);rect(bx-2,by-7+(fakeOn&&!onBoat76?3:0),5,5,'#f84d52')}
 if((state==='等'||lift)&&t<.5)for(let i=0;i<13;i++)rect(castX+(i-6)*t*12,122-Math.sin(t*6)*(7+i%5*3),2,2,'#adfaff')
 }
 box(5,4,150,17,nightInk,'#5586a0');txt('体力 '+G.sta+' 连钓 '+combo+' '+spot,80,13,8);
@@ -1439,7 +1452,7 @@ if(done||state==='逃'){
 if(!done){box(107,64,170,33,nightInk,rose);txt(notice||'鱼溜走了，再试一次吧',192,81,11)}
 keycap(88,159,98,26,onBoat76?'收竿回船':'收竿回岸',exitScene,cream);keycap(194,159,106,26,G.sta>=cost?'再抛一竿 −'+cost+'体力':'体力不足',G.sta>=cost?again:null)
 }else{
-box(75,165,234,22,nightInk,'#759bb4');txt(pulling?'按住收线 · 松手卸力 · 张力保持绿区':({'瞄':'蓄力抛竿：点击停在金色区','投':'挥竿 · 抛出鱼线','等':scared?notice:'盯浮漂…？是试探别点，！出现立刻点','咬':'咬钩了！立刻点屏幕提竿！','提':'钓起来啦！'})[state],192,176,9,state==='咬'||pulling?sun:cream)
+box(75,165,234,22,nightInk,'#759bb4');txt(pulling?'按住收线 · 松手卸力 · 张力保持绿区':({'瞄':'蓄力抛竿：点击停在金色区','投':'挥竿 · 抛出鱼线','等':scared?notice:onBoat76?'鱼影游过来了…浮漂沉下去立刻点！':'盯浮漂…？是试探别点，！出现立刻点','咬':onBoat76?'浮漂沉下去了！立刻点屏幕提竿！':'咬钩了！立刻点屏幕提竿！','提':'钓起来啦！'})[state],192,176,9,state==='咬'||pulling?sun:cream)
 }
 },tap);
 scene.cv.onpointerup=()=>{holding=false};

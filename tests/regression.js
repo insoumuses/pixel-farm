@@ -1764,5 +1764,40 @@ console.log('== 公园扩图 v66 ==');
 }
 
 
+// v77 船钓专属交互:抛竿弧线/鱼影游近/咬钩沉漂/按住收线
+{
+ console.log('== 船钓专属交互 v77 ==');
+ const G=T.G;T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+ T.fishing('深潭池塘·湖心');
+ let st=sandbox.__fishState();
+ ok('船钓初始无鱼影靠近',st.shadowP===0,'shadowP='+st.shadowP);
+ T.pressAt(192,60); // 抛竿
+ st=sandbox.__fishState();
+ ok('抛竿进入投掷',st.state==='投',st.state);
+ T.paintScene(1.2);st=sandbox.__fishState();
+ ok('浮漂落水等待',st.state==='等',st.state);
+ const shadowX0=st.shadowX,castX77=st.castX;
+ ok('鱼影从远处出现',shadowX0>castX77+40,'shadowX='+shadowX0+' castX='+castX77);
+ // 等待推进:鱼影游近,最终咬钩浮漂沉水
+ let guard77=0;
+ while(sandbox.__fishState().state==='等'&&guard77++<40)T.paintScene(.25);
+ st=sandbox.__fishState();
+ ok('鱼影游到浮漂边',st.shadowX<shadowX0-30&&st.shadowP>.8,
+  'shadowX '+shadowX0+'→'+st.shadowX+' p='+st.shadowP);
+ ok('咬钩浮漂沉入水下',st.state==='咬'&&st.bobSink>=8,
+  'state='+st.state+' bobSink='+st.bobSink);
+ T.pressAt(192,60);st=sandbox.__fishState();
+ ok('点按提竿进入收线',st.state==='收',st.state);
+ const prog77=st.prog;T.paintScene(.4);st=sandbox.__fishState();
+ ok('按住收线进度推进',st.state==='收'&&st.prog>prog77,prog77+'→'+st.prog);
+ T.exitScene();
+ has('v77船钓交互标记','v77:船钓鱼影沉漂');
+ // 岸钓不带鱼影沉漂专属层
+ T.fishing('河湾');st=sandbox.__fishState();
+ ok('岸钓无船钓鱼影',st.onBoat===false&&st.shadowP===0);
+ T.exitScene();
+}
+
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
