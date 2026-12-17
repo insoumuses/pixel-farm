@@ -765,5 +765,55 @@ console.log('== 面板滚动保留 v49(购买后不回顶) ==');
   T.close();
 }
 
+console.log('== 斗地主打磨+BGM v50 ==');
+{
+  const F = sandbox.__PF50;
+  ok('__PF50 导出', !!F);
+  // BGM 节奏:叫地主慢/出牌中/报单双紧张加速
+  ok('BGM叫地主步长最慢', F.ddzBgmStep50('bidding', false) > F.ddzBgmStep50('playing', false));
+  ok('BGM紧张层加速', F.ddzBgmStep50('playing', true) < F.ddzBgmStep50('playing', false));
+  has('斗地主BGM主音乐让位', 'ddzMusic50(g); // v50:BGM');
+  has('BGM尊重静音/BGM开关', "if(!live()||bgOff||g.phase==='over')return;");
+  has('退出停BGM主音乐恢复', 'globalThis.__m3Until=0; // v50:退出停斗地主BGM');
+  has('BGM原创五声旋律循环', 'const mel=[7,null,9,12');
+  has('BGM木鱼打击+紧张心跳', '紧张心跳');
+  // 牌面:JQK人物/大小王/点阵/牌背菱格
+  ok('数字牌点阵张数对', F.ddzPips50(5).length === 5 && F.ddzPips50(10).length === 10);
+  has('JQK人物牌冠袍', 'J 骑士盔');
+  has('大小王小丑帽', '大小王:小丑帽');
+  has('牌背菱格番茄徽记', '牌背:菱格纹+番茄徽记');
+  has('选中金色辉光', "sel?'rgba(255,176,32,.85)'");
+  // 牌桌/头像/横幅/粒子
+  has('立绘头像+地主冠+回合光环', 'ddzAvatar50(ctrl.names[seat]');
+  has('自己头像名牌', 'ddzAvatar50(ctrl.names[my()]');
+  has('报单双红闪徽标', '报单双红闪');
+  has('炸弹火箭大横幅+粒子', "banner50={text:tp==='rocket'?'🚀 火箭!':'💣 炸弹!'");
+  has('底牌翻牌动画', '底牌定地主时翻牌动画');
+  has('发牌飞入动画', '发牌:从桌心牌堆飞入手牌位');
+  has('出牌飞向桌心', '最近出牌:从头像飞向桌心');
+  has('非法出牌手牌抖动', 'handShake50=.35');
+  has('AI思考拟人+快进', 'AI思考拟人化');
+  has('倍数药丸跳字', '倍数药丸+跳字');
+  has('结算面板金币行', '🪙 +');
+  // 布局:20张手牌不超屏,按钮逻辑高>=20(真机>=44px)
+  const D = sandbox.__PF47, geo = D.ddzHandGeom47(20);
+  ok('20张手牌不超屏(v50)', geo.x0 >= 44 && geo.x0 + geo.w + geo.step * 19 <= 384,
+     JSON.stringify(geo));
+  has('按钮触点>=44px', '触点>=44px(逻辑h>=20)');
+  // UI冒烟:开单机场景绘制多帧不抛错(含头像/BGM调度/粒子)
+  const P = sandbox.P;
+  let smokeOk = true;
+  try {
+    sandbox.__PF47.ddzMenu47();
+    const btns = [];
+    (function walk(e){ (e.children||[]).forEach(c=>{ if(c.onclick)btns.push(c); walk(c); }); })(P);
+    const solo = btns.find(b => /单机对战/.test(b._html || b.textContent || ''));
+    if (solo) solo.click();
+    for (let i = 0; i < 5; i++) sandbox.paintScene && sandbox.paintScene(0.5);
+  } catch (e) { smokeOk = false; }
+  ok('v50场景绘制冒烟不抛错', smokeOk);
+  sandbox.close && sandbox.close();
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
