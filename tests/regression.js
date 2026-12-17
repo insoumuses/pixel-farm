@@ -1457,5 +1457,17 @@ console.log('== 公园扩图 v66 ==');
  }
 }
 
+// v70 小枫是年轻男性面包师+眼镜
+{
+ const F=sandbox.__PF69;const G=T.G;const keepNames=G.names;G.names=null;
+ if(F){const tag=F.nameTag69(6);
+  ok('小枫头顶名牌男性符号',tag==='小枫♂',tag);}
+ G.names=keepNames;
+ ok('小枫短发眼镜厨师帽',/小枫:.*短发.*眼镜.*厨师帽/.test(src));
+ ok('小枫无丸子头橙裙',!/小枫:[^\n]*丸子头/.test(src)&&!/小枫:[^\n]*橙裙/.test(src));
+ ok('小枫代烤用他',src.includes('他免费代烤')&&!src.includes('她免费代烤'));
+ has('v70小枫标记','v70:小枫年轻男性');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

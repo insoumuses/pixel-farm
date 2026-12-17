@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v69">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v70">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v69 · 2026-12-17';
+const VERSION='v70 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4150,15 +4150,17 @@ function npcArt(g,i,x,y,s,t){
   p(-10,-24,18,4,'#e0455f');p(-8,-26,14,3,'#e8607a');p(-1,-28,2,2,'#c03950');p(-10,-21,18,1,'#c03950');
   p(-15,0,6,6,'#c9a06a');p(-14,-1,4,1,'#c9a06a');p(-14,6,4,1,'#a87f4e');
   p(-14,1,2,2,'#e33');p(-11,1,2,2,'#39c');p(-13,4,2,2,'#fd3');p(-10,4,1,1,'#fff');
- }else if(i===6){ // 小枫:厨师帽+栗色丸子头+橙裙白围裙+面包托盘(v69:新角色统一画风)
-  const hair='#7a4322',shade='#96603a';
-  p(-10,-20,20,24,hair);p(-9,-19,1,20,shade);p(8,-19,1,20,shade);
-  legs('#fff4dc','#7a4a2a','#fff4dc');p(-7,-5,14,9,'#e8912f');p(-8,3,16,4,'#d67d22');
-  arms('#e8912f');p(-4,-3,8,9,'#fff8ec');p(-5,-5,2,4,'#fff8ec');p(3,-5,2,4,'#fff8ec');
-  p(-4,3,8,1,'#f0dcc0');p(-1,-1,2,2,'#e0455f'); // 围裙+草莓别针
-  face(shade,true,true);p(-1,-7,2,1,'#c96a3d');
-  p(-8,-20,16,4,hair);for(let j=-7;j<=7;j+=3)p(j,-17,2,2,hair);
-  p(-3,-25,6,5,hair);p(-2,-26,4,2,shade); // 丸子头
+ }else if(i===6){ // 小枫:年轻男性短发+眼镜+厨师帽+橙衬衫白围裙+面包托盘(v70:小枫年轻男性)
+  const hair='#5a3a22',shade='#7a5230';
+  legs('#6b4a34','#3a2c20'); // 长裤皮鞋
+  p(-8,-5,16,12,'#e8912f');arms('#e8912f',true); // 宽肩橙衬衫
+  p(-5,-4,10,11,'#fff8ec');p(-6,-5,2,4,'#fff8ec');p(4,-5,2,4,'#fff8ec'); // 白围裙
+  p(-5,3,10,1,'#f0dcc0');p(-1,-1,2,2,'#e0455f');p(-8,6,16,1.6,'#d67d22'); // 草莓别针+下摆
+  face(shade,false,false);p(-1,-7,2,1,'#b06a48'); // 男性面孔:无睫毛腮红
+  p(-8,-20,16,4,hair);p(-8,-16,2,5,hair);p(6,-16,2,5,hair); // 栗色短发两侧
+  for(let j=-7;j<=7;j+=3)p(j,-17,2,2,hair);p(-6,-21,12,2,shade); // 刘海
+  for(const a of[-4,4]){p(a-3,-14,6,1,'#4a3428');p(a-3,-14,1,4,'#4a3428');p(a+2,-14,1,4,'#4a3428');p(a-3,-10,6,1,'#4a3428')} // 眼镜框
+  p(-1,-13,2,1,'#4a3428');p(-9,-13,1,1,'#4a3428');p(8,-13,1,1,'#4a3428'); // 鼻梁+镜腿
   p(-8,-24,16,4,'#fff');p(-10,-27,20,4,'#fff');p(-7,-29,14,3,'#fff'); // 厨师帽
   p(-8,-21,16,1.4,'#e8dcc8');for(const j of[-6,0,6])p(j,-26,1.4,4,'#e8dcc8');
   p(9,1,9,1.6,'#c9a06a');p(11,-2,5,3,'#e8a24a');p(12,-3,3,1.4,'#f2c078'); // 面包托盘
@@ -14119,7 +14121,7 @@ wish=function(i){
 };
 const introGrant67base=introGrant;
 introGrant=function(i){
- if(i===6){add('蜂蜜蛋糕',1);return '小枫塞给你一块蜂蜜蛋糕！以后带水稻+鸡蛋+蜂蜜来，她免费代烤'}
+ if(i===6){add('蜂蜜蛋糕',1);return '小枫塞给你一块蜂蜜蛋糕！以后带水稻+鸡蛋+蜂蜜来，他免费代烤'}
  if(i===7){G.docFree67=1;return '林医生说：下次诊疗免费。体力见底就来诊所'}
  if(i===8){return '阿弦为你拉了一曲，心情大好！以后每天都能来听'}
  return introGrant67base(i);
@@ -14337,7 +14339,7 @@ globalThis.__PF68={HOUSE_STYLE68,HOUSE_SIGN68,HOUSE_POS68};
 // v69:新角色统一画风——小枫/林医生/阿弦进 npcArt 同一规格,小人/立绘/斗地主头像共用;
 // v69:房子立体化——侧墙/双坡屋顶厚度/檐口投影/山墙/石基/地面影,9栋全改;
 // v69:名字乱码修复——头顶性别符号补齐9人;面包师改名小枫,旧存档自定义旧名迁移,好感保留。
-const GENDER69=['♀','♂','♂','♀','','','♀','♂','♀'];
+const GENDER69=['♀','♂','♂','♀','','','♂','♂','♀']; // v70:小枫年轻男性♂
 // v69:新居民故事/季节台词补齐(原只有6人,闲聊会崩/乱码)
 EP_TITLES.push(['第一炉面包','枫糖的秘密','烤炉边的冬天','明年开分店'],
  ['药箱里的糖','草药图鉴','夜诊','健康就是收成'],
@@ -14371,6 +14373,7 @@ globalThis.__PF69={who,npc,nameTag69,migrateName69,
  houseDepth69:['sideWall','roofThickness','eavesShadow','foundation','groundShadow','gable']};
 
 
+// v70:小枫年轻男性——短发+眼镜+厨师帽,名牌♂,台词用他,立绘/小人/斗地主头像共用npcArt
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;MAP.onclick=()=>mapPanel15(); // v69:地图单独放在菜单下面setInterval(()=>{if(!document.hidden)hud()},250);
 onresize=resize;
