@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v25">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v26">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -257,7 +257,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v25 · 2026-12-17';
+const VERSION='v26 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -2719,10 +2719,18 @@ function suikaPaintFruit(c,tier){
 // v21 问题:位置修正全额反推速度,合成重叠时邻居被弹飞(实测 477px/s)水果乱跳。
 // v23:恢复系数 .08+低速不弹、位置修正柔和多轮且只小部分转速度、合成半径平滑生长
 // 不给弹出冲量、接触阻尼+滚动阻力加强、睡眠更早。质量∝面积/滚动/挤出保留。
+// v26 重力感:用户反馈要「水果自身重力慢慢把水果挤开」。v23 睡眠太早+滚动阻力太强,
+// 果堆 0.5s 后压缩量为 0 全睡死。v26:重力 920→1180、密度随等级上升(大果更压人)、
+// 摩擦略降、滚动阻力减弱、地面摩擦上限降低(小果能被挤得滑动/滚动)、睡眠延后且更严;
+// 新增重力压力:大果压在小果斜上方时,重量产生缓慢侧向推力(限速 15px/s 不弹射),
+// 小果被慢慢挤开、大果沉下去,果堆持续压缩数秒后才沉睡。低弹/防弹射参数不变。
 function suikaStep(bodies,dt,events){
  const {X0,X1,FLOOR}=SUIKA_GEOM;
- const GRAV=920,H=1/240,ITER=6,REST=.08,MU=.85,POS_BETA=.42,CORR_VEL=.16;
- const invM=b=>b.sleep?0:1/(b.r*b.r);
+ const GRAV=1180,H=1/240,ITER=6,REST=.08,MU=.78,POS_BETA=.42,CORR_VEL=.16;
+ const mass=b=>b.r*b.r*(1+.15*b.tier); // 密度随等级:大果不只是大,还更重
+ // v26:睡果不再是无限质量墙——位置修正时以 30% 柔顺度让位,重压下果堆能慢慢
+ // 压缩/挤开;被挤动超过 3px 自动醒来(见睡眠段)。速度求解仍跳过睡果,不弹射。
+ const invM=b=>(b.sleep?.3:1)/mass(b);
  let acc=Math.min(dt,.05),guard=0;
  while(acc>1e-9&&guard++<16){
   const h=Math.min(H,acc);acc-=h;
@@ -2770,7 +2778,7 @@ function suikaStep(bodies,dt,events){
   }
   // 合成:动量守恒生成新果,唤醒邻居
   for(const [a,b] of merges){
-   const tier=a.tier+1,ma=a.r*a.r,mb=b.r*b.r,mx=(a.x*ma+b.x*mb)/(ma+mb),my=(a.y*ma+b.y*mb)/(ma+mb);
+   const tier=a.tier+1,ma=mass(a),mb=mass(b),mx=(a.x*ma+b.x*mb)/(ma+mb),my=(a.y*ma+b.y*mb)/(ma+mb);
    events.push({type:'merge',tier,x:mx,y:my});
    if(tier<SUIKA.length){
     const nb={x:mx,y:my,vx:(a.vx*ma+b.vx*mb)/(ma+mb),
@@ -2797,7 +2805,7 @@ function suikaStep(bodies,dt,events){
     a.x-=nx*pen*wa;a.y-=ny*pen*wa;b.x+=nx*pen*wb;b.y+=ny*pen*wb;
    }
    for(const b of bodies){
-    if(b.sleep||b.dead)continue;
+    if(b.dead)continue; // 睡果也夹墙/地面:让位不能穿墙沉底
     if(b.x<X0+b.r)b.x=X0+b.r;if(b.x>X1-b.r)b.x=X1-b.r;
     if(b.y>FLOOR-b.r)b.y=FLOOR-b.r;
    }
@@ -2817,13 +2825,15 @@ function suikaStep(bodies,dt,events){
    let dx=b.x-a.x,dy=b.y-a.y;const d=Math.hypot(dx,dy)||.001,nx=dx/d,ny=dy/d;
    const rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny;
    let jn=0;
+   // 速度只施加给醒果:睡果靠位置让位,速度不累积(醒来不窜)
+   const applyN=(jn)=>{if(!a.sleep){a.vx-=jn*nx*wa;a.vy-=jn*ny*wa}if(!b.sleep){b.vx+=jn*nx*wb;b.vy+=jn*ny*wb}};
    if(vn<0){
     jn=-(vn<-110?1+REST:1)*vn/ws; // 只有重砸才微弹,慢接触完全不弹
-    a.vx-=jn*nx*wa;a.vy-=jn*ny*wa;b.vx+=jn*nx*wb;b.vy+=jn*ny*wb;
+    applyN(jn);
     if(vn<-210)events.push({type:'land',x:(a.x+b.x)/2,y:(a.y+b.y)/2,impact:-vn});
    }else if(vn<28){ // 接触阻尼:慢分离也吸掉,果堆不互相顶跳
     jn=-.4*vn/ws;
-    a.vx-=jn*nx*wa;a.vy-=jn*ny*wa;b.vx+=jn*nx*wb;b.vy+=jn*ny*wb;
+    applyN(jn);
    }
    // 摩擦:接触点切向速度(含旋转)趋零,上限 μ·法向冲量(含重力静压)
    const tx=-ny,ty=nx;
@@ -2833,9 +2843,22 @@ function suikaStep(bodies,dt,events){
    let jt=-vt/(3*ws);
    const cap=MU*(jn+GRAV*h/ws);
    jt=Math.max(-cap,Math.min(cap,jt));
-   a.vx-=jt*tx*wa;a.vy-=jt*ty*wa;b.vx+=jt*tx*wb;b.vy+=jt*ty*wb;
+   if(!a.sleep){a.vx-=jt*tx*wa;a.vy-=jt*ty*wa}
+   if(!b.sleep){b.vx+=jt*tx*wb;b.vy+=jt*ty*wb}
    if(!a.sleep)a.av=(a.av||0)-2*jt*wa/a.r;
    if(!b.sleep)b.av=(b.av||0)-2*jt*wb/b.r;
+   // 重力压力(v26):大果斜压小果,重量慢慢把小果挤开、大果沉下去。
+   // 只在上果基本落稳(非自由下落)、下果有支撑、质量比明显时生效;推力限速防弹射。
+   if(Math.abs(ny)>.35&&Math.abs(nx)>.22){
+    const up=ny>0?a:b,lo=ny>0?b:a,dir=ny>0?Math.sign(nx):-Math.sign(nx);
+    const ratio=mass(up)/mass(lo);
+    if(ratio>1.35&&up.vy<70&&(lo.support||lo.y>=FLOOR-lo.r-1)){
+     const room=dir>0?X1-lo.r-lo.x:lo.x-(X0+lo.r); // 挤的方向还有没有地方去
+     // 不叫醒睡果(落果撞击自会叫醒),楔住不动(anchorT 大)也不再推,防永动抖动
+     if(room>1.5&&!lo.sleep&&(lo.anchorT||0)<1.2&&dir*lo.vx<15)
+      lo.vx+=dir*300*(1-1/ratio)*Math.abs(nx)*h;
+    }
+   }
   }
   // 地面/墙面:弹跳 + 摩擦滚动
   for(const b of bodies){
@@ -2848,7 +2871,7 @@ function suikaStep(bodies,dt,events){
     if(b.impVy>170)b.vy=-b.impVy*REST;else if(b.vy>0)b.vy=0; // 落地闷响沉住,不弹跳
     const vt=b.vx-(b.av||0)*b.r; // 地面接触点水平速度
     let jt=-vt/(3*w);
-    const cap=MU*GRAV*h/w;jt=Math.max(-cap*4,Math.min(cap*4,jt));
+    const cap=MU*GRAV*h/w;jt=Math.max(-cap*2.2,Math.min(cap*2.2,jt)); // v26:地面摩擦上限降低,小果能被重压挤得动
     b.vx+=jt*w;b.av=(b.av||0)-2*jt*w/b.r;
    }
    for(const side of[-1,1]){
@@ -2866,17 +2889,30 @@ function suikaStep(bodies,dt,events){
   for(const b of bodies){
    if(b.sleep||b.dead||!b.support)continue;
    if(Math.hypot(b.vx,b.vy)<115){
-    const rd=Math.exp(-2.8*h);b.vx*=rd;b.vy*=rd;
-    b.av=(b.av||0)*Math.exp(-5.2*h);
+    const rd=Math.exp(-2.0*h);b.vx*=rd;b.vy*=rd; // v26:滚动阻力减弱,慢速蠕变不被掐死
+    b.av=(b.av||0)*Math.exp(-4.0*h);
    }
   }
-  // 6) 睡眠:真静止+有支撑持续 .55s 才睡,防冻结堆叠
+  // 6) 睡眠:真静止+有支撑持续 .8s 才睡(v26 延后更严,给重力挤压留时间);
+  // 位置锚点:被楔住速度不归零但位置 1.6s 内移动不到 2.5px,也睡,防压力永动抖动
   for(const b of bodies){
-   if(b.sleep||b.dead)continue;
-   if(b.support&&Math.hypot(b.vx,b.vy)<9&&Math.abs(b.av||0)<.45){
+   if(b.dead)continue;
+   if(b.sleep){ // 睡果被重压挤动超过 3px 就醒来,接手继续挤
+    if(b.anchorX===undefined){b.anchorX=b.x;b.anchorY=b.y}
+    else if(Math.hypot(b.x-b.anchorX,b.y-b.anchorY)>3){
+     b.sleep=false;b.still=0;b.anchorX=b.x;b.anchorY=b.y;b.anchorT=0;b.px=b.x;b.py=b.y;
+    }
+    continue;
+   }
+   if(b.anchorX===undefined||Math.hypot(b.x-b.anchorX,b.y-b.anchorY)>2.5){
+    b.anchorX=b.x;b.anchorY=b.y;b.anchorT=0;
+   }else b.anchorT=(b.anchorT||0)+h;
+   const sp=Math.hypot(b.vx,b.vy);
+   if(b.support&&sp<5&&Math.abs(b.av||0)<.35){
     b.still=(b.still||0)+h;
-    if(b.still>.35){b.sleep=true;b.vx=b.vy=b.av=0}
+    if(b.still>.8){b.sleep=true;b.vx=b.vy=b.av=0}
    }else b.still=0;
+   if(b.support&&b.anchorT>1.6&&sp<30){b.sleep=true;b.vx=b.vy=b.av=0}
   }
  }
  if(bodies.length>80)bodies.splice(0,bodies.length-80);
