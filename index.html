@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v89">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v90">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -332,7 +332,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v89 · 2026-12-17';
+const VERSION='v90 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1508,7 +1508,8 @@ const rw=rewards.find(([need])=>n>=need&&!(G.fishReward||{})[need]);
 if(rw)keycap(276,171,92,16,'🎁 领'+rw[0]+'种奖励',()=>{
 G.fishReward=G.fishReward||{};G.fishReward[rw[0]]=1;rw[2]();save();
 chime(523,659,784,1047);if(rw[0]===36)chime(659,784,1047,1319,1568)},sun);
-else txt('集齐奖励：10/20/30/36种',322,179,7,'#8aa0c2')
+else txt('集齐奖励：10/20/30/36种',322,179,7,'#8aa0c2');
+keycap(276,128,92,17,'🐠 水族馆90',()=>aquarium90(),mint)
 })
 }
 // 果园消消乐。存档只保留每步结算后的棋盘，掉落与消除过程由画面队列回放。
@@ -3934,7 +3935,7 @@ function yanArt(g,x,y,s,t){
   }
   p(a-2,-12,1,1,'#fff')
  }
- p(-1,-7,2,1,'#ad405f');p(7,-19,4,2,rose);p(8,-20,2,4,rose);p(8,-19,1,1,sun);g.restore()
+ p(-1,-7,2,1,'#ad405f');p(7,-19,4,2,rose);p(8,-20,2,4,rose);p(8,-19,1,1,sun);drawOutfit90(g,4);g.restore() // v90:小妍也真换装
 }
 const YAN=4;
 // 同一套纸娃娃供农场、衣柜、约会和收获展示使用。
@@ -3966,6 +3967,80 @@ function closetName(i,id){
  return closet[i][k+1]||'—'
 }
 const couture=['玫瑰围裙','潮声水手服','星铁工装','暮色画衫','月光针织衫'];
+// ===== v90:送服装NPC真换上 =====
+// 用户选"做,送服装 NPC 真换上":送谁谁穿,地图小人/对话立绘/斗地主头像同一套npcArt/yanArt,
+// 服装层盖住原衣服但保留头发/胡子/眼镜/职业道具;存档记在 npc.outfit,送新款换掉旧款,
+// 送礼界面可请TA换回日常装。旧存档无outfit字段=日常装。
+const OUTFIT90=couture.slice();
+function outfitOf90(i){const o=G.npc&&G.npc[i]&&G.npc[i].outfit;return OUTFIT90.includes(o)?o:null}
+function clearAvatarCache90(){try{if(typeof spriteCache88!=='undefined')for(const k of[...spriteCache88.keys()])if(k.startsWith('ava|'))spriteCache88.delete(k)}catch(e){}}
+function wear90(i,name){if(!OUTFIT90.includes(name))return false;npc(i).outfit=name;npc(i).outfitDay=G.day;clearAvatarCache90();return true}
+function clear90(i){if(G.npc&&G.npc[i])delete G.npc[i].outfit;clearAvatarCache90()}
+const OUTFIT_REACT90={
+ '玫瑰围裙':'「哇，玫瑰围裙！我现在就换上——怎么样，口袋上还有朵小玫瑰呢。」',
+ '潮声水手服':'「潮声水手服！领结系好啦，像要去海边远航一样。」',
+ '星铁工装':'「星铁工装，胸口这颗星星真亮。干活都更有劲了！」',
+ '暮色画衫':'「暮色画衫……下摆是晚霞的颜色，我好喜欢。」',
+ '月光针织衫':'「月光针织衫，软软的。弯月别针在发光呢。」'};
+function drawOutfit90(g,i){
+ const name=outfitOf90(i);if(!name)return;
+ const p=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+ const skin=i===2?'#e8b183':'#ffcead';
+ const sleeves=c=>{p(-11,-4,5,6,c);p(6,-4,5,6,c);p(-10,2,4,3,skin);p(6,2,4,3,skin)};
+ const pants=(c,shoe='#4a3526')=>{for(let d of[-1,1]){p(d*4-2,6,4,5,c);p(d*4-2,11,5,3,shoe)}};
+ if(name==='玫瑰围裙'){
+  p(-8,-5,16,8,'#e88aa8');sleeves('#e88aa8');
+  for(let j=0;j<5;j++)p(-8-j,3+j,16+j*2,1.6,'#d96a92'); // 裙摆
+  p(-5,-4,10,11,'#fff8ec');p(-6,-5,2,4,'#fff8ec');p(4,-5,2,4,'#fff8ec'); // 白围裙
+  p(-5,3,10,1,'#f0dcc0');p(-3,4,6,3,'#fff1dc'); // 口袋
+  p(-1,-1,2,2,'#e0455f');p(-2,-2,1,1,'#ff8fab');p(1,-2,1,1,'#ff8fab');p(0,1,1,2,'#3f8a4a'); // 玫瑰
+  pants('#fff4dc','#7a4a2a');
+ }else if(name==='潮声水手服'){
+  p(-8,-5,16,9,'#f4f8fc');sleeves('#f4f8fc');
+  p(-8,-5,16,3,'#2c4a7a');p(-6,-2,12,2,'#2c4a7a');p(-8,-5,16,1,'#fff'); // 水手领
+  p(-1,-3,2,3,'#e0452f');p(-2,0,1,3,'#e0452f');p(1,0,1,3,'#c0392b'); // 红领结
+  p(-8,3,16,1.6,'#2c4a7a');
+  pants('#2c4a7a','#33261a');for(let d of[-1,1])p(d*4-2,9,4,1,'#fff'); // 裤脚白条
+ }else if(name==='星铁工装'){
+  p(-8,-5,16,7,'#e8a83c');sleeves('#e8a83c'); // 芥末黄衬衫
+  p(-6,-5,3,6,'#3a5a8c');p(3,-5,3,6,'#3a5a8c');p(-6,0,12,7,'#3a5a8c'); // 背带裤
+  p(-6,0,1,1,'#ffd23c');p(5,0,1,1,'#ffd23c');
+  p(-2,2,4,3,'#2c4870');p(-1,2,2,1,'#ffd23c');p(0,3,1,2,'#ffd23c'); // 星星胸袋
+  pants('#3a5a8c','#2c2018');
+ }else if(name==='暮色画衫'){
+  p(-8,-5,16,9,'#7a5aa8');sleeves('#7a5aa8');
+  p(-8,1,16,2,'#c26a9a');p(-8,3,16,2,'#e88a5a'); // 晚霞渐变下摆
+  p(-3,-2,6,3,'#ffd23c');p(-2,-3,4,1,'#ffe9a0'); // 落日
+  for(const [a,b,c] of [[-6,0,'#e0455f'],[5,1,'#3a6ad8'],[-5,4,'#35e08a'],[6,4,'#fff']])p(a,b,1.6,1.6,c); // 颜料点
+  pants('#3a3560','#2c2018');
+ }else{ // 月光针织衫
+  p(-8,-5,16,9,'#f2ead8');sleeves('#f2ead8');
+  for(let j=0;j<3;j++)p(-8,-3+j*3,16,1,'#d8c8a8'); // 针织横纹
+  p(-8,3,16,1.6,'#b8c8e8');
+  p(2,-3,3,4,'#ffd23c');p(3.4,-2.4,2.4,3,'#f2ead8'); // 弯月
+  p(-5,-2,1.4,1.4,'#8ec8e8');p(-6,1,1.2,1.2,'#8ec8e8'); // 星点
+  pants('#5a6a8a','#33261a');
+ }
+ // 身份保留:长发/辫子压在服装外,胡子盖住领口,职业道具重画在最上层
+ if(i===0){const hair='#6b3418',shade='#8a4a24';
+  for(let d of[-1,1])for(let k=0;k<5;k++){p(d*9-2+(k%2?d:0),-6+k*3,4,3,k%2?shade:hair);if(k===4)p(d*9-2,9,4,2,'#ffe36b')}}
+ if(i===3||i===8){const hair='#23203f';p(-11,-6,3,16,hair);p(8,-6,3,16,hair)}
+ if(i===4){p(-11,-6,3,14,'#191928');p(8,-6,3,14,'#191928')}
+ if(i===1){p(-6,-5,12,4,'#e8e8e8');p(-5,-1,10,3,'#e0e0e0');p(-3,2,6,2,'#d8d8d8')} // 老周白胡子
+ if(i===5){p(-6,-5,12,5,'#f0f0f0');p(-5,0,10,4,'#e8e8e8');p(-3,4,6,3,'#dedede');
+  p(11,-2,2,15,'#8a5a30');p(10,-5,4,3,'#e8c25a')} // 村长长胡+拐杖
+ if(i===3){p(-15,0,6,6,'#c9a06a');p(-14,1,2,2,'#e33');p(-11,1,2,2,'#39c');p(-13,4,2,2,'#fd3')} // 小雪调色盘
+ if(i===6){p(9,1,9,1.6,'#c9a06a');p(11,-2,5,3,'#e8a24a');p(12,-3,3,1.4,'#f2c078')} // 小枫面包托盘
+ if(i===7){p(-6,-4,1.6,5,'#333');p(4.4,-4,1.6,5,'#333');p(-6,1,12,1.4,'#333');
+  p(-1,2,2.4,2.4,'#b8c2cc');p(-15,-1,6,8,'#c9a06a');p(-14,0,4,6,'#fff8ec')} // 林医生听诊器+病历夹
+ if(i===8){p(5,-9,9,7,'#a86a34');p(6,-10,7,2,'#c98a4a');p(8,-6,3,3,'#7a4a22');
+  p(13,-11,6,1.8,'#5a3a22');p(18,-12,2,2.4,'#3a2414');
+  for(let j=0;j<7;j++)p(-8+j*2.6,-j*1.5,2.6,1,'#e8e2d4')} // 阿弦小提琴+琴弓
+ if(i===9){p(10,-14,1.6,20,'#8a5a30');p(8,-2,3,3,'#46545e');p(9,-1,1.4,1.4,'#b8c2cc');
+  p(12.4,-15,1,7,'#e8e2d4');p(12,-9,1.8,2.4,'#e0452f');
+  p(-16,3,7,8,'#3a6ad8');p(-16,3,7,2,'#2c54b0');p(-14,1,3,2,'#7ec8e8')} // 小李鱼竿+鱼桶
+}
+
 const defaultLook=[0,0,0,0,0];
 const cleanName=s=>Array.from(String(s||'').replace(/[<>&\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,8).join('');
 const who=(i=-1)=>cleanName(G.names?.[i+1])||(i<0?'小农夫':NPC[i][0]);
@@ -4277,6 +4352,7 @@ function npcArt(g,i,x,y,s,t){
   p(-7,-25,14,6,'#527a4a');p(-5,-27,10,3,'#5f8a54');p(-11,-20,22,3,'#3f5a3a');p(-7,-21,14,2,'#e8c25a');
   p(11,-2,2,15,'#8a5a30');p(10,-5,4,3,'#e8c25a');
  }
+ drawOutfit90(g,i); // v90:送的服装真穿上(地图/立绘/斗地主头像共用)
  g.restore()
 }
 function portrait(i,x,y,z){
@@ -4287,7 +4363,7 @@ function villagers(){
  const p=partner();
  panel('村民与委托 · '+(p<0?'60 好感开启心意剧情，每份存档只能交往一人':'恋人是 '+who(p))+'<br>点击名字去找对方。',NPC.map((_,i)=>{
   const n=npc(i),q=n.quest;
-  return [who(i)+' · '+PROF[i].name+' · '+bond(i)+' '+n.love+' · '+schedText(i)+' · 现在'+npcStateText(i)+' · 委托 '+(n.jobs||0)+' 次'+(q?'　'+q.item+' ×'+q.qty:'')+(n.introDone?'':'　🎓专业委托待完成'),()=>visit(i)]
+  return [who(i)+(outfitOf90(i)?' 👗'+outfitOf90(i):'')+' · '+PROF[i].name+' · '+bond(i)+' '+n.love+' · '+schedText(i)+' · 现在'+npcStateText(i)+' · 委托 '+(n.jobs||0)+' 次'+(q?'　'+q.item+' ×'+q.qty:'')+(n.introDone?'':'　🎓专业委托待完成'),()=>visit(i)]
  }).concat([['修改名字',names],['返回菜单',menu]]))
 }
 function visit(i){
@@ -4457,12 +4533,37 @@ function talk(i,line){
 }
 // 小屋每格放一件家具。礼物装饰摆下时从背包取出，收起后可以转赠。
 const floors=[['蜂蜜松木','#c47e50','#e19a60'],['海盐白橡','#cfb99e','#eee1c5'],['樱桃木','#984c43','#b96251'],['青瓷砖','#438e90','#67b7ad'],['紫藤格纹','#815f91','#a982ae'],['雪夜石板','#425077','#627ba2']];
-function furnishing(id,x,y,rot=0){
- if(rot){ink.save();ink.translate(x,y);ink.rotate(rot*Math.PI/2);
-  if(rot%2)ink.scale(.9,.9);furnishingInner(id,0,0);ink.restore();return}
- furnishingInner(id,x,y)
+
+// ===== v90:室内灯独立开关 =====
+// 用户截图:两盏灯一亮一灭/同时点亮熄灭。根源:落地灯(5)与星砂矿灯(10)共用全局
+// G.roomLamp14,点一盏两盏一起变,客人家绘制还写死常亮与文字矛盾。改:按
+// 房间host+格子+家具id独立状态存G.roomLamps90,绘制/标签/文字/存档同一判定;
+// 旧存档无新字段时自己家继承旧全局开关,客人家默认亮。
+function roomLampKey90(host,cell,id){return (host==null?-1:host)+':'+cell+':'+id}
+function roomLampOn90(host,cell,id){
+ const m=G.roomLamps90,k=roomLampKey90(host,cell,id);
+ if(m&&k in m)return m[k]!==0;
+ if(host!=null&&host!==-1)return true;
+ return m?G.roomLampLegacy90!==0:G.roomLamp14!==0; // 首次独立开关前冻结旧全局默认,另一盏不被连带
 }
-function furnishingInner(id,x,y){
+function toggleRoomLamp90(host,cell,id){
+ const on=!roomLampOn90(host,cell,id);
+ if(!G.roomLamps90){G.roomLamps90={};if(host==null||host===-1)G.roomLampLegacy90=G.roomLamp14===0?0:1}
+ G.roomLamps90[roomLampKey90(host,cell,id)]=on?1:0;
+ if(host==null||host===-1)G.roomLamp14=on?1:0; // 旧字段兼容:记最近开关的灯,独立状态以roomLamps90为准
+ save();return on;
+}
+function moveRoomLamp90(host,from,to,id){
+ const m=G.roomLamps90;if(!m)return;
+ const a=roomLampKey90(host,from,id),b=roomLampKey90(host,to,id);
+ if(a in m){m[b]=m[a];delete m[a]}
+}
+function furnishing(id,x,y,rot=0,cell=-1,host=homeCtx){
+ if(rot){ink.save();ink.translate(x,y);ink.rotate(rot*Math.PI/2);
+  if(rot%2)ink.scale(.9,.9);furnishingInner(id,0,0,cell,host);ink.restore();return}
+ furnishingInner(id,x,y,cell,host)
+}
+function furnishingInner(id,x,y,cell=-1,host=homeCtx){
  const p=(a,b,w,h,c)=>rect(x+a,y+b,w,h,c),oak='#814637',edge='#4d2c35',gold='#feb450',red='#cc5055',soft='#fce0b6';
  disk(x,y+5,11,'#381e373b',3);
  const wood=(a,b,w,h)=>{p(a,b,w,h,edge);p(a+1,b+1,w-2,h-2,oak);p(a+1,b+1,w-2,2,'#db8751')};
@@ -4480,7 +4581,7 @@ function furnishingInner(id,x,y){
    p(-9,j,18,7,edge);
    for(let a=0;a<5;a++)p(-8+a*3,j+a%3,3,7-a%3,[red,gold,'#80ad91','#6483bc',soft][a])
   }break;
- case 5:case 10:{const lampOn43=typeof homeCtx==='undefined'||homeCtx===null||homeCtx===-1?G.roomLamp14!==0:true; // v43:关灯真灭,不做假交互
+ case 5:case 10:{const lampOn43=roomLampOn90(host,cell,id); // v90:每盏灯独立状态,绘制与文字一致
   p(-7,5,14,3,edge);p(-1,-11,3,17,oak);
   if(lampOn43)disk(x,y-11,12,'#ffc24839');
   p(-5,-19,10,10,lampOn43?(id===5?gold:mint):'#6b6f7a');
@@ -4630,7 +4731,7 @@ function room(host=-1){
   if(k===2)return '软垫床 · 睡到明天';
   if(k===7)return '红砖壁炉 · 做饭';
   if(k===4)return '书柜工坊 · 做礼物';
-  if(k===5||k===10)return furniture[k]+(G.roomLamp14===0?' · 已关,点它开灯':' · 亮着,点它关灯');
+  if(k===5||k===10)return furniture[k]+(roomLampOn90(host,i,k)?' · 亮着,点它关灯':' · 已关,点它开灯');
   if(k!=null)return furniture[k]+' · 查看';
   return '空地 · 走过去'
  }
@@ -4650,11 +4751,11 @@ function room(host=-1){
    showNote(pr.note+(pr.act&&!present?'（主人不在家，等他回来）':''));return}
   if(guest&&host===4&&k===14){if(present)leave(()=>miniGame(4));else showNote('小妍的游戏机还亮着，存档停在差一点通关的地方。');return}
   if(guest&&i===26){showNote(awayNote(host));return}
-  if(guest&&k!=null){showNote(furnInteract14(k,true,host,showNote,leave)+(sleeping?'（轻手轻脚的,点床可窥探梦境/叫醒）':present?'':'（主人不在家,别乱翻啦）'));return}
+  if(guest&&k!=null){showNote(furnInteract14(k,true,host,showNote,leave,i)+(sleeping?'（轻手轻脚的,点床可窥探梦境/叫醒）':present?'':'（主人不在家,别乱翻啦）'));return}
   if(k===2)return sleep();
   if(k===7)return leave(()=>kitchen());
   if(k===4)return leave(workshop);
-  if(k!=null){note=furnInteract14(k,false,host,showNote,leave);return} // v14:每件家具都有小事件/反馈
+  if(k!=null){note=furnInteract14(k,false,host,showNote,leave,i);return} // v14:每件家具都有小事件/反馈
   note='家里真暖和'
  }
  function touch(x,y){
@@ -4680,6 +4781,7 @@ function room(host=-1){
   }else if(mode==='pack'){
    if(k==null)return;
    if(k>=8)add(furniture[k],1);
+   if(G.roomLamps90)delete G.roomLamps90[roomLampKey90(host,i,k)];
    delete r.items[i];setRot(i,0);note='收起了'+furniture[k]
   }else if(mode==='move'&&k!=null){
    if(movingFrom===i){ // 再点已选家具 = 旋转方向
@@ -4689,14 +4791,14 @@ function room(host=-1){
    if(k!=null||i===r.pos){note='这里已经被占用了';return}
    if(mode==='move'){
     if(movingFrom<0){note='先点要移动的家具';return}
-    r.items[i]=r.items[movingFrom];setRot(i,rotOf(movingFrom));
+    r.items[i]=r.items[movingFrom];setRot(i,rotOf(movingFrom));moveRoomLamp90(host,movingFrom,i,r.items[i]);
     delete r.items[movingFrom];setRot(movingFrom,0);movingFrom=-1;note='移动好了（'+dirName(rotOf(i))+'）'
    }else{
     if(chosen>=8){
      if(!G.bag[furniture[chosen]]){note='背包里没有这件装饰';return}
      G.bag[furniture[chosen]]--
     }
-    r.items[i]=chosen;setRot(i,chosenRot);note='摆好了'+furniture[chosen]+'（'+dirName(chosenRot)+'）'
+    r.items[i]=chosen;setRot(i,chosenRot);if(chosen===5||chosen===10)(G.roomLamps90=G.roomLamps90||{})[roomLampKey90(host,i,chosen)]=1;note='摆好了'+furniture[chosen]+'（'+dirName(chosenRot)+'）'
    }
   }else return;
   chime(462,619);save()
@@ -4762,7 +4864,7 @@ function room(host=-1){
   {const jobs=[];
    for(let i=0;i<50;i++){
     if(r.items[i]!=null){const id=r.items[i],rot=rotOf(i),pr72=guest?int72.props[i]:null;
-     jobs.push([Y(i)+8,()=>{furnishing(id,X(i),Y(i),rot);if(pr72)drawProp72(pr72.k,X(i),Y(i))},keyFurnPrio(id)])}
+     jobs.push([Y(i)+8,()=>{furnishing(id,X(i),Y(i),rot,i,host);if(pr72)drawProp72(pr72.k,X(i),Y(i))},keyFurnPrio(id)])}
     if(present&&i===26)jobs.push([Y(i)+8,()=>{portrait(host,X(i),Y(i)+(npcGroggy(host)?Math.sin(clock*2.2)*1.6:0),.62);
      if(!npcGroggy(host)){box(X(i)-34,Y(i)-44,68,14,'#fffdf2ee','#c9a86a');
       txt(int72.act,X(i),Y(i)-37,7.5,'#5a3a28','center',64)}}]);
@@ -4774,7 +4876,7 @@ function room(host=-1){
     if(bi!=null)drawSleepingNpc(host,X(+bi),Y(+bi))}
    else if(present&&npcGroggy(host)){box(X(26)-26,Y(26)-42,52,15,'#fffdf2ee','#c9a86a');
     txt('🥱 迷糊中…',X(26),Y(26)-34,9,'#5a3a28')}}
-  if(!guest&&G.roomLamp14===0&&daylight().dark>.15)rect(3,3,248,165,'rgba(16,16,44,'+(.10+.22*daylight().dark)+')'); // v43:关灯屋里真变暗
+  if(!guest&&daylight().dark>.15&&(()=>{const ls=Object.keys(r.items).filter(i=>[5,10].includes(r.items[i]));return ls.length?ls.every(i=>!roomLampOn90(host,+i,r.items[i])):G.roomLamp14===0})())rect(3,3,248,165,'rgba(16,16,44,'+(.10+.22*daylight().dark)+')'); // v43:关灯屋里真变暗
   if(note!==prevNote){prevNote=note;noteT=clock+5}
   const hint=clock<noteT?note:near>=0&&mode==='walk'?cellLabel(near)+' · 点它或按右下圆键':note;
   txt(hint,126,180,9,cream,'center',242);
@@ -4823,7 +4925,7 @@ function room(host=-1){
    }else if(mode==='floor')floors.forEach(([v],j)=>btn(j,v,()=>{r.floor=j;note='换上了'+v;save()},j===r.floor?sun:mint));
    else{txt(mode==='move'?'移动家具':'收起家具',316,52,11,rose);
     txt(mode==='move'?(movingFrom>=0?'已选'+furniture[r.items[movingFrom]]+' · '+dirName(rotOf(movingFrom)):'点左侧的家具'):'点左侧的家具',316,72,9,cream,'center',118);
-    if(mode==='move'&&movingFrom>=0)furnishing(r.items[movingFrom],284,102,rotOf(movingFrom))}
+    if(mode==='move'&&movingFrom>=0)furnishing(r.items[movingFrom],284,102,rotOf(movingFrom),movingFrom,host)}
    if(mode==='place'||mode==='move'){
     const curRot=mode==='place'?chosenRot:(movingFrom>=0?rotOf(movingFrom):0);
     keycap(256,116,121,18,'🔄 旋转方向（'+dirName(curRot)+'）',()=>{
@@ -8038,27 +8140,33 @@ give=function(i){
   .sort((a,b)=>rank(a)-rank(b)||(G.bag[b]-G.bag[a])||a.localeCompare(b));
  const head='🎁 送给'+who(i)+' · 每天一次<br>💗 最爱（好感+14）：'+fav.join('、')
   +'<br>✨ 喜欢（成品/料理/装饰，好感+10）· 普通物品好感+5，回礼会放进背包。'
+  +(outfitOf90(i)?'<br>👗 '+who(i)+'现在穿着「'+outfitOf90(i)+'」，送新服装会换掉，送同款不重复消耗。':'<br>👗 送服装的话，'+who(i)+'会立刻换上。')
   +(wishItem?'<br>'+w.icon+' 今日愿望：想要 <b>'+wishItem+' ×1</b>（背包 '+(G.bag[wishItem]||0)+'/1）——'
     +(G.bag[wishItem]>0?'已排在最前并高亮，点它直接满足愿望。':'背包里还没有，'+itemSource(wishItem)+'。'):'')
   +(keys.length?'':'<br>还没有可送的物品：去草地上捡野花/蘑菇，或按上面的方法先拿到愿望物品。');
  const items=keys.map(k=>{
   const isWish=k===wishItem,isFav=fav.includes(k),isSp=special(k);
   return {icon:k,cls:isWish?'wishBtn':isFav?'favBtn':'',
-   label:(isWish?'🎯 愿望所需 · 点它满足愿望 · ':isFav?'💗 最爱 · 好感+14 · ':isSp?'✨ 喜欢 · 好感+10 · ':'好感+5 · ')
+   label:(couture.includes(k)?(outfitOf90(i)===k?'👗 已穿着同款 · 不用再送 · ':'👗 送服装 · TA会立刻换上 · ')
+    :isWish?'🎯 愿望所需 · 点它满足愿望 · ':isFav?'💗 最爱 · 好感+14 · ':isSp?'✨ 喜欢 · 好感+10 · ':'好感+5 · ')
     +k+' ×'+G.bag[k],
    fn:()=>{
+    if(couture.includes(k)&&outfitOf90(i)===k)return say(who(i)+'已经穿着「'+k+'」啦，不用重复送');
     if(n.gift===G.day||!G.bag[k])return say(n.gift===G.day?'今天已经送过礼啦，明天再来':'背包里没有'+k);
     G.bag[k]--;n.gift=G.day;
+    if(couture.includes(k))wear90(i,k); // v90:送服装真换上
     if(isWish){n.gifts=(n.gifts||0)+1;n.lastGift=k;save();
-     return completeWish(i,'「就是这个！你把我的愿望记在心里了。」（送礼界面🎯交付）')}
+     return completeWish(i,'「就是这个！你把我的愿望记在心里了。」'+(couture.includes(k)?'（已经换上啦）':'')+'（送礼界面🎯交付）')}
     const v=isFav?14:isSp?10:5;
     n.gifts=(n.gifts||0)+1;like(n,v);
     const pick=j=>{j%=5;return [stories[j][6],giftDecor[j],couture[j]][(n.gifts-1)%3]};
     const result=pick(i)===k?pick((i+1)%5):pick(i);
     add(result,1);if(couture.includes(result))learnPattern(couture.indexOf(result));
     n.lastGift=k;n.returned=result;save();chime(659,784,1047);
-    talk(i,'「'+(v===14?'是我最喜欢的'+k+'！':'谢谢你送的'+k+'。')+'这份'+result+'送给你。」 好感 +'+v+(couture.includes(result)?' · 已解锁同款':''));
+    talk(i,(couture.includes(k)?OUTFIT_REACT90[k]+' ':'「'+(v===14?'是我最喜欢的'+k+'！':'谢谢你送的'+k+'。'))+'这份'+result+'送给你。」 好感 +'+v+(couture.includes(result)?' · 已解锁同款':''));
    }}});
+ if(outfitOf90(i))items.push({label:'↩ 请'+who(i)+'换回日常装（当前穿「'+outfitOf90(i)+'」）',fn:()=>{
+   clear90(i);save();chime(523,659);talk(i,'「好，换回日常装啦。'+'那件我收好，想看我穿再送我一件新的吧。」')}});
  items.push({label:'返回聊天',fn:()=>talk(i)});
  panelItems(head,items);
 };
@@ -8473,8 +8581,11 @@ function windowNote14(){
  if(dl.dusk>.3)return '窗外是晚霞，整个村子都是橘色的';
  return '窗外阳光正好，能看见田和远处的河';
 }
-function furnInteract14(k,guest,host,showNote,leave){
+function furnInteract14(k,guest,host,showNote,leave,cell=-1){
  const name=furniture[k]||'家具';
+ if(guest&&(k===5||k===10)){ // v90:客人家灯也独立开关,不串自己家
+   const on=toggleRoomLamp90(host,cell,k);softTone14(on?784:392);
+   return on?name+'亮起来啦，屋里暖暖的':'把'+name+'关了，星星更清楚了'}
  if(guest){
   const seen={0:'桌上摆着茶杯和一本翻开的书',1:'藤木椅上搭着一条小毯子',2:'床铺得整整齐齐',
    3:'绿萝长得很精神，叶子亮亮的',4:'书柜里塞满了书和礼物盒',5:'落地灯的光暖暖的',
@@ -8492,9 +8603,9 @@ function furnInteract14(k,guest,host,showNote,leave){
     if(Math.random()<.35){add('野花',1);return '给'+name+'浇了水，旁边还开了一朵野花，收下啦'}
     return '给'+name+'浇了水，叶子精神多了'}
    return name+'今天浇过水啦，亮晶晶的'}
-  case 5:case 10:{
-   G.roomLamp14=G.roomLamp14===0?1:0; // v43:默认亮,第一次点是关灯且真灭softTone14(G.roomLamp14?784:392);save();
-   return G.roomLamp14?name+'亮起来啦，屋里暖暖的':'把'+name+'关了，星星更清楚了'}
+  case 5:case 10:{ // v90:只开关这一盏,另一盏不受影响
+   const on=toggleRoomLamp90(host,cell,k);softTone14(on?784:392);
+   return on?name+'亮起来啦，屋里暖暖的':'把'+name+'关了，星星更清楚了'}
   case 6:{const gain=recoverSta(10,'rest');softTone14(494);save();
    return gain>0?'窝进小沙发打了个盹，体力 +'+gain:'小沙发软软的，今天窝够啦'}
   case 9:softTone14(740);burst(G.x,G.y-10,'#8fd0ff');
@@ -8793,7 +8904,7 @@ function workshop15(){
 }
 function bookPanel15(){
  panel('📚 图鉴与休闲',
-  [['🏆 成就',achieve],['🐟 鱼类图鉴',fishBook],['🎁 钓鱼宝藏图鉴',treasureBook],
+  [['🏆 成就',achieve],['🐟 鱼类图鉴',fishBook],['🐠 水族馆',()=>aquarium90()],['🎁 钓鱼宝藏图鉴',treasureBook],
    ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['↩ 返回菜单',menu]]);
 }
 function settings15(){
@@ -11170,11 +11281,11 @@ workshop=function(tab='全部'){
  injectStyle41();
  const all=[
   ...giftDecor.map(k=>({name:k,cat:'装饰',mat:{木材:2},icon:GIFT_ICON41[k]||'🎁',desc:'摆在家里/送村民'})),
-  ...couture.map(k=>({name:k,cat:'服装',mat:{羊毛:1},icon:'👗',desc:'制作后永久解锁同款'}))];
+  ...couture.map(k=>({name:k,cat:'服装',mat:{羊毛:1},icon:'👗',desc:'解锁同款·送村民会换上'}))];
  const cats=['全部','装饰','服装'];
  const tabs=cats.map(c=>[(c===tab?'● ':'')+(c==='装饰'?'🖼':c==='服装'?'👗':'🎁')+c+' '+all.filter(a=>c==='全部'||a.cat===c).length,
   ()=>workshop(c)]);
- panel('🎁 礼物工坊 · '+tab+'<br>金边=材料够，成品可送村民，装饰能摆家里。',
+ panel('🎁 礼物工坊 · '+tab+'<br>金边=材料够，成品可送村民（服装送谁谁换上），装饰能摆家里。',
   [...tabs,['🏠 返回屋里',()=>room(homeCtx===null?-1:homeCtx)]]);
  head42();
  const grid=document.createElement('div');grid.className='grid41 giftGrid88';
@@ -12452,7 +12563,7 @@ function ddzAvatar50(name,cx,cy,r,isLandlord,isTurn,now){ // v88:头像精灵缓
   ink.beginPath();ink.arc(cx,cy,r+pulse,0,6.2832);ink.stroke();
   ink.strokeStyle='rgba(255,176,32,.45)';ink.lineWidth=4.5;
   ink.beginPath();ink.arc(cx,cy,r+pulse+2.5,0,6.2832);ink.stroke()}
- const ri=Math.round(r),key='ava|'+name+'|'+(isLandlord?1:0)+'|'+ri;
+ const ri=Math.round(r),npcIdx90=(DDZ_VILLAGERS55.find(v=>name.startsWith(v.name))||{}).npc??-1,key='ava|'+name+'|'+(isLandlord?1:0)+'|'+ri+'|'+(npcIdx90>=0?outfitOf90(npcIdx90)||'':''); // v90:头像缓存键含服装,换装不拿旧图
  if(spriteCache88.has(key))stats88.avatarHit++;else stats88.avatarMiss++;
  blit88(sprite88(key,ri*2,ri*2,5,()=>ddzAvatarRaw88(name,ri,ri,ri,isLandlord)),cx-ri,cy-ri);
  if(isLandlord)ddzCrown50(cx,cy-r+1.5,r*.52);
@@ -13758,7 +13869,7 @@ try{
 }catch(e){}
 globalThis.__PF41={dishCat41,canCook41,missing41,cook41,KITCHEN_CATS41};
 globalThis.__PF42={head42};
-globalThis.__PF43={ranchDrawBounds43,ranchLayerVisible43,roomLampOn43:()=>G.roomLamp14!==0,furnInteract14,penFenceTiles:()=>penFenceTiles(),solid43:(x,y)=>solid(x,y)};
+globalThis.__PF43={ranchDrawBounds43,ranchLayerVisible43,roomLampOn43:()=>G.roomLamp14!==0,roomLampOn90,furnInteract14,penFenceTiles:()=>penFenceTiles(),solid43:(x,y)=>solid(x,y)};
 
 
 // ===== v58:长按拔起搬家 =====
@@ -15994,6 +16105,98 @@ hud=function(){
  if(!boatRiding28())T.style.display='none'; // 不在船上钓鱼小按钮永不残留
 };
 globalThis.__PF87={clear:clearTransient87,heal:healTransient87};
+
+
+// ===== v90:水族馆 =====
+// 用户:做一个水族馆里面放着钓上来的鱼对照收藏图鉴。钓到的鱼按种类在馆里游,
+// 图鉴对照已收/未收(剪影+线索),点鱼看数量/最大尺寸/重量/闪光,稀有鱼单独展示。
+// 数据直接用现有收藏存档 G.fish(种类->{n,max,maxKg,shiny}),不另建一套。
+function aquariumData90(){
+ return FISH.map(f=>{const r=G.fish&&G.fish[f[0]];
+  return {f,r:r||null,caught:!!r}});
+}
+function aquariumRare90(){return aquariumData90().filter(d=>d.caught&&d.f.tier>=3)}
+function aquarium90(mode='tank',sel=-1){
+ let tab=mode,selected=sel;
+ const data=()=>aquariumData90();
+ const caughtList=()=>data().filter(d=>d.caught);
+ if(selected<0){const c=caughtList();selected=c.length?FISH.indexOf(c[0].f):0}
+ enterScene(dt=>{
+  const all=data(),caught=all.filter(d=>d.caught),rare=aquariumRare90();
+  // 馆内背景:深蓝水体+光柱+水草岩石+气泡
+  rect(0,0,384,192,'#0d2a4a');
+  for(let j=0;j<6;j++)rect(0,j*32,384,32,['#123a63','#10355c','#0e3054','#0c2a4c','#0a2444','#081e3c'][j]);
+  for(let j=0;j<5;j++){ink.fillStyle='rgba(160,225,255,.07)';ink.beginPath();
+   const bx=30+j*78+Math.sin(clock*.3+j)*6;
+   ink.moveTo(bx,0);ink.lineTo(bx+26,0);ink.lineTo(bx+52,150);ink.lineTo(bx+6,150);ink.closePath();ink.fill()}
+  for(let i=0;i<26;i++){const bx=(i*53)%384,by=150-((clock*(7+i%5)+i*37)%138);
+   disk(bx,by,1.2+(i%3)*.7,'rgba(200,240,255,.5)')}
+  for(let i=0;i<9;i++){const gx=14+i*44; // 水草
+   for(let j=0;j<4;j++){const sway=Math.sin(clock*1.4+i+j)*3;
+    line(gx+j*4,158,gx+j*4+sway,158-16-((i+j)%3)*7,j%2?'#2e8a5a':'#3fa86a',2)}}
+  for(let i=0;i<7;i++)disk(26+i*56,160,15+(i%3)*5,'#2c3e58',7); // 岩石
+  rect(0,158,384,34,'#0a1e38');
+  txt('🐠 水族馆 '+caught.length+' / '+FISH.length+' 种'+(G.fishTitle?' · '+G.fishTitle:''),10,13,11,sun,'left');
+  rect(10,18,180,5,'#1c3a5c');rect(10,18,180*caught.length/FISH.length,5,'#35e08a');
+  txt(caught.length?'钓到的鱼都在馆里游，点鱼看纪录':'馆里还空着，去河边钓第一条鱼吧',374,13,8,cream,'right');
+  const tabs=[['tank','🐠 水族箱'],['atlas','📖 图鉴对照'],['rare','✨ 稀有展示']];
+  tabs.forEach(([k,label],j)=>keycap(10+j*86,24,80,18,(tab===k?'● ':'')+label,()=>{tab=k;chime(587)},tab===k?sun:mint));
+  const drawFish=(d,x,y,scale,phase,flip)=>{
+   ink.save();ink.translate(x,y);if(flip)ink.scale(-1,1);
+   fishArt(d.f,0,0,scale,phase);ink.restore();
+   if(d.r&&d.r.shiny)glint(x+10*scale,y-8*scale,2,'#ffd23c')};
+  if(tab==='tank'){
+   // 每种已收鱼1条代表,数量多的多游1-2条,总数封顶保帧
+   let shown=0;
+   caught.forEach((d,idx)=>{
+    const copies=Math.min(3,1+Math.floor((d.r.n||1)/4));
+    for(let c=0;c<copies&&shown<42;c++,shown++){
+     const seed=idx*7+c*13,speed=9+(seed%5)*3,dir=(seed%2)?1:-1;
+     const span=330,prog=((clock*speed+seed*47)%span)/span;
+     const x=dir>0?27+prog*span:357-prog*span;
+     const y=58+((seed*29)%82)+Math.sin(clock*1.7+seed)*4;
+     const scale=.85+Math.min(1.15,(d.r.max||20)/70)+d.f.tier*.12;
+     drawFish(d,x,y,scale,clock*(5+seed%3)+seed,dir>0);
+     hot.push({x:x-16,y:y-11,w:32,h:22,fn:()=>{selected=FISH.indexOf(d.f)},label:d.f[0]});
+    }});
+   if(!caught.length)txt('🐟 还没有钓到鱼 · 去河边/池塘/湖心下竿，钓到的都会住进这里',192,96,10,cream);
+  }else if(tab==='atlas'){
+   // 图鉴对照:36种9x4,已收彩色+纪录,未收剪影+？？？
+   all.forEach((d,i)=>{
+    const x=7+(i%9)*41,y=46+Math.floor(i/9)*27;
+    box(x,y,38,24,d.caught?'#1c3a5c':'#12253f',FISH_TIER_COL[d.f.tier]);
+    if(i===selected)box(x-1,y-1,40,26,'#ffffff00',cream);
+    const art=d.caught?d.f:[...d.f.slice(0,7),'#22344e','#16263c','#22344e',d.f[10]];
+    fishArt(art,x+19,y+8,.72,clock*3+i);
+    txt(d.caught?d.f[0]:'？？？',x+19,y+18,6,d.caught?FISH_TIER_COL[d.f.tier]:'#6a7a94','center',37);
+    hot.push({x,y,w:38,h:24,fn:()=>{selected=i},label:d.f[0]});
+   });
+  }else{ // 稀有展示:传说/神话大缸特写
+   if(!rare.length)txt('✨ 还没有传说/神话鱼 · 晴天清晨黄昏、月夜、雨夜雾浓时去碰碰运气',192,96,10,cream);
+   rare.slice(0,6).forEach((d,j)=>{
+    const x=44+(j%3)*148,y=76+Math.floor(j/3)*52;
+    box(x-38,y-24,76,44,'#142c4c',FISH_TIER_COL[d.f.tier]);
+    disk(x,y-4,24,'#ffd23c22');
+    const sway=Math.sin(clock*1.2+j*2)*7;
+    drawFish(d,x+sway,y-5,1.7,clock*5+j,sway>0);
+    for(let q=0;q<4;q++)glint(x-26+q*17,y-18+Math.sin(clock*3+j+q)*3,1.6,'#ffd23c');
+    txt(FISH_TIER[d.f.tier]+' · '+d.f[0],x,y+13,7.5,FISH_TIER_COL[d.f.tier],'center',74);
+    hot.push({x:x-38,y:y-24,w:76,h:44,fn:()=>{selected=FISH.indexOf(d.f)},label:d.f[0]});
+   });
+   if(rare.length>6)txt('还有 '+(rare.length-6)+' 种稀有鱼在图鉴对照里',192,152,8,cream);
+  }
+  // 选中鱼详情条:数量/最大尺寸/重量/闪光,或未收线索
+  const d=all[selected]||all[0];
+  box(7,162,370,26,'#0e2440',FISH_TIER_COL[d.f.tier]);
+  if(d.caught)txt(FISH_TIER[d.f.tier]+' · '+d.f[0]+' · 共钓到 '+d.r.n+' 条 · 最大 '+d.r.max+'cm · '+(d.r.maxKg||0)+'kg'
+   +(d.r.shiny?' · ✨闪光×'+d.r.shiny:'')+' · 售价 '+d.f[1]+'金',14,171,8.5,FISH_TIER_COL[d.f.tier],'left',358);
+  else txt('？？？ · '+FISH_TIER[d.f.tier]+' · 还没钓到 · 线索：'+d.f.clue,14,171,8.5,'#9ab0cc','left',358);
+  txt(d.caught?d.f.story:'出现：'+d.f.waters.join('/')+' · '+d.f.times.join('/')+(d.f.seasons?' · '+d.f.seasons.map(x=>SE[x]+'季').join('/'):'')+' · '+d.f.weathers.join('/'),
+   14,182,7.5,cream,'left',358);
+ });
+}
+globalThis.__PF90={OUTFIT90,outfitOf90,wear90,clear90,roomLampOn90,toggleRoomLamp90,
+ aquarium90,aquariumData90,aquariumRare90};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

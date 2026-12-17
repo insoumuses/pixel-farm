@@ -2388,5 +2388,135 @@ console.log('== 菠萝贴住合成 v89 ==');
  }
 }
 
+
+console.log('== NPC送服装真换上 v90 ==');
+{
+ const F=sandbox.__PF90;
+ ok('__PF90导出',!!F);
+ const G=T.G;
+ if(F){
+  ok('五件服装齐全',F.OUTFIT90.length===5&&F.OUTFIT90.includes('玫瑰围裙'));
+  // 送礼真换上:阿梅收到玫瑰围裙立刻穿,扣背包+记每日送礼
+  T.close();if(T.scene)T.exitScene();
+  G.day=90;G.min=600;G.bag['玫瑰围裙']=1;G.bag['潮声水手服']=1;
+  G.npc=G.npc||[];G.npc[0]=G.npc[0]||{love:0};const n0=G.npc[0];delete n0.outfit;n0.gift=0;
+  sandbox.give(0);
+  const btns90=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns90.push(c);walk(c)})})(P);
+  const giftBtn=btns90.find(b=>/玫瑰围裙/.test(b.textContent||''));
+  ok('送礼界面服装标明会换上',!!giftBtn&&/换上/.test(giftBtn.textContent),giftBtn&&giftBtn.textContent);
+  if(giftBtn)giftBtn.click();
+  ok('送服装NPC真穿上',F.outfitOf90(0)==='玫瑰围裙',String(F.outfitOf90(0)));
+  ok('服装已扣背包',!G.bag['玫瑰围裙']);
+  ok('换装存档往返保留',(()=>{const keep=T.unpack(T.pack());return keep.npc[0].outfit==='玫瑰围裙'})());
+  if(T.scene)T.exitScene();T.close();
+  // 同款不重复消耗:已穿着再送同款不扣不占每日送礼
+  G.day=91;G.bag['玫瑰围裙']=1;n0.gift=0;
+  sandbox.give(0);
+  const btns90b=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns90b.push(c);walk(c)})})(P);
+  const sameBtn=btns90b.find(b=>/玫瑰围裙/.test(b.textContent||''));
+  if(sameBtn)sameBtn.click();
+  ok('同款已穿不重复消耗',G.bag['玫瑰围裙']===1&&n0.gift!==91,`${G.bag['玫瑰围裙']}/${n0.gift}`);
+  T.close();
+  // 换另一件:次日送水手服换掉围裙
+  G.day=92;n0.gift=0;
+  sandbox.give(0);
+  const btns90c=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns90c.push(c);walk(c)})})(P);
+  const sailorBtn=btns90c.find(b=>/潮声水手服/.test(b.textContent||''));
+  if(sailorBtn)sailorBtn.click();
+  ok('送新服装换掉旧的',F.outfitOf90(0)==='潮声水手服',String(F.outfitOf90(0)));
+  if(T.scene)T.exitScene();T.close();
+  // 换回日常装:送礼界面有入口,不占每日送礼
+  G.day=93;n0.gift=0;
+  sandbox.give(0);
+  const btns90d=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns90d.push(c);walk(c)})})(P);
+  const backBtn=btns90d.find(b=>/换回日常装/.test(b.textContent||''));
+  ok('有换回日常装入口',!!backBtn);
+  if(backBtn)backBtn.click();
+  ok('换回日常装生效且不占送礼',!F.outfitOf90(0)&&n0.gift!==93,String(F.outfitOf90(0))+'/'+n0.gift);
+  if(T.scene)T.exitScene();T.close();
+  // 全10人×5服装绘制不抛错(地图小人/立绘同一npcArt,小妍yanArt也要换)
+  let drawOk=true;try{
+   for(let i=0;i<10;i++)for(const o of F.OUTFIT90){F.wear90(i,o);sandbox.portrait(i,100,100,2);sandbox.villager(i,100,100)}
+  }catch(e){drawOk=false;console.log(e)}
+  ok('全10人×5服装立绘/地图绘制不抛错',drawOk);
+  for(let i=0;i<10;i++)F.clear90(i);
+  // 斗地主头像缓存键含服装,换装后不拿旧头像
+  has('斗地主头像缓存键含服装','outfitOf90');
+  // 旧存档无outfit字段不崩
+  G.npc[1]=G.npc[1]||{love:0};delete G.npc[1].outfit;
+  ok('旧存档无服装字段为日常装',!F.outfitOf90(1));
+ }
+ has('v90换装标记','v90:送服装NPC真换上');
+ T.close();if(T.scene)T.exitScene();
+}
+
+
+
+console.log('== 室内两盏灯独立开关 v90 ==');
+{
+ const F=sandbox.__PF90,G=T.G;
+ ok('灯状态API导出',!!F&&typeof F.roomLampOn90==='function'&&typeof F.toggleRoomLamp90==='function');
+ if(F&&F.roomLampOn90){
+  delete G.roomLamps90;G.roomLamp14=1;
+  ok('两盏灯默认都亮',F.roomLampOn90(-1,8,5)&&F.roomLampOn90(-1,24,10));
+  // 点落地灯关:星砂矿灯不受影响(旧版共用G.roomLamp14,点一盏两盏一起变)
+  const t1=sandbox.furnInteract14(5,false,-1,null,null,8);
+  ok('关落地灯文字说关',/关了/.test(t1),t1);
+  ok('落地灯已关',!F.roomLampOn90(-1,8,5));
+  ok('星砂矿灯仍亮不被连带',F.roomLampOn90(-1,24,10));
+  const t2=sandbox.furnInteract14(10,false,-1,null,null,24);
+  ok('关星砂矿灯文字说关',/关了/.test(t2),t2);
+  ok('两盏都关后各自状态',!F.roomLampOn90(-1,8,5)&&!F.roomLampOn90(-1,24,10));
+  const t3=sandbox.furnInteract14(5,false,-1,null,null,8);
+  ok('开落地灯文字说亮',/亮起来/.test(t3),t3);
+  ok('落地灯亮而星砂仍关不矛盾',F.roomLampOn90(-1,8,5)&&!F.roomLampOn90(-1,24,10));
+  ok('灯状态存档往返保留',(()=>{const keep=T.unpack(T.pack());return keep.roomLamps90&&keep.roomLamps90['-1:8:5']===1&&keep.roomLamps90['-1:24:10']===0})());
+  // 客人家灯独立:不串到自己家
+  const tg=sandbox.furnInteract14(5,true,0,null,null,49);
+  ok('客人家落地灯可独立开关文字同步',/关了|亮起来/.test(tg),tg);
+  ok('客人家关灯不影响自己家',F.roomLampOn90(-1,8,5)&&!F.roomLampOn90(0,49,5));
+  // 旧存档只有全局roomLamp14=0:自己家灯继承关,不突然全亮
+  delete G.roomLamps90;G.roomLamp14=0;
+  ok('旧存档全局关灯继承',!F.roomLampOn90(-1,8,5)&&!F.roomLampOn90(-1,24,10));
+  G.roomLamp14=1;
+ }
+ has('灯绘制按实例状态','roomLampOn90(');
+ has('灯标签按实例状态','roomLampOn90(host,i,k)');
+}
+
+
+console.log('== 水族馆收藏图鉴 v90 ==');
+{
+ const F=sandbox.__PF90,G=T.G;
+ ok('水族馆API导出',!!F&&typeof F.aquarium90==='function'&&typeof F.aquariumData90==='function');
+ if(F&&F.aquariumData90){
+  G.fish={'小鱼':{n:5,max:17,maxKg:.8},'金鲤':{n:2,max:66,maxKg:4.8,shiny:1},'星河鲸·归墟':{n:1,max:150,maxKg:56.3}};
+  const data=F.aquariumData90();
+  ok('水族馆数据覆盖全部鱼种',data.length===36,'n='+data.length);
+  ok('已收鱼带数量尺寸重量',(()=>{const d=data.find(x=>x.f[0]==='金鲤');return d&&d.caught&&d.r.n===2&&d.r.max===66&&d.r.maxKg===4.8&&d.r.shiny===1})());
+  ok('未收鱼标记未解锁',(()=>{const d=data.find(x=>x.f[0]==='鲫鱼');return d&&!d.caught})());
+  ok('稀有展示含传说神话已收',F.aquariumRare90().map(x=>x.f[0]).join(',').includes('金鲤')&&F.aquariumRare90().map(x=>x.f[0]).join(',').includes('星河鲸'));
+  T.close();if(T.scene)T.exitScene();
+  F.aquarium90();
+  ok('水族馆场景打开',!!T.scene);
+  let paintOk=true;try{for(let i=0;i<5;i++)sandbox.paintScene(.016)}catch(e){paintOk=false;console.log(e)}
+  ok('水族馆鱼游动绘制不抛错',paintOk);
+  const labels=(T.hot||[]).map(h=>h.label||'');
+  ok('水族馆有图鉴对照入口',labels.some(l=>/图鉴对照/.test(l)),labels.join(','));
+  ok('水族馆有稀有展示入口',labels.some(l=>/稀有展示/.test(l)),labels.join(','));
+  // 切到图鉴对照再画
+  const atlasBtn=(T.hot||[]).find(h=>/图鉴对照/.test(h.label||''));
+  if(atlasBtn)atlasBtn.fn();
+  try{sandbox.paintScene(.016)}catch(e){paintOk=false}
+  ok('图鉴对照绘制不抛错',paintOk);
+  const labels2=(T.hot||[]).map(h=>h.label||'');
+  ok('图鉴对照可点鱼种',labels2.some(l=>/金鲤|鲫鱼/.test(l)),labels2.slice(0,12).join(','));
+  if(T.scene)T.exitScene();
+ }
+ has('图鉴与休闲有水族馆入口','🐠 水族馆');
+ has('鱼类图鉴可进水族馆','水族馆90');
+ T.close();if(T.scene)T.exitScene();
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
