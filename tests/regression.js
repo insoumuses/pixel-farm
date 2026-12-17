@@ -4338,5 +4338,35 @@ console.log('== 滚雪球大战 v116 ==');
  }
 }
 
+{
+ // v126 独立房间场景:进家只进客厅,门进卧室厨房卫浴,牌不压家具,地板分色;涂鸦不被摇杆圆键挡
+ const F=sandbox.__PF126||{};
+ ok('v126独立房间场景模块',!!F.ROOMS126&&typeof F.signRect126==='function'&&Array.isArray(F.DOORS126));
+ has('v126独立房间场景标记','v126:独立房间场景');
+ has('v126涂鸦隐藏控件','v126:涂鸦隐藏摇杆圆键');
+ if(F.ROOMS126){
+  ok('v126进家默认客厅',F.ROOMS126.entry==='living');
+  for(const r of ['bedroom','kitchen','bathroom'])
+   ok('v126客厅门进'+r,F.DOORS126.some(d=>d.from==='living'&&d.to===r));
+  for(const r of ['bedroom','kitchen','bathroom'])
+   ok('v126'+r+'门回客厅',F.DOORS126.some(d=>d.from===r&&d.to==='living'));
+  const cols=['living','bedroom','kitchen','bathroom'].map(r=>F.ROOMS126[r].floor);
+  ok('v126四房间地板分色',new Set(cols).size===4,cols.join(','));
+  for(const r of ['living','bedroom','kitchen','bathroom']){
+   const s=F.signRect126(r),v=F.ROOMS126[r].view;
+   ok('v126房间牌在墙面不压家具 '+r,s.y>=4&&s.y+s.h<=44&&s.x>=6&&s.x+s.w<=300,JSON.stringify(s));
+   ok('v126房间视图在画布内 '+r,v.ox>=0&&v.oy>=0&&v.ox+v.w*v.s<=302&&v.oy+v.h*v.s<=170,JSON.stringify(v));
+  }
+  const ui=F.DOODLE_UI126||{};
+  ok('v126涂鸦按钮齐全',!!ui.save&&!!ui.clear&&!!ui.undo);
+  const rects=[ui.save,ui.clear,ui.undo,ui.canvas,ui.palette].filter(Boolean);
+  let overlap=false;
+  for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
+   const a=rects[i],b=rects[j];
+   if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)overlap=true;}
+  ok('v126涂鸦UI不重叠不超屏',!overlap&&rects.every(r=>r.x>=0&&r.y>=0&&r.x+r.w<=384&&r.y+r.h<=192),JSON.stringify(ui));
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

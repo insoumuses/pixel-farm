@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v125">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v126">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -398,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v125 · 2026-12-18';
+const VERSION='v126 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4876,6 +4876,23 @@ const signRects125=[ // v125:房间牌挂墙上,后画不被设施/HUD裁
  {label:'🛋 客厅',x:150,y:154,w:40,h:11},
  {label:'🍳 厨房',x:250,y:85,w:42,h:11},
  {label:'🛁 卫浴',x:250,y:119,w:42,h:11}];
+// v126:独立房间场景——进家只进客厅,卧室/厨房/卫浴各是独立场景,走门转场
+const ROOMS126={entry:'living',
+ living:{label:'🛋 客厅',floor:'#8a68b8',spawn:40,view:{x:3,y:3,w:178,h:165,s:1,ox:61,oy:3}},
+ bedroom:{label:'🛏 卧室',floor:'#d89a8a',spawn:14,view:{x:3,y:3,w:103,h:94,s:1.7,ox:62,oy:4}},
+ kitchen:{label:'🍳 厨房',floor:'#f2e3c8',spawn:20,view:{x:197,y:3,w:103,h:94,s:1.7,ox:62,oy:4}},
+ bathroom:{label:'🛁 卫浴',floor:'#bcd8e6',spawn:45,view:{x:197,y:84,w:103,h:84,s:1.9,ox:52,oy:4}}};
+const DOORS126=[
+ {from:'living',to:'bedroom',x:67,y:92,label:'🛏 卧室门'},
+ {from:'living',to:'kitchen',x:175,y:70,label:'🍳 厨房门'},
+ {from:'living',to:'bathroom',x:175,y:128,label:'🛁 卫浴门'},
+ {from:'bedroom',to:'living',x:67,y:92,label:'🛋 回客厅'},
+ {from:'kitchen',to:'living',x:207,y:82,label:'🛋 回客厅'},
+ {from:'bathroom',to:'living',x:207,y:128,label:'🛋 回客厅'}];
+const roomOf126=i=>{const z=zone125(i);return z==='hall'?'living':z};
+const signRect126=r=>({label:ROOMS126[r].label,x:108,y:8,w:84,h:15}); // 牌挂墙面顶部,不压家具
+const DOODLE_UI126={canvas:{x:44,y:26,w:220,h:140},palette:{x:276,y:26,w:24,h:132},
+ undo:{x:308,y:92,w:68,h:22},clear:{x:308,y:120,w:68,h:22},save:{x:308,y:148,w:68,h:24}};
 function path124(start,target,items={}){ // BFS寻路:不穿墙/设施/家具,厨卫都走得到
  if(start===target)return[start];
  const walk=i=>i>=0&&i<60&&!FIX119[i]&&items[i]==null;
@@ -4925,9 +4942,10 @@ function tankPanel124(back){
 }
 function doodleScene124(back){
  let color=1,stroke=null;
- const BX=52,BY=26,BW=230,BH=140;
+ const BX=DOODLE_UI126.canvas.x,BY=DOODLE_UI126.canvas.y,BW=DOODLE_UI126.canvas.w,BH=DOODLE_UI126.canvas.h;
  const toNorm=(x,y)=>[(x-BX)/BW*100,(y-BY)/BH*100];
  enterScene(()=>{
+  J.style.visibility='hidden';A.style.visibility='hidden'; // v126:涂鸦隐藏摇杆圆键,不遮保存清空
   rect(0,0,384,192,'#2b2138');
   txt('🎨 小小画架 · 涂鸦',192,13,11,sun);
   // 画布
@@ -4943,14 +4961,14 @@ function doodleScene124(back){
    ink.beginPath();stroke.forEach((p,j)=>{const x=BX+p[0]/100*BW,y=BY+p[1]/100*BH;j?ink.lineTo(x,y):ink.moveTo(x,y)});ink.stroke()}
   // 调色盘
   DOODLE_COLORS124.forEach((c,i)=>{
-   const x=296,y=30+i*16;
-   disk(x+7,y+7,7,c);if(i===color)disk(x+7,y+7,9,'#ffffff00',2);
+   const x=DOODLE_UI126.palette.x+3,y=DOODLE_UI126.palette.y+4+i*16;
+   disk(x+7,y+7,7,c);if(i===color){ink.strokeStyle='#fff';ink.lineWidth=2;ink.beginPath();ink.arc(x+7,y+7,9,0,7);ink.stroke()}
    hot.push({x:x-2,y:y-2,w:18,h:18,label:'颜色'+(i+1),fn:()=>{color=i;chime(587+i*40)}})});
-  txt('选颜色',303,20,8,cream);
-  keycap(292,162,42,20,'↩ 撤销',()=>{doodleUndo124();chime(392)},cream);
-  keycap(338,162,42,20,'🗑 清空',()=>{doodleClear124();chime(330)},rose);
-  keycap(52,172,110,17,'💾 保存回屋里',()=>{save();exitScene();if(back)back()},mint);
-  txt('在画布上拖动涂鸦，自动保存',167,180,8,cream);
+  txt('颜色',DOODLE_UI126.palette.x+12,20,8,cream);
+  keycap(DOODLE_UI126.undo.x,DOODLE_UI126.undo.y,DOODLE_UI126.undo.w,DOODLE_UI126.undo.h,'↩ 撤销',()=>{doodleUndo124();chime(392)},cream);
+  keycap(DOODLE_UI126.clear.x,DOODLE_UI126.clear.y,DOODLE_UI126.clear.w,DOODLE_UI126.clear.h,'🗑 清空',()=>{doodleClear124();chime(330)},rose);
+  keycap(DOODLE_UI126.save.x,DOODLE_UI126.save.y,DOODLE_UI126.save.w,DOODLE_UI126.save.h,'💾 保存',()=>{save();exitScene();if(back)back()},mint);
+  txt('在画布上拖动涂鸦，自动保存',154,180,8,cream);
  },(x,y)=>{
   if(x>=BX&&x<BX+BW&&y>=BY&&y<BY+BH){doodleAdd124([toNorm(x,y)],color);chime(740)}
  },false);
@@ -5075,6 +5093,7 @@ function drawFixture119(kind,x,y){
 }
 globalThis.__PF119={FIX119,FIX_LABEL119,fixture119,homeLayout119,interactFixture119,drawFixture119};
 globalThis.__PF125={zone125,edgeBlocked125,buttonRect125,signRects125};
+globalThis.__PF126={ROOMS126,DOORS126,roomOf126,signRect126,DOODLE_UI126};
 globalThis.__PF124={COLS124,reserved124,path124,edgeBlocked124,anim124,DOODLE_COLORS124,doodleAdd124,doodleUndo124,doodleClear124,doodleScene124,allFish124,caughtFish124,tankToggle124,tankFish124,tankPanel124};
 function room(host=-1){
  clearTransient87(); // v87:进屋前清船钓/骑乘残留(旅行面板直达小屋)
@@ -5095,6 +5114,11 @@ function room(host=-1){
  let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,page=0,selCell=-1,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  const X=i=>19+i%cols*24,Y=i=>59+(i/cols|0)*23;
  let px=X(r.pos),py=Y(r.pos),dir=[0,1],step=0,dest=null,pending=-1,near=-1,prevNote='',noteT=0,pathQ=[],act124=null;
+ let curRoom126=guest?null:ROOMS126.entry,trans126=null,doorNear126=null; // v126:独立房间场景,进家只进客厅
+ if(!guest){r.pos=ROOMS126.living.spawn;px=X(r.pos);py=Y(r.pos);note='🛋 客厅 · 走门去卧室/厨房/卫浴，点家具使用'}
+ const view126=()=>guest?{x:3,y:3,w:248,h:165,s:1,ox:3,oy:3}:ROOMS126[curRoom126].view;
+ const toScreen126=(x,y)=>{const v=view126();return[v.ox+(x-v.x)*v.s,v.oy+(y-v.y)*v.s]};
+ const goRoom126=d=>{if(guest||trans126||!d)return;trans126={t:0,to:d.to};dest=null;pathQ=[];pending=-1;chime(392,523)};
  if(guest&&stayEligible(host)&&stayNight())note=sleeping?'💤 '+who(host)+'睡得正香，点床：窥探梦境 / 不要打扰 / 轻轻叫醒，也可以睡在她旁边留宿':present?'🌙 今晚可以睡在'+who(host)+'旁边：点床，或靠近床按右下圆键':note;
  const showNote=t=>{note=t;prevNote='__force';noteT=clock+6;chime(462)};
  const cellAt=(x,y)=>{const i=Math.round((x-19)/24),j=Math.round((y-59)/23);return i>=0&&i<cols&&j>=0&&j<5?j*cols+i:-1};
@@ -5102,7 +5126,12 @@ function room(host=-1){
  const setRot=(i,v)=>{r.rot=r.rot||{};v=((v%4)+4)%4;if(v)r.rot[i]=v;else delete r.rot[i]};
  const dirName=v=>['朝南','朝西','朝北','朝东'][((v%4)+4)%4];
  const blocked=(x,y)=>{if(x<16||x>roomRight-10||y<54||y>154)return true;
-  if(!guest){ // v124:隔墙(竖墙7|8列走廊行通,横墙9列门洞)+固定设施碰撞,厨卫进得去不堵
+  if(!guest){ // v126:独立房间场景边界,只能走门转场不能穿到别的房间
+   if(curRoom126==='living'&&(x>178||(x<104&&y<97)))return true;
+   if(curRoom126==='bedroom'&&(x>103||y>94))return true;
+   if(curRoom126==='kitchen'&&(x<205||y>94))return true;
+   if(curRoom126==='bathroom'&&(x<205||y<117))return true;
+   // v124:隔墙(竖墙7|8列走廊行通,横墙9列门洞)+固定设施碰撞,厨卫进得去不堵
    // v125:独立房间墙体碰撞,门洞放行(卧室门x55-79/客厅门y94-117/厨房卫浴门x223-247)
    if(y>90&&y<99&&x<103&&!(x>55&&x<79))return true; // 卧室南墙
    if(x>100&&x<107&&y<97)return true; // 卧室东墙
@@ -5197,13 +5226,16 @@ function room(host=-1){
   note='家里真暖和'
  }
  function touch(x,y){
-  if(mode==='walk'&&y>=154&&y<172&&x>=100&&x<=152)return exitHome(); // 点房门地垫直接出门
+  if(!guest&&mode==='walk'){const d=DOORS126.find(d=>d.from===curRoom126&&Math.hypot(x-d.x,y-d.y)<22);
+   if(d)return goRoom126(d)} // v126:点门进独立房间场景
+  if(mode==='walk'&&(guest||curRoom126==='living')&&y>=154&&y<172&&x>=100&&x<=152)return exitHome(); // 点房门地垫直接出门
   if(mode==='walk'&&y<48&&x>=7&&x<roomRight-1){ // v14:窗户/墙饰也有反馈,不是死物
    if(x>=92&&x<=156)showNote(guest?int72.title+'的牌子擦得亮亮的':'HOME 的小牌子,是你亲手挂的');
    else showNote(windowNote14());return}
   if(x<7||x>=roomRight-1||y<48||y>=163)return;
   let i=Math.floor((x-7)/24)+Math.floor((y-48)/23)*cols;
   if(i<0||i>=cols*5)return;
+  if(!guest&&roomOf126(i)!==curRoom126){note='那是别的房间，走门过去';return} // v126:独立房间场景
   if(mode==='walk'){const kp=pickRoomCell(r.items,x,y,X,Y); // 关键家具放大热区优先,装饰物(兔子抱枕等)不抢点击
    if(kp>=0&&(keyFurnPrio(r.items[i])<keyFurnPrio(r.items[kp])))i=kp}
   const k=r.items[i];
@@ -5255,6 +5287,7 @@ function room(host=-1){
  roomInteract=()=>{
   refreshState();
   if(mode!=='walk'){const i=cellAt(px+dir[0]*24,py+dir[1]*24);if(i>=0)touch(X(i),Y(i));return}
+  if(doorNear126)return goRoom126(doorNear126);
   if(near>=0)return interact(near);
   if(py>152&&Math.abs(px-126)<24)return exitHome();
   note='靠近家具'+(present?'或'+who(host):'或南边房门')+'，再按右下圆键'
@@ -5284,17 +5317,27 @@ function room(host=-1){
    advanceTime15(Math.hypot(px-ox15,py-oy15)*TIME15.walkMinPerPx);
    const ci=cellAt(px,py);if(ci>=0&&r.items[ci]==null&&(guest||!fixture119(ci)))r.pos=ci;
   }
+  if(trans126){trans126.t+=dt; // v126:房间转场淡出淡入,中点换场景
+   if(trans126.t>=.28&&curRoom126!==trans126.to){curRoom126=trans126.to;
+    r.pos=ROOMS126[curRoom126].spawn;px=X(r.pos);py=Y(r.pos);dest=null;pathQ=[];pending=-1;selCell=-1;
+    note=ROOMS126[curRoom126].label+' · 点家具使用，走门回客厅';save()}
+   if(trans126.t>=.56)trans126=null}
+  doorNear126=guest?null:DOORS126.filter(d=>d.from===curRoom126)
+   .sort((a,b)=>Math.hypot(px-a.x,py-a.y)-Math.hypot(px-b.x,py-b.y))[0]||null;
+  if(doorNear126&&Math.hypot(px-doorNear126.x,py-doorNear126.y)>42)doorNear126=null;
   near=-1;let best=40;
-  const cand=Object.keys(r.items).map(Number).concat(guest?[]:Object.keys(FIX119).map(Number));
+  const cand=Object.keys(r.items).map(Number).concat(guest?[]:Object.keys(FIX119).map(Number)).filter(i=>guest||roomOf126(i)===curRoom126); // v126:只互动当前房间
   for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i))-keyFurnPrio(r.items[i]);if(d<best){best=d;near=i}} // 圆键目标:关键家具优先于旁边装饰
   if(guest){const d26=Math.hypot(px-X(26),py-Y(26));
    if(d26<40&&d26<=best+6){near=26;best=d26}} // 字条/主人优先于旁边的家具，圆键变字准确
   globalThis.__PF72.last={host,px,py,present,sleeping};
-  roomActionLabel=act124?'互动中…':near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&fixture119(near)?FIX_LABEL119[fixture119(near)].split(' · ')[0].replace(/^\S+ /,''):!guest&&r.items[near]===7?'烤火':!guest&&r.items[near]===4?'工坊':!guest&&r.items[near]===1?'坐下':!guest&&r.items[near]===6?'窝沙发':!guest&&r.items[near]===11?'涂鸦':!guest&&r.items[near]===9?'选鱼':'查看';
+  roomActionLabel=act124?'互动中…':doorNear126?doorNear126.label.replace(/^\S+ /,''):near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&fixture119(near)?FIX_LABEL119[fixture119(near)].split(' · ')[0].replace(/^\S+ /,''):!guest&&r.items[near]===7?'烤火':!guest&&r.items[near]===4?'工坊':!guest&&r.items[near]===1?'坐下':!guest&&r.items[near]===6?'窝沙发':!guest&&r.items[near]===11?'涂鸦':!guest&&r.items[near]===9?'选鱼':'查看';
   if(P.style.display!=='block'){
    syncRoomControls(); // 室内外摇杆同尺寸同位置(户外 hudLayout),不再放大
    if(A.textContent!==roomActionLabel)A.textContent=roomActionLabel}
-  rect(0,0,384,192,'#281f36');box(3,3,roomRight,165,'#975745','#f2b879');
+  rect(0,0,384,192,'#281f36');
+  ink.save();{const v=view126();ink.translate(v.ox,v.oy);ink.scale(v.s,v.s);ink.translate(-v.x,-v.y)} // v126:独立房间场景视图
+  box(3,3,roomRight,165,'#975745','#f2b879');
   const wall72=guest?int72.wall:['#d88857','#cb7d51'];
   for(let i=0;i<roomRight/10;i++){rect(6+i*10,6,9,40,i%2?wall72[0]:wall72[1]);rect(6+i*10,7,1,38,'#ffffff33')}
   rect(5,39,roomRight-4,8,'#7a433b');rect(5,41,roomRight-4,2,'#f6b273');
@@ -5309,8 +5352,12 @@ function room(host=-1){
   if(!guest&&(G.home||0)>=2){box(188,10,34,24,'#2b4a6b','#e8c25a');disk(205,18,5,sun);rect(191,27,28,5,'#639b77')}
   const mat=floors[((r.floor%6)+6)%6]; // v72:地板下标守卫,越界不再整帧抛错
   for(let i=0;i<cols*5;i++){
+   if(!guest&&roomOf126(i)!==curRoom126)continue; // v126:只画当前房间地板
    const x=X(i)-12,y=Y(i)-11;
-   rect(x,y,24,23,mat[1]);rect(x+1,y+1,23,21,mat[2]);
+   if(!guest){rect(x,y,24,23,ROOMS126[curRoom126].floor); // v126:四房间地板分色
+    if((i+(i/cols|0))%2)rect(x,y,24,23,'#00000014');
+    rect(x+1,y+11,23,1,'#00000022');rect(x+11,y+1,1,21,'#ffffff18')}
+   else{rect(x,y,24,23,mat[1]);rect(x+1,y+1,23,21,mat[2])}
    if(r.floor<3){rect(x+1,y+11,23,1,mat[1]);rect(x+2+i*5%13,y+4,8,1,'#fff2');rect(x+11,y+12,1,10,mat[1])}
    else if((i+(i/cols|0))%2)rect(x+2,y+2,20,19,mat[1]);
    if(i===movingFrom)disk(x+12,y+18,11,'#ffe9a055',4);else if(mode!=='walk'&&r.items[i]==null)glint(x+12,y+11,1,'#fff8');
@@ -5342,18 +5389,28 @@ function room(host=-1){
     if(vert){rect(x+3,y,3,20,'#c98d54');disk(x+5,y+10,1.4,'#ffd166')}
     else{rect(x,y+3,20,3,'#c98d54');disk(x+17,y+5,1.4,'#ffd166')}};
    door125(55,92,false);door125(173,94,true);door125(223,92,false);door125(223,115,false);
+   // v126:墙门看得清——当前房间厚墙边框+门框门扇把手,客厅里卧室是整面墙
+   if(curRoom126==='living'){rect(7,48,96,46,'#7a4a3a');for(let wx=10;wx<100;wx+=10)rect(wx,50,8,42,wx%20?'#8a5a44':'#7f5240');
+    rect(7,48,96,3,'#f6b273');rect(100,48,4,46,'#5d3a2c')}
+   const v126=view126();ink.strokeStyle='#4d2c35';ink.lineWidth=5/v126.s;ink.strokeRect(v126.x+2,v126.y+2,v126.w-4,v126.h-4);
+   ink.strokeStyle='#f6b273';ink.lineWidth=1.6/v126.s;ink.strokeRect(v126.x+5,v126.y+5,v126.w-10,v126.h-10);
+   for(const d of DOORS126.filter(d=>d.from===curRoom126)){
+    rect(d.x-13,d.y-16,26,32,'#4d2c35');rect(d.x-11,d.y-14,22,28,'#a8763f');
+    rect(d.x-8,d.y-11,16,10,'#c98d54');rect(d.x-8,d.y+2,16,10,'#c98d54');
+    rect(d.x-1,d.y-14,2,28,'#8a5a30');disk(d.x+7,d.y,2,'#ffd166');
+    rect(d.x-13,d.y+16,26,3,'#8c2c54')}
   }
   rect(108,159,36,7,'#8c2c54');rect(110,160,32,2,'#eb83a0');txt('房门',126,163,6,cream);
   {const jobs=[];
    for(let i=0;i<cols*5;i++){
-    if(r.items[i]!=null){const id=r.items[i],rot=rotOf(i),pr72=guest?int72.props[i]:null;
+    if(r.items[i]!=null&&(guest||roomOf126(i)===curRoom126)){const id=r.items[i],rot=rotOf(i),pr72=guest?int72.props[i]:null; // v126:只画当前房间家具
      jobs.push([Y(i)+8,()=>{furnishing(id,X(i),Y(i),rot,i,host);if(pr72)drawProp72(pr72.k,X(i),Y(i))},keyFurnPrio(id)])}
     if(present&&i===26)jobs.push([Y(i)+8,()=>{portrait(host,X(i),Y(i)+(npcGroggy(host)?Math.sin(clock*2.2)*1.6:0),.62);
      if(!npcGroggy(host)){box(X(i)-34,Y(i)-44,68,14,'#fffdf2ee','#c9a86a');
       txt(int72.act,X(i),Y(i)-37,7.5,'#5a3a28','center',64)}}]);
     if(guest&&!present&&i===26)jobs.push([Y(i)+8,()=>{box(X(i)-9,Y(i)-7,18,14,cream,'#ac613c');rect(X(i)-6,Y(i)-3,12,1,'#984e44');rect(X(i)-6,Y(i)+1,9,1,'#b98a6a')}])
    }
-   if(!guest)for(const k in FIX119){const i=+k;if(i===59)continue; // 双格浴缸58/59连画一次
+   if(!guest)for(const k in FIX119){const i=+k;if(i===59||roomOf126(i)!==curRoom126)continue; // 双格浴缸58/59连画一次 v126:只画当前房间设施
     jobs.push([Y(i)+8,()=>drawFixture119(FIX119[i],X(i)+(i===58?12:0),Y(i)),6])}
    jobs.push([py+7,()=>{ // v124:设施互动动画姿势
     disk(px,py+7,9,'#21142655',3);
@@ -5404,7 +5461,13 @@ function room(host=-1){
     if(bi!=null)drawSleepingNpc(host,X(+bi),Y(+bi))}
    else if(present&&npcGroggy(host)){box(X(26)-26,Y(26)-42,52,15,'#fffdf2ee','#c9a86a');
     txt('🥱 迷糊中…',X(26),Y(26)-34,9,'#5a3a28')}}
-  if(!guest)for(const r125 of signRects125){box(r125.x,r125.y,r125.w,r125.h,'#58374a','#ffd89f');txt(r125.label,r125.x+r125.w/2,r125.y+r125.h/2+.5,7.5,sun)} // v125:房间牌后画不被设施裁
+  ink.restore(); // v126:回屏幕坐标画牌子/门签/面板,不压家具
+  if(!guest){const sg=signRect126(curRoom126);box(sg.x,sg.y,sg.w,sg.h,'#58374a','#ffd89f');
+   txt(sg.label,sg.x+sg.w/2,sg.y+sg.h/2+.5,9,sun);
+   for(const d of DOORS126.filter(d=>d.from===curRoom126)){const[dx,dy]=toScreen126(d.x,d.y);
+    const lx=Math.max(4,Math.min(240,dx-30)),ly=Math.max(26,dy-34);
+    box(lx,ly,60,13,'#fff6dc','#8a5a44');txt(d.label,lx+30,ly+7,7.5,'#5a3a28')}}
+  if(trans126)rect(0,0,384,192,'rgba(10,8,20,'+(trans126.t<.28?trans126.t/.28*.92:(1-(trans126.t-.28)/.28)*.92)+')'); // v126:转场淡入淡出
   if(!guest&&daylight().dark>.15&&(()=>{const ls=Object.keys(r.items).filter(i=>[5,10].includes(r.items[i]));return ls.length?ls.every(i=>!roomLampOn90(host,+i,r.items[i])):G.roomLamp14===0})())rect(3,3,roomRight,165,'rgba(16,16,44,'+(.10+.22*daylight().dark)+')'); // v43:关灯屋里真变暗
   if(note!==prevNote){prevNote=note;noteT=clock+5}
   const hint=clock<noteT?note:near>=0&&mode==='walk'?cellLabel(near)+' · 点它或按右下圆键':note;
@@ -5468,7 +5531,8 @@ function room(host=-1){
      chime(587)},sun)}
    btn(mode==='place'?10:9,'✔ 完成',()=>change('walk'),cream)
   }
- },touch,false);
+ },(x,y)=>{if(guest)return touch(x,y);if(x>302)return; // v126:屏幕坐标换回当前房间世界坐标
+   const v=view126();touch(v.x+(x-v.ox)/v.s,v.y+(y-v.oy)/v.s)},false);
  roomActive=true;roomNode=scene.node;
 }
 const redCurtain='#b34451';
