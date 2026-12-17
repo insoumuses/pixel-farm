@@ -1,5 +1,5 @@
 const root=self.registration.scope;
-const C='pixel-farm:v39:'+root; // v32:缓存带版本,activate清旧
+const C='pixel-farm:v40:'+root; // v32:缓存带版本,activate清旧
 const F=['index.html','manifest.json','icon.png'].map(name=>new URL(name,root).href);
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))}); // v15:新版本尽快接管,不再卡旧缓存
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pixel-farm:')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

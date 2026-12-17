@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v39">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v40">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -304,7 +304,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v39 · 2026-12-17';
+const VERSION='v40 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -317,8 +317,8 @@ let perfAcc=0,perfN=0,perfGood=0,perfLastChange=0,perfFps=60;
 function perfSample(workMs,now){if(!(workMs>=0)||workMs>250)return 0;perfAcc+=workMs;perfN++;if(perfN<30)return 0; // v32:测实际绘制耗时,不再拿120Hz原始间隔误判
  const avg=perfAcc/perfN;perfAcc=0;perfN=0;
  if(quality!=='auto')return 0;
- if(avg>13&&dynIdx<DYN.length-1&&now-perfLastChange>1500){dynIdx++;perfLastChange=now;perfGood=0;applyDyn();return -1} // 绘制>13ms持续:降一档
- if(avg<8&&dynIdx>0&&now-perfLastChange>2500){if(++perfGood>=4){dynIdx--;perfLastChange=now;perfGood=0;applyDyn();return 1}}else if(avg>=8)perfGood=0;
+ if(avg>9.5&&dynIdx<DYN.length-1&&now-perfLastChange>1500){dynIdx++;perfLastChange=now;perfGood=0;applyDyn();return -1} // 绘制>13ms持续:降一档
+ if(avg<5.5&&dynIdx>0&&now-perfLastChange>6000){if(++perfGood>=4){dynIdx--;perfLastChange=now;perfGood=0;applyDyn();return 1}}else if(avg>=5.5)perfGood=0;
  return 0}
 function applyDyn(){try{resize(true)}catch(e){} // 只换后备像素,不停摇杆/不清相机
  if(typeof scene!=='undefined'&&scene&&scene.coord&&scene.coord.w===384&&scene.coord.h===192&&scene.dispW){
@@ -413,8 +413,13 @@ let vvScroll15=0;window.visualViewport?.addEventListener('scroll',()=>{if(!vvScr
 const R2=(col,x,y,w,h)=>{if(x+w<0||y+h<0||(w<VW&&x>VW)||(h<VH&&y>VH))return;ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
 const cam=()=>[Math.round((camX||0)*2)/2,Math.round(camY*2)/2];
 const oval=(col,x,y,rx,ry)=>{if(x+rx<0||x-rx>VW||y+ry<0||y-ry>VH){PERF14.culled++;return}ctx.fillStyle=col;if(ry>=1.5||rx>=3.2){PERF14.ovalFast++;ctx.beginPath();ctx.ellipse(x,y,Math.max(.4,rx),Math.max(.4,ry),0,0,6.2832);ctx.fill();return}const st=ry>6?1:.5;for(let i=-ry;i<ry;i+=st){PERF14.ovalRows++;const w=rx*Math.sqrt(Math.max(0,1-(i+st/2)*(i+st/2)/ry/ry));ctx.fillRect(x-Math.round(w*2)/2,y+i,Math.round(w*4)/2,st)}}; // v14:大椭圆走原生ellipse(1次填充),小像素点保留逐行像素感
+function shadow40(x,y,rx,ry){const dl=daylight();let dx=0,al=.22,stretch=1; // v40:太阳方向影——晨昏拉长偏移,阴雨变淡,夜里只留 faint
+ if(dl.dawn>.05){dx=3.5*dl.dawn;stretch=1+.45*dl.dawn;al=.16}
+ else if(dl.dusk>.05){dx=-3.5*dl.dusk;stretch=1+.45*dl.dusk;al=.16}
+ if(G.w>=2)al*=.4;if(dl.dark>.5)al*=.35;
+ oval(`rgba(20,30,18,${al.toFixed(3)})`,x+dx,y,rx*stretch,ry)}
 function person(px,py,shirt,hair,f,step,hat){
- oval('#0004',px,py+6,7,2);avatar(ctx,px,py-Math.abs(Math.sin(step))-.7,.57,G.look,f,step);
+ shadow40(px,py+6,7,2);avatar(ctx,px,py-Math.abs(Math.sin(step))-.7,.57,G.look,f,step);
  if(G.names?.[0]){ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.globalAlpha=.82;R2('#35243399',px-15,py-24,30,8);ctx.fillStyle='#ffedbc';ctx.fillText(who(),px,py-18,28);ctx.globalAlpha=1}
 }
 const bitPool14=[];function burst(x,y,col){const cap=Math.round(170*fxScale());while(bits.length>cap)bitPool14.push(bits.shift());for(let i=0;i<8;i++){const p=bitPool14.pop()||[];p[0]=x;p[1]=y;p[2]=(Math.random()-.5)*2;p[3]=-Math.random()*2;p[4]=20;p[5]=col;bits.push(p)}} // v14:粒子池+上限随画质档
@@ -478,17 +483,17 @@ function draw(){updateCam();
  R2('#23402c',0,0,c.width,c.height); // v32:背景填充已盖满,省一次全屏clear
  ctx.setTransform(RS,0,0,RSY,0,0);ctx.imageSmoothingEnabled=false;
  drawGround14(cx,cy,s,grass,t0); // v14:静态地砖离屏缓存(无文字)+水面/作物/风吹草动态层
- for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const a=hx*16-cx-2,b=hy*16-cy-10;if(a<-72||a>VW+8||b<-64||b>VH+8){PERF14.culled++;continue}yjob(hy*16+48,()=>{blit(houseArt(hx),a,b,68,60);if(s===3)snowyRoof(a,b)})}
- for(const h of ['coop','barn'])if(G[h]){const [bx,by]=buildPosOf(h);yjob(by*16+32,()=>{oval('#00000038',bx*16-cx+16,by*16-cy+32,19,3);blit(shedArt(h),bx*16-cx-4,by*16-cy-10,40,44)})}
+ for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const a=hx*16-cx-2,b=hy*16-cy-10;if(a<-72||a>VW+8||b<-64||b>VH+8){PERF14.culled++;continue}yjob(hy*16+48,()=>{shadow40(a+34,b+56,30,4);blit(houseArt(hx),a,b,68,60);if(s===3)snowyRoof(a,b)})}
+ for(const h of ['coop','barn'])if(G[h]){const [bx,by]=buildPosOf(h);yjob(by*16+32,()=>{shadow40(bx*16-cx+16,by*16-cy+32,19,3);blit(shedArt(h),bx*16-cx-4,by*16-cy-10,40,44)})}
  for(let y=cy>>4;y<=((cy+VH)>>4)+1;y++)for(let x=(cx>>4)-1;x<=(cx+VW)>>4;x++){const t=at(x,y),px=x*16-cx+8,py=y*16-cy;if(G.gone[x+','+y])continue;
-  if(t=='tree')yjob(y*16+16,()=>{oval('#00000038',px+2,py+15,11,3);blit(treeArt(s),px-14+Math.round(Math.sin(t0/900+x))*.5,py-18,28,34)});
-  else if(t=='rock'||t=='ore')yjob(y*16+14,()=>{oval('#00000038',px+1,py+13.5,8,2.5);blit(rockArt(t=='ore'),px-8,py,16,16)})}
+  if(t=='tree')yjob(y*16+16,()=>{shadow40(px+2,py+15,11,3);blit(treeArt(s),px-14+Math.sin(t0/900+x*.35+y*.2+Math.sin(t0/2400-(x+y)*.15))*.7,py-18,28,34)}); // v40:行进阵风扫过林子
+  else if(t=='rock'||t=='ore')yjob(y*16+14,()=>{shadow40(px+1,py+13.5,8,2.5);blit(rockArt(t=='ore'),px-8,py,16,16)})}
  if(!swingRide&&!restPose){const [tx,ty]=target(),g=.16+Math.sin(t0/250)*.07;oval(`rgba(255,233,160,${g})`,tx*16-cx+8,ty*16-cy+11,8,3.4);oval('rgba(255,255,255,.5)',tx*16-cx+8,ty*16-cy+11,2,1)}
  landmarks();
  const moved=Math.hypot(G.x-lx,G.y-ly);lx=G.x;ly=G.y;walk=moved>.05&&moved<20?walk+moved*.28:0;
  const px=G.x-cx,py=G.y-cy;
  if(!swingRide&&!restPose)yjob(G.y+6,()=>person(px,py,'#3566b0','#6b3f22',face,walk,true));
- for(let i=bits.length-1;i>=0;i--){const p=bits[i];if(--p[4]<=0){bits[i]=bits[bits.length-1];bits.pop();bitPool14.push(p);continue}p[0]+=p[2];p[1]+=p[3];p[3]+=.15;const bx=p[0]-cx,by=p[1]-cy,bc=p[5];yjob(p[1]+2,()=>R2(bc,bx,by,2,2))}}
+ for(let i=bits.length-1;i>=0;i--){const p=bits[i];if((p[4]-=(globalThis.__pfDt40||1))<=0){bits[i]=bits[bits.length-1];bits.pop();bitPool14.push(p);continue}p[0]+=p[2];p[1]+=p[3];p[3]+=.15;const bx=p[0]-cx,by=p[1]-cy,bc=p[5];yjob(p[1]+2,()=>R2(bc,bx,by,2,2))}}
 function sky(){const t=performance.now(); // 夜色罩在帧末统一盖（见第四批 nightOverlay），这里只下雨雪
  if(G.w>1||season()===3){const snow=G.w===4||season()===3,fx=fxScale(),n=Math.round((G.w==3?90:46)*fx);
   for(let i=0;i<n;i++){const far=i%2===0,y=(i*97+t/(snow?(far?42:24):(far?5:2.6)))%VH,x=(i*53+(snow?Math.sin(t/500+i)*(far?4:8):-y*(far?.12:.24))+VW)%VW;
@@ -496,7 +501,7 @@ function sky(){const t=performance.now(); // 夜色罩在帧末统一盖（见�
   if(!snow&&fx>.55)for(let i=0;i<Math.round(10*fx);i++){const x=(i*71+t/7)%VW,y=(i*43+t/11)%VH,q=((t/420)+i/10)%1;oval('rgba(200,230,255,'+(.35*(1-q)).toFixed(2)+')',x,y,2+q*4,1+q*1.6)}}} // v14:雨雪远近两层+地面溅起小水花
 let last=0,uiT=0,autoT=0,rawLast=0,purgeT=0,lastL='',lastR='';
 let fpsN32=0,fpsT32=0,lastDraw32=0;
-function frame(now){requestAnimationFrame(frame);rawLast=now;if(now-last<14)return;fpsN32++;if(now-fpsT32>1000){perfFps=Math.round(fpsN32*1000/Math.max(1,now-fpsT32));fpsN32=0;fpsT32=now} // v32:显示真实执行帧率
+function frame(now){requestAnimationFrame(frame);rawLast=now;if(now-last<6.5)return;globalThis.__pfDt40=Math.max(.4,Math.min(2,(now-last)/16.7));fpsN32++; // v40:解除60fps锁,120Hz满帧if(now-fpsT32>1000){perfFps=Math.round(fpsN32*1000/Math.max(1,now-fpsT32));fpsN32=0;fpsT32=now} // v32:显示真实执行帧率
 const dt=Math.min(.05,(now-last)/1000);last=now;
 {const a15=1-Math.exp(-dt*((joyTX||joyTY)?16:22));jx+=(joyTX-jx)*a15;jy+=(joyTY-jy)*a15; // v15:摇杆/键盘向量平滑,起步停步不跳变
 if(Math.abs(jx)<.004&&!joyTX)jx=0;if(Math.abs(jy)<.004&&!joyTY)jy=0}
@@ -653,7 +658,7 @@ const has=(g,m)=>G.gold>=g&&Object.keys(m).every(k=>(G.bag[k]||0)>=m[k]);
 function pay(g,m){if(!has(g,m)){say('金币或材料不够');return false}G.gold-=g;for(const k in m)G.bag[k]-=m[k];return true}
 const HOME=[[2000,{木材:50}],[5000,{木材:100,石头:60}]];
 function sync(){for(let y=14;y<=17;y++)for(let x=23;x<=34;x++){if(x>=27&&x<=30&&y<=16)continue;map[y][x]=G.farm?'field':'g'}}
-const syncDraw=draw;draw=function(){sync();syncDraw()};
+let syncFarm40=null;const syncDraw=draw;draw=function(){if(syncFarm40!==!!G.farm){syncFarm40=!!G.farm;sync()}syncDraw()}; // v40:农田状态不变不每帧写48格
 const HOME_NAMES=['小木屋','温馨小屋','大房子'];
 const HOME_BENEFIT=['体力上限 +30 · 吃料理恢复 +25% · 房间添新窗景','体力上限再 +30 · 厨房做菜 25% 概率双份 · 房间更豪华'];
 function carpenter(){
@@ -764,7 +769,7 @@ const sfxAct=act;act=function(){const [x,y]=target(),t=at(x,y),sta=G.sta,gold=G.
 // 柔和雨声：稀疏的水滴，一阵一阵，留有空隙
 function rainSound(){if(!live()||document.hidden||(typeof scene!=='undefined'&&scene)||(G.w!=2&&G.w!=3)||Math.sin(performance.now()/2600)<-.45)return;const n=G.w==3?4:2;for(let i=0;i<n;i++){const f=500+Math.random()*700;tone(f,f*.6,.09,'sine',.012+Math.random()*.014,Math.random()*.45)}}
 let foot=0;const fxDraw=draw;draw=function(){fxDraw();const [cx,cy]=cam(),t=performance.now(),s=season(),night=daylight().dark>.35,dry=G.w<2,fx=fxScale();
- if(walk&&Math.floor(walk/Math.PI)!=foot){foot=Math.floor(walk/Math.PI);const [x,y]=[G.x>>4,(G.y+4)>>4],k=at(x,y);if(live()&&foot%2)tone(k=='path'||k=='plaza'?150:105,60,.06,'sine',k=='path'?.07:.045);if(k=='path'||k=='field')bits.push([G.x,G.y+6,(Math.random()-.5)*.5,-.4,12,'#d9c08a'])}
+ if(walk&&Math.floor(walk/Math.PI)!=foot){foot=Math.floor(walk/Math.PI);const [x,y]=[G.x>>4,(G.y+4)>>4],k=at(x,y);if(live()&&foot%2)tone(k=='path'||k=='plaza'?150:105,60,.06,'sine',k=='path'?.07:.045);if(k=='path'||k=='field'||k=='g'||k=='ranch')bits.push([G.x,G.y+6,(Math.random()-.5)*.5,-.4,12,k=='g'||k=='ranch'?'#8fd86a88':'#d9c08a'])} // v40:草地脚步也有尘叶
  // 第十二批：删除无主云影——它用屏幕坐标随时间漂移，看起来像椭圆灰影跟着画面走；其余阴影都在世界坐标脚下（世界坐标-相机）
  for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){const px=hx*16-cx,py=hy*16-cy;if(px<-70||px>VW+10||py<-50||py>VH+10)continue;for(let i=0;i<Math.max(2,Math.round(4*fx));i++){const a=(t/1400+i/4)%1;oval(`rgba(235,235,235,${.4*(1-a)})`,px+52+a*10,py+2-a*22,2+a*4,2+a*3)}
  }
@@ -4808,6 +4813,7 @@ draw=function(){
  villageDraw();
  const built=G.builtVillage;if(!built)return;
  const [cx,cy]=cam(),t=performance.now()/1000;
+ if(cx>36*16||cx+VW<24*16||cy>28*16||cy+VH<16*16)return; // v40:广场区域外整层跳过
  const at2=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
  if(built.board)yjob(17*16+14,()=>{const [x,y]=at2(28,17);
   oval('#00000038',x+1,y+10,12,2.6);R2('#4a2f1c',x-7,y-1,3,11);R2('#4a2f1c',x+4,y-1,3,11);
@@ -5284,6 +5290,7 @@ const drawBatch2=draw;
 draw=function(){
  drawBatch2();
  const [cx,cy]=cam(),t=performance.now()/1000,built=G.builtVillage||{};
+ if(cx>36*16||cx+VW<24*16||cy>28*16||cy+VH<16*16)return; // v40:广场外不入队几十个闭包
  const P2=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
  const shadow=(x,y,rx,ry=2.6)=>oval('#00000038',x+1,y,rx,ry);
  // 十字路：暖砂岩步道嵌在石板里，带石缘与接缝（不再是白色贴条）
@@ -5454,6 +5461,7 @@ const drawBatch3=draw;
 draw=function(){
  drawBatch3();
  const [cx,cy]=cam(),t=performance.now()/1000,s=season();
+ if(cx>17*16||cx+VW<1*16||cy>12*16||cy+VH<6*16)return; // v40:牧场外整层跳过
  const P2=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
  const shadow=(x,y,rx,ry=2.4)=>oval('#00000030',x+1,y,rx,ry);
  const fenceTile=(x,y,tx,ty)=>{if(typeof fenceArt36==='function')return fenceArt36(x,y,tx,ty);
@@ -6105,9 +6113,9 @@ hud=function(){
 function nightOverlay(){
  const [cx,cy]=cam(),t=performance.now()/1000,dl=daylight();
   const glow=Math.max(dl.dawn,dl.dusk);
-  if(glow>0){R2(`rgba(255,120,40,${(.13*glow).toFixed(3)})`,0,0,VW,VH); // 晨昏色温:暖橙罩+顶部粉霞带(克制,不糊字)
-   R2(`rgba(255,150,170,${(.10*glow).toFixed(3)})`,0,0,VW,VH*.34);R2(`rgba(255,190,90,${(.08*glow).toFixed(3)})`,0,VH*.72,VW,VH*.28)}
- if(dl.dark>0){R2(`rgba(14,20,58,${(.62*dl.dark).toFixed(3)})`,0,0,VW,VH);if(dl.dark>.9)R2('rgba(6,8,32,.20)',0,0,VW,VH)} // v15:深夜够暗,凌晨四点不再像白天
+  if(glow>0){ctx.globalAlpha=glow;ctx.drawImage(dawnCv40(),0,0,VW,VH);ctx.globalAlpha=1} // v40:晨昏渐变贴图,无硬边色带
+ if(dl.dark>0)R2(`rgba(12,17,52,${Math.min(.78,.62*dl.dark+(dl.dark>.9?.16:0)).toFixed(3)})`,0,0,VW,VH); // v40:夜罩合并一层
+ if(quality!=='smooth'){ctx.globalAlpha=.5+.5*Math.max(dl.dark,glow*.6);ctx.drawImage(vigCv40(),0,0,VW,VH);ctx.globalAlpha=1} // v40:暗角
  const night=dl.lamp; // 路灯/窗光随天色亮起
  if(night){
   for(const [hx,hy] of [[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13]]){
@@ -6259,8 +6267,9 @@ penFor=function(h,pos){
  penCache5[h]={sig,pen};
  return pen;
 };
-let penFenceCache32={sig:'',tiles:new Set()};
+let penFenceCache32={sig:'',tiles:new Set(),at:0};
 penFenceTiles=function(){
+ if(penFenceCache32.at&&performance.now()-penFenceCache32.at<200)return penFenceCache32.tiles; // v40:200ms节流
  const sig32=(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-')+'|'+Object.keys(deco()).length;
  if(penFenceCache32.sig===sig32)return penFenceCache32.tiles; // v32:solid()不再每次重建围栏集合
  const tiles=new Set();
@@ -6277,7 +6286,7 @@ penFenceTiles=function(){
    tiles.add(k);
   }
  }
- penFenceCache32={sig:sig32,tiles};
+ penFenceCache32={sig:sig32,tiles,at:performance.now()};
  return tiles;
 };
 function allGates5(){
@@ -6303,7 +6312,7 @@ function gateMap5(){
  if(gateMapCache5.at&&performance.now()-gateMapCache5.at<200)return gateMapCache5;
  const sig=(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-')+'|'+
   Object.entries(deco()).filter(([,d])=>d.t===7).map(([k])=>k).join(';');
- if(gateMapCache5.sig===sig)return gateMapCache5;
+ if(gateMapCache5.sig===sig){gateMapCache5.at=performance.now();return gateMapCache5} // v40:命中也刷新节流时间,免每帧重算签名
  const list=allGates5(),map=new Map();
  for(const g of list)for(const [x,y] of g.tiles)map.set(x+','+y,g);
  gateMapCache5={sig,map,list,at:performance.now()};
@@ -7754,8 +7763,8 @@ function glow14(x,y,rx,ry,alpha){
   const g=glowCv14.getContext('2d'),gr=g.createRadialGradient(48,48,2,48,48,48);
   gr.addColorStop(0,'rgba(255,224,150,.95)');gr.addColorStop(.45,'rgba(255,200,110,.42)');gr.addColorStop(1,'rgba(255,190,90,0)');
   g.fillStyle=gr;g.fillRect(0,0,96,96)}
- PERF14.glowBlits++;ctx.globalAlpha=alpha;
- ctx.drawImage(glowCv14,x-rx,y-ry,rx*2,ry*2);ctx.globalAlpha=1;
+ PERF14.glowBlits++;ctx.globalAlpha=alpha*.8;ctx.globalCompositeOperation='lighter'; // v40:加色光晕像发光不像灰雾
+ ctx.drawImage(glowCv14,x-rx,y-ry,rx*2,ry*2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
 
 // --- 静态地面层:地砖/石板/小路/田垄/冰面/岸边画进离屏画布,相机在缓存范围内只贴一张图 ---
@@ -7785,6 +7794,8 @@ function drawGround14(cx,cy,s,grass,t0){
    if(kind)blit(ground(kind,s,h%4,kind=='g'?grass:base),px,py,16.5,16.5);else R2(base,px,py,16.5,16.5);
    if(base==grass&&h==3&&s<2){oval(s?'#ffe36b':'#ffb3cf',px+8,py+8,2,2);R2('#fff',px+7.5,py+7.5,1,1)}
    if(t=='water'||t=='bridge'){
+    const wn40=(at(x-1,y)=='water')+(at(x+1,y)=='water')+(at(x,y-1)=='water')+(at(x,y+1)=='water');
+    if(wn40>=4)R2('#2f6da866',px,py,16.5,16.5);else if(wn40===3)R2('#3a7fc244',px,py,16.5,16.5); // v40:水深分档,中心深近岸浅
     if(s===3){R2('#a9dfff75',px,py,16,16);if(at(x-1,y)!=='water')R2('#efffff',px,py,5,16);if(at(x+1,y)!=='water')R2('#efffff',px+12,py,4,16)}
     if(at(x-1,y)!='water')R2('#d8c48a',px,py,2,16.5);if(at(x+1,y)!='water')R2('#d8c48a',px+14,py,2,16.5);
     R2('#ffffff2e',px,py,16.5,1)}
@@ -7802,13 +7813,18 @@ function drawGround14(cx,cy,s,grass,t0){
   ctx.setTransform(RS,0,0,RSY,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.shadowBlur=0;
   static14={cv,ox,oy,tw,th,s,farm,rs:RS,rsy:RSY};
  }else{PERF14.staticHits++;PERF14.staticTilesSaved+=(x1-x0+1)*(y1-y0+1)}
- blit(static14.cv,static14.ox*16-cx,static14.oy*16-cy,static14.tw*16,static14.th*16);
+ ctx.drawImage(static14.cv,(cx-static14.ox*16)*RS,(cy-static14.oy*16)*RSY,VW*RS,VH*RSY,0,0,VW,VH); // v40:源矩形裁剪到视口,不整幅贴外扩缓存
  // 动态层:水面波光/土壤作物/风吹草动/雪面闪光(只遍历可见格,便宜)
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
   const t=at(x,y),px=x*16-cx,py=y*16-cy,h=((x*37+y*91)%23+23)%23;
-  if((t=='water'||t=='bridge')&&s!==3){const w=(t0/90+h*3)%20;
+  if((t=='water'||t=='bridge')&&s!==3){const w=(t0/(70+h%3*30)+h*7)%20;
    R2('#ffffff55',px+w-4,py+5+h%5,5,.5);R2('#2f6da855',px+16-w,py+12,4,1);
-   if(h%4===0)R2('#ffffffaa',px+3+((t0/140+h)%9),py+3+h%9,1.6,.6)} // 水面碎光
+   if(h%4===0)R2('#ffffffaa',px+3+((t0/140+h)%9),py+3+h%9,1.6,.6);
+   const fa=.25+.3*Math.sin(t0/600+h*1.7); // v40:岸线泡沫呼吸(四边)
+   if(at(x,y-1)!='water'&&at(x,y-1)!='bridge')R2(`rgba(255,255,255,${fa.toFixed(2)})`,px,py,16,1.2);
+   if(at(x,y+1)!='water'&&at(x,y+1)!='bridge')R2(`rgba(255,255,255,${fa.toFixed(2)})`,px,py+14.8,16,1.2);
+   if(at(x-1,y)!='water'&&at(x-1,y)!='bridge')R2(`rgba(255,255,255,${fa.toFixed(2)})`,px,py,1.2,16);
+   if(at(x+1,y)!='water'&&at(x+1,y)!='bridge')R2(`rgba(255,255,255,${fa.toFixed(2)})`,px+14.8,py,1.2,16)} // 水面碎光+泡沫
   else if(t=='g'&&s<3&&h%4===1&&fx>.5){const sw=Math.sin(t0/520+x*1.7+y)*1.1; // 风吹草动
    R2('#0000002a',px+7,py+12,3,.6);R2('#ffffff40',px+7.5+sw,py+8.5,1,3.5);R2('#ffffff2c',px+9.5+sw*.7,py+9.5,1,2.5)}
   else if(s===3&&t=='g'&&h%6===2&&((t0/700+h)|0)%3===0)R2('#ffffffdd',px+4+h%8,py+4+h%7,1.2,.7); // 雪面闪光
@@ -10213,6 +10229,176 @@ buildMenu=function(){
  addBtn('📦 搬迁牧场小屋 2×2（免费）',()=>startHutMove37());
 };
 globalThis.__PF37={buildingPanel37,hutPanel37,cap37,syncHut37,startHutMove37,buildValid37};
+
+
+// ===== v40 品质大修:帧率 / 画质 / 全物品交互 =====
+// 对标星露谷/牧场物语/动森手游:每件物品都有反馈,光影有方向,环境有生命。
+// --- 晨昏渐变 + 暗角缓存贴图(每帧各 blit 一次,无硬边) ---
+let dawnCv40_=null,vigCv40_=null;
+function dawnCv40(){if(dawnCv40_)return dawnCv40_;
+ const cv=document.createElement('canvas');cv.width=64;cv.height=256;const g=cv.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,256);
+ gr.addColorStop(0,'rgba(255,150,170,.16)');gr.addColorStop(.35,'rgba(255,120,40,.10)');
+ gr.addColorStop(.75,'rgba(255,140,60,.08)');gr.addColorStop(1,'rgba(255,190,90,.15)');
+ g.fillStyle=gr;g.fillRect(0,0,64,256);return dawnCv40_=cv}
+function vigCv40(){if(vigCv40_)return vigCv40_;
+ const cv=document.createElement('canvas');cv.width=256;cv.height=144;const g=cv.getContext('2d');
+ const gr=g.createRadialGradient(128,72,52,128,72,150);
+ gr.addColorStop(0,'rgba(10,8,24,0)');gr.addColorStop(.75,'rgba(10,8,24,.05)');gr.addColorStop(1,'rgba(10,8,24,.30)');
+ g.fillStyle=gr;g.fillRect(0,0,256,144);return vigCv40_=cv}
+// --- juicy40:统一交互反馈(扩散环+碎屑+上浮图标+五声音阶) ---
+const juicy40Map=new Map();let juicy40LastSay=0;
+const JUICY40_COL={wood:'#c99a5a',stone:'#bbbbbb',water:'#9fe0ff',flower:'#ffb3cf',gold:'#ffe36b',leaf:'#8fd86a',sand:'#f0dcab'};
+function juicy40Kind(x,y){
+ const k=x+','+y,t=at(x,y);
+ if(PLAZA[k]||k==='28,9')return'gold';
+ if(RANCH_FAC[k])return'wood';
+ if(t==='water'||t==='dock'||t==='bridge')return'water';
+ if(t==='tree')return'leaf';
+ if(t==='rock'||t==='ore'||t==='cave'||t==='plaza'||t==='path')return'stone';
+ if(t==='sand')return'sand';
+ if(deco()[k])return deco()[k].t===2?'flower':'wood';
+ return'leaf'}
+function juicy40(x,y,strong){
+ const now=performance.now(),k=x+','+y;
+ juicy40Map.set(k,{x,y,t0:now,kind:juicy40Kind(x,y)});
+ if(juicy40Map.size>24)juicy40Map.delete(juicy40Map.keys().next().value);
+ burst(x*16+8,y*16+8,JUICY40_COL[juicy40Kind(x,y)]||'#ffe36b');
+ if(strong)setTimeout(()=>burst(x*16+8,y*16+4,'#ffe36b'),90);
+ if(live())toneSoft(523*Math.pow(2,((x*7+y*13)%5)*2/12),523*Math.pow(2,((x*7+y*13)%5)*2/12)*1.12,.14,.018);
+}
+function drawJuicy40(){
+ if(!juicy40Map.size)return;
+ const [cx,cy]=cam(),now=performance.now();
+ for(const [k,j] of juicy40Map){
+  const age=(now-j.t0)/520;
+  if(age>=1){juicy40Map.delete(k);continue}
+  const px=j.x*16+8-cx,py=j.y*16+11-cy;
+  if(px<-24||px>VW+24||py<-24||py>VH+24)continue;
+  const r=4+age*11;
+  ctx.globalAlpha=(1-age)*.55;
+  ctx.strokeStyle=JUICY40_COL[j.kind]||'#ffe36b';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.ellipse(px,py,r,r*.42,0,0,6.2832);ctx.stroke();
+  ctx.globalAlpha=(1-age)*.9;
+  ctx.font='9px '+FONT_STACK;ctx.textAlign='center';
+  ctx.fillText({wood:'🍃',stone:'✨',water:'💧',flower:'🌸',gold:'✨',leaf:'🍃',sand:'✨'}[j.kind]||'✨',
+   px+Math.sin(age*5)*2,py-10-age*12);
+  ctx.globalAlpha=1;
+ }
+}
+// --- 环境生命:世界锚定蝴蝶/飞鸟/蜜蜂/河道鱼影(上限+画质门控) ---
+function ambient40(){
+ if(scene||open)return;
+ const [cx,cy]=cam(),t=performance.now()/1000,fx=fxScale(),s=season(),dl=daylight();
+ const inView=(x,y)=>x>cx-24&&x<cx+VW+24&&y>cy-24&&y<cy+VH+24;
+ // 蝴蝶:春夏白天绕花坛/作物/草甸飞(世界坐标,走路不跟屏)
+ if(s<2&&dl.dark<.3&&G.w<2){
+  const n=Math.round(6*fx);
+  for(let i=0;i<n;i++){
+   const hx=[30,27,33,10,22,14][i]*16,hy=[20,24,24,20,30,36][i]*16;
+   const x=hx+Math.sin(t*.5+i*2.1)*36+Math.sin(t*1.7+i)*8;
+   const y=hy+Math.cos(t*.4+i*1.3)*20+Math.sin(t*3+i*2)*3;
+   if(!inView(x,y))continue;
+   const flap=Math.abs(Math.sin(t*14+i*3))*.9+.2;
+   const col=['#ff9ecb','#ffe36b','#9fd8ff','#c5a3ff','#ffb36b','#a8e88a'][i];
+   oval(col,x-cx-2.4*flap,y-cy,2.4*flap,1.8);oval(col,x-cx+2.4*flap,y-cy,2.4*flap,1.8);
+   R2('#4a3a2a',x-cx-.5,y-cy-2,1,4);
+  }
+ }
+ // 飞鸟:偶尔一队掠过带地面影(动森标志性)
+ const birdCycle=(t%47);
+ if(dl.dark<.4&&birdCycle<9&&fx>.4){
+  const bx=-60+birdCycle*90,by=60+Math.sin(birdCycle*.8)*14;
+  for(let i=0;i<4;i++){
+   const x=bx-(i%2)*16-Math.floor(i/2)*10,y=by+(i%2)*9+Math.floor(i/2)*6;
+   if(!inView(x,y))continue;
+   const flap=Math.sin(t*10+i)*2.4;
+   oval('rgba(20,30,18,.18)',x-cx+4,y-cy+34,5,1.6);
+   ctx.strokeStyle='#3a4a5a';ctx.lineWidth=1.3;ctx.beginPath();
+   ctx.moveTo(x-cx-5,y-cy-flap);ctx.quadraticCurveTo(x-cx,y-cy+2,x-cx+5,y-cy-flap);ctx.stroke();
+  }
+ }
+ // 蜂箱蜜蜂绕飞
+ for(const [k,d,tx,ty] of decoEntries14()){
+  if(d.t!==6)continue;
+  const hx=tx*16+8,hy=ty*16+4;
+  if(!inView(hx,hy))continue;
+  for(let i=0;i<3;i++){
+   const a=t*2.6+i*2.1,x=hx+Math.cos(a)*11,y=hy+Math.sin(a*1.3)*5-3;
+   oval('#ffe36b',x-cx,y-cy,1.8,1.4);R2('#4a3a2a',x-cx-.4,y-cy-1.2,.8,2.4);
+  }
+ }
+ // 河道鱼影摆尾+偶发涟漪
+ if(fx>.4)for(let i=0;i<4;i++){
+  const fx2=40*16+8+Math.sin(t*.23+i*2.4)*7,fy2=(6+i*7)*16+((t*7+i*53)%90);
+  if(!inView(fx2,fy2))continue;
+  const wag=Math.sin(t*6+i)*2;
+  oval('rgba(20,60,90,.45)',fx2-cx,fy2-cy,5,2);
+  oval('rgba(20,60,90,.45)',fx2-cx+5,fy2-cy+wag*.4,2.4,1.4);
+  if(((t+i*1.7)%4)<.06)oval('rgba(255,255,255,.35)',fx2-cx,fy2-cy,6,2.4);
+ }
+}
+// --- 升级庆祝 ---
+let lv40=0;
+function levelJuicy40(){
+ const l=level();
+ if(lv40&&l>lv40){burst(G.x,G.y-12,'#ffe36b');burst(G.x,G.y-6,'#ffb3cf');
+  if(live())chime(523,659,784,1047)}
+ lv40=l;
+}
+// --- 街机/矿井门面可点 + 标签修正 ---
+const interactAt40base=interactAt;
+interactAt=function(x,y){
+ if(x===28&&y===9)return['🎮 游戏机',()=>{
+  juicy40(x,y,true);
+  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜',suika],['🐟 鱼塘连连看',arcade]])}];
+ if(x>=41&&x<=45&&y>=18&&y<=19)return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}];
+ return interactAt40base(x,y)};
+const tileAction40base=tileAction;
+tileAction=function(x,y){
+ const k=x+','+y,t=at(x,y);
+ if(x===28&&y===9)return'🎮 游戏机';
+ if(x>=41&&x<=45&&y>=18&&y<=19)return'⛏️ 进矿井';
+ if(t==='tree'&&G.gone[k])return'🪵 树桩';
+ if((t==='rock'||t==='ore')&&G.gone[k])return'🪨 碎石堆';
+ if(t==='cave')return'⛏️ 矿洞地面';
+ if(t==='tree'&&!(x>0&&y>0&&x<W-1&&y<H-1))return'🌳 树荫';
+ return tileAction40base(x,y)};
+// --- 点按瞬间反馈 + 执行收益反馈 ---
+const tapWorld40base=tapWorld;
+tapWorld=function(wx,wy){
+ if(!open&&!scene&&bm===null&&!buildPlace){
+  const tx=Math.floor(wx/16),ty=Math.floor(wy/16);
+  if(tx>=0&&ty>=0&&tx<W&&ty<H)juicy40(tx,ty,false);
+ }
+ tapWorld40base(wx,wy)};
+const executeTile40base=executeTile;
+executeTile=function(x,y,sel){
+ const gold0=G.gold,bag0=Object.values(G.bag).reduce((a,b)=>a+(b||0),0);
+ executeTile40base(x,y,sel);
+ const gain=G.gold>gold0||Object.values(G.bag).reduce((a,b)=>a+(b||0),0)>bag0;
+ juicy40(x,y,gain);
+};
+// --- 远点平地到达也有反馈(不发奖励,只给手感) ---
+const updateAutoWalk40base=updateAutoWalk;
+updateAutoWalk=function(dt){
+ const aw=autoWalk;
+ updateAutoWalk40base(dt);
+ if(aw&&aw.noAct&&!autoWalk&&!open&&!scene){
+  juicy40(aw.x,aw.y,false);
+  const t=at(aw.x,aw.y);
+  const lines={g:'🌿 草丛软软的，有青草香',path:'🛤 小路通向村子各处',plaza:'⛲ 广场石板晒得暖暖的',
+   ranch:'🐄 牧场草场，小动物在栏里散步',sand:'🏖 沙滩软软的，湖水拍着岸',bridge:'🌉 站在桥上能钓鱼，船从桥洞下过'};
+  if(lines[t]&&performance.now()-juicy40LastSay>4000){juicy40LastSay=performance.now();say(lines[t])}
+ }
+};
+// --- v40 绘制层:juicy 环 + 环境生命(先入队再调底层,同坐标系) ---
+const draw40base=draw;
+draw=function(){
+ yjob(1e6,()=>{drawJuicy40();ambient40();levelJuicy40()});
+ draw40base();
+};
+globalThis.__PF40={juicy40,juicy40Kind,ambient40,shadow40,drawJuicy40};
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
