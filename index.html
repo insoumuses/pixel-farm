@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v101">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v102">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -85,7 +85,7 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 @media (orientation:portrait){#P canvas.itemIcon{width:34px;height:34px}}
 /* 第十五批：状态栏盖过室内/教程黑边层；提示条改小并下移，不再横在画面中央挡人 */
 #L,#R,#M,#MAP,#QR97{z-index:9}
-#QR97{background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688,0 3px 0 #0006;font-weight:700}
+#QR97{font-size:.94em;padding:7px 6px;background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688,0 3px 0 #0006;font-weight:700}
 #msg{font-size:.92em;padding:6px 12px;max-width:min(82vw,420px)}
 @media (orientation:portrait){.stage{align-items:flex-start;padding-top:calc(58px + env(safe-area-inset-top))}}
 /* v24:时间框点开四季、任务条点开任务提示 */
@@ -124,7 +124,7 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
-<button id="M">菜单</button><button id="MAP">🗺 地图</button><button id="QR97">📷 扫码联机</button>
+<button id="M">菜单</button><button id="MAP">🗺 地图</button><button id="QR97">🔳 扫码联机</button>
 <div id="J"><div id="K"></div></div>
 <button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
 <div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="safe"></div>
@@ -345,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v101 · 2026-12-17';
+const VERSION='v102 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -378,7 +378,7 @@ function hudLayout(w,h){
  const menuW=w<370?64:86; // v69:地图单独放在菜单下面,菜单只写菜单
  const free=w-2*pad-menuW-8;
  const stats=Math.min(212,Math.floor(free*.58)),energy=Math.min(172,free-stats); // v17:金币6位数完整显示,不再省略号截断
- put('M',pad,pad,menuW,top);put('MAP',pad,pad+top+4,menuW,38);put('QR97',pad,pad+top+46,menuW,38); // v97:扫码联机主界面显眼入口(菜单/地图正下方)
+ put('M',pad,pad,menuW,top);put('MAP',pad,pad+top+4,menuW,38);put('QR97',pad,pad+top+46,w<370?112:122,38); // v102:扫码按钮加宽,图标+扫码联机四字完整显示不裁
  put('L',pad+menuW+4,pad,stats,top); // v69:地图按钮在菜单正下方
  put('R',w-pad-energy,pad,energy,top);
  const gap=free-stats-energy,center=pad+menuW+stats+8;

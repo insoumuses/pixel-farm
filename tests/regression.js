@@ -3182,5 +3182,24 @@ console.log('== 单二维码 v101 ==');
  has('v101单二维码标记','v101:单二维码MQTT房间');
 }
 
+// ===== 扫码按钮文字被裁 v102 =====
+console.log('== 扫码按钮 v102 ==');
+{
+ ok('扫码按钮二维码图标+全文',/<button id="QR97">🔳 扫码联机<\/button>/.test(src));
+ for(const [w,h] of [[956,440],[844,390],[667,375],[440,956]]){
+  const b=sandbox.hudLayout(w,h);
+  ok('扫码按钮够宽不裁字 '+w+'x'+h,b.QR97&&b.QR97[2]>=112,
+   JSON.stringify(b.QR97));
+  const ids=Object.keys(b).filter(id=>id!=='S');
+  let overlap='';
+  for(let a2=0;a2<ids.length;a2++)for(let c=0;c<ids.length;c++){
+   if(a2===c)continue;const A=b[ids[a2]],B=b[ids[c]];
+   if(A[0]<B[0]+B[2]&&B[0]<A[0]+A[2]&&A[1]<B[1]+B[3]&&B[1]<A[1]+A[3])
+    overlap=ids[a2]+'/'+ids[c];}
+  ok('加宽后HUD不重叠 '+w+'x'+h,!overlap,overlap);
+ }
+ has('v102标记','v102:扫码按钮加宽');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
