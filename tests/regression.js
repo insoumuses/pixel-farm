@@ -4443,7 +4443,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v129圆键近距','v129:圆键近距才变字');
  has('v129版本号可见已升级','v130:版本号避开圆键');
  has('v129点按直达兜底','v129:点按直达兜底');
- ok('v132版本字符串已升级',(sandbox.__PF14.VERSION||'').includes('v13'),sandbox.__PF14.VERSION);
+ ok('v132版本字符串已升级',(sandbox.__PF14.VERSION||'').includes('v14'),sandbox.__PF14.VERSION);
 }
 
 {
@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v139'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v140'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4785,6 +4785,35 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v139站台面朝矿车是乘矿车',els.A.textContent==='🛒 乘矿车','A='+els.A.textContent);
 }
 
+
+{
+ // v140 黄昏明亮/岛陆地不淹/鸭鹅完整/无绿边/湖心岛桥可见可走
+ has('v140黄昏明亮标记','v140:黄昏明亮');
+ has('v140岛陆地不淹标记','v140:岛陆地不淹');
+ has('v140鸭鹅完整标记','v140:鸭鹅完整');
+ has('v140无绿边标记','v140:无绿边');
+ has('v140湖心岛桥标记','v140:湖心岛桥可见可走');
+ const d=sandbox.daylight(17*60+57,3);
+ ok('v140冬17:57黄昏未全黑',d.phase.includes('黄昏')&&d.dark<.45,JSON.stringify(d));
+ ok('v140深夜仍暗',sandbox.daylight(23*60+30,3).dark>.8);
+ const at=sandbox.__PF106.at,solid=sandbox.__PF106.solid;
+ let flooded='';for(let y=38;y<=42;y++)for(let x=32;x<=38;x++)if(at(x,y)==='water')flooded+=x+','+y+' ';
+ ok('v140湖心岛核心陆地不淹',!flooded,flooded);
+ let bridge='';for(let x=26;x<=35;x++)bridge+=x+':'+at(x,38)+' ';
+ ok('v140湖心岛桥全程可走', [25,26,27,28,29,30,31,32,33,34,35,36].every(x=>!solid(x,38))&&[27,28,29,30,31].every(x=>at(x,38)==='bridge'),bridge);
+ const F=sandbox.__PF140||{};
+ ok('v140模块导出',typeof F.islandBridge140==='function'&&typeof F.birdGeometry140==='function'&&typeof F.viewport140==='function');
+ if(F.islandBridge140){
+  const b=F.islandBridge140();
+  ok('v140桥面几何可见',b.y===38&&b.x0<=27&&b.x1>=31&&b.deckH>=14&&b.railH>=8,JSON.stringify(b));
+  ok('v140桥面人物栏杆层序',b.deckLayer<b.playerLayer&&b.playerLayer<b.frontRailLayer,JSON.stringify(b));
+  for(const kind of ['duck','goose']){const g=F.birdGeometry140(kind);
+   ok('v140'+kind+'头颈身相连',g.neckGap<=1&&g.bodyRx>=6&&g.headR>=2.4,JSON.stringify(g));}
+  const v=F.viewport140(956,440);
+  ok('v140画布铺满无绿边',v.x===0&&v.y===0&&v.w===956&&v.h===440&&v.bg!=='#23402c',JSON.stringify(v));
+ }
+ ok('v140页面背景非绿',!src.includes('background:#23402c'));
+}
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

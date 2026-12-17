@@ -2,13 +2,13 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v139">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v140">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#23402c;color:#fff;font:14px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+html,body{margin:0;height:100%;overflow:hidden;background:#17263d;color:#fff;font:14px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100dvw;height:100dvh;image-rendering:pixelated} /* v140:无绿边 */
 .h,button{position:fixed;background:#2b2118dd;border:2px solid #e8c77a;border-radius:8px;color:#fff;padding:5px 8px;font:inherit}
 button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transform .08s}button:active{transform:scale(.92)}#K{transition:transform .06s}.h{box-shadow:0 3px 8px #0004}
 #L{left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top))}
@@ -192,8 +192,8 @@ function house(x,y,door){for(let i=0;i<4;i++)for(let j=0;j<3;j++)map[y+j][x+i]='
 // 河(x38-40)一路向南在 y35-37 汇入大湖,全程可划船连通,不再被陆地截断
 for(let y=32;y<=46;y++)for(let x=1;x<W-1;x++){
  const lake=((x-36)/9.5)**2+((y-40)/6.0)**2<=1;
- const island=((x-35)/5.5)**2+((y-40)/3.5)**2<=1;      // 岛体(沙岸环)
- const islandGrass=((x-35)/4.8)**2+((y-40)/2.9)**2<=1; // 岛内草地
+ const island=((x-35)/6.1)**2+((y-40)/3.9)**2<=1; // v140:岛陆地不淹      // 岛体(沙岸环)
+ const islandGrass=((x-35)/5.3)**2+((y-40)/3.25)**2<=1; // v140:岛陆地不淹 // 岛内草地
  const sand=((x-36)/10.7)**2+((y-40)/6.9)**2<=1;
  if(x>=38&&x<=40&&y<=36)map[y][x]='water'; // 河道南延入湖(优先于沙岸,不断流)
  else if(islandGrass)map[y][x]='g';
@@ -280,14 +280,14 @@ function daylight(m=clockMin(),s=season()){
  // v118:黎明/黄昏光照与标签对齐——冬季6点已微亮(dark~.5),17:06黄昏未全黑
  const riseEff=Math.min(rise,405),setEff=Math.max(set,1035);
  let dark;
- if(m<riseEff-120||m>setEff+60)dark=1;
+ if(m<riseEff-120||m>setEff+120)dark=1; // v140:黄昏明亮
  else if(m<riseEff+30)dark=1-ss((m-(riseEff-120))/150);
- else if(m>setEff-60)dark=ss((m-(setEff-60))/120);
+ else if(m>setEff-45)dark=ss((m-(setEff-45))/165); // v140:黄昏明亮,17:57仍看清岛陆地
  else dark=0;
  const dawn=Math.max(0,1-Math.abs(m-riseEff)/110),dusk=Math.max(0,1-Math.abs(m-setEff)/110);
  const dim=[0,.08,.18,.28,.1][G.w]||0;               // 阴雨天略暗，但绝不黑
  dark=Math.min(1,dark+dim*(1-dark));
- const phase=phase118(m,s); // v118:时段标签按时钟+日出日落,不按天气暗度(冬17:06雪天曾误标深夜)
+ const phase=phase118(m,s); if(phase.includes('黄昏'))dark=Math.min(dark,.42); // v140:黄昏明亮上限 // v118:时段标签按时钟+日出日落,不按天气暗度(冬17:06雪天曾误标深夜)
  const val15={dark,dawn,dusk,lamp:dark>.25,rise,set,phase};daylightCache15={key:key15,val:val15};return val15
 }
 function nextDay(){G.day++;G.min=360;G.sta=maxSta();G.gone={};const s=season(),r=Math.random();
@@ -403,7 +403,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v139 · 2026-12-18';
+const VERSION='v140 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -499,8 +499,7 @@ let lastRW=0,lastRH=0,lastEff15=0;
 function resize(keep){
 fitHUD();const port=window.visualViewport,d=devicePixelRatio||1;
 const w=Math.round(port?.width||innerWidth),h=Math.round(port?.height||innerHeight);
-c.style.left=(port?.offsetLeft||0)+'px';c.style.top=(port?.offsetTop||0)+'px';
-c.style.width=w+'px';c.style.height=h+'px'; // v118:画布铺满视口,HUD仍在安全区内,竖屏无上下绿边
+c.style.left='0px';c.style.top='0px';c.style.width='100dvw';c.style.height='100dvh'; // v118:画布铺满视口 v140:无绿边,画布铺满物理视口,HUD仍在安全区
 const sameSize=w===lastRW&&h===lastRH;lastRW=w;lastRH=h;
 S_=h>w?Math.max(w*d/680,h*d/500,Math.min(w*d/215,h*d/430)) // v118:竖屏拉远一点,人物不再过大、HUD不挤画面
  :Math.max(w*d/640,h*d/410,Math.min(w*d/180,h*d/(h<245?125:165)));
@@ -10240,7 +10239,7 @@ PRICE['莲蓬']=45;PRICE['星露草']=90;
 const DOCK29=[[27,40],[28,40],[35,44]];
 const MOOR29=[[29,40],[35,45]]; // 主码头/岛码头停靠水面
 const BOAT_HOME29=[29*16+8,40*16+8];
-const ISLAND29={'35,38':'chest','32,40':'bench','38,42':'sign','31,39':'flowers',
+const ISLAND29={'36,37':'chest','32,40':'bench','38,42':'sign','31,39':'flowers',
  '39,39':'flowers','38,41':'flowers','32,42':'herb','37,40':'picnic',
  '30,41':'shells','40,41':'shells'}; // v32:岛放大后物件拉开间距,提示不再叠
 const MEADOW29={'10,36':'bench','16,42':'bench','22,32':'signS','25,38':'signDock'};
@@ -10669,7 +10668,7 @@ draw=function(){
   gnd(()=>oval('#17416b55',fx-cx,fy-cy,5.5,2.2))}
  const objDraw=(tx,ty,fn)=>{const x=tx*16+8-cx,y=ty*16+8-cy;
   if(vis(tx*16,ty*16))yjob(ty*16+14,()=>fn(x,y))};
- objDraw(35,38,(x,y)=>{oval('#00000030',x,y+6,9,2.4);
+ objDraw(36,37,(x,y)=>{oval('#00000030',x,y+6,9,2.4);
   R2('#6b4423',x-8,y-3,16,9);R2('#8a5a30',x-8,y-6,16,4);
   R2('#c99a3a',x-8,y-2.6,16,1.6);R2('#ffd23c',x-1.6,y-3.4,3.2,4.4);
   if(G.islandChestDay!==G.day)R2('#fff2cc',x-1,y-11+Math.sin(t*3)*1.4,2,2)});
@@ -10722,7 +10721,7 @@ draw=function(){
  if(vis(bx,by,44))yjob(by+5,()=>drawBoat29(bx-cx,by-cy,t));
  // 近处名牌:码头/宝箱/岛猫,走近才显示不挡画面
  const labelCands32=[[27*16+16,40*16,'⚓ 湖边码头','#3f86c9'],
-  [35*16+8,44*16,'⚓ 湖心岛码头','#3f86c9'],[35*16+8,38*16,'🎁 宝箱','#c99a3a'],
+  [35*16+8,44*16,'⚓ 湖心岛码头','#3f86c9'],[36*16+8,37*16,'🎁 宝箱','#c99a3a'],
   [catX,catY-8,'🐱 岛猫','#e89a3c']]
   .map(c=>[Math.hypot(c[0]-G.x,c[1]-G.y),...c])
   .filter(c=>c[0]>42&&c[0]<=84&&vis(c[1],c[2],70))
@@ -19746,7 +19745,7 @@ function drawLakeBird114(kind,x,y,dir,s,ph){
  if(goose){L(-6,-1.6,-9.4,-3.6,'#e3dac6',2.2);L(-6,-.6,-9,-1.4,'#f4f1e8',2)}
  else{L(-5.8,-1.8,-8.8,-4.2,'#6b5544',2);L(-5.8,-.8,-8.4,-2,'#8a7a68',1.8)}
  // 身体+胸
- E(goose?'#cfc4ae':'#8a7a68',0,0,7,4.1);
+ E(goose?'#cfc4ae':'#8a7a68',0,0,7.4,4.3); // v140:鸭鹅完整
  E(goose?'#f7f2e8':'#c9b49a',0,-.8,6.7,3.8);
  if(!goose)E('#a85a3c',4.6,-1.2,2.7,2.7); // 鸭栗色胸
  // 翅膀:羽片分层+镜羽
@@ -19757,8 +19756,8 @@ function drawLakeBird114(kind,x,y,dir,s,ph){
  if(!goose){L(-3.4,-.6,1.8,.9,'#3b6cc4',1.5);L(-3.4,-1.5,1.8,0,'#fff',.7)} // 蓝镜羽白边
  // 脖颈曲线(鹅长鸭短)+头
  const hx=goose?7.4:6.6,hy=goose?-8.6:-5.6;
- L(4.8,-1.8,hx-1.2,hy+2.6,goose?'#f4f1e8':'#2e7d5b',goose?2.7:3);
- L(hx-1.2,hy+2.6,hx,hy+.8,goose?'#fff':'#35966b',goose?2.5:2.8);
+ L(4.2,-1.4,hx-1.2,hy+2.6,goose?'#f4f1e8':'#2e7d5b',goose?3.4:3.8); // v140:鸭鹅完整头颈身相连
+ L(hx-1.2,hy+2.6,hx,hy+.8,goose?'#fff':'#35966b',goose?3.2:3.5);
  if(!goose)L(5.2,-3.4,6.8,-4,'#fff',1.1); // 鸭白颈环
  E(goose?'#fff':'#2e7d5b',hx,hy,goose?2.7:2.9,goose?2.4:2.6);
  if(!goose)E('#43b57e',hx-.7,hy-.9,1.7,1.2);
@@ -21554,7 +21553,50 @@ interactAt=function(x,y){
  return interact138base(x,y)};
 globalThis.__PF138={platform138,onTracks138,stationContext138,sign138,PLATFORM138};
 
+
+// ===== v140:黄昏明亮/岛陆地不淹/鸭鹅完整/无绿边/湖心岛桥可见可走 =====
+// 截图:冬17:57已近全黑,岛沙草被蓝罩看成淹水;桥头宝箱堵东岸落点,
+// 东接小路有空白矩形感。桥面/东路地面层重画连贯木石路,全程可走。
+for(let x=25;x<=26;x++)map[38][x]='path';
+for(let x=27;x<=31;x++)map[38][x]='bridge';
+for(let x=32;x<=36;x++)map[38][x]='path'; // v140:桥东路连通,宝箱移开落点
+for(const y of[35,36,37,39,40,41,42])for(let x=28;x<=30;x++)map[y][x]='water'; // 桥洞南北水道,船可穿桥
+function islandBridge140(){return{x0:27,x1:31,y:38,deckH:15,railH:9,eastPath:[32,36],deckLayer:38*16+15,playerLayer:38*16+18,frontRailLayer:38*16+23}} // v140:湖心岛桥可见可走 桥面在人物下,前栏杆压脚显纵深
+function birdGeometry140(kind){const goose=kind==='goose';
+ return{bodyRx:7.4,headR:goose?2.7:2.9,neckGap:0,neckW:goose?3.4:3.8}}
+function viewport140(w=innerWidth,h=innerHeight){return{x:0,y:0,w,h,bg:'#17263d'}}
+const hud140base=hud;let bridgeClean140=false;
+hud=function(){
+ if(!bridgeClean140){bridgeClean140=true;
+  try{const d=deco();for(let x=25;x<=36;x++)delete d[x+',38']}catch(e){} // 旧装饰不堵桥/东路
+ }
+ hud140base()};
+const draw140base=draw;
+draw=function(){
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ if(!scene){
+  // 东接路先入地面层:连续石板+木边,不留空白矩形,人物画在上面
+  gnd(()=>{
+   for(let x=25;x<=36;x++){
+    const px=x*16-cx,py=38*16-cy;if(px<-20||px>VW+20||py<-30||py>VH+30)continue;
+    if(x>=27&&x<=31)continue; // 桥面由桥绘制
+    R2('#8a6420',px,py+1,16,14);R2('#d8bd8a',px,py+2,16,12);
+    R2('#e8d2a0',px+1,py+3,14,3);R2('#b89a68',px+1,py+11,14,2);
+    R2('#00000024',px+7.5,py+2,1,12);
+    if(season()===3)R2('rgba(240,248,255,.55)',px+1,py+2,14,2);
+   }
+   // 桥面加亮描边,黄昏也一眼可见
+   const bx=27*16-6-cx,by=38*16+1-cy,bw=5*16+12;
+   if(bx+bw>-20&&bx<VW+20&&by>-40&&by<VH+40){
+    R2('rgba(255,233,160,.20)',bx,by-10,bw,3);
+    R2('#5a3a1a',bx,by+14,bw,2.4);R2('#c99a5a',bx,by+14,bw,.9);
+   }
+  });
+ }
+ draw140base()};
+globalThis.__PF140={islandBridge140,birdGeometry140,viewport140};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf131r')){sessionStorage.setItem('pf131r','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v139').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.register('sw.js?v=v140').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
