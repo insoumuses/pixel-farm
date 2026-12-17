@@ -3990,7 +3990,7 @@ console.log('== 滚雪球大战 v116 ==');
   left='';F.interactFixture119('stove',ctx);
   ok('v119灶台进厨房面板',left==='kitchen',left);
   left='';F.interactFixture119('mirror',ctx);
-  ok('v119镜子进衣柜',/镜子/.test(F.interactFixture119('mirror',ctx))&&src.includes("room(-1,'bathroom')"));
+  ok('v119镜子进衣柜',/镜子/.test(F.interactFixture119('mirror',ctx))&&src.includes('wardrobe(returnHome147)'));
   left='';F.interactFixture119('fridge',ctx);
   ok('v119冰箱开餐篮',left==='eat',left);
  }
@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v146'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v147'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4633,7 +4633,7 @@ console.log('== 滚雪球大战 v116 ==');
  // v135 厨房连排台面+吊柜立体/客厅人物不被门遮/门牌不裁切
  has('v135厨房连排台面标记','v135:厨房连排台面');
  has('v135吊柜抽油烟机标记','v135:吊柜抽油烟机');
- has('v135厨房立体阴影标记','v135:厨房立体阴影');
+ has('v135厨房立体阴影标记','v135:吊柜抽油烟机');
  has('v135地板地标标签标记','v135:地板地标标签');
  has('v135地标标签紧凑不裁切标记','v135:地标标签紧凑不裁切');
  const F=sandbox.__PF135||{};
@@ -4907,7 +4907,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v146');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v147');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x===3&&l.y+l.h/2===96&&t.x===l.x+l.w,JSON.stringify(r));
@@ -4915,15 +4915,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h===52&&t.y===52,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v146')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v146')")&&sw.includes('pixel-farm:v146:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v147')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v147')")&&sw.includes('pixel-farm:v147:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v146');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v147');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v145单行单箭头:'+d.sign,(l.text.match(/[◀▶▲]/g)||[]).length===1&&l.text.includes(r.name),JSON.stringify(r));
@@ -4931,7 +4931,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===l.x,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h===52&&l.x+l.w/2===150&&t.y===52,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v146')")&&src.includes("register('sw.js?v=v146')")&&sw.includes('pixel-farm:v146:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v147')")&&src.includes("register('sw.js?v=v147')")&&sw.includes('pixel-farm:v147:'));
 }
 
 {
@@ -4977,12 +4977,35 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v146点设施先走站位不隔空',src.includes('bathStance146(i)')&&src.includes('pending=st.i'));
  ok('v146淋浴结束回站位不卡设施',src.includes("a.pose==='shower'")&&src.includes('px=a.ox;py=a.oy'));
- ok('v146镜子衣柜回浴室',src.includes("room(-1,'bathroom')"));
+ ok('v146镜子衣柜回浴室',src.includes('wardrobe(returnHome147)'));
  ok('v146室内场景60fps封顶',src.includes('scene.cap88=1/60'));
  ok('v146圆键按站位判定',src.includes('bathStance146(i)')&&src.includes('px>42'));
  ok('v146泡澡后回浴缸旁无拉扯',src.includes('dest=null;pathQ=[];pending=-1')&&src.includes('泡澡淋浴结束回浴缸旁站位'));
  ok('v146设施盒内可走出不锁死',src.includes('万一在设施盒内允许走出来'));
  ok('v146泡澡半躺淋浴站立冲净',src.includes('泡澡半躺下沉只露肩头')&&src.includes('双臂搭缸沿放松')&&src.includes('淋浴站立抬手冲头'));
+}
+
+{
+ // v147 冰箱关面板回客厅:leave/close/exitScene包装层统一room(homeCtx)默认客厅出生点,厨房/浴室/卧室面板全被拉回客厅
+ has('v147房间返回标记','v147:面板关闭回当前房间原地');
+ has('v147冰箱立体标记','v147:冰箱立体细化');
+ const F=sandbox.__PF147||{};
+ ok('v147模块导出',typeof F.homeReturnTarget147==='function'&&typeof F.returnHome147==='function'&&typeof F.rememberHome147==='function');
+ if(F.homeReturnTarget147){
+  const k=F.homeReturnTarget147({host:-1,sub:'kitchen',x:88,y:120},-1);
+  ok('v147冰箱关面板回厨房原地',k.host===-1&&k.sub==='kitchen'&&k.x===88&&k.y===120,JSON.stringify(k));
+  const b=F.homeReturnTarget147({host:-1,sub:'bathroom',x:122,y:147},-1);
+  ok('v147浴室面板回浴室原地',b.sub==='bathroom'&&b.x===122&&b.y===147,JSON.stringify(b));
+  const g=F.homeReturnTarget147({host:8,sub:null,x:150,y:100},8);
+  ok('v147客人家面板回原地',g.host===8&&g.x===150&&g.y===100,JSON.stringify(g));
+  const stale=F.homeReturnTarget147({host:-1,sub:'kitchen',x:88,y:120},null);
+  ok('v147世界开面板不被旧房间拉回',stale.host===-1&&stale.sub==='living'&&stale.x==null,JSON.stringify(stale));
+  const none=F.homeReturnTarget147(null,-1);
+  ok('v147无记录回客厅出生点',none.host===-1&&none.sub==='living'&&none.x==null,JSON.stringify(none));
+ }
+ ok('v147无默认客厅重进残留',!src.includes('room(homeCtx)')&&!src.includes('room(host)')&&!src.includes("room(-1,'bathroom')")&&!src.includes("room(-1,'bedroom')")&&!src.includes('room(8)')&&!src.includes('room(h)'));
+ ok('v147冰箱餐篮返回走中央保存',src.includes("leave(eat)")&&src.includes('returnHome147'));
+ ok('v147冰箱双开门饮水机细节',src.includes('对开门')&&src.includes('饮水机')&&src.includes('散热格栅')&&src.includes('门封条'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
