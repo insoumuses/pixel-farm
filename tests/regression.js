@@ -80,6 +80,7 @@ sandbox.visualViewport = { width: 956, height: 440, addEventListener() {} };
 vm.createContext(sandbox);
 let js = src.match(/<script>([\s\S]*)<\/script><script>/)[1];
 js += `\nglobalThis.__T={panel,panelBack,close,kitchen,eat,workshop,dishDetail41,hud,pack,unpack,save,load,
+ smith,carpenter,buySeeds,buyMenu,hutPanel37,feedCraft44:typeof feedCraft44!=='undefined'?feedCraft44:null,
  get stack(){return panelStack},get frame(){return panelFrame},get G(){return G},set G(v){G=v},
  get homeCtx(){return homeCtx},set homeCtx(v){homeCtx=v},get open(){return open},frame,
  get explicit(){return panelExplicitBack}};`;
@@ -253,6 +254,98 @@ console.log('== 围栏隐身/假交互(v43) ==');
   // 状态型交互审计守卫:宝箱每日标记/野餐回体力/食槽喂食均为真状态
   has('湖心岛宝箱每日真标记', 'islandChestDay');
   has('野餐垫真回体力', "recoverSta(8,'nature')");
+}
+
+console.log('== 制作卡片 v44(铁匠/木匠/种子/饲料) ==');
+{
+  const cardText = c => (c.children[1] && c.children[1]._html) || '';
+  const findCard = re => gridOf() && gridOf().children.find(c => re.test(cardText(c)));
+  const clickBtn = re => { const b = headBtns().find(x => re.test(x.textContent));
+    if (b) b.click(); return !!b; };
+  // 铁匠:分类页签+卡片墙,切页签不叠栈,详情✕回列表,升级真扣真升
+  T.close(); T.G.tools = { '锄头':1,'水壶':1,'种子':1,'斧头':1,'镐子':1,'鱼竿':1 };
+  T.G.lv = {}; T.G.gold = 5000; T.G.bag['铜矿'] = 20;
+  T.smith();
+  ok('铁匠吸顶头+卡片墙', !!P.querySelector('head42') && !!gridOf() && gridOf().children.length >= 5);
+  ok('铁匠卡片有图标canvas', !!(gridOf() && gridOf().children[0] && gridOf().children[0].children[0] &&
+    gridOf().children[0].children[0].tagName === 'CANVAS'));
+  ok('铁匠找到熔炼页签', clickBtn(/熔炼/));
+  ok('铁匠切页签栈不增长', T.stack.length === 0, 'stack=' + T.stack.length);
+  ok('熔炼卡片在墙上', !!findCard(/铜锭/));
+  ok('回全部页签', clickBtn(/全部/));
+  const hoe = findCard(/锄头/); ok('锄头卡片存在', !!hoe);
+  if (hoe) hoe.click();
+  ok('工具详情栈深1', T.stack.length === 1, 'stack=' + T.stack.length);
+  const gold0 = T.G.gold, cu0 = T.G.bag['铜矿'];
+  ok('详情有升级按钮', clickBtn(/升级到|确认升级/));
+  ok('升级真扣金币材料真升级', T.G.lv['锄头'] === 1 && T.G.gold === gold0 - 500 &&
+    T.G.bag['铜矿'] === cu0 - 5, `lv=${T.G.lv['锄头']} gold=${T.G.gold} cu=${T.G.bag['铜矿']}`);
+  T.panelBack();
+  ok('详情✕回铁匠列表', /铁匠铺/.test(titleOf()) && T.stack.length === 0, titleOf());
+  T.close();
+  // 木匠:房屋卡片详情确认升级真扣
+  T.G.home = 0; T.G.farm = 0; T.G.gold = 9000; T.G.bag['木材'] = 80;
+  T.carpenter();
+  ok('木匠吸顶头+卡片墙', !!P.querySelector('head42') && !!gridOf());
+  ok('木匠切农田页签不叠栈', clickBtn(/农田/) && T.stack.length === 0);
+  ok('农田扩建卡片在墙上', !!findCard(/农田/));
+  clickBtn(/全部/);
+  const house = findCard(/温馨小屋|房屋升级/); ok('房屋升级卡片存在', !!house);
+  if (house) house.click();
+  ok('房屋详情栈深1', T.stack.length === 1);
+  const g1 = T.G.gold, w1 = T.G.bag['木材'];
+  ok('房屋详情确认按钮', clickBtn(/确认升级|立刻升级/));
+  ok('房屋升级真扣真升', T.G.home === 1 && T.G.gold === g1 - 2000 && T.G.bag['木材'] === w1 - 50,
+    `home=${T.G.home} gold=${T.G.gold} wood=${T.G.bag['木材']}`);
+  T.panelBack();
+  ok('房屋详情✕回木匠', /木匠/.test(titleOf()) && T.stack.length === 0, titleOf());
+  T.close();
+  // 商店种子:分类页签,缺钱灰显,买种真扣真加,✕逐级回购买
+  T.G.gold = 0; T.buySeeds();
+  ok('种子吸顶头+卡片墙', !!P.querySelector('head42') && !!gridOf() &&
+    gridOf().children.length >= 8);
+  const grey = gridOf() && gridOf().children.find(c => /cant/.test(c.className));
+  ok('缺钱种子灰显写明还差', !!grey && /还差/.test(cardText(grey)), grey && cardText(grey));
+  ok('种子切本季页签不叠栈', clickBtn(/本季/) && T.stack.length === 0);
+  T.G.gold = 1000; T.buySeeds();
+  const seedCard = gridOf().children[0];
+  const seedName = (cardText(seedCard).match(/<b>([^<]+)种子<\/b>/) || [])[1];
+  seedCard.click();
+  ok('种子详情栈深1', T.stack.length === 1, 'stack=' + T.stack.length);
+  const crops = ['胡萝卜','土豆','番茄','玉米','草莓','南瓜','水稻','向日葵','菠菜','白菜','白萝卜','辣椒'];
+  const si = crops.indexOf(seedName), seeds0 = T.G.seeds[si] || 0, g2 = T.G.gold;
+  ok('种子详情买1包按钮', clickBtn(/买 1 包|买1包/));
+  ok('买种真扣真加', (T.G.seeds[si] || 0) === seeds0 + 1 && T.G.gold < g2,
+    `seed=${seedName} have=${T.G.seeds[si]} gold=${T.G.gold}`);
+  T.panelBack();
+  ok('种子详情✕回种子商店', /种子商店/.test(titleOf()) && T.stack.length === 0, titleOf());
+  T.panelBack();
+  const deep = e => (e._html || '') + e.children.map(deep).join('');
+  ok('种子商店✕回购买(不整个退出)', /购买/.test(deep(P)), deep(P).slice(0, 80));
+  T.close();
+  // 饲料制作:制作真扣胡萝卜真加饲料,页签不叠栈,✕回牧场小屋
+  ok('feedCraft44 存在', typeof T.feedCraft44 === 'function');
+  if (T.feedCraft44) {
+    T.G.bag['胡萝卜'] = 2; T.G.feed = 0; T.G.gold = 1000;
+    T.feedCraft44();
+    ok('饲料吸顶头+卡片墙', !!P.querySelector('head42') && !!gridOf());
+    ok('饲料切购买页签不叠栈', clickBtn(/购买/) && T.stack.length === 0);
+    ok('买饲料卡片在墙上', !!findCard(/饲料×5|饲料 x5|普通饲料/));
+    clickBtn(/全部/);
+    const millCard = findCard(/胡萝卜做饲料|饲料×6/);
+    ok('胡萝卜做饲料卡片存在', !!millCard);
+    if (millCard) millCard.click();
+    ok('饲料详情栈深1', T.stack.length === 1);
+    ok('饲料详情制作按钮', clickBtn(/做 1 批|制作/));
+    ok('做饲料真扣真加', T.G.bag['胡萝卜'] === 1 && T.G.feed === 6,
+      `carrot=${T.G.bag['胡萝卜']} feed=${T.G.feed}`);
+    T.panelBack();
+    ok('饲料详情✕回饲料列表', /饲料/.test(titleOf()) && T.stack.length === 0, titleOf());
+    T.panelBack();
+    const deep2 = e => (e._html || '') + e.children.map(deep2).join('');
+    ok('饲料✕回牧场小屋', /牧场小屋/.test(deep2(P)), deep2(P).slice(0, 80));
+  }
+  T.close();
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

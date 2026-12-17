@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v43">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v44">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -260,7 +260,9 @@ function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相�
   ['成就',()=>achieve()],['🐟 鱼类图鉴',()=>fishBook()],['🎁 钓鱼宝藏图鉴',()=>treasureBook()],['声音设置',()=>audioSettings()],
   ['🎮 画质设置',()=>qualityPanel()],['🌦 自由选择四季',()=>seasonPanel()],['🌦 四季',()=>seasonHudPanel24()],['🎯 任务提示',()=>questHudPanel24()],['📋 注意事项',()=>notesBackup()],
   ['🛒 杂货商店',()=>shop()],['购买',()=>buyMenu()],['出售',()=>sellMenu()],
-  ['🍳 小厨房',()=>kitchen()],['🧺 餐篮',()=>eat()],['🎁 礼物工坊',()=>workshop()]]; // v42:厨房/餐篮/工坊同key,切页签不叠栈
+  ['🍳 小厨房',()=>kitchen()],['🧺 餐篮',()=>eat()],['🎁 礼物工坊',()=>workshop()],
+  ['⚒️ 铁匠铺',()=>smith()],['🔨 木匠',()=>carpenter()],['🌱 种子商店',()=>buySeeds()],
+  ['🌾 饲料制作',()=>feedCraft44()],['🏡 牧场小屋',()=>hutPanel37()],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
  for(const [k,fn] of M)if(norm.startsWith(k))return [fn,k];
  if(creator&&creator.name)return [creator,creator.name];
  return [null,null]}
@@ -306,7 +308,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v43 · 2026-12-17';
+const VERSION='v44 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -8234,7 +8236,7 @@ function bagPanel15(){
  panel('🎒 背包 · 金币 '+G.gold+'<br>🛠 工具：'+tools
   +'<br>'+(entries.length||seeds.length?'':'背包是空的，去收获、采集或做委托吧。'),
   [['🍰 吃点东西（回体力）',eat],['👕 换装',()=>wardrobe()],
-   ['🧪 制作肥料（木3石2）',craft],['🌾 胡萝卜做饲料×6',mill],
+   ['🌾 饲料/肥料制作',()=>feedCraft44('全部','bag')],
    ['↩ 返回菜单',menu]]);
  const grid=document.createElement('div');grid.className='bagGrid';
  for(const [k,q] of entries.concat(seeds)){
@@ -10082,9 +10084,7 @@ function hutPanel37(){
                    :(BUILD[h][0]+'未建');
  list.push(['🐔 去鸡舍（'+sum('coop')+'）',()=>buildingPanel37('coop')]);
  list.push(['🐄 去畜棚（'+sum('barn')+'）',()=>buildingPanel37('barn')]);
- list.push(['买饲料×5 40金（有'+(G.feed||0)+'）',()=>{if(G.gold<40)return say('金币不够');G.gold-=40;G.feed=(G.feed||0)+5;save();hutPanel37()}]);
- list.push(['买高级饲料×3 90金（有'+(G.feed2||0)+'，提好感品质）',()=>{if(G.gold<90)return say('金币不够');G.gold-=90;G.feed2=(G.feed2||0)+3;save();hutPanel37()}]);
- list.push(['胡萝卜做饲料×6（用1胡萝卜）',()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}hutPanel37()}]);
+ list.push(['🌾 饲料制作/购买（饲料有'+(G.feed||0)+' · 高级'+(G.feed2||0)+'）',()=>feedCraft44('全部','hut')]);
  AN.forEach((a,i)=>{if(a[2]==='pet')list.push(['买'+a[0]+' '+a[1]+'金（陪伴宠物）',
    ()=>{returnTo37=hutPanel37;buy(i)}])});
  list.push([lv>=2?'养殖场 Lv2 满级（自动喂食 · 保温灯）':
@@ -10625,6 +10625,359 @@ workshop=function(tab='全部'){
  }
  P.appendChild(grid);
 };
+
+// ===== v44 铁匠/木匠/商店种子/饲料制作分类卡片 =====
+// 用户:厨房等制作东西的地方做好分类+图片。v41/v42 做了厨房/餐篮/礼物工坊,
+// 本批补齐其余文字界面,同一套系统:分类页签+手绘图标卡+材料有/需+
+// 金边可做/灰显缺料写明还差+点卡详情+✕返回一级。动作真扣真加真存档。
+let smithTab44='全部',carpTab44='全部',seedTab44='全部',feedTab44='全部',feedFrom44='hut';
+function matHtml44(g,mat){
+ const parts=[];
+ if(g)parts.push('<span class="'+(G.gold>=g?'ok':'no')+'">💰金币 '+G.gold+'/'+g+'</span>');
+ for(const [k,v] of Object.entries(mat||{})){
+  const have=G.bag[k]||0;
+  parts.push('<span class="'+(have>=v?'ok':'no')+'">'+(ING_ICON41[k]||'🧺')+k+' '+have+'/'+v+'</span>')}
+ return parts.join(' ')}
+function missing44(g,mat){
+ const out=[];
+ if(g&&G.gold<g)out.push('金币'+(g-G.gold));
+ for(const [k,v] of Object.entries(mat||{}))if((G.bag[k]||0)<v)out.push(k+(v-(G.bag[k]||0)));
+ return out}
+function card44(o){
+ const el=document.createElement('div');
+ el.className='card41 '+(o.can?'can':'cant');
+ el.appendChild(o.icon);
+ const t=document.createElement('div');
+ t.innerHTML='<b>'+o.name+'</b>'+(o.ing?'<br><span class="ing">'+o.ing+'</span>':'')+
+  (o.fx?'<br><span class="fx">'+o.fx+'</span>':'');
+ el.appendChild(t);
+ el.onclick=()=>{panelPending=panelFrame;panelCreator=null;o.onTap();
+  queueMicrotask(()=>{panelPending=null})}; // v42:卡片点击进导航栈
+ return el}
+function grid44(cards){
+ const grid=document.createElement('div');grid.className='grid41';
+ for(const c of cards)grid.appendChild(c);
+ P.appendChild(grid)}
+function detailWrap44(iconEl){
+ const wrap=document.createElement('div');wrap.className='grid41';
+ wrap.style.gridTemplateColumns='minmax(140px,220px)';wrap.style.justifyContent='center';
+ const c=document.createElement('div');c.className='card41 can';c.style.cursor='default';
+ if(iconEl){iconEl.style.width='84px';iconEl.style.height='84px';c.appendChild(iconEl)}
+ wrap.appendChild(c);P.appendChild(wrap);return c}
+// --- 手绘图标:工具/房屋/农田/饲料袋/炸药 ---
+function icon44(kind){
+ const size=52,cv=document.createElement('canvas');
+ cv.width=size*2;cv.height=size*2;cv.style.width=size+'px';cv.style.height=size+'px';
+ const g=cv.getContext('2d');g.scale(2,2);g.lineCap='round';g.lineJoin='round';
+ const ell=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832);g.fill()};
+ const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ ell(26,46,16,3,'#00000022');
+ if(kind==='锄头'){line(18,44,34,14,'#8a5a30',5);line(34,14,44,20,'#9aa3ad',6);line(44,20,42,28,'#7d8791',5)}
+ else if(kind==='水壶'){ell(26,34,13,10,'#4a9fd8');rect(20,20,12,6,'#3a86bd');
+  line(36,30,46,22,'#3a86bd',5);ell(46,21,4,3,'#2f6f9e');
+  g.strokeStyle='#2f6f9e';g.lineWidth=3.4;g.beginPath();g.arc(26,24,10,3.4,6.0);g.stroke();
+  ell(21,31,4,2.4,'#ffffff88')}
+ else if(kind==='斧头'){line(20,45,32,12,'#8a5a30',5);
+  g.fillStyle='#9aa3ad';g.beginPath();g.moveTo(30,8);g.quadraticCurveTo(46,12,44,26);
+  g.quadraticCurveTo(36,24,31,20);g.closePath();g.fill();
+  g.strokeStyle='#d8e2ea';g.lineWidth=2.4;g.beginPath();g.moveTo(43,13);g.quadraticCurveTo(45,19,44,25);g.stroke()}
+ else if(kind==='镐子'){line(26,46,26,18,'#8a5a30',5);
+  g.strokeStyle='#9aa3ad';g.lineWidth=5.4;g.beginPath();g.moveTo(8,24);
+  g.quadraticCurveTo(26,8,44,24);g.stroke();
+  line(8,24,10,30,'#7d8791',4);line(44,24,42,30,'#7d8791',4)}
+ else if(kind==='鱼竿'){line(10,44,42,8,'#6b8a4a',3.6);line(42,8,42,28,'#cfd8dc',1.6);
+  ell(42,30,3,3.6,'#e0453a');rect(40.6,25,2.8,4,'#ffffff');
+  ell(14,40,4,4,'#3d3d55');ell(14,40,1.8,1.8,'#e8c25a')}
+ else if(kind==='house'||kind==='house2'){
+  rect(14,26,24,18,'#f5e6c8');rect(14,26,6,18,'#e8d3a8');
+  g.fillStyle=kind==='house2'?'#3f7a52':'#b5653b';g.beginPath();
+  g.moveTo(9,27);g.lineTo(26,12);g.lineTo(43,27);g.closePath();g.fill();
+  rect(36,14,4,8,'#9a958c');rect(23,33,7,11,'#8a5a30');ell(28.4,39,1.1,1.1,'#ffd23c');
+  rect(16,30,5,5,'#ffe9a0');rect(32,30,5,5,'#ffe9a0')}
+ else if(kind==='farm'){rect(8,24,36,20,'#9c7b4a');
+  for(let i=0;i<3;i++)rect(10,28+i*6,32,2.6,'#7d5f36');
+  for(const x of[15,26,37]){line(x,24,x,17,'#3f913d',2.6);
+   ell(x-3.4,17,3.4,2,'#63b04a');ell(x+3.4,15,3.4,2,'#4da653')}}
+ else if(kind==='feed'||kind==='feed2'){
+  const c=kind==='feed2'?'#e8c25a':'#d9b878';
+  g.fillStyle=c;g.beginPath();g.moveTo(17,16);g.quadraticCurveTo(12,34,16,44);
+  g.lineTo(36,44);g.quadraticCurveTo(40,34,35,16);g.closePath();g.fill();
+  rect(18,12,16,6,kind==='feed2'?'#b8860b':'#a8763f');
+  line(26,38,26,24,'#8a6a3a',2.4);
+  for(let i=0;i<3;i++){ell(21.6,27+i*4,3,1.8,'#f5d76e');ell(30.4,27+i*4,3,1.8,'#f5d76e')}
+  if(kind==='feed2')ell(38,14,3,3,'#fff2cc')}
+ else if(kind==='dynamite'){
+  for(const dx of[-7,0,7]){rect(23+dx,20,6,22,'#d93a2b');rect(23+dx,27,6,3,'#f5e6c8')}
+  line(26,20,30,11,'#8a6a3a',2);ell(31,9,3,3,'#ffb347');ell(31,9,1.4,1.4,'#fff1a6')}
+ else if(kind==='fertilizer'){rect(15,16,22,27,'#7a9a4a');rect(15,16,22,6,'#5a7a35');
+  line(26,38,26,27,'#3f913d',2.6);ell(22,29,3.6,2,'#63b04a');ell(30,27,3.6,2,'#4da653')}
+ return cv}
+// --- 铁匠:农具/采集/钓鱼/熔炼 ---
+const TOOL_CAT44={'锄头':'农具','水壶':'农具','斧头':'采集','镐子':'采集','鱼竿':'钓鱼'};
+const TOOL_FX44={'锄头':'开垦更远 · 省体力','水壶':'浇水更远 · 省体力','斧头':'砍树多产木材',
+ '镐子':'挖矿多产出','鱼竿':'可能双钓 · 省体力'};
+const SMELT44=[['铜锭',{铜矿:3,木材:1}],['铁锭',{铁矿:3,木材:1}],['银锭',{银矿:3,木材:1}],
+ ['金锭',{金矿:3,木材:1}],['星砂锭',{星砂:2,宝石:1}]];
+function toolCard44(n){
+ const l=lv(n),own=owned(n),max=l>=2;
+ const cost=max?null:COST[l];
+ const can=own&&!max&&has(cost[0],cost[1]);
+ return card44({icon:icon44(n),name:n+' Lv'+(l+1),can,
+  ing:own?(max?'已满级':matHtml44(cost[0],cost[1])):'尚未获得',
+  fx:TOOL_FX44[n]+(own?(max?' · 满级':can?' · 可升级':' · 还差'+missing44(cost[0],cost[1]).join('、'))
+    :' · '+lockHint(n)),
+  onTap:()=>toolDetail44(n)})}
+function toolDetail44(n){
+ injectStyle41();
+ const l=lv(n),own=owned(n),max=l>=2,cost=max?null:COST[l];
+ const can=own&&!max&&has(cost[0],cost[1]);
+ const btns=[];
+ if(can)btns.push(['⚒️ 确认升级到 Lv'+(l+2),()=>{
+  if(!pay(cost[0],cost[1]))return;
+  G.lv[n]=l+1;save();chime(523,659,784);toolDetail44(n);
+  say('⚒️ '+n+' 升到 Lv'+(l+2)+'，'+TOOL_FX44[n])}]);
+ else if(own&&!max)btns.push(['还差 '+missing44(cost[0],cost[1]).join('、')+'，先去收集',()=>panelBack()]);
+ btns.push(['↩ 返回铁匠铺',()=>panelBack()]);
+ panel('⚒️ 工具详情 · '+n+' Lv'+(l+1)+'<br>'+TOOL_FX44[n]+
+  (own?(max?' · 已满级':' · 升级需要 '+(cost[0]+'金')):'<br>'+lockHint(n)),btns);
+ head42();
+ const c=detailWrap44(icon44(n));
+ const t=document.createElement('div');
+ t.innerHTML='<b>'+n+' Lv'+(l+1)+'</b>'+(own&&!max?'<br><span class="ing">'+matHtml44(cost[0],cost[1])+'</span>':'')+
+  '<br><span class="fx">'+TOOL_FX44[n]+'</span>';
+ c.appendChild(t)}
+function smeltCard44(name,mat){
+ const can=has(0,mat);
+ return card44({icon:itemIconEl(name),name,can,ing:matHtml44(0,mat),
+  fx:'卖 '+PRICE[name]+'金 · 背包有 '+(G.bag[name]||0)+(can?' · 可熔炼':' · 还差'+missing44(0,mat).join('、')),
+  onTap:()=>smeltDetail44(name,mat)})}
+function smeltDetail44(name,mat){
+ injectStyle41();
+ const can=has(0,mat),can3=has(0,Object.fromEntries(Object.entries(mat).map(([k,v])=>[k,v*3])));
+ const btns=[];
+ if(can)btns.push(['🔥 熔炼 1 个',()=>{
+  if(!pay(0,mat))return;add(name,1);save();chime(392,659);smeltDetail44(name,mat);
+  say('🔥 熔炼出 '+name+'（背包有 '+G.bag[name]+'）')}]);
+ if(can3)btns.push(['🔥🔥🔥 熔炼 3 个（批量）',()=>{
+  const m3=Object.fromEntries(Object.entries(mat).map(([k,v])=>[k,v*3]));
+  if(!pay(0,m3))return;add(name,3);save();chime(392,659,784);smeltDetail44(name,mat);
+  say('🔥 熔炼出 '+name+'×3（背包有 '+G.bag[name]+'）')}]);
+ if(!can)btns.push(['还差 '+missing44(0,mat).join('、')+'，先去挖矿',()=>panelBack()]);
+ btns.push(['↩ 返回铁匠铺',()=>panelBack()]);
+ panel('🔥 熔炼详情 · '+name+'<br>熔成锭卖价更高（卖 '+PRICE[name]+'金），铁柱也收锭做委托。背包有 '+(G.bag[name]||0)+' 个',btns);
+ head42();
+ const c=detailWrap44(itemIconEl(name));
+ const t=document.createElement('div');
+ t.innerHTML='<b>'+name+'</b><br><span class="ing">'+matHtml44(0,mat)+'</span>'+
+  '<br><span class="fx">卖 '+PRICE[name]+'金</span>';
+ c.appendChild(t)}
+function dynamiteCard44(){
+ const dp=90-5*profLv(2),can=G.gold>=dp;
+ return card44({icon:icon44('dynamite'),name:'炸药',can,ing:matHtml44(dp,{}),
+  fx:'矿井里炸开周围岩石 · 背包有 '+(G.bag['炸药']||0)+(can?' · 可买':' · 还差金币'+(dp-G.gold)),
+  onTap:()=>dynamiteDetail44()})}
+function dynamiteDetail44(){
+ injectStyle41();
+ const dp=90-5*profLv(2),can=G.gold>=dp;
+ const btns=[];
+ if(can)btns.push(['🧨 买 1 个炸药（'+dp+'金）',()=>{
+  if(G.gold<dp)return say('金币不够');G.gold-=dp;add('炸药',1);save();
+  dynamiteDetail44();say('🧨 炸药+1（背包有 '+G.bag['炸药']+'）')}]);
+ else btns.push(['还差金币 '+(dp-G.gold)+'，先去赚钱',()=>panelBack()]);
+ btns.push(['↩ 返回铁匠铺',()=>panelBack()]);
+ panel('🧨 炸药详情<br>矿井里炸开周围岩石'+(profLv(2)?' · 采矿专业折扣价':'')+'。背包有 '+(G.bag['炸药']||0)+' 个',btns);
+ head42();
+ const c=detailWrap44(icon44('dynamite'));
+ const t=document.createElement('div');
+ t.innerHTML='<b>炸药</b><br><span class="ing">'+matHtml44(dp,{})+'</span>';
+ c.appendChild(t)}
+smith=function(tab){
+ injectStyle41();
+ if(tab)smithTab44=tab;tab=smithTab44;
+ const cats=['全部','农具','采集','钓鱼','熔炼'];
+ const icons={'全部':'⚒️','农具':'🌱','采集':'🪓','钓鱼':'🎣','熔炼':'🔥'};
+ const count=c=>c==='熔炼'?SMELT44.length+1:UP.filter(n=>c==='全部'||TOOL_CAT44[n]===c).length;
+ const tabs=cats.map(c=>[(c===tab?'● ':'')+icons[c]+c+' '+count(c),()=>smith(c)]);
+ panel('⚒️ 铁匠铺 · '+icons[tab]+tab+gold()+
+  '<br>金边=现在能升级/熔炼，点卡片看详情。升级省体力；锄和壶作用更远，斧和镐多产出，鱼竿可能双钓。',tabs);
+ head42();
+ const cards=[];
+ if(tab!=='熔炼')for(const n of UP)if(tab==='全部'||TOOL_CAT44[n]===tab)cards.push(toolCard44(n));
+ if(tab==='全部'||tab==='熔炼'){
+  for(const [name,mat] of SMELT44)cards.push(smeltCard44(name,mat));
+  cards.push(dynamiteCard44())}
+ grid44(cards)};
+smelt=function(){smith('熔炼')};
+// --- 木匠:房屋/农田 ---
+carpenter=function(tab){
+ injectStyle41();
+ if(tab)carpTab44=tab;tab=carpTab44;
+ const h=G.home||0;
+ const cats=['全部','房屋','农田'];
+ const icons={'全部':'🔨','房屋':'🏠','农田':'🌾'};
+ const tabs=cats.map(c=>[(c===tab?'● ':'')+icons[c]+c,()=>carpenter(c)]);
+ panel('🔨 木匠 · '+icons[tab]+tab+gold()+
+  '<br>当前 Lv'+h+' '+HOME_NAMES[h]+' · 体力上限 '+maxSta()+
+  (G.farm?' · 东侧农田已扩建':'')+'。金边=材料够，点卡片看详情。',tabs);
+ head42();
+ const cards=[];
+ if(tab==='全部'||tab==='房屋'){
+  if(h<2){const [g,m]=HOME[h],can=has(g,m);
+   cards.push(card44({icon:icon44(h?'house2':'house'),
+    name:'房屋升级 → '+HOME_NAMES[h+1],can,ing:matHtml44(g,m),
+    fx:HOME_BENEFIT[h]+(can?' · 可升级':' · 还差'+missing44(g,m).join('、')),
+    onTap:()=>houseDetail44()}))}
+  else cards.push(card44({icon:icon44('house2'),name:HOME_NAMES[h]+' Lv'+h,can:true,
+   ing:'已是最高级',fx:'体力与厨房加成全部生效',onTap:()=>houseDetail44()}));
+  cards.push(card44({icon:icon44('house'),name:'当前住所 '+HOME_NAMES[h]+' Lv'+h,can:true,
+   ing:'体力上限 '+maxSta(),fx:'点开看房屋详情',onTap:()=>houseDetail44()}))}
+ if(tab==='全部'||tab==='农田'){
+  const can=!G.farm&&G.gold>=1500;
+  cards.push(card44({icon:icon44('farm'),
+   name:G.farm?'东侧农田（已扩建）':'扩建东侧农田',can:!!G.farm||can,
+   ing:G.farm?'已扩建':matHtml44(1500,{}),
+   fx:G.farm?'可以种更多作物了':'多一块田种作物'+(can?' · 可扩建':' · 还差金币'+(1500-G.gold)),
+   onTap:()=>farmDetail44()}))}
+ grid44(cards)};
+function houseDetail44(){
+ injectStyle41();
+ const h=G.home||0,btns=[];
+ if(h<2){const [g,m]=HOME[h],can=has(g,m);
+  if(can)btns.push(['🏠 确认升级到 Lv'+(h+1)+' '+HOME_NAMES[h+1],()=>{
+   if(!pay(g,m))return;
+   G.home=h+1;G.sta=Math.min(maxSta(),G.sta+30);save();chime(523,659,784,1047);
+   houseDetail44();say('🎉 房屋升级完成！现在是 Lv'+G.home+' '+HOME_NAMES[G.home])}]);
+  else btns.push(['还差 '+missing44(g,m).join('、')+'，先去收集',()=>panelBack()])}
+ btns.push(['🏠 回自己家看看',()=>room()]);
+ btns.push(['↩ 返回木匠',()=>panelBack()]);
+ panel('🏠 房屋详情 · Lv'+h+' '+HOME_NAMES[h]+'<br>体力上限 '+maxSta()+
+  (h<2?'<br>下一级 Lv'+(h+1)+' '+HOME_NAMES[h+1]+'：'+HOME_BENEFIT[h]
+      :'<br>已经是最高级大房子啦，体力上限和厨房加成全部生效。'),btns);
+ head42();
+ const c=detailWrap44(icon44(h?'house2':'house'));
+ const t=document.createElement('div');
+ t.innerHTML='<b>'+HOME_NAMES[h]+' Lv'+h+'</b>'+
+  (h<2?'<br><span class="ing">'+matHtml44(HOME[h][0],HOME[h][1])+'</span>':'')+
+  '<br><span class="fx">体力上限 '+maxSta()+'</span>';
+ c.appendChild(t)}
+function farmDetail44(){
+ injectStyle41();
+ const btns=[];
+ if(!G.farm){
+  if(G.gold>=1500)btns.push(['🌾 确认扩建东侧农田（1500金）',()=>{
+   if(!pay(1500,{}))return;G.farm=1;sync();save();chime(523,659,784,1047);
+   farmDetail44();say('🎉 东侧农田扩建完成！可以种更多作物了')}]);
+  else btns.push(['还差金币 '+(1500-G.gold)+'，卖作物或做委托攒钱',()=>panelBack()])}
+ btns.push(['↩ 返回木匠',()=>panelBack()]);
+ panel('🌾 农田详情 · 东侧农田<br>'+(G.farm?'已扩建，可以种更多作物了。':'扩建后东侧多一块田，能种更多作物。'),btns);
+ head42();
+ const c=detailWrap44(icon44('farm'));
+ const t=document.createElement('div');
+ t.innerHTML='<b>东侧农田</b>'+(G.farm?'':'<br><span class="ing">'+matHtml44(1500,{})+'</span>')+
+  '<br><span class="fx">'+(G.farm?'已扩建':'多一块田种作物')+'</span>';
+ c.appendChild(t)}
+// --- 商店种子:全部/本季/四季(商店只管买卖) ---
+function seedPrice44(c){return Math.max(1,Math.ceil(c[1]*(1-.03*profLv(0))))}
+buySeeds=function(tab){
+ injectStyle41();ensureSeeds();
+ if(tab)seedTab44=tab;tab=seedTab44;
+ const s=season();
+ const cats=['全部','本季','春','夏','秋','冬'];
+ const icons={'全部':'🌱','本季':'✨','春':'🌸','夏':'☀️','秋':'🍂','冬':'❄️'};
+ const inTab=(c,t)=>t==='全部'||(t==='本季'?c[4].includes(s):c[4].includes(SE.indexOf(t)));
+ const tabs=cats.map(t=>[(t===tab?'● ':'')+icons[t]+t+' '+
+  CROPS.filter(c=>inTab(c,t)).length,()=>buySeeds(t)]);
+ panel('🌱 种子商店 · '+icons[tab]+tab+gold()+' · 现在是'+SE[s]+'季'+
+  '<br>全部种子全年都有货：本季可种排前面，非本季可先买囤货。金边=买得起，点卡片买 1 包/5 包。'+
+  (profLv(0)?'<br>🌱 农耕专业 Lv'+profLv(0)+'：种子价格 -'+(profLv(0)*3)+'%':''), 
+  [...tabs,['↩ 返回',buyMenu]]);
+ head42();
+ const list=seedShopList().filter(({c})=>inTab(c,tab));
+ grid44(list.map(({c,i,inSeason})=>{
+  const price=seedPrice44(c),can=G.gold>=price;
+  return card44({icon:itemIconEl(c[0]+'种子'),name:c[0]+'种子',can,
+   ing:matHtml44(price,{})+' <span class="ok">库存 '+(G.seeds[i]||0)+'</span>',
+   fx:(inSeason?'🌱本季可种':'⏳'+cropSeasons(c)+'可种')+' · '+c[3]+'天成熟 · 收获卖 '+c[2]+'金'+
+    (can?'':' · 还差金币'+(price-G.gold)),
+   onTap:()=>seedDetail44(c,i)})}))};
+function seedDetail44(c,i){
+ injectStyle41();ensureSeeds();
+ const price=seedPrice44(c),inSeason=c[4].includes(season());
+ const btns=[];
+ const buyN=n=>{
+  const total=price*n;
+  if(G.gold<total)return say('金币不够，还差 '+(total-G.gold)+' 金');
+  G.gold-=total;G.seeds[i]=(G.seeds[i]||0)+n;G.seed=i;save();seedDetail44(c,i);
+  say('🌱 买了'+c[0]+'种子×'+n+'（有'+G.seeds[i]+'）'+
+   (inSeason?'，去左下农田播种吧':'，等'+cropSeasons(c)+'再种'))};
+ if(G.gold>=price)btns.push(['🌱 买 1 包（'+price+'金）',()=>buyN(1)]);
+ if(G.gold>=price*5)btns.push(['🌱🌱 买 5 包（'+price*5+'金）',()=>buyN(5)]);
+ if(G.gold<price)btns.push(['还差金币 '+(price-G.gold)+'，先去赚钱',()=>panelBack()]);
+ btns.push(['↩ 返回种子商店',()=>panelBack()]);
+ panel('🌱 种子详情 · '+c[0]+'种子<br>'+cropSeasons(c)+'可种 · '+c[3]+'天成熟 · 收获卖 '+c[2]+
+  '金 · 库存有 '+(G.seeds[i]||0)+' 包'+(inSeason?' · 本季就能种':' · 非本季可先囤货'),btns);
+ head42();
+ const cc=detailWrap44(itemIconEl(c[0]+'种子'));
+ const t=document.createElement('div');
+ t.innerHTML='<b>'+c[0]+'种子</b><br><span class="ing">'+matHtml44(price,{})+
+  ' <span class="ok">库存 '+(G.seeds[i]||0)+'</span></span>'+
+  '<br><span class="fx">'+c[3]+'天成熟 · 收获卖 '+c[2]+'金</span>';
+ cc.appendChild(t)}
+// --- 饲料/肥料制作与购买(牧场小屋/背包入口) ---
+const FEED44=[
+ {id:'mill',cat:'制作',name:'胡萝卜做饲料×6',icon:()=>'feed',g:0,mat:{胡萝卜:1},
+  fx:()=>'饲料有 '+(G.feed||0)+' 份',verb:'做',unit:'批',
+  make:n=>{G.feed=(G.feed||0)+6*n;return '🌾 饲料 +'+6*n+'（有 '+G.feed+' 份）'}},
+ {id:'fert',cat:'制作',name:'制作肥料×3',icon:()=>'fertilizer',g:0,mat:{木材:3,石头:2},
+  fx:()=>'肥料有 '+(G.bag['肥料']||0)+' 份 · 施肥长得更快',verb:'做',unit:'批',
+  make:n=>{add('肥料',3*n);return '🧪 肥料 +'+3*n+'（有 '+G.bag['肥料']+' 份）'}},
+ {id:'buyfeed',cat:'购买',name:'买普通饲料×5',icon:()=>'feed',g:40,mat:{},
+  fx:()=>'饲料有 '+(G.feed||0)+' 份',verb:'买',unit:'份',
+  make:n=>{G.feed=(G.feed||0)+5*n;return '🌾 饲料 +'+5*n+'（有 '+G.feed+' 份）'}},
+ {id:'buyfeed2',cat:'购买',name:'买高级饲料×3',icon:()=>'feed2',g:90,mat:{},
+  fx:()=>'高级饲料有 '+(G.feed2||0)+' 份 · 提好感品质',verb:'买',unit:'份',
+  make:n=>{G.feed2=(G.feed2||0)+3*n;return '✨ 高级饲料 +'+3*n+'（有 '+G.feed2+' 份）'}}];
+function feedCraft44(tab,from){
+ injectStyle41();
+ if(tab)feedTab44=tab;tab=feedTab44;
+ if(from)feedFrom44=from;
+ const cats=['全部','制作','购买'];
+ const icons={'全部':'🌾','制作':'🧪','购买':'🛒'};
+ const tabs=cats.map(t=>[(t===tab?'● ':'')+icons[t]+t+' '+
+  FEED44.filter(f=>t==='全部'||f.cat===t).length,()=>feedCraft44(t)]);
+ panel('🌾 饲料制作 · '+icons[tab]+tab+gold()+
+  '<br>饲料有 '+(G.feed||0)+' 份 · 高级饲料 '+(G.feed2||0)+' 份。金边=现在能做/能买，点卡片看详情。',
+  [...tabs,['↩ 返回',feedFrom44==='bag'?bagPanel15:hutPanel37]]);
+ head42();
+ grid44(FEED44.filter(f=>tab==='全部'||f.cat===tab).map(f=>{
+  const can=has(f.g,f.mat);
+  return card44({icon:icon44(f.icon()),name:f.name,can,ing:matHtml44(f.g,f.mat),
+   fx:f.fx()+(can?' · 可'+f.verb:' · 还差'+missing44(f.g,f.mat).join('、')),
+   onTap:()=>feedDetail44(f)})}))}
+function feedDetail44(f){
+ injectStyle41();
+ const can=has(f.g,f.mat);
+ const mat3=Object.fromEntries(Object.entries(f.mat).map(([k,v])=>[k,v*3]));
+ const can3=has(f.g*3,mat3);
+ const btns=[];
+ const doN=n=>{
+  const m=Object.fromEntries(Object.entries(f.mat).map(([k,v])=>[k,v*n]));
+  if(!pay(f.g*n,m))return;
+  const msg=f.make(n);save();chime(523,659,784);feedDetail44(f);say(msg)};
+ if(can)btns.push(['🌾 '+f.verb+' 1 '+f.unit,()=>doN(1)]);
+ if(can3)btns.push(['🌾🌾🌾 '+f.verb+' 3 '+f.unit+'（批量）',()=>doN(3)]);
+ if(!can)btns.push(['还差 '+missing44(f.g,f.mat).join('、')+'，先去收集',()=>panelBack()]);
+ btns.push(['↩ 返回饲料制作',()=>panelBack()]);
+ panel('🌾 饲料详情 · '+f.name+'<br>'+f.fx(),btns);
+ head42();
+ const c=detailWrap44(icon44(f.icon()));
+ const t=document.createElement('div');
+ t.innerHTML='<b>'+f.name+'</b><br><span class="ing">'+matHtml44(f.g,f.mat)+'</span>'+
+  '<br><span class="fx">'+f.fx()+'</span>';
+ c.appendChild(t)}
+globalThis.__PF44={feedCraft44,seedPrice44,missing44,SMELT44,FEED44};
+
 globalThis.__PF41={dishCat41,canCook41,missing41,cook41,KITCHEN_CATS41};
 globalThis.__PF42={head42};
 globalThis.__PF43={ranchDrawBounds43,ranchLayerVisible43,roomLampOn43:()=>G.roomLamp14!==0,furnInteract14,penFenceTiles:()=>penFenceTiles(),solid43:(x,y)=>solid(x,y)};
