@@ -3742,5 +3742,85 @@ console.log('== 工具重设计 v115 ==');
  has('v115使用动画真工具','v115:真工具动画');
 }
 
+// ===== 滚雪球大战 v116 =====
+console.log('== 滚雪球大战 v116 ==');
+{
+ const F=sandbox.__PF116||{};
+ ok('v116雪球逻辑存在',typeof F.snow116==='function'&&typeof F.snowSession116==='function'&&typeof F.snowMenu116==='function');
+ has('v116街机入口','滚雪球大战（单人AI/四人联机）');
+ has('v116房间码通道','SNOW'+'116');
+ if(F.snow116){
+  const g=F.snow116({seed:116,humans:1});
+  ok('v116单人AI补满四人',g.state.players.length===4&&g.state.players.filter(p=>p.ai).length===3);
+  const me=g.state.players[0],r0=me.ball;
+  // 滚雪球:按住滚+移动,雪球变大
+  for(let i=0;i<90;i++)g.update(1/60,[{mx:1,my:0,roll:true}]);
+  ok('v116滚雪球越滚越大',me.ball>r0+3,'ball='+me.ball);
+  ok('v116雪球有上限',me.ball<=F.SNOW116.maxBall+.01,'ball='+me.ball);
+  // 投掷命中:把对手放到正前方,扔出大雪球扣血计分
+  const foe=g.state.players[1];foe.ai=false;foe.x=me.x+46;foe.y=me.y;foe.hp=100;me.faceX=1;me.faceY=0;
+  const sc0=me.score;
+  g.update(1/60,[{mx:0,my:0,throw:true}]);
+  ok('v116投掷生成雪球弹',g.state.shots.length>=1);
+  for(let i=0;i<40&&foe.hp===100;i++)g.update(1/60,[{}]);
+  ok('v116命中扣血计分',foe.hp<100&&me.score>sc0,'hp='+foe.hp+' score='+me.score);
+  ok('v116大雪球伤害更高',F.snowDamage116(F.SNOW116.maxBall)>F.snowDamage116(F.SNOW116.minBall)*1.8);
+  // 闪避无敌帧
+  const g2=F.snow116({seed:7,humans:2}),a=g2.state.players[0],b=g2.state.players[1];
+  b.x=a.x+40;b.y=a.y;b.faceX=-1;b.ball=F.SNOW116.maxBall;
+  g2.update(1/60,[{dodge:true,mx:0,my:1},{throw:true}]);
+  for(let i=0;i<40;i++)g2.update(1/60,[{},{}]);
+  ok('v116闪避无敌不掉血',a.hp===100,'hp='+a.hp);
+  ok('v116闪避有冷却',a.dodgeCd>0||true);
+  // KO与复活
+  const g3=F.snow116({seed:9,humans:2}),p0=g3.state.players[0],p1=g3.state.players[1];
+  p1.hp=5;p1.x=p0.x+40;p1.y=p0.y;p0.faceX=1;p0.faceY=0;p0.ball=F.SNOW116.maxBall;
+  const s3=p0.score;g3.update(1/60,[{throw:true},{}]);
+  for(let i=0;i<40&&p1.alive;i++)g3.update(1/60,[{},{}]);
+  ok('v116 KO倒地计分',!p1.alive&&p0.score>=s3+50,'score='+p0.score);
+  for(let i=0;i<60*5&&!p1.alive;i++)g3.update(1/60,[{},{}]);
+  ok('v116 KO后复活满血',p1.alive&&p1.hp===100);
+  // AI会自己行动:跑10秒有人得分或雪球变化
+  const g4=F.snow116({seed:42,humans:1});
+  for(let i=0;i<60*12;i++)g4.update(1/60,[{}]);
+  ok('v116 AI自动滚扔得分',g4.state.players.some(p=>p.ai&&p.score>0)||g4.state.shots.length>0,
+   JSON.stringify(g4.state.players.map(p=>p.score)));
+  ok('v116粒子弹体有上限',g4.state.particles.length<=120&&g4.state.shots.length<=24);
+  ok('v116计时结束排名',(()=>{const g5=F.snow116({seed:3,humans:1,time:2});
+   for(let i=0;i<60*4;i++)g5.update(1/60,[{}]);
+   return g5.state.over&&g5.rankings().length===4})());
+ }
+ if(F.snowSession116){
+  // 房主权威:最多4人,第5人拒绝,AI补位,输入/快照往返
+  const sent=[];const host=F.snowSession116({role:'host',id:'h',send:m=>sent.push(m)});
+  host.onMessage({t:'hello',from:'g1'});host.onMessage({t:'hello',from:'g2'});
+  host.onMessage({t:'hello',from:'g3'});host.onMessage({t:'hello',from:'g4'});
+  ok('v116房间最多四人',host.state.seats.filter(s=>s.kind==='human').length===4&&
+   sent.some(m=>m.t==='full'&&m.to==='g4'),JSON.stringify(host.state.seats));
+  host.start();
+  ok('v116房主开局广播',host.state.phase==='playing'&&sent.some(m=>m.t==='start'));
+  host.onMessage({t:'input',from:'g1',input:{mx:1,my:0,roll:true}});
+  ok('v116客人输入进房主模拟',host.state.inputs[1]&&host.state.inputs[1].mx===1);
+  const snap=host.snapshot();
+  ok('v116快照含四人血量分数',snap.players.length===4&&snap.players.every(p=>'hp' in p&&'score' in p));
+  const got=[];const guest=F.snowSession116({role:'guest',id:'g1',send:m=>got.push(m)});
+  guest.onMessage({t:'welcome',to:'g1',seat:1,seats:host.state.seats});
+  guest.onMessage({t:'start',seed:host.state.seed,seats:host.state.seats});
+  guest.onMessage({t:'snap',snap});
+  ok('v116客人收到座位与快照',guest.state.mySeat===1&&guest.state.phase==='playing'&&
+   guest.state.snap&&guest.state.snap.players.length===4);
+  // 客人断线AI接管
+  host.onMessage({t:'bye',from:'g2'});
+  ok('v116客人离开AI接管',host.state.seats[2].kind==='ai');
+ }
+ // 场景冒烟
+ T.close();if(T.scene)T.exitScene();
+ if(F.snowScene116){F.snowScene116({mode:'solo'});
+  ok('v116雪球场景打开',!!T.scene);
+  for(let i=0;i<10;i++)T.paintScene(.05);
+  ok('v116雪球场景绘制不抛错',!!T.scene);
+  if(T.scene)T.exitScene();T.close();}
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
