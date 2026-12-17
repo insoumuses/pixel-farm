@@ -851,5 +851,65 @@ console.log('== 整体音量 v51 ==');
   has('BGM开关仍生效', 'bgOff?0:musicVol51');
 }
 
+
+console.log('== NPC行为真实性 v52(老周陆地钓鱼) ==');
+{
+  const F=sandbox.__PF52,G=T.G;
+  ok('__PF52导出',!!F);
+  T.homeCtx=null;if(sandbox.exitScene)sandbox.exitScene();sandbox.close(); // 清掉前面小游戏场景残留
+  const saveMin=G.min,saveW=G.w,saveX=G.x,saveY=G.y;
+  G.w=0;G.x=8*16+8;G.y=28*16+8;G.deco={};G.buildPos=null; // 玩家站远处不挡路,清掉前面测试的装饰
+  // 全部活动:地点合法+锚点可站+从家门口有可通行路径
+  let allValid=true,allPath=true,bad='';
+  F.LIFE.forEach((acts,i)=>acts.forEach(([a,b,label,spot,prop])=>{
+    if(prop==='game')return; // 小妍深夜在家打游戏,不在户外
+    G.min=Math.floor((a+b)/2);F.reset52();
+    if(!F.npcValid52(i)){allValid=false;bad+=label+' ';}
+    const door=[[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]][i];
+    const tgt=prop==='swing'?[34,25]:spot;const path=F.npcPath52(door[0],door[1],tgt[0],tgt[1]);
+    if(!path||path.some(([x,y])=>sandbox.__PF43.solid43(x,y))){allPath=false;bad+='path:'+label+' ';}
+  }));
+  ok('全部NPC活动地点合法(钓鱼在水边/浇水在田里/挖矿在矿口)',allValid,bad);
+  ok('全部活动点从家门口寻路可达且不穿固体',allPath,bad);
+  // 老周:钓鱼点紧挨河面,浮漂落点是水
+  G.min=600;F.reset52();
+  const [fx,fy]=F.npcAnchor52(1);
+  ok('老周钓鱼点在河岸37列',fx===37,'anchor='+fx+','+fy);
+  ok('老周到达后才算钓鱼中',F.npcArrived52(1)===true);
+  // 赶路中不做活动:把老周放到广场,模拟走过去,全程不踩水/固体,到达才钓鱼
+  const p=F.pos[1];p.x=29*16+8;p.y=20*16+8;p.out52=true;p.path52=null;p.pathKey52='';
+  ok('赶路中不钓鱼(道具不出现)',F.npcArrived52(1)===false);
+  let steppedWater=false,steps=0,prevX=p.x,prevY=p.y,maxJump=0;
+  while(!F.npcArrived52(1)&&steps<4000){
+    F.npcStep52(1/30);steps++;
+    const tx=Math.floor(p.x/16),ty=Math.floor(p.y/16);
+    if(sandbox.__PF43.solid43(tx,ty))steppedWater=true;
+    maxJump=Math.max(maxJump,Math.hypot(p.x-prevX,p.y-prevY));prevX=p.x;prevY=p.y;
+  }
+  ok('老周走路到河边(无瞬移,单步<2px)',F.npcArrived52(1)&&maxJump<2,'steps='+steps+' jump='+maxJump.toFixed(2));
+  ok('寻路全程不踩水/建筑/围栏',!steppedWater);
+  ok('到达后面朝河面(向东)',p.face52[0]===1&&p.face52[1]===0,JSON.stringify(p.face52));
+  // 上鱼循环:活动时间推进后 catch 计数增加
+  const c0=p.catch52;for(let k=0;k<60*14;k++)F.npcStep52(1/60);
+  ok('钓鱼循环真上鱼(catch计数)',p.catch52>c0,'catch='+p.catch52);
+  // 回家:傍晚老周走回门口才进屋,不在半路消失
+  G.min=1180; // 19:40 已过回家时间
+  let wasOut=false,homeSteps=0;
+  while(F.npcOut52(1)&&homeSteps<6000){wasOut=true;F.npcStep52(1/30);homeSteps++;}
+  ok('回家走回门口才进屋',wasOut&&!F.npcOut52(1)&&Math.hypot(p.x-(34*16+8),p.y-(5*16+8))<6,
+     'pos='+(p.x/16).toFixed(1)+','+(p.y/16).toFixed(1));
+  // 雨天不出门钓鱼
+  G.min=600;G.w=2;F.reset52();
+  ok('雨天老周在家不钓鱼',!F.npcOut52(1)&&!F.npcArrived52(1));
+  G.w=0;
+  // 对话面朝玩家
+  G.min=600;F.reset52();G.x=F.pos[1].x-30;G.y=F.pos[1].y;
+  sandbox.talk(1,'测试');sandbox.close();
+  ok('对话时面朝玩家(向西)',F.pos[1].face52[0]===-1,JSON.stringify(F.pos[1].face52));
+  has('钓鱼道具只在到达后画','!npcArrived52(i))return');
+  has('浮漂入水判定','at(x+fx,y+fy)===\'water\'');
+  G.min=saveMin;G.w=saveW;G.x=saveX;G.y=saveY;F.reset52();
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
