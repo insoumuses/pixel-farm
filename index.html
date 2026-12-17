@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v87">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v88">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -296,7 +296,8 @@ function panel(title,list){open=true;stop();document.body.classList.add('panelOp
  panelCurrentNorm49=norm;
  if(panelFrame)panelFrame._norm32=norm;
  const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','返回上一级');x.onclick=()=>{const now=performance.now();if(now-(panel._xT32||0)<300)return;panel._xT32=now;panelBack()}; // v32:✕防连点退两级
- P.appendChild(x);P.insertAdjacentHTML('beforeend','<b>'+String(title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('&lt;br>','<br>')+'</b><br>' );
+ P.appendChild(x);P.insertAdjacentHTML('beforeend','<b>'+String(title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('&lt;br>','<br>') // v88:白名单放行房间码大字span(斗地主/合成),其余标签仍转义,style只许安全字符
+  .replace(/&lt;span style="([a-z0-9:;#%\s.-]+)">/gi,'<span style="$1">').replaceAll('&lt;/span>','</span>')+'</b><br>' );
  for(const [label,fn,dis] of items){const b=document.createElement('button');b.textContent=label;if(dis){b.className='dis';b.onclick=()=>say(typeof dis==='string'?dis:'现在还不能这样做')}else b.onclick=()=>{panelPending=panelFrame;panelCreator=fn;fn();queueMicrotask(()=>{panelPending=null})};P.appendChild(b)} // v32:禁用态+pending残留清理
  P.scrollTop=panelRestoreScroll49; // 内容建完再恢复,高度够才不被钳制
  const restore49=panelRestoreScroll49;
@@ -331,7 +332,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v87 · 2026-12-17';
+const VERSION='v88 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -349,7 +350,7 @@ function perfSample(workMs,now){if(!(workMs>=0)||workMs>250)return 0;perfAcc+=wo
  return 0}
 function applyDyn(){try{resize(true)}catch(e){} // 只换后备像素,不停摇杆/不清相机
  if(typeof scene!=='undefined'&&scene&&scene.coord&&scene.coord.w===384&&scene.coord.h===192&&scene.dispW){
-  const res=Math.max(2.2,Math.min(6,scene.dispW*hdEff(scene.dispW,scene.dispW/2,devicePixelRatio||1)/384));
+  const res=Math.max(2.2,Math.min(scene.resCap88||6,scene.dispW*hdEff(scene.dispW,scene.dispW/2,devicePixelRatio||1)/384)); // v88:斗地主后备分辨率封顶降填充发热
   if(Math.abs(res-scene.res)>.01){scene.res=res;scene.cv.width=Math.round(384*res);scene.cv.height=Math.round(192*res);scene.sig=''}}}
 function setQuality(q){if(!['auto','smooth','hd'].includes(q))return;quality=q;dynIdx=0;perfGood=0;perfLastChange=performance.now();
  try{localStorage.setItem('pixelfarmQuality',q)}catch(e){}
@@ -616,7 +617,11 @@ advanceTime15(Math.hypot(G.x-ox15,G.y-oy15)*TIME15.walkMinPerPx);if(typeof pushA
  if(pendingFaint15&&!open&&!scene){pendingFaint15=false;nextDay();say('通宵到凌晨实在撑不住，迷迷糊糊睡了一觉——新的一天开始啦')}
  if(msgT>0&&(msgT-=dt)<=0){if(sayQ32.length){msg.textContent=sayQ32.shift();msgT=2.2}else msg.style.display='none'}
  if(!scene&&(purgeT+=dt)>1){purgeT=0;try{if(document.querySelector&&document.querySelector('.hotLayer,.stage'))purgeSceneDom()}catch(e){}} // 残留热区层自愈:户外不该有 stage/hotLayer
- const w032=performance.now();if(scene)paintScene(dt);else if(!(open&&now-lastDraw32<50)){camTick++;updateCam();draw();lastDraw32=now}perfSample(performance.now()-w032,now); // v35:相机在整帧绘制前统一更新,所有层同坐标系 // v32:面板打开时世界降到20fps省电
+ const w032=performance.now();
+if(scene&&scene.cap88){scene.acc88=(scene.acc88||0)+dt; // v88:斗地主帧率封顶,dt累积逻辑/动画速度不变,跳帧时hot保留按钮不闪
+ if(scene.acc88>=scene.cap88){const pdt88=Math.min(.05,scene.acc88);scene.acc88=0;paintScene(pdt88)}}
+else if(scene)paintScene(dt);
+else if(!(open&&now-lastDraw32<50)){camTick++;updateCam();draw();lastDraw32=now}perfSample(performance.now()-w032,now); // v35:相机在整帧绘制前统一更新,所有层同坐标系 // v32:面板打开时世界降到20fps省电
 if((uiT+=dt)>.2){uiT=0;const m=clockMin()|0; // v15:场景/面板里也刷新顶栏,金币到账立刻可见
   const lh=`<span>第${G.day}天${G.min>=1440?'·通宵中':''} ${SE[season()]}季▾ · ${WE[G.w]}</span><span>${daylight(m).phase} ${m/60|0}:${String(m%60).padStart(2,'0')}　💰${Math.floor(G.gold).toLocaleString('en-US')}</span>`,rh=`🧑‍🌾 Lv${level()} 体力 ${Math.floor(clampSta())}/${maxSta()}`;
   if(lh!==lastL){lastL=lh;L.innerHTML=lh}if(rh!==lastR){lastR=rh;R.innerHTML=rh} // DOM 只在内容变化时写,免每0.15s重排
@@ -1101,7 +1106,7 @@ function paintScene(dt){
  ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
  ink.clearRect(0,0,scene.cv.width,scene.cv.height);
  const rs=scene.res||3;ink.setTransform(rs,0,0,rs,0,0);ink.imageSmoothingEnabled=false;
- scene.paint(dt);
+ scene.paint(dt);scene.acc88=0;
  ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
  if(scene?.autoClose)keycap(356,3,25,21,'关闭',exitScene,cream);
  syncHot()
@@ -10983,16 +10988,20 @@ function injectStyle41(){
  st.textContent=`.grid41{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px;margin:8px 2px}
  .card41{background:#fff8ec;border:2px solid #e3d3ae;border-radius:12px;padding:7px 4px 6px;text-align:center;cursor:pointer;color:#4a3520;font-size:13px;line-height:1.35}
  .card41 canvas{position:static;display:block;margin:0 auto 3px;width:52px;height:52px} /* v42:图标画布脱离全屏canvas的fixed定位,不再压文字 */
- .card41 b{font-size:15px;color:#4a3520} /* v42:盖掉#P b的浅黄,奶油卡上可读 */
+ #P .card41 b{font-size:15px;color:#4a3520} /* v88:必须带#P才盖得过#P b浅黄(.card41 b特异性输,名字淡到看不见) */
  .card41 .ing{font-size:12px}
  .card41 .ok{color:#2e8b3a;font-weight:700}
  .card41 .no{color:#c0392b;font-weight:700}
- .card41 .fx{color:#b07a1e;font-size:12px}
+ .card41 .fx{color:#8a5f14;font-size:12px}
  .card41.can{border-color:#ffb84d;box-shadow:0 0 0 2px #ffe3ae,0 3px 8px #0002}
- .card41.cant{opacity:.62;filter:grayscale(.45);background:#efe6d4}
+ .card41.cant{opacity:.9;filter:saturate(.55);background:#e9dfca} /* v88:缺料只降饱和不淡字,名字材料仍可读 */
  .card41:active{transform:scale(.96)}
  .head42{position:sticky;top:-13px;z-index:3;background:#2b2118;padding:3px 54px 7px 0;margin:-5px 0 2px;border-bottom:1px solid #e8c77a44}
  .head42 button{margin:3px 3px 0 0}
+ .giftGrid88{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;margin:6px 2px 18px} /* v88:工坊紧凑网格+底部留白,底卡不被面板切掉/可滚到底 */
+ .giftCard88{padding:5px 4px 6px;line-height:1.3}
+ .giftCard88 canvas{width:44px;height:44px;margin-bottom:1px}
+ .giftIcon88{font-size:32px;line-height:44px;height:44px}
  #P .x{z-index:4}`;
  document.head.appendChild(st)}
 // --- 画食物图标(碗/盘/杯/饭团/鱼,主食材配色+蒸汽) ---
@@ -11106,6 +11115,57 @@ eat=function(){
 };
 // --- 礼物工坊:装饰/服装分类卡片 ---
 const GIFT_ICON41={'蔷薇花瓶':'🌹','玻璃鱼缸':'🐠','星砂矿灯':'🏮','小小画架':'🎨','月兔抱枕':'🐰'};
+// v88:五件服装各画各的(旧版全是同一👗emoji),围裙/水手服/工装/画衫/针织衫一眼分清
+function giftIcon88(name){
+ const size=52,cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
+ cv.style.width=size+'px';cv.style.height=size+'px';cv.dataset.icon88=name;
+ const g=cv.getContext('2d');g.scale(2,2);g.lineCap='round';g.lineJoin='round';
+ const ell=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832);g.fill()};
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const poly=(pts,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(pts[0],pts[1]);
+  for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fill()};
+ const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ ell(26,47,15,2.8,'#00000022');
+ if(name==='玫瑰围裙'){
+  line(20,8,20,16,'#c94f6d',3);line(32,8,32,16,'#c94f6d',3);
+  poly([18,15,34,15,37,44,15,44],'#f28bab');poly([18,15,26,15,24,44,15,44],'#f7a8bf');
+  rect(15,26,22,3.4,'#c94f6d');rect(21,33,10,8,'#fff0f3'); // 腰带+口袋
+  ell(26,21,4.6,4.6,'#d93a5b');ell(26,21,2.6,2.6,'#ff7d9c');ell(26,21,1.2,1.2,'#a81f42');
+  ell(19.5,23,2.6,1.4,'#4da653');ell(32.5,23,2.6,1.4,'#4da653');
+ }else if(name==='潮声水手服'){
+  poly([17,13,35,13,34,30,18,30],'#ffffff'); // 上衣
+  poly([17,13,26,24,35,13,31,10,26,17,21,10],'#2f5f9e'); // 水手领
+  poly([26,21,21,17,21,25],'#e0455f');poly([26,21,31,17,31,25],'#e0455f');ell(26,21,2,2,'#c22f47'); // 红领结
+  poly([18,30,34,30,38,45,14,45],'#3a6fb5'); // 百褶裙
+  for(const x of[20,26,32])line(x,31,x-1,44,'#2f5f9e',1.8);
+  line(15,40,37,40,'#ffffff',1.6);
+ }else if(name==='星铁工装'){
+  rect(17,12,5,12,'#4a5a6a');rect(30,12,5,12,'#4a5a6a'); // 背带
+  ell(19.5,23,1.6,1.6,'#e8c25a');ell(32.5,23,1.6,1.6,'#e8c25a');
+  poly([16,22,36,22,36,45,29,45,26,34,23,45,16,45],'#5a7086'); // 背带裤
+  poly([16,22,26,22,23,45,16,45],'#68829c');
+  rect(21,26,10,8,'#4a5a6a'); // 胸口袋
+  g.fillStyle='#ffd23c';g.beginPath(); // 金星
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?1.7:3.8;
+   const x=26+Math.cos(a)*r,y=30+Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y)}
+  g.closePath();g.fill();
+  rect(16,42,7,3,'#3d4c5c');rect(29,42,7,3,'#3d4c5c');
+ }else if(name==='暮色画衫'){
+  poly([19,11,33,11,40,20,34,24,34,44,18,44,18,24,12,20],'#7a4a8a'); // 衬衫+袖
+  poly([19,11,26,11,26,44,18,44,18,24,12,20],'#8f5aa0');
+  poly([18,36,34,36,34,44,18,44],'#e8843c'); // 暮色下摆
+  ell(26,38,4,2.4,'#ffd23c'); // 落日
+  ell(21,20,2.4,2.4,'#ff6f91');ell(31,24,2.2,2.2,'#4ecdc4');ell(23,29,2,2,'#ffe36b'); // 颜料点
+  line(33,14,39,7,'#8a5a30',2.6);poly([39,7,41,4,37,5],'#e0455f'); // 画笔
+ }else{ // 月光针织衫
+  poly([19,11,33,11,41,21,35,25,35,44,17,44,17,25,11,21],'#f2e3c2'); // 毛衣+袖
+  poly([19,11,26,11,26,44,17,44,17,25,11,21],'#f8eed6');
+  for(const y of[18,24,30,36])line(18,y,34,y,'#d9c39a',1.5); // 针织横纹
+  rect(17,41,18,3,'#d9c39a'); // 下摆罗纹
+  ell(28,25,5.4,5.4,'#f5c542');ell(30.6,23.4,4.6,4.6,'#f6ead0'); // 弯月
+  ell(20,16,1.3,1.3,'#e8a85e');ell(33,33,1.2,1.2,'#e8a85e'); // 星点
+ }
+ return cv}
 workshop=function(tab='全部'){
  injectStyle41();
  const all=[
@@ -11117,12 +11177,12 @@ workshop=function(tab='全部'){
  panel('🎁 礼物工坊 · '+tab+'<br>金边=材料够，成品可送村民，装饰能摆家里。',
   [...tabs,['🏠 返回屋里',()=>room(homeCtx===null?-1:homeCtx)]]);
  head42();
- const grid=document.createElement('div');grid.className='grid41';
+ const grid=document.createElement('div');grid.className='grid41 giftGrid88';
  for(const a of all.filter(x=>tab==='全部'||x.cat===tab)){
   const can=has(0,a.mat);
-  const el=document.createElement('div');el.className='card41 '+(can?'can':'cant');
-  const ic=document.createElement('div');ic.style.fontSize='38px';ic.style.lineHeight='52px';ic.style.height='52px';ic.textContent=a.icon;
-  el.appendChild(ic);
+  const el=document.createElement('div');el.className='card41 giftCard88 '+(can?'can':'cant');
+  if(a.cat==='服装')el.appendChild(giftIcon88(a.name)); // v88:服装手绘各异
+  else{const ic=document.createElement('div');ic.className='giftIcon88';ic.textContent=a.icon;el.appendChild(ic)}
   const ing=Object.entries(a.mat).map(([k,v])=>{
    const have=G.bag[k]||0;
    return '<span class="'+(have>=v?'ok':'no')+'">'+(ING_ICON41[k]||'🧺')+k+' '+have+'/'+v+'</span>'}).join(' ');
@@ -11591,7 +11651,7 @@ function propTrayGeom60(x,y){ // v60:道具圆托盘几何(五圆钮)
 }
 function propTray60(x,y,cd,selId,onThrow){ // v60:道具圆托盘(选中金环/冷却扫过)
  const g=propTrayGeom60(x,y);
- ink.save();ink.shadowColor='rgba(0,0,0,.45)';ink.shadowBlur=5;ink.shadowOffsetY=2;
+ ink.save();ddzRr47(x+1.5,y+2.5,g.w,g.h,13,'rgba(0,0,0,.40)',null); // v88:偏移影代替shadowBlur
  ddzRr47(x,y,g.w,g.h,13,'rgba(43,28,48,.88)','rgba(255,209,102,.55)');
  ink.restore();
  ddzRr47(x+3,y+2.5,g.w-6,9,4.5,'rgba(255,255,255,.10)',null);
@@ -11903,6 +11963,9 @@ function suikaBattle45(role,code){
   try{session.bye()}catch(e){}
   client.close();exitScene()}
  wake();enterScene(paint,()=>{},false);
+ if(scene){scene.cap88=ddzCap88(true);scene.acc88=0;scene.resCap88=3.5; // v88:斗地主60/30fps+后备分辨率封顶
+  if(scene.res>3.5){scene.res=3.5;scene.cv.width=Math.round(384*3.5);
+   scene.cv.height=Math.round(192*3.5);scene.sig='';paintScene(0)}}
  document.body.classList.add('arcadeOpen');
  const cv=scene.cv;
  const toLocal=e=>{const r=cv.getBoundingClientRect();
@@ -12270,7 +12333,35 @@ function ddzCardMetrics53(w,h){ // v53:单花色牌面尺寸(角标清晰/中心
 function ddzCardTxt53(t,x,y,size,col){ // 牌面专用:精确字号(绕开txt()的8px下限,小牌不溢出)
  ink.font='700 '+size+'px '+FONT_STACK;ink.textAlign='center';ink.textBaseline='middle';
  ink.fillStyle=col;ink.fillText(String(t),x,y)}
-function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌面
+// ===== v88 斗地主性能:精灵缓存(shadowBlur/渐变/立绘只在建精灵时付一次) =====
+// 根源:120Hz每帧全桌重绘,~50张牌各shadowBlur+渐变+文字+3头像立绘+按钮渐变阴影+150噪点,手机发烫。
+const DDZ_PART_CAP88=96;
+const stats88={cardHit:0,cardMiss:0,tableHit:0,tableMiss:0,avatarHit:0,avatarMiss:0,btnHit:0,btnMiss:0};
+const ddzCap88=active=>active?1/60:1/30; // 活跃60fps足够顺,静止30fps省电(脉冲/倒计时仍流畅)
+const spriteCache88=new Map();
+function sprite88(key,w,h,pad,draw){
+ let sp=spriteCache88.get(key);if(sp)return sp;
+ if(spriteCache88.size>280)spriteCache88.clear();
+ const SS=Math.min(4,Math.max(2,(typeof scene!=='undefined'&&scene&&scene.res)||3));
+ const cv=document.createElement('canvas');
+ cv.width=Math.ceil((w+pad*2)*SS);cv.height=Math.ceil((h+pad*2)*SS);
+ const g=cv.getContext('2d');g.setTransform(SS,0,0,SS,0,0);g.imageSmoothingEnabled=true;
+ const prevInk=ink;ink=g;
+ try{ink.translate(pad,pad);draw()}finally{ink=prevInk}
+ sp={cv,pad,w:w+pad*2,h:h+pad*2};spriteCache88.set(key,sp);return sp}
+function blit88(sp,x,y){
+ const sm=ink.imageSmoothingEnabled;ink.imageSmoothingEnabled=true;
+ ink.drawImage(sp.cv,x-sp.pad,y-sp.pad,sp.w,sp.h);
+ ink.imageSmoothingEnabled=sm}
+function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){
+ // 翻牌中宽度连续变化不进缓存(免刷爆),其余固定尺寸走精灵
+ if(Math.abs(w-Math.round(w))>.01||Math.abs(h-Math.round(h))>.01)
+  return ddzDrawCardRaw88(x,y,w,h,id,faceUp,sel);
+ const key='card|'+id+'|'+(faceUp?1:0)+'|'+(sel?1:0)+'|'+Math.round(w)+'x'+Math.round(h);
+ if(spriteCache88.has(key))stats88.cardHit++;else stats88.cardMiss++;
+ blit88(sprite88(key,Math.round(w),Math.round(h),6,
+  ()=>ddzDrawCardRaw88(0,0,Math.round(w),Math.round(h),id,faceUp,sel)),x,y)}
+function ddzDrawCardRaw88(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌面
  ink.save();
  ink.shadowColor=sel?'rgba(255,176,32,.85)':'rgba(0,0,0,.38)';
  ink.shadowBlur=sel?7:3;ink.shadowOffsetY=1.6;
@@ -12294,15 +12385,40 @@ function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌面
   ink.restore();return}
  const rank=ddzRank47(id),suit=ddzSuit47(id),m=ddzCardMetrics53(w,h);
  const red=rank===17||suit===1||suit===3,col=red?'#d63a4a':'#232c42';
- if(rank>=16){ // 大小王:小丑帽+竖排字,字号随牌宽不溢出
-  const hat=rank===17?'#d63a4a':'#3a5a8c';
-  for(let k=-1;k<=1;k++){ink.fillStyle=k?'#ffb020':hat;ink.beginPath();
-   ink.moveTo(x+w/2+k*w*.22-w*.10,y+h*.22);ink.lineTo(x+w/2+k*w*.26,y+h*.07);
-   ink.lineTo(x+w/2+k*w*.22+w*.10,y+h*.22);ink.closePath();ink.fill();
-   disk(x+w/2+k*w*.26,y+h*.07,Math.max(1,w*.045),'#ffd066')}
-  ddzCardTxt53(rank===17?'大':'小',x+w/2,y+h*.45,Math.min(12,w*.44),col);
-  ddzCardTxt53('王',x+w/2,y+h*.70,Math.min(12,w*.44),col);
-  ddzCardTxt53('★',x+w/2,y+h*.90,Math.min(7,w*.28),'#ffb020');
+ if(rank>=16){ // v88:大番茄1号大小王——大王红番茄金冠,小王粉番茄银冠,字清晰
+  const big=rank===17,cx=x+w/2,cy=y+h*.40,r=Math.min(w*.36,h*.26);
+  const crownCol=big?'#ffb020':'#c7d2dc',crownEdge=big?'#a86a00':'#7d8a96';
+  // 番茄身(大王深红/小王粉红)+高光
+  disk(cx,cy,r,big?'#e0452f':'#f28bab',r*.94);
+  disk(cx-r*.34,cy-r*.36,r*.30,'rgba(255,255,255,.55)',r*.20);
+  // 绿萼
+  ink.fillStyle='#3f913d';ink.beginPath();
+  for(let k=0;k<5;k++){const a=Math.PI*(.08+k*.21);
+   ink.moveTo(cx,cy-r*.82);ink.lineTo(cx+Math.cos(a)*r*.72,cy-r*.82-Math.sin(a)*r*.34);
+   ink.lineTo(cx+Math.cos(a+.32)*r*.30,cy-r*.78)}
+  ink.closePath();ink.fill();
+  rect(cx-1,cy-r*1.22,2,r*.30,'#2e7a35'); // 果柄
+  // 王冠(大金小银,三尖+宝石)
+  const cw=r*.78,cty=cy-r*1.06;
+  ink.fillStyle=crownCol;ink.strokeStyle=crownEdge;ink.lineWidth=.9;ink.beginPath();
+  ink.moveTo(cx-cw,cty);ink.lineTo(cx-cw,cty-r*.52);ink.lineTo(cx-cw*.42,cty-r*.18);
+  ink.lineTo(cx,cty-r*.66);ink.lineTo(cx+cw*.42,cty-r*.18);
+  ink.lineTo(cx+cw,cty-r*.52);ink.lineTo(cx+cw,cty);ink.closePath();ink.fill();ink.stroke();
+  disk(cx,cty-r*.20,Math.max(1,r*.13),big?'#d63a4a':'#7ec8e8');
+  disk(cx-cw*.62,cty-r*.16,Math.max(.8,r*.09),big?'#3a7bd5':'#f28bab');
+  disk(cx+cw*.62,cty-r*.16,Math.max(.8,r*.09),big?'#39b56b':'#a8d8a8');
+  // 脸:大王自信双眼笑,小王眨眼
+  const ey=cy-r*.08,ex=r*.34;
+  disk(cx-ex,ey,Math.max(1.1,r*.10),'#3a2015');
+  if(big)disk(cx+ex,ey,Math.max(1.1,r*.10),'#3a2015');
+  else line(cx+ex-r*.14,ey,cx+ex+r*.14,ey,'#3a2015',Math.max(1.2,r*.09));
+  ink.strokeStyle='#3a2015';ink.lineWidth=Math.max(1.2,r*.10);ink.beginPath();
+  ink.arc(cx,cy+r*.14,r*.34,.25,Math.PI-.25);ink.stroke(); // 笑嘴
+  disk(cx-r*.58,cy+r*.30,r*.17,'rgba(255,140,160,.75)',r*.11); // 腮红
+  disk(cx+r*.58,cy+r*.30,r*.17,'rgba(255,140,160,.75)',r*.11);
+  // 大王/小王字(横排清晰)+星
+  ddzCardTxt53(big?'大王':'小王',cx,y+h*.80,Math.max(6.5,Math.min(12,w*.42)),col);
+  ddzCardTxt53('★',cx,y+h*.94,Math.min(7,w*.26),crownCol);
   ink.restore();return}
  // 左上角标:点数大而清,花色在下(重叠手牌可见条里一眼可读)
  const rs=rank===10?m.rankSize*.82:m.rankSize;
@@ -12329,13 +12445,20 @@ function ddzCrown50(cx,cy,s){ // 地主金冠
  ink.lineTo(cx+s,cy);ink.closePath();ink.fill();ink.stroke();
  disk(cx,cy-s*.38,s*.20,'#d63a4a');disk(cx-s*.62,cy-s*.30,s*.14,'#3a7bd5');
  disk(cx+s*.62,cy-s*.30,s*.14,'#39b56b');ink.restore()}
-function ddzAvatar50(name,cx,cy,r,isLandlord,isTurn,now){ // v50:立绘头像+地主冠+回合光环
+function ddzAvatar50(name,cx,cy,r,isLandlord,isTurn,now){ // v88:头像精灵缓存+脉冲环逐帧
  ink.save();
  if(isTurn){const pulse=2.2+Math.sin(now*6)*1.1;
   ink.strokeStyle='rgba(255,224,128,.95)';ink.lineWidth=2.2;
   ink.beginPath();ink.arc(cx,cy,r+pulse,0,6.2832);ink.stroke();
   ink.strokeStyle='rgba(255,176,32,.45)';ink.lineWidth=4.5;
   ink.beginPath();ink.arc(cx,cy,r+pulse+2.5,0,6.2832);ink.stroke()}
+ const ri=Math.round(r),key='ava|'+name+'|'+(isLandlord?1:0)+'|'+ri;
+ if(spriteCache88.has(key))stats88.avatarHit++;else stats88.avatarMiss++;
+ blit88(sprite88(key,ri*2,ri*2,5,()=>ddzAvatarRaw88(name,ri,ri,ri,isLandlord)),cx-ri,cy-ri);
+ if(isLandlord)ddzCrown50(cx,cy-r+1.5,r*.52);
+ ink.restore()}
+function ddzAvatarRaw88(name,cx,cy,r,isLandlord){ // v50:立绘头像(精灵内绘制)
+ ink.save();
  ink.shadowColor='rgba(0,0,0,.45)';ink.shadowBlur=4;ink.shadowOffsetY=2;
  disk(cx,cy,r,isLandlord?'#8c2b47':'#2c4a6e');
  ink.shadowBlur=0;ink.shadowOffsetY=0;
@@ -12352,9 +12475,14 @@ function ddzAvatar50(name,cx,cy,r,isLandlord,isTurn,now){ // v50:立绘头像+�
  ink.strokeStyle=isLandlord?'#ffb020':'rgba(255,242,204,.75)';
  ink.lineWidth=isLandlord?2.2:1.4;
  ink.beginPath();ink.arc(cx,cy,r,0,6.2832);ink.stroke();
- if(isLandlord)ddzCrown50(cx,cy-r+1.5,r*.52);
  ink.restore()}
-function ddzBtn50(x,y,w,h,label,fn,color=sun){ // v50:圆角渐变按钮,触点>=44px(逻辑h>=20)
+function ddzBtn50(x,y,w,h,label,fn,color=sun){ // v88:按钮精灵缓存,触点>=44px(逻辑h>=20)
+ const key='btn|'+label+'|'+Math.round(w)+'x'+Math.round(h)+'|'+(fn?1:0)+'|'+color;
+ if(spriteCache88.has(key))stats88.btnHit++;else stats88.btnMiss++;
+ blit88(sprite88(key,Math.round(w),Math.round(h),5,
+  ()=>ddzBtnRaw88(0,0,Math.round(w),Math.round(h),label,!!fn,color)),x,y);
+ if(fn)hot.push({x,y,w,h,fn,label})}
+function ddzBtnRaw88(x,y,w,h,label,fn,color=sun){ // v50:圆角渐变按钮(精灵内绘制)
  ink.save();
  ink.shadowColor='rgba(0,0,0,.4)';ink.shadowBlur=3;ink.shadowOffsetY=2;
  const g=ink.createLinearGradient?ink.createLinearGradient(x,y,x,y+h):null;
@@ -12364,8 +12492,7 @@ function ddzBtn50(x,y,w,h,label,fn,color=sun){ // v50:圆角渐变按钮,触点>
  ink.shadowBlur=0;ink.shadowOffsetY=0;
  if(fn)ddzRr47(x+3,y+2,w-6,h*.42,h*.21,'rgba(255,255,255,.16)',null);
  txt(label,x+w/2,y+h/2+.5,10,fn?color:'#a59db7','center',w-8);
- ink.restore();
- if(fn)hot.push({x,y,w,h,fn,label})}
+ ink.restore()}
 function ddzActionGeom62(by){return{play:{x:144,y:by,w:96,h:24},pass:{x:262,y:by+1,w:40,h:22},passLabel:'过'}} // v62:出牌居中大按钮,过单字偏右留22px间距防误触
 let ddzBeatCache62={key:'',val:true};
 function ddzCanBeat62(hand,target){if(!target)return true;
@@ -12479,6 +12606,39 @@ function ddzBidView59(g,names,mySeat){ // v59:叫抢逐座位视图(气泡只显
    :'等 '+names[g.bidTurn]+(rob?' 抢地主':' 叫地主')+'…'};
 }
 function ddzBidWait59(fast,rand){return(.95+(rand||0)*.65)/(fast?2.6:1)} // v59:叫抢节奏舒缓
+let tableCache88=null;
+function ddzTable88(){ // v88:整张牌桌静态层离屏一次,每帧只贴图
+ const res=(typeof scene!=='undefined'&&scene&&scene.res)||3;
+ if(tableCache88&&tableCache88.res===res){stats88.tableHit++;
+  const sm=ink.imageSmoothingEnabled;ink.imageSmoothingEnabled=true;
+  ink.drawImage(tableCache88.cv,0,0,384,192);ink.imageSmoothingEnabled=sm;return}
+ stats88.tableMiss++;
+ const cv=document.createElement('canvas');
+ cv.width=Math.round(384*res);cv.height=Math.round(192*res);
+ const g=cv.getContext('2d');g.setTransform(res,0,0,res,0,0);g.imageSmoothingEnabled=true;
+ const prevInk=ink;ink=g;
+ const wood=ink.createLinearGradient?ink.createLinearGradient(0,0,0,192):null;
+ if(wood&&wood.addColorStop){wood.addColorStop(0,'#6e4526');wood.addColorStop(.5,'#54331c');
+  wood.addColorStop(1,'#3e2614');ink.fillStyle=wood;ink.fillRect(0,0,384,192)}
+ else rect(0,0,384,192,'#54331c');
+ for(let i=0;i<26;i++){const gy=(i*37)%192;
+  line(0,gy,384,gy+((i*13)%7)-3,'rgba(0,0,0,.13)',1)}
+ const felt=ink.createRadialGradient?ink.createRadialGradient(192,92,30,192,96,230):null;
+ if(felt&&felt.addColorStop){felt.addColorStop(0,'#37936b');
+  felt.addColorStop(.62,'#276b4d');felt.addColorStop(1,'#17452f')}
+ ddzRr47(7,26,370,159,16,felt||'#276b4d','#c9a05a');
+ ddzRr47(10.5,29.5,363,152,13,null,'rgba(255,242,204,.20)');
+ for(let i=0;i<150;i++){const fx=14+((i*73)%356),fy=32+((i*41)%146);
+  rect(fx,fy,1.4,1,'rgba(255,255,255,.05)')}
+ disk(192,96,118,'rgba(255,246,200,.07)',54);
+ txt('🍅',192,88,17,'rgba(255,255,255,.05)'); // v53:水印缩小,不抢牌桌中心
+ ddzRr47(0,0,384,24,0,'rgba(24,16,12,.92)',null);
+ line(0,24,384,24,'rgba(201,160,90,.7)',1.4);
+ txt('🃏 斗地主',32,12,11,'#ffe580','center',60);
+ ink=prevInk;
+ tableCache88={cv,res};
+ const sm=ink.imageSmoothingEnabled;ink.imageSmoothingEnabled=true;
+ ink.drawImage(cv,0,0,384,192);ink.imageSmoothingEnabled=sm}
 function ddzScene47(ctrl){
  let selected=new Set(),hintIdx=-1,hintList=[],auto=false,msg='',msgT=0;
  let aiT=0,shake=0,dealT=0,rewarded=false,overChimed=false;
@@ -12503,7 +12663,7 @@ function ddzScene47(ctrl){
   // 单机AI被砸偶尔回敬
   if(ctrl.aiSeats&&ctrl.aiSeats.has(to)&&Math.random()<.45)
    setTimeout(()=>throwProp57(PROPS57[Math.floor(Math.random()*5)].id,to,my()),700+Math.random()*600)}
- const spawn50=(x,y,n,cols,sp=55)=>{for(let i=0;i<n&&parts50.length<180;i++){
+ const spawn50=(x,y,n,cols,sp=55)=>{n=Math.round(n*.65);for(let i=0;i<n&&parts50.length<DDZ_PART_CAP88;i++){ // v88:粒子降量上限96,观感不减发热大降
   const a=Math.random()*6.283,v=sp*(.3+Math.random());
   parts50.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-28,life:.9+Math.random()*.7,
    t:0,c:cols[i%cols.length],r:1.2+Math.random()*2.2})}};
@@ -12646,26 +12806,7 @@ function ddzScene47(ctrl){
   // ---- 绘制 ----
   ink.save();
   if(shake>0)ink.translate((Math.random()-.5)*shake*14,(Math.random()-.5)*shake*8);
-  const wood=ink.createLinearGradient?ink.createLinearGradient(0,0,0,192):null;
-  if(wood&&wood.addColorStop){wood.addColorStop(0,'#6e4526');wood.addColorStop(.5,'#54331c');
-   wood.addColorStop(1,'#3e2614');ink.fillStyle=wood;ink.fillRect(0,0,384,192)}
-  else rect(0,0,384,192,'#54331c');
-  for(let i=0;i<26;i++){const gy=(i*37)%192; // 木纹
-   line(0,gy,384,gy+((i*13)%7)-3,'rgba(0,0,0,.13)',1)}
-  const felt=ink.createRadialGradient?
-   ink.createRadialGradient(192,92,30,192,96,230):null;
-  if(felt&&felt.addColorStop){felt.addColorStop(0,'#37936b');
-   felt.addColorStop(.62,'#276b4d');felt.addColorStop(1,'#17452f')}
-  ddzRr47(7,26,370,159,16,felt||'#276b4d','#c9a05a');
-  ddzRr47(10.5,29.5,363,152,13,null,'rgba(255,242,204,.20)');
-  for(let i=0;i<150;i++){const fx=14+((i*73)%356),fy=32+((i*41)%146);
-   rect(fx,fy,1.4,1,'rgba(255,255,255,.05)')} // 绒面噪点(确定性)
-  disk(192,96,118,'rgba(255,246,200,.07)',54); // 桌心光池
-  txt('🍅',192,88,17,'rgba(255,255,255,.05)'); // v53:水印缩小,不抢牌桌中心
-  // 顶栏
-  ddzRr47(0,0,384,24,0,'rgba(24,16,12,.92)',null);
-  line(0,24,384,24,'rgba(201,160,90,.7)',1.4);
-  txt('🃏 斗地主',32,12,11,'#ffe580','center',60);
+  ddzTable88(); // v88:牌桌背景离屏缓存(木纹/绒面噪点/光池/顶栏不再逐帧画)
   const mp=1+multPop50*.45; // 倍数药丸+跳字
   ink.save();ink.translate(88,12);ink.scale(mp,mp);
   ddzRr47(-25,-8.5,50,17,8.5,multPop50>.1?'rgba(184,65,105,.95)':'rgba(90,44,72,.92)','#ffb020');
@@ -12913,7 +13054,7 @@ function ddzScene47(ctrl){
   if(g.phase==='over'){ // v55:结算面板画在手牌之上,按钮不被手牌盖住
    rect(0,24,384,168,'rgba(21,15,41,.62)'); // 手牌压暗在面板之后
    const s=ddzSettle47(g,my()),G55=DDZ_SETTLE55;
-   ink.save();ink.shadowColor='rgba(0,0,0,.55)';ink.shadowBlur=10;ink.shadowOffsetY=4;
+   ink.save();ddzRr47(G55.x+2,G55.y+4,G55.w,G55.h,14,'rgba(0,0,0,.45)',null); // v88:偏移影代替shadowBlur
    const pg=ink.createLinearGradient?ink.createLinearGradient(0,G55.y,0,G55.y+G55.h):null;
    if(pg&&pg.addColorStop){pg.addColorStop(0,s.win?'#5c3a5e':'#3c3a52');
     pg.addColorStop(1,'#2a2138')}
@@ -12949,6 +13090,11 @@ function ddzScene47(ctrl){
    txt(banner50.text,0,1,17,sun,'center',148);
    ink.restore();ink.globalAlpha=1}
   ink.restore();
+  if(scene){const active88=parts50.length>0||!!fx61||!!banner50||shake>0||dealT<.85||
+    seatAnim54.some(v=>v<1)||actAnim54.some(v=>v<1)||!!ghost55||propFly57.length>0||
+    multPop50>0||handShake50>0||bottomFlip50<1||msgT>0||
+    (crownFly59&&crownFly59.t<.85)||g.phase==='bidding'||g.phase==='redeal';
+   scene.cap88=ddzCap88(active88)} // v88:活跃60fps/静止30fps
  }
  function cardAt(x,y){
   const hand=ctrl.g.hands[my()],geo=ddzHandGeom47(hand.length);
@@ -13601,6 +13747,7 @@ globalThis.__PF61={ddzFxKind61,ddzPlaneSfx61,ddzFxSfx61};
 globalThis.__PF60={propTrayGeom60,propTray60};
 globalThis.__PF59={ddzBidView59,ddzBidWait59};
 globalThis.__PF57={PROPS57,propById57,ddzHost48,ddzGuest48,session45};
+globalThis.__PF88={ddzCap88,DDZ_PART_CAP88,stats88,ddzDrawCard47,spriteCache88};
 globalThis.__PF50={ddzBgmStep50,ddzMusic50,ddzSfx50,ddzAvatar50,ddzBtn50,
  ddzDrawCard47,ddzPips50,ddzCrown50}; // v50:斗地主打磨+BGM
 // 邀请链接 ?ddz=CODE:打开直接进斗地主加入页

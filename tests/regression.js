@@ -780,7 +780,7 @@ console.log('== 斗地主打磨+BGM v50 ==');
   // 牌面:JQK人物/大小王/点阵/牌背菱格
   ok('数字牌点阵张数对', F.ddzPips50(5).length === 5 && F.ddzPips50(10).length === 10);
   has('JQK大字母牌面', 'J/Q/K:大字母+小冠+花色');
-  has('大小王小丑帽', '大小王:小丑帽');
+  has('大小王大番茄1号', '大番茄1号大小王'); // v88:小丑帽改番茄金冠银冠
   has('牌背菱格番茄徽记', '牌背:菱格纹+番茄徽记');
   has('选中金色辉光', "sel?'rgba(255,176,32,.85)'");
   // 牌桌/头像/横幅/粒子
@@ -2286,6 +2286,82 @@ console.log('== 稀有鱼展示自然化 v86 ==');
  clean87('残留自愈');
  has('v87快速旅行清理标记','v87:快速旅行清理');
  T.close();if(T.scene)T.exitScene();
+}
+
+console.log('== 房间码标签/礼物工坊服装卡 v88 ==');
+{
+ // panel() 只放行 <br>,房间码 <span style> 被转义成裸标签文字(斗地主/合成同病)
+ T.close();
+ T.panel('🏠 斗地主房间<br><span style="font-size:34px;letter-spacing:8px;color:#ffe580">K2K6BQ</span><br>座位1:房主',[]);
+ const html88=P.children.map(c=>c._html||'').join('');
+ ok('房间码span真渲染不裸露标签',html88.includes('<span style="font-size:34px')&&html88.includes('>K2K6BQ</span>')&&!html88.includes('&lt;span'),html88.slice(0,160));
+ // 任意标签仍转义,不能开注入口
+ T.panel('x<script>alert(1)</'+'script><img src=x onerror=alert(1)>',[]);
+ const html88b=P.children.map(c=>c._html||'').join('');
+ ok('panel仍转义任意标签',!html88b.includes('<script>')&&!html88b.includes('<img'),html88b.slice(0,160));
+ has('合成房间码同样式span','suikaLobby45');
+ ok('三处房间码span齐全',(src.match(/<span style="font-size:34px;letter-spacing:8px;color:#ffe580">/g)||[]).length===3);
+ // 礼物工坊服装:名字被 #P b 浅黄盖掉(特异性 .card41 b 输给 #P b),灰显更看不清;图标全是同一👗
+ has('卡片名特异性盖过#P b','#P .card41 b{font-size:15px;color:#4a3520}');
+ T.close();T.homeCtx=-1;T.G.bag['羊毛']=0;T.workshop('服装');
+ const grid88=gridOf(),cards88=grid88?grid88.children:[];
+ ok('服装卡5张',cards88.length===5,'n='+cards88.length);
+ ok('服装卡紧凑网格类',!!grid88&&(grid88.className||'').includes('giftGrid88'),grid88&&grid88.className);
+ const icons88=cards88.map(c=>c.children[0]);
+ ok('服装图标是手绘canvas非同一emoji',icons88.every(i=>i&&i.tagName==='CANVAS'));
+ const kinds88=icons88.map(i=>i&&i.dataset&&i.dataset.icon88);
+ ok('五件服装图标互不相同',new Set(kinds88).size===5,kinds88.join(','));
+ const names88=cards88.map(c=>c.children[1]&&c.children[1]._html||'');
+ ok('服装名齐全在卡上',['玫瑰围裙','潮声水手服','星铁工装','暮色画衫','月光针织衫'].every(n=>names88.some(h=>h.includes('<b>'+n+'</b>'))),names88.join('|').slice(0,200));
+ has('缺料卡不淡到看不清','.card41.cant{opacity:.9');
+ has('工坊网格底部留白可滚到底','.giftGrid88{');
+ // 横屏440高:吸顶头(~104)+两行紧凑卡(图标44+三行字~62+padding)应基本一屏/可滚且底卡不被面板切掉一半
+ const cardH88=44+3+20+17+17+10,gap88=7,head88=104,panelH88=440*0.94-24;
+ ok('服装两行卡高度可容纳/滚动完整',head88+cardH88*2+gap88<=panelH88+40,`${head88+cardH88*2+gap88} vs ${panelH88}`);
+ T.close();
+}
+
+
+console.log('== 斗地主特效性能/发热 v88 ==');
+{
+ const F=sandbox.__PF88;
+ ok('__PF88导出',!!F);
+ if(F){
+  ok('斗地主活跃60fps封顶',Math.abs(F.ddzCap88(true)-1/60)<1e-9);
+  ok('斗地主静止30fps省电',Math.abs(F.ddzCap88(false)-1/30)<1e-9);
+  ok('粒子上限降到96',F.DDZ_PART_CAP88<=96,'cap='+F.DDZ_PART_CAP88);
+  // 开单机场景连画多帧:牌/桌/头像/按钮走缓存,命中远多于新建
+  T.close();sandbox.__PF47.ddzMenu47();
+  const btns88=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns88.push(c);walk(c)})})(P);
+  const solo88=btns88.find(b=>/单机对战/.test(b._html||b.textContent||''));
+  if(solo88)solo88.click();
+  for(let i=0;i<8;i++)sandbox.paintScene(0.016);
+  const st=F.stats88;
+  ok('牌面精灵缓存命中',st.cardHit>40&&st.cardHit>st.cardMiss,st.cardHit+'/'+st.cardMiss);
+  ok('牌桌背景缓存命中',st.tableHit>=7,st.tableHit+'/'+st.tableMiss);
+  ok('头像精灵缓存命中',st.avatarHit>10,st.avatarHit+'/'+st.avatarMiss);
+  ok('按钮精灵缓存命中',st.btnHit>10,st.btnHit+'/'+st.btnMiss);
+  ok('场景帧率封顶已挂',!!T.scene&&(Math.abs(T.scene.cap88-1/60)<1e-9||Math.abs(T.scene.cap88-1/30)<1e-9),T.scene&&T.scene.cap88);
+  if(T.scene)T.exitScene();
+ }
+ has('frame按cap88节流且保留hot','cap88');
+ has('粒子生成按画质缩放','spawn50');
+}
+
+console.log('== 大小王大番茄1号 v88 ==');
+{
+ has('大小王番茄金冠银冠','大番茄1号大小王');
+ has('大王金冠小王银冠区分',"'#ffb020':'#c7d2dc'");
+ const F=sandbox.__PF88;
+ if(F&&F.ddzDrawCard47){
+  sandbox.__PF47.ddzMenu47();
+  const btns=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns.push(c);walk(c)})})(P);
+  const solo=btns.find(b=>/单机对战/.test(b._html||b.textContent||''));
+  if(solo)solo.click();
+  let okJ=true;try{for(const id of[52,53])for(const w of[16,20,30])F.ddzDrawCard47(10,10,w,w*1.35,id,true)}catch(e){okJ=false}
+  ok('大小王各尺寸绘制不抛错',okJ);
+  if(T.scene)T.exitScene();
+ }else ok('大小王绘制入口导出',false);
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
