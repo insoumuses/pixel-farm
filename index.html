@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v34">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v35">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -304,7 +304,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v34 · 2026-12-17';
+const VERSION='v35 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -514,7 +514,7 @@ advanceTime15(Math.hypot(G.x-ox15,G.y-oy15)*TIME15.walkMinPerPx)}} // 走路按�
  if(pendingFaint15&&!open&&!scene){pendingFaint15=false;nextDay();say('通宵到凌晨实在撑不住，迷迷糊糊睡了一觉——新的一天开始啦')}
  if(msgT>0&&(msgT-=dt)<=0){if(sayQ32.length){msg.textContent=sayQ32.shift();msgT=2.2}else msg.style.display='none'}
  if(!scene&&(purgeT+=dt)>1){purgeT=0;try{if(document.querySelector&&document.querySelector('.hotLayer,.stage'))purgeSceneDom()}catch(e){}} // 残留热区层自愈:户外不该有 stage/hotLayer
- const w032=performance.now();if(scene)paintScene(dt);else if(!(open&&now-lastDraw32<50)){draw();lastDraw32=now}perfSample(performance.now()-w032,now); // v32:面板打开时世界降到20fps省电
+ const w032=performance.now();if(scene)paintScene(dt);else if(!(open&&now-lastDraw32<50)){camTick++;updateCam();draw();lastDraw32=now}perfSample(performance.now()-w032,now); // v35:相机在整帧绘制前统一更新,所有层同坐标系 // v32:面板打开时世界降到20fps省电
 if((uiT+=dt)>.2){uiT=0;const m=clockMin()|0; // v15:场景/面板里也刷新顶栏,金币到账立刻可见
   const lh=`<span>第${G.day}天${G.min>=1440?'·通宵中':''} ${SE[season()]}季▾ · ${WE[G.w]}</span><span>${daylight(m).phase} ${m/60|0}:${String(m%60).padStart(2,'0')}　💰${Math.floor(G.gold).toLocaleString('en-US')}</span>`,rh=`🧑‍🌾 Lv${level()} 体力 ${Math.floor(clampSta())}/${maxSta()}`;
   if(lh!==lastL){lastL=lh;L.innerHTML=lh}if(rh!==lastR){lastR=rh;R.innerHTML=rh} // DOM 只在内容变化时写,免每0.15s重排
@@ -7198,7 +7198,7 @@ function settleStayover(i){
 
 // 第十批:每帧先统一相机,再绘制所有层(标签/气泡/地面同坐标系,无虚影)
 const drawFinal10=draw;
-draw=function(){camTick++;updateCam();drawFinal10();
+draw=function(){drawFinal10(); // v35:相机已在 frame() 里更新,不再中途更新
  ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0};
 // ===== 第十一批：画质选择 + 版本号（菜单可见，确认不是旧缓存）=====
 function qualityPanel(){
@@ -8485,7 +8485,8 @@ function farmhouseArt27(){return sprite('farmhouse34',48,52,(p,r)=>{
 })}
 const draw27base=draw;
 draw=function(){
- draw27base();
+ // v35:先入队再调底层。底层(batch4)帧末 flushGround/flushY,入队晚于
+ // 冲刷就要等下一帧、用上一帧相机坐标画——相机一动小屋就相对世界抖
  const [cx,cy]=cam();
  // 门前石板小路(地面层):小屋东门->家门前/北门通道
  for(const [tx,ty] of [[6,6],[6,5]]){const x=tx*16-cx,y=ty*16-cy;
@@ -8493,8 +8494,7 @@ draw=function(){
   gnd(()=>{oval('#cdb079',x+8,y+11,7.5,3.4);oval('#dcc48e',x+6,y+10.4,4.6,2.2);
    oval('#cdb079',x+10,y+5.6,5.4,2.6)})}
  const hx=FARMHOUSE27.x*16-cx-8,hy=FARMHOUSE27.y*16-cy-18; // v34:48x52新贴图
- if(hx<-48||hx>VW+8||hy<-52||hy>VH+8)return;
- yjob((FARMHOUSE27.y+2)*16,()=>{
+ if(!(hx<-48||hx>VW+8||hy<-52||hy>VH+8))yjob((FARMHOUSE27.y+2)*16,()=>{
   oval('#00000038',hx+24,hy+50,22,3);
   blit(farmhouseArt27(),hx,hy,48,52);
   if(season()===3)snowyRoof(hx+4,hy-2);
@@ -8506,6 +8506,7 @@ draw=function(){
    ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
    ctx.fillText('🏡 牧场小屋',hx+24,hy-5,34);ctx.globalAlpha=1}
  });
+ draw27base();
 };
 globalThis.__PF27={FARMHOUSE27,farmhouseAt27,gotoRanchHouse27,migrate27};
 
@@ -8918,7 +8919,7 @@ function drawBoat29(x,y,t){
 }
 const draw29base=draw;
 draw=function(){
- draw29base();
+ // v35:船/码头/芦苇/尾迹/岛上物件同理先入队,不再晚一帧
  const [cx,cy]=cam(),t=performance.now()/1000,b=ensureBoat28();
  const vis=(wx,wy,m=30)=>wx-cx>-m&&wx-cx<VW+m&&wy-cy>-m&&wy-cy<VH+m;
  gnd(()=>drawWake33(cx,cy)); // v33:涟漪在地面层,船和人上面不再盖白块
@@ -9015,7 +9016,7 @@ draw=function(){
    R2('#3a2414cc',wx-cx-w/2,wy-cy-26,w,12);R2(col,wx-cx-w/2,wy-cy-26,w,1.8);
    ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
    ctx.fillText(text,wx-cx,wy-cy-17,w-4);ctx.globalAlpha=1})}
-
+ draw29base();
 };
 globalThis.__PF29={ensureBoat28,boatRiding28,boardBoat28,disembark28,boatStep28,
  boatWaterFree28,nearestLand28,islandChest28,waterPath29,sailTo29,sailToLand29,
@@ -9101,9 +9102,9 @@ function drawBridge30(cx,cy,t,front){
 }
 const draw30base=draw;
 draw=function(){
- draw30base();
+ // v35:桥面/栏杆/名牌先入队再调底层
  const [cx,cy]=cam(),t=performance.now()/1000,b=ensureBoat28();
- if(BRIDGE30.x1-cx<-20||BRIDGE30.x0-cx>VW+20||212-cy<-30||180-cy>VH+30)return;
+ if(BRIDGE30.x1-cx<-20||BRIDGE30.x0-cx>VW+20||212-cy<-30||180-cy>VH+30){draw30base();return}
  const boatUnder=b.riding&&G.x>596&&G.x<668&&G.y>172&&G.y<228;
  const deckSort=boatUnder?230:onBridge30()?186:207;
  yjob(deckSort,()=>drawBridge30(cx,cy,t,false));
@@ -9113,6 +9114,7 @@ draw=function(){
    R2('#3a2414cc',632-cx-w/2,176-cy,w,12);R2('#a8763f',632-cx-w/2,176-cy,w,1.8);
    ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
    ctx.fillText(text,632-cx,185-cy,w-4);ctx.globalAlpha=1});
+ draw30base();
 };
 globalThis.__PF30={onBridge30,fishBridge30,drawBridge30,BRIDGE30};
 
@@ -9578,7 +9580,7 @@ draw=function(){
  const dt=Math.min(.05,Math.max(0,(now-draw31Last)/1000)||.016);
  draw31Last=now;
  if(!open&&!scene)updateRecall31(dt);
- draw31base();
+ // v35:目的地标记先入队再调底层
  const [cx,cy]=cam(),t=now/1000,b=ensureBoat28();
  const vis=(wx,wy,m=40)=>wx-cx>-m&&wx-cx<VW+m&&wy-cy>-m&&wy-cy<VH+m;
  // 目的地标记:脉冲圈+小旗,到达/接管即消失
@@ -9591,6 +9593,7 @@ draw=function(){
  }else if(sailMarker31&&now>=sailMarker31.until)sailMarker31=null;
  // v33:不再浮动「上船/上岸」横幅——右下圆键已经写明动作,横幅只会和按钮
  // 重复并盖住船。提示只留圆键一处。
+ draw31base();
 };
 globalThis.__PF31={boardBoat31,recallBoat31,disembark31,boatStep31,sailTo31,
  waterPath31,drawBoat31,boardPromptNow31,updateRecall31,clearGrace:()=>{boatGrace29=0},
