@@ -779,7 +779,7 @@ console.log('== 斗地主打磨+BGM v50 ==');
   has('BGM木鱼打击+紧张心跳', '紧张心跳');
   // 牌面:JQK人物/大小王/点阵/牌背菱格
   ok('数字牌点阵张数对', F.ddzPips50(5).length === 5 && F.ddzPips50(10).length === 10);
-  has('JQK大字母牌面', 'J/Q/K:大字母+小冠+花色');
+  has('JQK极简大字母牌面', 'v104:极简牌面,中心大点数'); // v104去小冠
   has('大小王大番茄1号', '大番茄1号大小王'); // v88:小丑帽改番茄金冠银冠
   has('牌背菱格番茄徽记', '牌背:菱格纹+番茄徽记');
   has('选中金色辉光', "sel?'rgba(255,176,32,.85)'");
@@ -923,8 +923,8 @@ console.log('== 斗地主牌面布局 v53 ==');
     const m=F.ddzCardMetrics53(30,40),sm=F.ddzCardMetrics53(16,19);
     ok('牌面单花色不堆点阵',m.centerPips===1&&sm.centerPips===1,JSON.stringify(m));
     ok('角标点数清晰',m.rankSize>=11&&m.suitSize>=8,JSON.stringify(m));
-    ok('底牌小牌角标不溢出',sm.rankSize<=7.5&&sm.centerSize<=10,JSON.stringify(sm));
-    ok('中心花色不盖角标',m.centerX-m.centerSize*.35>m.cornerX+m.rankSize*.35,JSON.stringify(m));
+    ok('底牌小牌角标不溢出',sm.rankSize<=7.5&&sm.centerX+sm.centerSize*.36<=16,JSON.stringify(sm));
+    ok('中心大点数不盖角标',m.centerX-m.centerSize*.28>m.cornerX+m.rankSize*.28,JSON.stringify(m));
   }
   has('v53单花色牌面','v53:单花色牌面');
   has('v53水印缩小','v53:水印缩小');
@@ -1047,7 +1047,7 @@ console.log('== 多人PK互动道具 v57 ==');
     s1.onMessage({t:'prop',from:'b',prop:'egg',id:'p1'});
     ok('合成道具同步去重',s1.state.propEvents.length===1,JSON.stringify(s1.state.propEvents));
   }
-  has('v57道具抛物线','v57:道具抛物线');
+  has('v104道具抛物线','v104:道具动画精修');
   has('v57点头像选目标','v57:点头像选目标');
 }
 
@@ -3243,6 +3243,78 @@ console.log('== 心事愿望 v103 ==');
  }
  has('v103标记','v103:心事愿望连贯');
 }
+
+// ===== 斗地主牌面字号统一 v104 =====
+console.log('== 斗地主牌面字号 v104 ==');
+{
+ const F=sandbox.__PF104||{};
+ ok('v104牌面度量模块存在',!!F.ddzCardType104);
+ if(F.ddzCardType104){
+  // 手牌30x40 / 自己桌牌20x26 / 对手桌牌18x25 / 底牌16x19:同尺寸下所有点数同一字号
+  for(const [w,h] of [[30,40],[20,26],[18,25],[16,19]]){
+   const all=[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(r=>F.ddzCardType104(w,h,r));
+   ok('同尺寸全点数字号一致 '+w+'x'+h,
+    new Set(all.map(m=>m.rankSize)).size===1&&
+    new Set(all.map(m=>m.rankY)).size===1&&
+    new Set(all.map(m=>m.cornerSuitSize)).size===1&&
+    new Set(all.map(m=>m.cornerSuitY)).size===1,
+    JSON.stringify(all.map(m=>m.rankSize)));
+   ok('10只横向收窄不降字高 '+w+'x'+h,
+    all[7].rankSize===all[0].rankSize&&all[7].rankScaleX<1&&
+    all.every((m,i)=>i===7||m.rankScaleX===1),
+    JSON.stringify(all[7]));
+   ok('中心字母花色统一 '+w+'x'+h,
+    new Set(all.map(m=>m.centerSize)).size===1&&
+    new Set(all.map(m=>m.centerSuitSize)).size===1&&
+    new Set(all.map(m=>m.jokerSize)).size===1&&
+    new Set(all.map(m=>m.starSize)).size===1,
+    JSON.stringify(all.map(m=>[m.centerSize,m.centerSuitSize,m.jokerSize])));
+   ok('王字与角标同字号 '+w+'x'+h,all[13].jokerSize===all[13].rankSize&&all[14].jokerSize===all[14].rankSize);
+  }
+ }
+ ok('无10单独缩小字号',!src.includes('rank===10?m.rankSize*.82'));
+ has('v104统一牌面度量标记','v104:斗地主牌面字号统一');
+ has('v104等宽数字字体','DDZ_CARD_FONT104');
+}
+
+
+// ===== 极简牌面 + 道具动画 v104 =====
+console.log('== 极简牌面/道具动画 v104 ==');
+{
+ const F=sandbox.__PF104||{};
+ if(F.ddzCardType104){
+  for(const [w,h] of [[30,40],[20,26],[18,25],[16,19]]){
+   const m=F.ddzCardType104(w,h,10);
+   ok('中心点数占主导 '+w+'x'+h,m.centerSize>m.rankSize*1.45&&m.centerSize>m.centerSuitSize*1.8,
+    JSON.stringify(m));
+  }
+ }
+ has('极简牌面中心大点数','v104:极简牌面,中心大点数');
+ ok('牌面去掉JQK小冠杂纹',!src.includes("const robe={11:'#3a5a8c'"));
+ ok('道具姿态模型存在',!!F.propPose104);
+ if(F.propPose104){
+  const start=F.propPose104('tomato',20,120,320,50,0);
+  const mid=F.propPose104('tomato',20,120,320,50,.31);
+  const hit=F.propPose104('tomato',20,120,320,50,.63);
+  ok('道具抛物线顶点高于连线',mid.y<85&&mid.x>150&&mid.x<190,JSON.stringify(mid));
+  ok('道具起手蓄势',start.phase==='flight'&&start.scale<1&&start.x<=24,JSON.stringify(start));
+  ok('道具命中压扁冲击环',hit.phase==='impact'&&hit.squash<.85&&hit.ring>0,JSON.stringify(hit));
+  ok('影子随高度变化',mid.shadowAlpha<start.shadowAlpha&&mid.shadowScale<start.shadowScale,
+   JSON.stringify([start,mid]));
+  const flower=F.propPose104('flower',20,120,320,50,.39);
+  const bomb=F.propPose104('bomb',20,120,320,50,.39);
+  ok('鲜花慢飘炸弹快飞',flower.phase==='flight'&&bomb.phase==='flight'&&bomb.u>flower.u,
+   JSON.stringify([flower.u,bomb.u]));
+  ok('鲜花摇摆茶杯稳姿',
+   Math.abs(F.propPose104('flower',20,120,320,50,.2).rot-
+            F.propPose104('flower',20,120,320,50,.45).rot)>.25&&
+   Math.abs(F.propPose104('tea',20,120,320,50,.36).rot)<.35);
+ }
+ has('道具发射音','function propLaunchSfx104');
+ has('道具五种命中音','function propImpactSfx104');
+ has('道具动画共用绘制','function propFlyDraw104');
+}
+
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

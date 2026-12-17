@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v103">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v104">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -345,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v103 · 2026-12-17';
+const VERSION='v104 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -11913,6 +11913,82 @@ function propFlyDraw60(pr,fx,fy,t2,x1,y1){ // v60:道具旋转溅落
  for(let k=0;k<10;k++){const a=k*2.4,d=13*st;
   disk(x1+Math.cos(a)*d,y1+Math.sin(a)*d*.72,2,pr.c)}
 }
+// v104:道具动画精修——按距离/类型分时长弧高,起手蓄势,抛物线+朝向翻滚,
+// 地面影随高度,命中压扁+冲击环+飞溅;合成与斗地主共用同一姿态模型。
+const PROP_DUR104={tomato:.54,egg:.56,flower:.72,tea:.64,bomb:.46};
+function propPose104(id,x0,y0,x1,y1,elapsed){
+ const dist=Math.hypot(x1-x0,y1-y0)||1;
+ const dur=(PROP_DUR104[id]||.56)*Math.min(1.08,Math.max(.86,.82+dist/420));
+ const dir=x1>=x0?1:-1;
+ if(elapsed<dur){
+  const u=Math.max(0,elapsed/dur),a=Math.min(1,u/.12); // 起手蓄势
+  const pull=(1-a)*5,arc=(28+Math.min(26,dist*.07))*
+   (id==='flower'?1.12:id==='tea'?.82:id==='bomb'?.72:1);
+  const sway=id==='flower'?Math.sin(u*9)*4*(1-u):0;
+  const x=x0+(x1-x0)*u-(x1-x0)/dist*pull+sway;
+  const height=arc*4*u*(1-u);
+  const y=y0+(y1-y0)*u-height-(y1-y0)/dist*pull;
+  const rot=id==='flower'?Math.sin(u*9)*.55:
+   id==='tea'?Math.sin(u*3)*.16:
+   dir*u*(id==='bomb'?11:id==='egg'?6.2:5.2);
+  const shadowScale=Math.max(.45,Math.min(1,1-height/110));
+  return{phase:'flight',u,dur,x,y,rot,scale:.78+.30*u,squash:.82+.18*a,
+   vx:(x1-x0)/dur,vy:(y1-y0)/dur-arc*4*(1-2*u)/dur,
+   shadowX:x,shadowY:y0+(y1-y0)*u+10,shadowScale,
+   shadowAlpha:.28*shadowScale,ring:0};
+ }
+ const v=Math.min(1,(elapsed-dur)/.34);
+ return{phase:'impact',u:1,v,dur,x:x1,y:y1-Math.sin(v*Math.PI)*2.5,
+  rot:id==='flower'?.3:id==='tea'?0:dir*.4,
+  scale:1.08+.10*Math.sin(v*Math.PI),
+  squash:v<.35?.62+.38*(v/.35):1+.08*Math.sin((v-.35)/.65*Math.PI),
+  vx:0,vy:0,shadowX:x1,shadowY:y1+10,shadowScale:1,shadowAlpha:.28*(1-v*.6),
+  ring:v};
+}
+function propFlyDraw104(pr,pose,x1,y1){
+ disk(pose.shadowX,pose.shadowY,9*pose.shadowScale,
+  'rgba(0,0,0,'+pose.shadowAlpha.toFixed(3)+')',3.2*pose.shadowScale);
+ if(pose.phase==='flight'){
+  for(let k=3;k>=1;k--) // 运动残影
+   txt(pr.icon,pose.x-pose.vx*.022*k,pose.y-pose.vy*.022*k,
+    (15+pose.scale*4)*(1-k*.14),'rgba(255,242,204,'+(.16-.04*k)+')');
+  ink.save();ink.translate(pose.x,pose.y);ink.rotate(pose.rot);
+  ink.scale(1,pose.squash);txt(pr.icon,0,0,17*pose.scale,cream);ink.restore();
+  return;
+ }
+ const v=pose.ring;
+ ink.save();ink.globalAlpha=1-v;ink.strokeStyle=pr.c;ink.lineWidth=2.2;
+ ink.beginPath();ink.ellipse(x1,y1+5,6+20*v,2.5+7*v,0,0,6.2832);ink.stroke();
+ ink.restore();
+ for(let k=0;k<12;k++){ // 飞溅:初速外抛+重力回落,按道具换色
+  const ang=k/12*6.2832+(k%3)*.35,sp=16+(k%4)*7;
+  const dx=Math.cos(ang)*sp*v,dy=Math.sin(ang)*sp*v*.55+26*v*v-12*v;
+  disk(x1+dx,y1+dy,pr.id==='flower'?2.6:2.1,pr.c,pr.id==='flower'?1.5:2.1)}
+ if(pr.id==='tea')for(let k=-1;k<=1;k++){ // 茶香蒸汽
+  ink.save();ink.globalAlpha=.5*(1-v);ink.strokeStyle='#dff7ee';ink.lineWidth=1.6;
+  ink.beginPath();ink.moveTo(x1+k*6,y1-8-v*8);
+  ink.quadraticCurveTo(x1+k*6+3,y1-14-v*10,x1+k*6,y1-20-v*12);ink.stroke();ink.restore()}
+ ink.save();ink.translate(pose.x,pose.y);ink.rotate(pose.rot);
+ ink.scale(2-pose.squash,pose.squash); // 命中压扁回弹
+ txt(pr.icon,0,0,19*pose.scale,cream);ink.restore();
+}
+function propLaunchSfx104(id){ // 发射呼啸:花茶轻、炸弹沉
+ if(typeof live!=='function'||!live())return;
+ const f=id==='flower'?1500:id==='tea'?1200:id==='bomb'?500:900;
+ if(typeof noise==='function')noise(.16,f,id==='bomb'?.22:.13);
+ toneSoft(f*.55,f*1.25,.16,.025,0,'sine')}
+function propImpactSfx104(id){ // 五种命中音各异
+ if(typeof live!=='function'||!live())return;
+ if(id==='tomato'){if(typeof noise==='function')noise(.14,650,.30);
+  toneSoft(240,72,.18,.07,0,'sine')} // 湿润爆浆
+ else if(id==='egg'){if(typeof noise==='function')noise(.06,2600,.26);
+  toneSoft(1900,900,.05,.035,0,'square');toneSoft(1500,800,.05,.03,.045,'square')} // 蛋壳脆裂
+ else if(id==='flower'){toneSoft(1047,1568,.22,.04,0,'sine');
+  toneSoft(1319,1976,.26,.03,.07,'sine')} // 花瓣轻响
+ else if(id==='tea'){toneSoft(1568,1500,.16,.045,0,'triangle');
+  toneSoft(2093,1980,.20,.035,.05,'triangle')} // 瓷杯清脆
+ else{if(typeof noise==='function')noise(.30,420,.42);
+  toneSoft(150,42,.34,.11,0,'sine')}} // 炸弹闷爆
 function propSfx57(id){if(typeof softTone14!=='function')return;
  if(id==='bomb'){if(typeof noise==='function')noise(.25,700,.35);softTone14(180)}
  else if(id==='flower'||id==='tea'){softTone14(880);setTimeout(()=>softTone14(1175),80)}
@@ -12163,13 +12239,13 @@ function suikaBattle45(role,code,client95){
    session.state.phase==='playing'?id=>{
     propSel60=id;propCd57=1.2;session.sendProp(id);
     propFly57.push({prop:id,fromOpp:false,t:0})}:null);
-  propFly57=propFly57.filter(f=>(f.t+=dt)<.85);
+  propFly57=propFly57.filter(f=>(f.t+=dt)<1.15);
   for(const f of propFly57){const pr=propById57(f.prop);if(!pr)continue;
-   const t2=Math.min(1,f.t/.55),e2=t2;
    const x0=f.fromOpp?333:192,y0=f.fromOpp?70:120,x1=f.fromOpp?192:333,y1=f.fromOpp?120:70;
-   const fx=x0+(x1-x0)*e2,fy=y0+(y1-y0)*e2-Math.sin(e2*Math.PI)*46;
-   propFlyDraw60(pr,fx,fy,t2,x1,y1); // v60:旋转溅落
-   if(t2>=1&&!f.sfx){f.sfx=true;propSfx57(f.prop)}} // v57:道具抛物线
+   if(!f.launched){f.launched=true;propLaunchSfx104(f.prop)}
+   const pose=propPose104(f.prop,x0,y0,x1,y1,f.t);
+   propFlyDraw104(pr,pose,x1,y1); // v104:蓄势抛物线+命中压扁
+   if(pose.phase==='impact'&&!f.sfx){f.sfx=true;propImpactSfx104(f.prop)}}
   // 中央状态
   if(session.state.phase==='lobby'){
    rect(0,0,384,192,'rgba(21,15,41,.55)');
@@ -12561,12 +12637,28 @@ function ddzPips50(rank){ // 数字牌花色点阵(归一化坐标)
   9:[[L,T],[R,T],[L,.44],[C,M],[R,.44],[L,.60],[R,.60],[L,B],[R,B]],
   10:[[L,T],[C,.37],[R,T],[L,.47],[R,.47],[L,.57],[R,.57],[L,B],[C,.67],[R,B]]};
  return map[rank]||[]}
-function ddzCardMetrics53(w,h){ // v53:单花色牌面尺寸(角标清晰/中心不盖角标/小牌不溢出)
- return{centerPips:1,rankSize:Math.min(12.5,w*.42),suitSize:Math.min(9.5,w*.32),
-  centerSize:Math.min(h*.48,w*.58),cornerX:w*.25,centerX:w*.63}}
-function ddzCardTxt53(t,x,y,size,col){ // 牌面专用:精确字号(绕开txt()的8px下限,小牌不溢出)
- ink.font='700 '+size+'px '+FONT_STACK;ink.textAlign='center';ink.textBaseline='middle';
- ink.fillStyle=col;ink.fillText(String(t),x,y)}
+// v104:斗地主牌面字号统一——同尺寸牌所有点数同一字号/基线,10只横向收窄不降高;
+// 角标花色、中心字母/花色、大小王字/星号各角色共用一套度量,手牌/桌牌/底牌只随牌尺寸缩放。
+const DDZ_CARD_FONT104='"Arial Rounded MT Bold","Helvetica Neue",Arial,'+FONT_STACK; // Arial数字等宽,1不再显小
+function ddzCardType104(w,h,rank){
+ const rankSize=Math.min(12.5,w*.42,h*.34);
+ const centerSize=Math.min(23,w*.72,h*.55); // v104:极简牌面,中心大点数占主导
+ return{rankSize,rankY:h*.17,rankScaleX:rank===10?.72:1,
+  cornerSuitSize:Math.min(9.5,w*.32,h*.27),cornerSuitY:h*.17+rankSize*.82,
+  centerSize,centerY:h*.58,
+  centerSuitSize:Math.min(9.5,w*.30,h*.23),centerSuitY:h*.85,
+  jokerSize:rankSize,jokerY:h*.80,
+  starSize:Math.min(7,w*.26,h*.20),starY:h*.86,jokerStarY:h*.94,
+  cornerX:w*.25,centerX:w*.58}}
+function ddzCardMetrics53(w,h){ // v53兼容入口,度量统一走v104
+ const m=ddzCardType104(w,h,3);
+ return{centerPips:1,rankSize:m.rankSize,suitSize:m.cornerSuitSize,
+  centerSize:m.centerSize,cornerX:m.cornerX,centerX:m.centerX}}
+function ddzCardTxt53(t,x,y,size,col,scaleX=1){ // 牌面专用:精确字号(绕开txt()的8px下限,小牌不溢出)
+ ink.font='800 '+size+'px '+DDZ_CARD_FONT104;ink.textAlign='center';ink.textBaseline='middle';
+ ink.fillStyle=col;
+ if(scaleX===1)ink.fillText(String(t),x,y);
+ else{ink.save();ink.translate(x,y);ink.scale(scaleX,1);ink.fillText(String(t),0,0);ink.restore()}}
 // ===== v88 斗地主性能:精灵缓存(shadowBlur/渐变/立绘只在建精灵时付一次) =====
 // 根源:120Hz每帧全桌重绘,~50张牌各shadowBlur+渐变+文字+3头像立绘+按钮渐变阴影+150噪点,手机发烫。
 const DDZ_PART_CAP88=96;
@@ -12610,21 +12702,20 @@ function ddzDrawCardRaw88(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌
   ink.save();ink.beginPath();
   if(ink.roundRect)ink.roundRect(x+1.5,y+1.5,w-3,h-3,2.5);else ink.rect(x+1.5,y+1.5,w-3,h-3);
   ink.clip();
-  ink.strokeStyle='rgba(255,217,226,.4)';ink.lineWidth=.7;
-  for(let d=-h;d<w+h;d+=5){ink.beginPath();ink.moveTo(x+d,y+h);ink.lineTo(x+d+h,y);ink.stroke();
+  ink.strokeStyle='rgba(255,217,226,.28)';ink.lineWidth=.7;
+  for(let d=-h;d<w+h;d+=8){ink.beginPath();ink.moveTo(x+d,y+h);ink.lineTo(x+d+h,y);ink.stroke();
    ink.beginPath();ink.moveTo(x+d,y);ink.lineTo(x+d+h,y+h);ink.stroke()}
   ink.restore();
   ddzRr47(x+2.2,y+2.2,w-4.4,h-4.4,2,null,'#ffd9e2');
   if(w>=15)ddzCardTxt53('🍅',x+w/2,y+h/2,Math.min(10,w*.44),cream);
   ink.restore();return}
- const rank=ddzRank47(id),suit=ddzSuit47(id),m=ddzCardMetrics53(w,h);
+ const rank=ddzRank47(id),suit=ddzSuit47(id),m=ddzCardType104(w,h,rank);
  const red=rank===17||suit===1||suit===3,col=red?'#d63a4a':'#232c42';
  if(rank>=16){ // v88:大番茄1号大小王——大王红番茄金冠,小王粉番茄银冠,字清晰
   const big=rank===17,cx=x+w/2,cy=y+h*.40,r=Math.min(w*.36,h*.26);
   const crownCol=big?'#ffb020':'#c7d2dc',crownEdge=big?'#a86a00':'#7d8a96';
   // 番茄身(大王深红/小王粉红)+高光
   disk(cx,cy,r,big?'#e0452f':'#f28bab',r*.94);
-  disk(cx-r*.34,cy-r*.36,r*.30,'rgba(255,255,255,.55)',r*.20);
   // 绿萼
   ink.fillStyle='#3f913d';ink.beginPath();
   for(let k=0;k<5;k++){const a=Math.PI*(.08+k*.21);
@@ -12638,9 +12729,6 @@ function ddzDrawCardRaw88(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌
   ink.moveTo(cx-cw,cty);ink.lineTo(cx-cw,cty-r*.52);ink.lineTo(cx-cw*.42,cty-r*.18);
   ink.lineTo(cx,cty-r*.66);ink.lineTo(cx+cw*.42,cty-r*.18);
   ink.lineTo(cx+cw,cty-r*.52);ink.lineTo(cx+cw,cty);ink.closePath();ink.fill();ink.stroke();
-  disk(cx,cty-r*.20,Math.max(1,r*.13),big?'#d63a4a':'#7ec8e8');
-  disk(cx-cw*.62,cty-r*.16,Math.max(.8,r*.09),big?'#3a7bd5':'#f28bab');
-  disk(cx+cw*.62,cty-r*.16,Math.max(.8,r*.09),big?'#39b56b':'#a8d8a8');
   // 脸:大王自信双眼笑,小王眨眼
   const ey=cy-r*.08,ex=r*.34;
   disk(cx-ex,ey,Math.max(1.1,r*.10),'#3a2015');
@@ -12648,29 +12736,16 @@ function ddzDrawCardRaw88(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌
   else line(cx+ex-r*.14,ey,cx+ex+r*.14,ey,'#3a2015',Math.max(1.2,r*.09));
   ink.strokeStyle='#3a2015';ink.lineWidth=Math.max(1.2,r*.10);ink.beginPath();
   ink.arc(cx,cy+r*.14,r*.34,.25,Math.PI-.25);ink.stroke(); // 笑嘴
-  disk(cx-r*.58,cy+r*.30,r*.17,'rgba(255,140,160,.75)',r*.11); // 腮红
-  disk(cx+r*.58,cy+r*.30,r*.17,'rgba(255,140,160,.75)',r*.11);
   // 大王/小王字(横排清晰)+星
-  ddzCardTxt53(big?'大王':'小王',cx,y+h*.80,Math.max(6.5,Math.min(12,w*.42)),col);
-  ddzCardTxt53('★',cx,y+h*.94,Math.min(7,w*.26),crownCol);
+  ddzCardTxt53(big?'大王':'小王',cx,y+m.jokerY,m.jokerSize,col);
   ink.restore();return}
  // 左上角标:点数大而清,花色在下(重叠手牌可见条里一眼可读)
- const rs=rank===10?m.rankSize*.82:m.rankSize;
- ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX,y+h*.17,rs,col);
- ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX,y+h*.17+rs*.82,m.suitSize,col);
- if(rank>=11&&rank<=13){ // J/Q/K:大字母+小冠+花色,不再挤人物
-  const robe={11:'#3a5a8c',12:'#b84169',13:'#7a4a8c'}[rank];
-  ink.fillStyle='#ffb020';ink.beginPath();
-  const cx=x+m.centerX,cy=y+h*.30,cw=w*.17;
-  ink.moveTo(cx-cw,cy);ink.lineTo(cx-cw,cy-h*.09);ink.lineTo(cx-cw*.45,cy-h*.02);
-  ink.lineTo(cx,cy-h*.13);ink.lineTo(cx+cw*.45,cy-h*.02);ink.lineTo(cx+cw,cy-h*.09);
-  ink.lineTo(cx+cw,cy);ink.closePath();ink.fill();
-  disk(cx,cy-h*.04,Math.max(.9,w*.04),rank===12?'#d63a4a':'#3a7bd5');
-  ddzCardTxt53(DDZ_RANKS47[rank],cx,y+h*.58,Math.min(17,w*.60),robe);
-  ddzCardTxt53(DDZ_SUITS47[suit],cx,y+h*.84,Math.min(10,w*.36),col);
- }else{ // 数字/A/2:单个优雅花色居中右,不堆点阵
-  ddzCardTxt53(DDZ_SUITS47[suit],x+m.centerX,y+h*.58,m.centerSize,col);
-  if(rank===15)ddzCardTxt53('★',x+m.centerX,y+h*.86,Math.min(7,w*.26),'#ffb020')}
+ ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX,y+m.rankY,m.rankSize,col,m.rankScaleX);
+ ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX,y+m.cornerSuitY,m.cornerSuitSize,col);
+ // v104:极简牌面——中心大点数占主导,花色只作小标记(J/Q/K与数字/A/2同一版式)
+ ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX,y+m.centerY,m.centerSize,col,
+  rank===10?.76:1);
+ ddzCardTxt53(DDZ_SUITS47[suit],x+m.centerX,y+m.centerSuitY,m.centerSuitSize,col);
  ink.restore()}
 function ddzCrown50(cx,cy,s){ // 地主金冠
  ink.save();ink.fillStyle='#ffb020';ink.strokeStyle='#a86a00';ink.lineWidth=.8;
@@ -13220,14 +13295,14 @@ function ddzScene47(ctrl){
      if(propSel60&&propCd57<=0)myThrow57(propSel60); // v60:已选道具点头像直接扔
      else setMsg('道具目标:'+ctrl.names[seat]+',点下方道具扔过去')}})}
   propTray60(2,104,propCd57,propSel60,id=>myThrow57(id)); // v60:圆托盘不压头像手牌
-  propFly57=propFly57.filter(f=>(f.t+=dt)<.9);
+  propFly57=propFly57.filter(f=>(f.t+=dt)<1.2);
   for(const f of propFly57){const pr=propById57(f.prop);if(!pr)continue;
    const [x0,y0]=seatPos57(f.fromSeat),[x1,y1]=seatPos57(f.toSeat);
-   const t2=Math.min(1,f.t/.55);
-   const fx=x0+(x1-x0)*t2,fy=y0+(y1-y0)*t2-Math.sin(t2*Math.PI)*52;
-   propFlyDraw60(pr,fx,fy,t2,x1,y1-4); // v60:旋转溅落
-   if(t2>=1&&!f.sfx){f.sfx=true;propSfx57(f.prop);
-    spawn50(x1,y1,16,[pr.c,'#fff2cc'],48)}} // v57:道具抛物线+溅落
+   if(!f.launched){f.launched=true;propLaunchSfx104(f.prop)}
+   const pose=propPose104(f.prop,x0,y0,x1,y1-4,f.t);
+   propFlyDraw104(pr,pose,x1,y1-4); // v104:蓄势抛物线+命中压扁
+   if(pose.phase==='impact'&&!f.sfx){f.sfx=true;propImpactSfx104(f.prop);
+    spawn50(x1,y1,12,[pr.c,'#fff2cc'],44)}}
   if(fx61){ // v61:飞机飞过/顺子龙纹/连对锁链/炸弹冲击波
    const ft=Math.min(1,fx61.t/fx61.dur);
    ink.save();
@@ -13973,6 +14048,7 @@ globalThis.__PF51={VOL51,setMusicVol51,setSfxVol51,applyAudio51,audioSettings,
 function ddzNewPlaySeats54(prev,cur){ // v54:只有新出牌的座位动画;过牌/叫抢/托管/倍数变化时桌牌键不变→不重播
  return cur.map((k,i)=>!!k&&k!==prev[i])}
 globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
+globalThis.__PF104={ddzCardType104,propPose104}; // v104:牌面字号统一+道具动画
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
 globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
