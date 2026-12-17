@@ -4215,5 +4215,100 @@ console.log('== 滚雪球大战 v116 ==');
  has('v123聊天入口小游戏','v123:聊天入口一起玩小游戏');
 }
 
+{
+ // v124 扩屋:厨房卫浴分开宽敞(12列),通道保留不堵,设施互动有动画(坐马桶/泡澡/淋浴/做饭)
+ const F=sandbox.__PF124||{};
+ ok('v124扩屋模块存在',F.COLS124===12&&typeof F.path124==='function'&&typeof F.reserved124==='function'&&typeof F.anim124==='function');
+ has('v124扩屋标记','v124:扩屋分开厨卫');
+ has('v124互动动画标记','v124:设施互动动画');
+ if(F.COLS124){
+  const F119=sandbox.__PF119;
+  // 厨房在上排右侧,卫浴在下排右侧,中间隔走廊行,不再挤成一坨
+  const cellOf=k=>Object.keys(F119.FIX119).find(i=>F119.FIX119[i]===k);
+  const row=k=>(+cellOf(k)/12|0),col=k=>+cellOf(k)%12;
+  ok('v124厨房设施在上区',row('fridge')===0&&row('stove')===0&&col('fridge')>=8);
+  ok('v124卫浴设施在下区',row('toilet')===4&&row('shower')===3&&row('tub')===4);
+  ok('v124厨卫之间有走廊行',row('shower')-row('stove')>=3);
+  // 通道保留:入口脊柱/厨房站位/走廊/卫浴站位不许放家具
+  ok('v124通道格保留',F.reserved124(7)&&F.reserved124(19)&&F.reserved124(31)&&F.reserved124(43)&&!F.reserved124(0));
+  // 旧存档(10列)迁移到12列:家具不丢失、不压设施/通道
+  const r={floor:0,pos:34,items:{0:4,1:3,3:7,4:5,10:2,12:6,22:1,23:0,24:1,30:3,41:8,44:11}};
+  F119.homeLayout119(r);
+  const vals=Object.values(r.items);
+  ok('v124旧家具迁移不丢失',vals.length===12,JSON.stringify(r.items));
+  ok('v124迁移后不压设施通道',Object.keys(r.items).every(i=>!F119.fixture119(+i)&&!F.reserved124(+i)),JSON.stringify(r.items));
+  ok('v124迁移后位置合法',r.pos>=0&&r.pos<60&&!F119.fixture119(r.pos));
+  // 寻路:从房门格(52)能走到厨房站位(20)与卫浴站位(43),不穿墙不穿家具
+  const items=r.items;
+  const p1=F.path124(52,20,items),p2=F.path124(52,43,items),p3=F.path124(20,43,items);
+  ok('v124房门到厨房有路',Array.isArray(p1)&&p1.length>2&&p1[p1.length-1]===20,JSON.stringify(p1));
+  ok('v124房门到卫浴有路',Array.isArray(p2)&&p2.length>2&&p2[p2.length-1]===43,JSON.stringify(p2));
+  ok('v124厨房到卫浴有路',Array.isArray(p3)&&p3[p3.length-1]===43,JSON.stringify(p3));
+  ok('v124寻路不穿设施家具',(p1||[]).concat(p2||[]).every(i=>!F119.fixture119(i)&&items[i]==null));
+  // 每个设施都有站位格可达(相邻通道格)
+  for(const k of ['fridge','sinkK','stove','counter','toilet','sinkB','mirror','tub','shower']){
+   const i=+cellOf(k),adj=[i-12,i+12,i-1,i+1].filter(a=>a>=0&&a<60&&!F119.fixture119(a)&&items[a]==null&&F.path124(52,a,items));
+   ok('v124设施可达 '+k,adj.length>0,'cell='+i);
+  }
+  // 互动动画配置:坐马桶/泡澡/淋浴/做饭/洗手都有时长与姿势
+  for(const k of ['toilet','tub','shower','stove','counter','sinkK','sinkB','fridge','mirror']){
+   const a=F.anim124(k);
+   ok('v124互动动画 '+k,a&&a.dur>=.8&&a.pose,JSON.stringify(a));
+  }
+  ok('v124马桶是坐姿',F.anim124('toilet').pose==='sit');
+  ok('v124浴缸是泡姿',F.anim124('tub').pose==='soak');
+  ok('v124淋浴是站淋姿',F.anim124('shower').pose==='shower');
+  ok('v124灶台是做饭姿',F.anim124('stove').pose==='cook');
+  // 椅子真坐下 + 画架涂鸦选色保存
+  ok('v124椅子坐姿动画',F.anim124('chair')&&F.anim124('chair').pose==='sit'&&F.anim124('chair').dur>=.8);
+  ok('v124沙发坐姿动画',F.anim124('sofa')&&F.anim124('sofa').pose==='sit');
+  ok('v124画架涂鸦模块',Array.isArray(F.DOODLE_COLORS124)&&F.DOODLE_COLORS124.length>=6&&typeof F.doodleAdd124==='function'&&typeof F.doodleScene124==='function');
+  if(F.doodleAdd124){
+   const G=T.G;G.doodle124=[];
+   F.doodleAdd124([[10,10],[20,20],[30,15]],2);
+   F.doodleAdd124([[50,50],[60,40]],5);
+   ok('v124涂鸦保存笔画颜色',G.doodle124.length===2&&G.doodle124[0].c===2&&G.doodle124[1].c===5&&G.doodle124[0].pts.length===3,JSON.stringify(G.doodle124));
+   F.doodleUndo124();
+   ok('v124涂鸦可撤销',G.doodle124.length===1);
+   F.doodleClear124();
+   ok('v124涂鸦可清空',G.doodle124.length===0);
+   // 笔画数封顶防存档膨胀
+   for(let i=0;i<400;i++)F.doodleAdd124([[i%100,i%100]],0);
+   ok('v124涂鸦笔画封顶',G.doodle124.length<=300,'n='+G.doodle124.length);
+   G.doodle124=[];
+  }
+  has('v124画架显示涂鸦','v124:画架显示保存的涂鸦');
+  // 家里鱼缸:选钓到的鱼放进去游
+  ok('v124鱼缸选鱼模块',typeof F.tankToggle124==='function'&&typeof F.tankFish124==='function'&&typeof F.tankPanel124==='function');
+  if(F.tankToggle124){
+   const G=T.G;G.fish=G.fish||{};G.tank124=[];
+   const name0=sandbox.__PF90?null:null;
+   // 用图鉴第一种鱼名做已钓样本(从水族馆数据取)
+   const caught=F.caughtFish124();
+   ok('v124已钓鱼列表函数',Array.isArray(caught));
+   if(caught.length){
+    const nm=caught[0];
+    F.tankToggle124(nm);
+    ok('v124选鱼进缸保存',G.tank124.includes(nm)&&F.tankFish124().some(f=>f[0]===nm),JSON.stringify(G.tank124));
+    F.tankToggle124(nm);
+    ok('v124再点移出鱼缸',!G.tank124.includes(nm));
+    // 没钓到的鱼不能选
+    const uncaught=F.allFish124().find(n=>!caught.includes(n));
+    if(uncaught){F.tankToggle124(uncaught);ok('v124没钓到不能放缸',!G.tank124.includes(uncaught))}
+    // 最多3条
+    caught.slice(0,5).forEach(n=>{if(!G.tank124.includes(n))F.tankToggle124(n)});
+    ok('v124鱼缸最多3条',G.tank124.length<=3,JSON.stringify(G.tank124));
+    G.tank124=[];
+   }
+  }
+  has('v124鱼缸游动绘制','v124:鱼缸选鱼游动');
+  // 男士发型扩充:捏脸/衣柜可选,造型各异
+  has('v124男士发型标记','v124:男士发型');
+  const hairNames=['黑色油头','栗色侧分','刺猬头','蓬松碎盖','武士丸子头','两边铲青','微卷短发'];
+  for(const n of hairNames)ok('v124男士发型 '+n,src.includes(n));
+  ok('v124发型总数扩充',(src.match(/'发型'/g)||[]).length>=1&&src.includes("'微卷短发']"));
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
