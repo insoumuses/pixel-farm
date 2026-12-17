@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v135">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v136">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -398,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v135 · 2026-12-18';
+const VERSION='v136 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4930,22 +4930,24 @@ globalThis.__PF134={spreadHome134,towelWrap134,bathLook134};
 const KITCHEN135={counterW:34,wallCabTop:-26,wallCabBottom:-16,counterTop:-11,cabinetBottom:10};
 // v135:地板地标标签——撤掉门扇,像底部「房门」小牌贴在墙根地板上,紧凑清楚不遮人
 // v135:地标标签紧凑不裁切——标签钳在画面内,箭头指向去向(左◀右▶正前方▲),地标贴墙根齐平
-function landmark135(d){
+// v136:地标无黑洞——墙面保持完整木板,不画深色凹口/洞口
+// v136:地标贴墙齐平——左标签左缘=左墙内缘x39,右标签右缘=右墙内缘x263,正前方标签上缘=墙湾下缘y64,中心对齐入口
+function landmark136(d){
  const name=d.sign.replace(/^\S+ /,'');
- if(d.side==='left')return{x:6,y:120,w:42,h:12,text:'◀ '+name};
- if(d.side==='right')return{x:254,y:120,w:42,h:12,text:name+' ▶'};
- return{x:129,y:66,w:42,h:12,text:'▲ '+name}}
-function drawLandmark135(d){ // 墙面入口凹口与墙齐平+地板门槛条+地标小牌,无门扇无把手
- if(d.side==='left'){rect(8,74,28,44,'#4a2f28');rect(8,74,28,3,'#6b4636');rect(33,74,3,44,'#2e1d18');
-  rect(39,80,13,32,'#8c2c5455');rect(39,80,13,2,'#eb83a088')}
- else if(d.side==='right'){rect(266,74,28,44,'#4a2f28');rect(266,74,28,3,'#6b4636');rect(266,74,3,44,'#2e1d18');
-  rect(250,80,13,32,'#8c2c5455');rect(250,80,13,2,'#eb83a088')}
- else{rect(136,18,28,46,'#4a2f28');rect(136,18,28,3,'#6b4636');rect(136,18,3,46,'#2e1d18');rect(161,18,3,46,'#2e1d18');
-  rect(132,64,36,7,'#8c2c5455');rect(132,64,36,2,'#eb83a088')}
- const r=landmark135(d);
- rect(r.x,r.y,r.w,r.h,'#8c2c54');rect(r.x+2,r.y+1,r.w-4,2,'#eb83a0');
- txt(r.text,r.x+r.w/2,r.y+r.h/2+.5,8,cream,'center',r.w-4)}
+ if(d.side==='left')return{label:{x:39,y:90,w:42,h:12,text:'◀ '+name},threshold:{x:39,y:80,w:13,h:32}};
+ if(d.side==='right')return{label:{x:221,y:90,w:42,h:12,text:name+' ▶'},threshold:{x:250,y:80,w:13,h:32}};
+ return{label:{x:129,y:64,w:42,h:12,text:'▲ '+name},threshold:{x:132,y:64,w:36,h:7}}}
+function drawLandmark136(d){ // 只画贴墙根的浅色门槛垫+地标小牌,墙面无洞
+ const r=landmark136(d),t=r.threshold,l=r.label;
+ rect(t.x,t.y,t.w,t.h,'#8c2c5455');
+ if(d.side==='north')rect(t.x,t.y,t.w,2,'#eb83a088');
+ else rect(d.side==='left'?t.x:t.x+t.w-2,t.y,2,t.h,'#eb83a088');
+ rect(l.x,l.y,l.w,l.h,'#8c2c54');rect(l.x+2,l.y+1,l.w-4,2,'#eb83a0');
+ txt(l.text,l.x+l.w/2,l.y+l.h/2+.5,8,cream,'center',l.w-4)}
+function landmark135(d){return landmark136(d).label}
+function drawLandmark135(d){drawLandmark136(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
+globalThis.__PF136={landmark136,drawLandmark136};
 
 globalThis.__PF130={DEFAULT_HOME130,VERSION_BADGE130,doorCell130,homeNear130,homeLabel130,relocateDoorFurniture130,cellCenter130};
 const signRect126=r=>({label:ROOMS126[r].label,x:196,y:8,w:84,h:15}); // 牌挂墙面顶部,不压家具
@@ -5529,7 +5531,7 @@ function room(host=-1){
      rect(w.side==='left'?ex:ex+3,w.y,2,w.h,'#f6b273')}}
    ink.strokeStyle='#4d2c35';ink.lineWidth=5;ink.strokeRect(5,5,292,158);
    ink.strokeStyle='#f6b273';ink.lineWidth=1.6;ink.strokeRect(8,8,286,152);
-   for(const d of DOORS128.filter(d=>d.from===curRoom126))drawLandmark135(d); // v135:地板层地标,人物家具永远画在它上面不被遮
+   for(const d of DOORS128.filter(d=>d.from===curRoom126))drawLandmark136(d); // v135:地板层地标 v136:贴墙齐平无黑洞,人物家具永远画在它上面不被遮
   }
   for(let i=0;i<cols*5;i++){
    if(!guest&&!visible128(curRoom126,i))continue;
@@ -21269,4 +21271,4 @@ globalThis.__PF123={PERSON123,DIFF123,config123,reward123,rpsPick123,fishCatch12
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf131r')){sessionStorage.setItem('pf131r','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v135').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.register('sw.js?v=v136').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

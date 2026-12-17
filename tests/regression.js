@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v135版本字符串',(sandbox.__PF14.VERSION||'').includes('v135'),sandbox.__PF14.VERSION);
+ ok('v136版本字符串',(sandbox.__PF14.VERSION||'').includes('v136'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4649,6 +4649,19 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v135地标标签带方向:'+d.sign,/[◀▶▲]/.test(r.text),r.text);}
  ok('v135不再画门扇',!src.includes('drawDoor135')&&!src.includes('门扇嵌在墙段里'));
  ok('v135地标在地板层绘制人物之上层之下',src.includes('v135:地板层地标'));
+}
+
+{
+ // v136 地标去黑洞:无深色凹口,标签/门槛与墙内缘精确齐平对齐
+ has('v136地标无黑洞标记','v136:地标无黑洞');
+ has('v136地标贴墙齐平标记','v136:地标贴墙齐平');
+ const F=sandbox.__PF136||{};
+ ok('v136地标几何导出',typeof F.landmark136==='function'&&typeof F.drawLandmark136==='function');
+ ok('v136无深色凹口填充',!src.includes('#4a2f28')&&!src.includes('#2e1d18'));
+ if(F.landmark136)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark136(d),l=r.label,t=r.threshold;
+  if(d.side==='left')ok('v136左地标贴左墙内缘:'+d.sign,l.x===39&&t.x===39&&l.y+l.h/2===96,JSON.stringify(r));
+  if(d.side==='right')ok('v136右地标贴右墙内缘:'+d.sign,l.x+l.w===263&&t.x+t.w===263&&l.y+l.h/2===96,JSON.stringify(r));
+  if(d.side==='north')ok('v136正前方地标贴墙湾下缘:'+d.sign,l.y===64&&t.y===64&&l.x+l.w/2===150,JSON.stringify(r));}
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
