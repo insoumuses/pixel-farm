@@ -1580,5 +1580,66 @@ console.log('== 公园扩图 v66 ==');
 }
 
 
+// v73 公园设施:摇摇马骑乘时马身不可见/下马按钮残留/秋千一座悬空/滑梯红线/设施粗糙
+{
+ console.log('== 公园设施状态与造型 v73 ==');
+ const F=sandbox.__PF66,F73=sandbox.__PF73,G=T.G;
+ const ctx73=els.c.getContext();
+ const rec73={rect:[],ell:[]};
+ const oldFR73=ctx73.fillRect,oldEL73=ctx73.ellipse;
+ ctx73.fillRect=function(x,y,w,h){rec73.rect.push([this.fillStyle,x,y,w,h])};
+ ctx73.ellipse=function(x,y,rx,ry){rec73.ell.push([this.fillStyle,x,y,rx,ry])};
+ let t73=1200000;
+ const frame73=()=>{rec73.rect.length=0;rec73.ell.length=0;T.frame(t73+=16.7)};
+ T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+ const pumpLabel73={swing:'荡高一点',seesaw:'压一压',slide:'咻——',roundabout:'转快一点',spring:'摇快一点'};
+ for(const kind of ['swing','seesaw','roundabout','spring']){
+  const k=Object.keys(F.FAC66).find(k=>F.FAC66[k]===kind);
+  const [x,y]=k.split(',').map(Number);
+  F.startPark66(kind,x,y);T.hud();
+  ok(kind+'骑乘状态与按钮一致',!!F.parkRide66()&&els.A.textContent===pumpLabel73[kind],
+   els.A.textContent);
+  frame73();
+  ok(kind+'骑乘时设施真绘制',rec73.rect.length+rec73.ell.length>40,
+   'draws='+(rec73.rect.length+rec73.ell.length));
+  if(kind==='spring'){
+   const horse73=rec73.ell.filter(e=>e[0]==='#e8912f'&&e[3]>=10);
+   ok('摇摇马马身在玩家身下可见(大马身)',horse73.length>=1,
+    JSON.stringify(rec73.ell.filter(e=>e[0]==='#e8912f')));
+  }
+  F.stopPark66();T.hud();
+  ok(kind+'下马状态清干净',!F.parkRide66()&&els.A.textContent!==pumpLabel73[kind],
+   els.A.textContent);
+  ok(kind+'下马落在设施旁',!(Math.floor(G.x/16)===x&&Math.floor(G.y/16)===y)&&
+   !F.solid(Math.floor(G.x/16),Math.floor(G.y/16)),G.x+','+G.y);
+ }
+ // 滑梯滑完:状态/按钮清干净,落在滑道旁
+ {
+  const k=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='slide');
+  const [x,y]=k.split(',').map(Number);
+  F.startPark66('slide',x,y);T.hud();
+  ok('滑梯骑乘按钮',els.A.textContent==='咻——',els.A.textContent);
+  F.updatePark66(3);T.hud();
+  ok('滑梯结束状态按钮清干净',!F.parkRide66()&&els.A.textContent!=='咻——',
+   els.A.textContent);
+  ok('滑梯落点不在滑梯格',!(Math.floor(G.x/16)===x&&Math.floor(G.y/16)===y),G.x+','+G.y);
+ }
+ // 秋千几何:两座的链条顶端都挂在横梁内,座位在两链之间,不悬空
+ ok('__PF73导出',!!F73);
+ if(F73&&F73.swingGeom73){
+  for(const ph of [0,1.2,2.6,4.2]){
+   const g=F73.swingGeom73(ph,.8);
+   ok('秋千两座链条挂梁 ph='+ph,g.seats.length===2&&g.seats.every(s=>
+    s.chainTop[0]>=g.beam[0]&&s.chainTop[1]<=g.beam[1]&&
+    s.x>s.chainBot[0]&&s.x<s.chainBot[1]),JSON.stringify(g));
+  }
+ }
+ const slideSeg73=src.slice(src.indexOf("kind==='slide'"),src.indexOf("kind==='roundabout'"));
+ ok('滑梯无红色破线',!slideSeg73.includes("'#c0392b'")&&!slideSeg73.includes("'#e0452f'"));
+ has('v73公园设施标记','v73:公园设施');
+ ctx73.fillRect=oldFR73;ctx73.ellipse=oldEL73;
+}
+
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

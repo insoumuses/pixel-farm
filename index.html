@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v72">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v73">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v72 · 2026-12-17';
+const VERSION='v73 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -13901,7 +13901,7 @@ function startPark66(kind,tx,ty){
   say('坐上跷跷板啦！点屏幕或按右下圆键压一压'+parkFavor66(i)+'，轮盘移动下来');
  }else if(kind==='slide')say('爬上滑梯啦——咻！');
  else say('玩上'+FAC_LABEL66[kind].split(' ')[1]+'啦！点屏幕或按右下圆键玩快一点，轮盘移动下来');
- chime(659,880);hud();
+ chime(659,880);hudSig14='';hud(); // v73:公园设施状态与圆键同步
 }
 function pumpPark66(){
  if(!parkRide66)return;
@@ -13920,10 +13920,12 @@ function stopPark66(){
  for(const [dx,dy] of [[0,1],[0,-1],[-1,0],[1,0],[0,2]]){
   if(!solid(tx+dx,ty+dy)){G.x=(tx+dx)*16+8;G.y=(ty+dy)*16+8;break}
  }
- face=[0,1];say('从'+FAC_LABEL66[kind].split(' ')[1]+'上下来啦，心情很好');hud();
+ face=[0,-1];hudSig14='';say('从'+FAC_LABEL66[kind].split(' ')[1]+'上下来啦，心情很好');hud();
 }
 function updatePark66(dt){
  if(!parkRide66||open||scene)return;
+ if(!restPose||restPose.tx!==parkRide66.tx||restPose.ty!==parkRide66.ty)
+  restPose={tx:parkRide66.tx,ty:parkRide66.ty,type:'park-'+parkRide66.kind,until:performance.now()+60000}; // v73:骑乘坐姿不丢,玩家不站回设施上
  const r=parkRide66;
  if(r.kind==='slide'){
   r.phase+=dt/1.6;
@@ -13931,9 +13933,9 @@ function updatePark66(dt){
   if(r.phase<.45){G.x=cx-10;G.y=botY-14-(topY-(botY-14))*(r.phase/.45)} // 爬梯
   else{const q=Math.min(1,(r.phase-.45)/.55);G.x=cx-10+q*16;G.y=topY+(botY-topY)*q*q} // 滑下
   if(r.phase>=1){
-   parkRide66=null;restPose=null;G.x=cx+8;G.y=botY;face=[0,1];
+   parkRide66=null;restPose=null;G.x=cx+14;G.y=botY;face=[-1,0];
    const got=recoverSta(3,'park');burst(G.x,G.y-4,'#ffe36b');chime(784,1047);
-   say('咻——滑下来啦！'+(got?'体力 +'+got:'真好玩'));save();hud();
+   say('咻——滑下来啦！'+(got?'体力 +'+got:'真好玩'));save();hudSig14='';hud();
   }
   return;
  }
@@ -14030,6 +14032,15 @@ hud=function(){
  if(parkRide66&&!open&&!scene)
   A.textContent={swing:'荡高一点',seesaw:'压一压',slide:'咻——',roundabout:'转快一点',spring:'摇快一点'}[parkRide66.kind]||'玩';
 };
+// v73:公园设施几何——秋千两座链顶都在横梁内,座位挂在链底之间
+function swingGeom73(phase,amp){
+ const seats=[-9.5,9.5].map((c,j)=>{
+  const ang=amp*Math.sin(phase+j*1.7),sx=c+Math.sin(ang)*14;
+  return {x:sx,dy:Math.cos(ang)*14,chainTop:[c-4.5,c+4.5],
+   chainBot:[sx-5,sx+5]}});
+ return {beam:[-20,20],seats};
+}
+globalThis.__PF73={swingGeom73};
 // 公园绘制:草坪条纹/花坛/设施纵深(坐姿夹在前后层之间,不纸片)
 const draw66base=draw;
 draw=function(){
@@ -14113,69 +14124,122 @@ draw=function(){
     ctx.fillText('🎠🛝🎡',x,y-5.6)});
   }else if(kind==='swing'){
    yjob(ty*16+14,()=>{
-    shadow(x,y+9,16,3);
-    for(const d of[-1,1]){line2(x+d*13,y+8,x+d*7,y-16,'#46545e');line2(x+d*13,y+4,x+d*7.6,y-15,'#38454e');R2('#38454e',x+d*13-2,y+7.4,4,1.8)} // 前后腿+脚垫纵深
-    R2('#3c4a54',x-15,y-17.4,30,2.6);R2('#6b7f8c',x-15,y-17.4,30,1);
-    const ang=riding?parkRide66.amp*Math.sin(parkRide66.phase):.08*Math.sin(t*1.3);
-    const sx=x+Math.sin(ang)*14,sy=y-15+Math.cos(ang)*14;
-    line2(x-5,y-15,sx-5,sy,'#3c3c46');line2(x+5,y-15,sx+5,sy,'#3c3c46');
-    R2('#8c4a2e',sx-7,sy,14,3);R2('#c96a3d',sx-7,sy,14,1.4);
-    if(riding)drawSeated(sx,sy-4,t);
-    const ang2=.1*Math.sin(t*1.5+2),sx2=x+18+Math.sin(ang2)*12,sy2=y-15+Math.cos(ang2)*12;
-    line2(x+13,y-15,sx2-4,sy2,'#3c3c46');line2(x+23,y-15,sx2+4,sy2,'#3c3c46');
-    R2('#3f7d74',sx2-6,sy2,12,3);
-    for(const d of[-1,1])line2(x+d*14.4,y+9,x+d*8,y-16,'#52626e'); // 前腿纵深
+    shadow(x,y+10,22,3.4);
+    // v73:公园设施——秋千双座都挂在横梁内(旧第二座链顶在梁外悬空)
+    for(const d of[-1,1]){line2(x+d*20,y+9,x+d*16,y-17,'#46545e');
+     line2(x+d*20,y+3,x+d*16.8,y-16,'#38454e');R2('#38454e',x+d*20-2.4,y+8.4,4.8,2)}
+    R2('#3c4a54',x-21,y-18.6,42,3);R2('#7d93a3',x-21,y-18.6,42,1.2);
+    oval('#e0452f',x-21,y-17,2.4,2.4);oval('#e0452f',x+21,y-17,2.4,2.4);
+    const g73=swingGeom73(riding?parkRide66.phase:t*1.3,riding?parkRide66.amp:.14);
+    g73.seats.forEach((st,j)=>{
+     const sx=x+st.x,sy=y-16+st.dy;
+     for(let q=0;q<5;q++){const f=q/4;
+      oval('#2f383f',x+st.chainTop[0]+(st.chainBot[0]-st.chainTop[0])*f,
+       y-16+(sy-(y-16))*f,.9,1.3);
+      oval('#2f383f',x+st.chainTop[1]+(st.chainBot[1]-st.chainTop[1])*f,
+       y-16+(sy-(y-16))*f,.9,1.3)}
+     R2(j?'#3f7d74':'#8c4a2e',sx-7,sy,14,3.2);
+     R2(j?'#57a89b':'#c96a3d',sx-7,sy,14,1.5);
+     if(riding&&j===0)drawSeated(sx,sy-4,t);
+    });
+    for(const d of[-1,1])line2(x+d*20.8,y+10,x+d*16.8,y-17,'#5a6b7a');
    });
   }else if(kind==='seesaw'){
    yjob(ty*16+14,()=>{
-    shadow(x,y+8,17,3);
-    R2('#6f6a61',x-4,y+1,8,7);R2('#9a958c',x-4,y+1,8,2);
-    const tilt=riding?Math.sin(parkRide66.phase*2)*.32:.12*Math.sin(t*.9);
-    ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
-    R2('#c96a3d',-17,-2,34,3.4);R2('#e8912f',-17,-2,34,1.4);
-    R2('#8c4a2e',-16,-5,6,3);R2('#8c4a2e',10,-5,6,3);R2('#46545e',-11,-7.6,1.6,3);R2('#46545e',9.4,-7.6,1.6,3); // 座椅把手
+    shadow(x,y+9,20,3.2);
+    // v73:跷跷板——三角支架+厚木板+座椅把手脚踏
+    ctx.fillStyle='#6f6a61';ctx.beginPath();ctx.moveTo(x-6,y+8);ctx.lineTo(x+6,y+8);
+    ctx.lineTo(x,y-2);ctx.fill();
+    ctx.fillStyle='#9a958c';ctx.beginPath();ctx.moveTo(x-6,y+8);ctx.lineTo(x,y-2);
+    ctx.lineTo(x,y+8);ctx.fill();
+    oval('#46545e',x,y-2,2.6,2.6);oval('#b7c4cc',x-.7,y-2.7,1,1);
+    const tilt=riding?Math.sin(parkRide66.phase*2)*.3:.1*Math.sin(t*.9);
+    ctx.save();ctx.translate(x,y-2);ctx.rotate(tilt);
+    R2('#8c4a2e',-19,-2.4,38,4);R2('#e8912f',-19,-2.4,38,1.8);
+    R2('#c96a3d',-19,1,38,.8);
+    for(const d of[-1,1]){R2('#3f7d74',d*15-4,-6,8,3.4);R2('#57a89b',d*15-4,-6,8,1.4);
+     R2('#46545e',d*10.5-1,-8.6,2,4.6);R2('#46545e',d*10.5-3,-9.4,6,1.8);
+     R2('#38454e',d*15-3.4,2.2,6.8,1.6)}
     ctx.restore();
-    const ly=y+Math.sin(tilt)*-14,ry=y+Math.sin(tilt)*14;
-    if(riding){drawSeated(x-13,ly-5,t);
-     if(parkRide66.companion>=0)villager(parkRide66.companion,x+13,ry-4);}
+    const ly=y-2+Math.sin(tilt)*-15,ry=y-2+Math.sin(tilt)*15;
+    if(riding){drawSeated(x-15,ly-6,t);
+     if(parkRide66.companion>=0)villager(parkRide66.companion,x+15,ry-5);}
    });
   }else if(kind==='slide'){
-   yjob(ty*16+30,()=>{
-    shadow(x+2,y+26,16,3.4);
-    for(let j=0;j<5;j++)R2('#6b7f8c',x-13,y+18-j*6,9,1.8); // 梯子横档
-    for(const d of[-1,1])line2(x-13+d*4,y+22,x-13+d*4,y-8,'#46545e');
-    R2('#e0452f',x-8,y-11,13,4);R2('#ff8a7a',x-8,y-11,13,1.6); // 平台
-    ctx.save();ctx.translate(x+2,y+6);ctx.rotate(.62);
-    R2('#f2b83c',-4,-16,10,34);R2('#ffe36b',-4,-16,3,34);R2('#d89a1c',5,-16,1.6,34);
-    ctx.restore();
-    R2('#3c4a54',x+8,y+14,3,12);R2('#3c4a54',x-2,y-2,3,14);line2(x-6,y-10,x+11,y+18,'#c0392b');line2(x+5,y-11,x+15,y+15,'#e0452f');R2('#8a7a5e',x+7,y+24,14,4); // 滑道扶手+落地区
+   yjob(ty*16+34,()=>{
+    shadow(x+3,y+28,18,3.6);
+    // v73:滑梯——平台+梯子+宽滑道双侧挡边,无红色破线
+    for(const d of[-1,1])line2(x-14+d*4.6,y+24,x-14+d*4.6,y-9,'#46545e');
+    for(let j=0;j<6;j++)R2('#7d93a3',x-18.6,y+19-j*5.4,9.2,2);
+    R2('#3f7d74',x-10,y-12.6,15,4.6);R2('#57a89b',x-10,y-12.6,15,1.8);
+    for(const d of[-1,1])line2(x-9+d*1,y-12,x-9+d*1,y-19,'#46545e');
+    R2('#46545e',x-11,y-20,17,2.2);oval('#ffe36b',x-2.5,y-21.4,2.2,2.2);
+    ctx.fillStyle='#d89a1c';ctx.beginPath();
+    ctx.moveTo(x+3,y-9);ctx.lineTo(x+13,y+19);ctx.lineTo(x+18,y+25);
+    ctx.lineTo(x+7,y+25);ctx.lineTo(x-3,y-4);ctx.lineTo(x-3,y-9);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#f2b83c';ctx.beginPath();
+    ctx.moveTo(x+1,y-8);ctx.lineTo(x+11,y+19);ctx.lineTo(x+15,y+23.6);
+    ctx.lineTo(x+8,y+23.6);ctx.lineTo(x-1,y-4);ctx.closePath();ctx.fill();
+    line2(x+3,y-9,x+13,y+19,'#ffe36b');line2(x-3,y-6,x+7,y+23,'#b57e14');
+    R2('#3c4a54',x+11,y+15,3,12);R2('#3c4a54',x+1,y+1,3,14);
+    R2('#8a7a5e',x+5,y+25.4,17,4.4);R2('#9c8a6a',x+6.4,y+26.4,14.2,2.6);
     if(riding)drawSeated(G.x-cx,G.y-cy-2,t,.52);
    });
   }else if(kind==='roundabout'){
    yjob(ty*16+14,()=>{
-    shadow(x,y+9,17,3.6);
-    oval('#8d8a84',x,y+5,16,5);oval('#b7b0a2',x,y+3.4,16,5);
+    shadow(x,y+10,19,3.8);
+    // v73:旋转转盘——顶棚+立柱+四匹小马+底盘
+    oval('#6f6a61',x,y+6,17.5,5.4);oval('#b7b0a2',x,y+4.2,17.5,5.4);
+    oval('#8d8a84',x,y+3.4,13,4);
     const rot=riding?parkRide66.phase:t*.35;
-    for(let j=0;j<4;j++){const a=rot+j*Math.PI/2,hx=x+Math.cos(a)*11,hy=y+3+Math.sin(a)*4.4;
-     line2(hx,hy-12,hx,hy+1,'#8a6a3a');
-     oval(['#ff9ecb','#8ec8e8','#ffe36b','#9fe8b0'][j],hx,hy-6,4.6,3);
-     oval('#fff4dc',hx+3.6,hy-8.4,2.2,1.8);R2('#5a3a22',hx-4,hy-9,2.4,4)}
-    R2('#c0392b',x-2,y-18,4,20);oval('#e0452f',x,y-19,8,3.4);oval('#ffe36b',x,y-20.4,2.4,2.4);
-    if(riding)drawSeated(G.x-cx,G.y-cy-4,t,.52);
+    const horses73=[0,1,2,3].map(j=>{const a=rot+j*Math.PI/2;
+     return {j,hx:x+Math.cos(a)*11.5,hy:y+2.6+Math.sin(a)*4.6,back:Math.sin(a)<0}});
+    const drawHorse73=h=>{line2(h.hx,h.hy-13,h.hx,h.hy+2,'#8a6a3a');
+     oval(['#ff9ecb','#8ec8e8','#ffe36b','#9fe8b0'][h.j],h.hx,h.hy-6,5.4,3.4);
+     oval(['#ff9ecb','#8ec8e8','#ffe36b','#9fe8b0'][h.j],h.hx+4.4,h.hy-9.4,2.8,2.2);
+     R2('#5a3a22',h.hx+1.6,h.hy-11.6,2.6,4.6);oval('#222',h.hx+5.4,h.hy-9.8,.7,.7);
+     R2('#c0392b',h.hx-2.6,h.hy-9.2,5.2,2.6);
+     for(const d of[-1,1])R2('#fff4dc',h.hx+d*3.4-1,h.hy-3.4,2,4)};
+    horses73.filter(h=>h.back).forEach(drawHorse73);
+    R2('#8c3a2e',x-2.2,y-19,4.4,23);R2('#c96a3d',x-2.2,y-19,1.8,23);
+    if(riding)drawSeated(G.x-cx,G.y-cy-5,t,.52);
+    horses73.filter(h=>!h.back).forEach(drawHorse73);
+    ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(x-19,y-16);
+    ctx.lineTo(x,y-24);ctx.lineTo(x+19,y-16);ctx.lineTo(x+15,y-13.4);
+    ctx.lineTo(x-15,y-13.4);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#e8c77a';ctx.beginPath();ctx.moveTo(x-19,y-16);
+    ctx.lineTo(x,y-24);ctx.lineTo(x+19,y-16);ctx.lineTo(x+16,y-15);
+    ctx.lineTo(x,y-21.6);ctx.lineTo(x-16,y-15);ctx.closePath();ctx.fill();
+    oval('#ffe36b',x,y-24.6,2.6,2.6);
+    for(let j=0;j<7;j++)oval(['#ff6f91','#ffe36b','#72f2ca'][j%3],x-15+j*5,y-13.8,1.6,1.6);
    });
   }else if(kind==='spring'){
    yjob(ty*16+14,()=>{
-    shadow(x,y+8,11,2.8);
-    R2('#6f6a61',x-6,y+5,12,3);
-    const rock=riding?Math.sin(parkRide66.phase*2)*.16:.05*Math.sin(t*1.2);
-    ctx.save();ctx.translate(x,y+4);ctx.rotate(rock);
-    for(let j=0;j<3;j++)R2('#46545e',-3+(j%2)*3,-2-j*2.4,6,1.4); // 弹簧
-    oval('#e8912f',0,-9,8,4.4);oval('#f2b83c',-1,-10.4,6,3.4);
-    oval('#e8912f',7,-13,3.4,2.8);R2('#5a3a22',4,-16,3,5);
-    oval('#222',8.4,-13.6,.8,.8);R2('#c0392b',-3,-13.4,6,2.4);
-    ctx.restore();
-    if(riding)drawSeated(x,y-9+Math.sin(parkRide66.phase*2)*1.6,t,.52);
+    shadow(x,y+9,13,3);
+    // v73:摇摇马——绝对坐标绘制(旧版translate后本地坐标被oval剔除,马身整匹不见)
+    R2('#6f6a61',x-8,y+6,16,3.4);R2('#9a958c',x-8,y+6,16,1.4);
+    const rock=riding?Math.sin(parkRide66.phase*2)*.15:.05*Math.sin(t*1.2);
+    const rot73=(dx,dy)=>[x+dx*Math.cos(rock)-dy*Math.sin(rock),
+     y+4+dx*Math.sin(rock)+dy*Math.cos(rock)];
+    for(let j=0;j<4;j++){const [sx2,sy2]=rot73(-3.4+(j%2)*3.4,-1-j*2.2);
+     R2('#46545e',sx2,sy2,6.8,1.6)}
+    const [bx,by]=rot73(0,-11);
+    oval('#e8912f',bx,by,11,5.6);oval('#f2b83c',bx-1.4,by-1.6,8.4,4);
+    const [tx2,ty2]=rot73(-11,-13);
+    line2(bx-9,by-2,tx2,ty2+6,'#5a3a22');line2(bx-9,by-1,tx2+1.6,ty2+7,'#7a4a2a');
+    for(const d of[-1,1]){const [lx,ly]=rot73(d*6.4,-6.4);
+     R2('#d97a1c',lx-1.6,ly,3.2,5.4);R2('#5a3a22',lx-1.8,ly+4.6,3.8,1.8)}
+    const [hx,hy]=rot73(10.4,-16.4);
+    line2(bx+6,by-3,hx-2,hy+3,'#e8912f');
+    oval('#e8912f',hx,hy,4.6,3.6);oval('#f2c078',hx+3.2,hy+1.2,2.6,2);
+    R2('#5a3a22',hx-4.6,hy-4.6,3,7);oval('#222',hx+1.6,hy-1.2,.9,.9);
+    R2('#5a3a22',hx-1.4,hy-5.6,2,3);
+    const [sax,say]=rot73(-.6,-15.6);
+    R2('#c0392b',sax-4.4,say,8.8,3);R2('#e8c77a',sax-4.4,say,8.8,1.2);
+    line2(hx-3.4,hy+2.6,sax+4.4,say+1,'#46545e');
+    if(riding)drawSeated(bx,by-7+Math.sin(parkRide66.phase*2)*1.4,t,.52);
    });
+
   }
  }
  draw66base();
