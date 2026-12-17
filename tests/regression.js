@@ -3538,5 +3538,57 @@ console.log('== 客人参观中卡住/游戏机/输码入口 v110 ==');
   typeof F110.isStandalone110==='function');
 }
 
+// ===== 切水果特殊果/分层音效 v111 =====
+console.log('== 切水果特殊果 v111 ==');
+{
+ const F=sandbox.__PF100||{};
+ ok('特殊果定义齐全',!!F.NINJA_SPECIAL111&&F.NINJA_SPECIAL111.slow.dur===5&&
+  F.NINJA_SPECIAL111.frenzy.dur===5&&F.NINJA_SPECIAL111.double.dur===8);
+ ok('分层切果音函数',typeof F.ninjaSliceSound111==='function'&&
+  typeof F.ninjaSpecialSound111==='function');
+ has('分层音含挥刀撕裂爆汁低频','挥刀whoosh上扬');
+ if(F.ninja100){
+  // 冰柠檬:切了慢动作5秒,水果下落明显变慢
+  const gs=F.ninja100({seed:111});
+  gs.spawnForTest([{x:100,y:80,vx:0,vy:0,special:'slow'}]);
+  gs.slice(70,80,130,80,.02);
+  ok('冰柠檬触发慢动作5秒',gs.state.slowT>4.9,'slowT='+gs.state.slowT);
+  gs.spawnForTest([{x:200,y:60,vx:0,vy:0,tier:1}]);
+  const ySlow=gs.state.fruits[0].y;
+  for(let i=0;i<10;i++)gs.update(.05);
+  const dySlow=gs.state.fruits[0].y-ySlow;
+  const gn=F.ninja100({seed:112});
+  gn.spawnForTest([{x:200,y:60,vx:0,vy:0,tier:1}]);
+  const yNorm=gn.state.fruits[0].y;
+  for(let i=0;i<10;i++)gn.update(.05);
+  const dyNorm=gn.state.fruits[0].y-yNorm;
+  ok('慢动作下落明显变慢',dySlow<dyNorm*.55,'slow='+dySlow.toFixed(1)+' norm='+dyNorm.toFixed(1));
+  // 狂欢草莓:5秒果雨、无炸弹、漏果不扣命
+  const gf=F.ninja100({seed:113});
+  gf.spawnForTest([{x:80,y:80,vx:0,vy:0,bomb:true},
+   {x:140,y:80,vx:0,vy:0,special:'frenzy'}]);
+  gf.slice(115,80,165,80,.02);
+  ok('狂欢触发5秒且场上炸弹变水果',gf.state.frenzyT>4.9&&
+   gf.state.fruits.every(f=>!f.bomb),'frenzyT='+gf.state.frenzyT);
+  let maxFruits=0,sawBomb=false;
+  for(let i=0;i<90;i++){gf.update(.05);
+   maxFruits=Math.max(maxFruits,gf.state.fruits.length);
+   if(gf.state.fruits.some(f=>f.bomb))sawBomb=true}
+  ok('狂欢果雨水果激增无炸弹',maxFruits>=7&&!sawBomb,'max='+maxFruits+' bomb='+sawBomb);
+  ok('狂欢漏果不扣命',gf.state.lives===3,'lives='+gf.state.lives);
+  ok('狂欢实体上限防发热',gf.state.fruits.length<=18&&gf.state.particles.length<=90);
+  // 金橙双倍分
+  const gd=F.ninja100({seed:114});
+  gd.spawnForTest([{x:100,y:80,vx:0,vy:0,special:'double'}]);
+  gd.slice(70,80,130,80,.02);
+  ok('金橙触发双倍分8秒',gd.state.doubleT>7.9,'doubleT='+gd.state.doubleT);
+  const sc0=gd.state.score;
+  gd.spawnForTest([{x:100,y:80,vx:0,vy:0,tier:1}]);
+  gd.slice(70,80,130,80,.02);
+  ok('双倍分期间切果20分',gd.state.score-sc0===20,'+'+(gd.state.score-sc0));
+ }
+ has('v111特殊果标记','v111:特殊水果');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
