@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v60">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v61">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v60 · 2026-12-17';
+const VERSION='v61 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -12079,6 +12079,62 @@ function ddzSfx50(kind){ // v50:出牌/过牌/叫抢拟声
   toneSoft(f,f,.16,.032,i*.055,'triangle'))} // v55:牌型琶音
  else if(kind==='big'){tone(220,90,.22,'sine',.22);noise(.12,1800,.25);
   toneSoft(988,1319,.18,.035,.03,'square')}} // v55:大牌冲击
+function ddzFxKind61(type){ // v61:牌型特效分级
+ return{plane:{kind:'plane',dur:1.25},plane1:{kind:'plane',dur:1.25},
+  plane2:{kind:'plane',dur:1.25},straight:{kind:'straight',dur:1},
+  pairSeq:{kind:'pairSeq',dur:1},bomb:{kind:'bomb',dur:1.1},
+  rocket:{kind:'rocket',dur:1.2},four2:{kind:'burst',dur:.8},
+  four2p:{kind:'burst',dur:.8}}[type]||null;
+}
+function ddzPlaneSfx61(){ // v61:螺旋桨声像(引擎+桨叶AM+噪声,左右声道飞过,多普勒)
+ if(!live())return;
+ const t=au.currentTime,dur=1.15;
+ const pan=au.createStereoPanner?au.createStereoPanner():null;
+ const out=pan||au.createGain();
+ out.connect(sfxBus51||au.destination);
+ if(pan){pan.pan.setValueAtTime(-.85,t);
+  pan.pan.linearRampToValueAtTime(.85,t+dur)}
+ const g=au.createGain();
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(.16,t+dur*.42);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ g.connect(out);
+ const eng=au.createOscillator();eng.type='sawtooth'; // 引擎低鸣,接近升调远离降调
+ eng.frequency.setValueAtTime(82,t);
+ eng.frequency.exponentialRampToValueAtTime(168,t+dur*.45);
+ eng.frequency.exponentialRampToValueAtTime(64,t+dur);
+ const lp=au.createBiquadFilter();lp.type='lowpass';lp.frequency.value=720;
+ const am=au.createGain();am.gain.value=.62; // 螺旋桨哒哒声:28Hz调幅
+ const lfo=au.createOscillator();lfo.type='square';lfo.frequency.value=28;
+ const lfoG=au.createGain();lfoG.gain.value=.38;
+ lfo.connect(lfoG);lfoG.connect(am.gain);
+ eng.connect(lp);lp.connect(am);am.connect(g);
+ eng.start(t);eng.stop(t+dur);lfo.start(t);lfo.stop(t+dur);
+ if(typeof nb!=='undefined'&&nb){ // 风噪声扫过
+  const src=au.createBufferSource();src.buffer=nb;src.loop=true;
+  const bp=au.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;
+  bp.frequency.setValueAtTime(420,t);
+  bp.frequency.exponentialRampToValueAtTime(1500,t+dur*.45);
+  bp.frequency.exponentialRampToValueAtTime(360,t+dur);
+  const ng=au.createGain();ng.gain.value=.5;
+  src.connect(bp);bp.connect(ng);ng.connect(g);
+  src.start(t,Math.random()*.4);src.stop(t+dur)}
+}
+function ddzFxSfx61(kind){ // v61:各牌型专属音效
+ if(!live())return;
+ if(kind==='plane')return ddzPlaneSfx61();
+ if(kind==='straight'){[523,587,659,784,880,1047].forEach((f,i)=>
+  toneSoft(f,f*1.02,.16,.034,i*.06,'triangle'));noise(.35,1800,.16)}
+ else if(kind==='pairSeq'){[659,659,784,784,988,988].forEach((f,i)=>
+  toneSoft(f,f,.13,.032,i*.075,'sine'))}
+ else if(kind==='bomb'){noise(.55,520,.65);tone(170,38,.6,'sine',.4);
+  toneSoft(1047,1568,.22,.04,.04,'square');
+  setTimeout(()=>{if(live())noise(.3,300,.3)},130)}
+ else if(kind==='rocket'){toneSoft(420,2100,.55,.045,0,'sawtooth');
+  noise(.6,1100,.4);setTimeout(()=>{if(live()){noise(.4,600,.5);
+  tone(150,45,.5,'sine',.35)}},480)}
+ else if(kind==='burst'){noise(.22,900,.35);tone(240,90,.25,'triangle',.22)}
+}
 const DDZ_SETTLE55={x:100,y:30,w:184,h:114,btn1X:110,btn2X:198,btnY:112,btnW:76,btnH:24}; // v55:结算几何,按钮完整在面板内
 function ddzHandGeom47(n){ // v53:手牌安全边距(底部178/左54不压头像/右376)
  const w=30,step=n>1?Math.min(17.5,(322-w)/(n-1)):0,total=w+step*(n-1);
@@ -12103,6 +12159,7 @@ function ddzScene47(ctrl){
  let prevPlayKey50='',coinFly50=0,ghost55=null,prevTable55=[[],[],[]]; // v55:清桌淡出一次
  let propFly57=[],propCd57=0,propTarget57=-1,propSeen57=new Set(),propSel60=null; // v57:互动道具 v60:选中态
  let bidBubble59={seat:-1,t:9},prevBidLen59=0,bidBtnT59=9,prevMyBid59=false,crownFly59=null; // v59:叫抢逐个气泡/按钮入场/王冠飞
+ let fx61=null; // v61:牌型大特效(每手只触发一次)
  const seatPos57=seat=>seat===my()?[24,144]:seat===(my()+2)%3?[38,50]:[346,50];
  function throwProp57(prop,fromSeat,toSeat){
   if(!propById57(prop)||fromSeat===toSeat)return;
@@ -12174,6 +12231,7 @@ function ddzScene47(ctrl){
   if(ghost55&&(ghost55.t+=dt)>.45)ghost55=null;
   propCd57=Math.max(0,propCd57-dt);
   bidBubble59.t+=dt;bidBtnT59+=dt;if(crownFly59)crownFly59.t+=dt; // v59
+  if(fx61&&(fx61.t+=dt)>fx61.dur)fx61=null; // v61
   if(ctrl.propEvents)while(ctrl.propEvents.length){const e=ctrl.propEvents.shift();
    if(e.id&&propSeen57.has(e.id))continue;if(e.id)propSeen57.add(e.id);
    if(e.fromSeat!==my())throwProp57(e.prop,e.fromSeat,e.toSeat)} // v57:同步道具只动画一次
@@ -12186,9 +12244,13 @@ function ddzScene47(ctrl){
    const playKey=g.lastPlay?g.lastPlay.player+':'+g.lastPlay.cards.join(','):'';
    if(lastKey&&playKey&&playKey!==prevPlayKey50){
     const tp=g.lastPlay.combo.type;
-    if(tp==='bomb'||tp==='rocket'){shake=.55;ddzSfx50('bomb');
-     banner50={text:tp==='rocket'?'🚀 火箭!':'💣 炸弹!',t:0};
-     spawn50(192,84,80,['#ffd066','#ff8a5c','#ff5c7a','#fff2cc'],105)}
+    const fxk61=ddzFxKind61(tp);
+    if(fxk61){fx61={...fxk61,t:0};ddzFxSfx61(fxk61.kind); // v61:大特效+专属音
+     if(fxk61.kind==='bomb'||fxk61.kind==='rocket')shake=.55;
+     spawn50(192,84,fxk61.kind==='plane'?36:64,
+      ['#ffd066','#ff8a5c','#72f2ca','#fff2cc'],95)}
+    if(tp==='bomb'||tp==='rocket'){
+     banner50={text:tp==='rocket'?'🚀 火箭!':'💣 炸弹!',t:0}}
     else{ddzSfx50('play');
      // v55:牌型特效(每手只触发一次,playKey守卫)
      const fx55={straight:['🐉 顺子!','#72f2ca',34],pairSeq:['🔗 连对!','#8ac6ff',34],
@@ -12196,8 +12258,10 @@ function ddzScene47(ctrl){
       plane2:['✈️ 飞机带对!','#ffd066',56],trio:['三张','#ffcda2',16],
       trio1:['三带一','#ffcda2',20],trio2:['三带二','#ffcda2',24],
       four2:['四带二','#ff94ad',36],four2p:['四带两对','#ff94ad',40]}[tp];
-     if(fx55){banner50={text:fx55[0],t:0};
+     if(fx55&&!fxk61){banner50={text:fx55[0],t:0};
       spawn50(192,84,fx55[2],[fx55[1],'#fff2cc','#ffd066'],72);ddzSfx50('combo')}
+     else if(fx55&&fxk61&&fxk61.kind==='burst')
+      banner50={text:fx55[0],t:0};
      else if(g.lastPlay.combo.main>=15){ // 王/2大牌冲击
       spawn50(192,84,22,['#ffd066','#fff2cc'],62);ddzSfx50('big');shake=Math.max(shake,.14)}}}
    prevPlayKey50=playKey;
@@ -12452,6 +12516,48 @@ function ddzScene47(ctrl){
    propFlyDraw60(pr,fx,fy,t2,x1,y1-4); // v60:旋转溅落
    if(t2>=1&&!f.sfx){f.sfx=true;propSfx57(f.prop);
     spawn50(x1,y1,16,[pr.c,'#fff2cc'],48)}} // v57:道具抛物线+溅落
+  if(fx61){ // v61:飞机飞过/顺子龙纹/连对锁链/炸弹冲击波
+   const ft=Math.min(1,fx61.t/fx61.dur);
+   ink.save();
+   if(fx61.kind==='plane'){
+    const px=-70+ft*524,py=64+Math.sin(ft*Math.PI*2)*7;
+    for(let k=0;k<7;k++)disk(px-34-k*17,py+5+Math.sin(ft*9+k)*2.4,
+     6-k*.55,'rgba(255,255,255,'+(.5-k*.06)+')',4-k*.4); // 尾迹云
+    ink.translate(px,py);ink.rotate(Math.sin(ft*Math.PI*2)*.05);
+    disk(0,0,27,'#e8f2f8',8.5);disk(17,-1.5,13,'#d63a4a',6.5); // 机身机头
+    disk(-24,-6,9,'#d63a4a',4.5);disk(-3,7,15,'#3a7bd5',5); // 尾翼机翼
+    disk(6,-5.5,7,'#9fd8f0',4); // 舱盖
+    ink.strokeStyle='rgba(60,60,70,.75)';ink.lineWidth=2.4; // 螺旋桨残影
+    const pa=performance.now()/16;
+    ink.beginPath();ink.moveTo(30,Math.sin(pa)*13);ink.lineTo(30,-Math.sin(pa)*13);ink.stroke();
+    disk(30,0,2.6,'#4a3520');
+    txt('✈️ 飞机!',-52,16,13,'#ffd066');
+   }else if(fx61.kind==='straight'){
+    ink.strokeStyle='rgba(114,242,202,.9)';ink.lineWidth=4;ink.beginPath();
+    for(let x=30;x<=354;x+=8){const y=76+Math.sin(x/34+ft*7)*13;
+     x===30?ink.moveTo(x,y):ink.lineTo(x,y)}ink.stroke();
+    for(let k=0;k<9;k++){const x=52+k*36,y=76+Math.sin(x/34+ft*7)*13;
+     disk(x,y,4.5,'#ffd066');txt('✦',x,y-11,11,'#fff2cc')}
+    txt('🐉 顺子!',192,48,16,'#72f2ca');
+   }else if(fx61.kind==='pairSeq'){
+    for(let k=0;k<7;k++){const x=72+k*40,y=74+Math.sin(ft*8+k)*4;
+     ink.strokeStyle=k%2?'#8ac6ff':'#ffd066';ink.lineWidth=3;
+     ink.beginPath();ink.arc(x,y,11,0,6.2832);ink.stroke();
+     ink.beginPath();ink.arc(x+13,y,11,0,6.2832);ink.stroke()}
+    txt('🔗 连对!',192,48,16,'#8ac6ff');
+   }else if(fx61.kind==='bomb'||fx61.kind==='rocket'){
+    const r=18+ft*105;
+    ink.strokeStyle='rgba(255,180,80,'+(1-ft)+')';ink.lineWidth=5-ft*3;
+    ink.beginPath();ink.arc(192,80,r,0,6.2832);ink.stroke();
+    ink.strokeStyle='rgba(255,92,122,'+(1-ft)*.8+')';ink.lineWidth=2.6;
+    ink.beginPath();ink.arc(192,80,r*.68,0,6.2832);ink.stroke();
+    if(ft<.35)disk(192,80,34*(1-ft/.35)+10,'rgba(255,240,190,.85)',26*(1-ft/.35)+8);
+    if(fx61.kind==='rocket')txt('🚀',150+ft*190,118-ft*86,26,cream);
+   }else if(fx61.kind==='burst'){
+    ink.strokeStyle='rgba(255,148,173,'+(1-ft)+')';ink.lineWidth=3.4;
+    ink.beginPath();ink.arc(192,80,16+ft*72,0,6.2832);ink.stroke();
+   }
+   ink.restore()}
   if(crownFly59&&crownFly59.t<.85){ // v59:王冠飞向地主
    const [tx59,ty59]=seatPos57(crownFly59.seat),t59=Math.min(1,crownFly59.t/.7);
    const e59=1-Math.pow(1-t59,2);
@@ -13151,6 +13257,7 @@ globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
 globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
+globalThis.__PF61={ddzFxKind61,ddzPlaneSfx61,ddzFxSfx61};
 globalThis.__PF60={propTrayGeom60,propTray60};
 globalThis.__PF59={ddzBidView59,ddzBidWait59};
 globalThis.__PF57={PROPS57,propById57,ddzHost48,ddzGuest48,session45};

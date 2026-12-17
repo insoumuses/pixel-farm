@@ -1135,5 +1135,19 @@ console.log('== PK道具栏打磨 v60 ==');
   has('v60道具旋转溅落','v60:道具旋转溅落');
 }
 
+console.log('== 牌型特效升级 v61 ==');
+{
+  const F=sandbox.__PF61;
+  ok('__PF61导出',!!F);
+  if(F){
+    ok('飞机特效',F.ddzFxKind61('plane').kind==='plane'&&F.ddzFxKind61('plane1').kind==='plane');
+    ok('顺子连对各异',F.ddzFxKind61('straight').kind!==F.ddzFxKind61('pairSeq').kind);
+    ok('炸弹火箭各异',F.ddzFxKind61('bomb').kind==='bomb'&&F.ddzFxKind61('rocket').kind==='rocket');
+    ok('普通牌无大特效',F.ddzFxKind61('single')===null);
+  }
+  has('v61飞机飞过','v61:飞机飞过');
+  has('v61螺旋桨声像','v61:螺旋桨声像');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
