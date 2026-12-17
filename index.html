@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v26">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v29">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -108,7 +108,7 @@ body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #Q,body
 <button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
 <div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="safe"></div>
 <script>
-const W=48,H=40,KEY='pixelfarm'; // v28:地图向南扩8格(南边草甸+湖+湖心岛)
+const W=48,H=48,KEY='pixelfarm'; // v29:地图再向南扩8格,大湖+大湖心岛,河直通湖
 // 名称, 种子价, 售价, 生长天数, 季节(0春1夏2秋), 颜色
 const CROPS=[['胡萝卜',20,38,3,[0,2],'#f08a24'],['土豆',30,60,4,[0,2],'#c9a26b'],['番茄',45,95,5,[1],'#e0452f'],['玉米',55,120,6,[1],'#f2d23c'],['草莓',80,165,6,[0],'#f0395f'],['南瓜',90,210,8,[2],'#e87912'],['水稻',35,75,5,[1,2],'#d8cf72'],['向日葵',40,82,5,[1],'#ffcf1a']];
 const SE=['春','夏','秋','冬'],WE=['晴','阴','雨','暴雨','雪'],TOOLS=['手','锄头','水壶','种子','斧头','镐子','鱼竿'];
@@ -127,23 +127,29 @@ for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
  else if(x<20&&y<10&&(x*11+y*7)%17==0)t='tree';
  map[y][x]=t}}
 function house(x,y,door){for(let i=0;i<4;i++)for(let j=0;j<3;j++)map[y+j][x+i]='wall';map[y+2][x+1]=door}
-// v28 南边新区:y32-38 草甸果园(西)+大湖/沙滩/码头/湖心岛(东),小路 x22 向南接 y33 横路到码头
-for(let y=32;y<=38;y++)for(let x=1;x<W-1;x++){
- const lake=((x-38)/6.2)**2+((y-36)/2.7)**2<=1;
- const island=((x-38)/2.3)**2+((y-36)/1.25)**2<=1;
- const sand=((x-38)/7.4)**2+((y-36)/3.4)**2<=1;
- if(island)map[y][x]='g';
+// v29 南边新区:y32-46 草甸果园(西)+大湖/沙滩/双码头/大湖心岛(东)
+// 河(x38-40)一路向南在 y35-37 汇入大湖,全程可划船连通,不再被陆地截断
+for(let y=32;y<=46;y++)for(let x=1;x<W-1;x++){
+ const lake=((x-36)/8.6)**2+((y-40)/5.3)**2<=1;
+ const island=((x-35)/4.6)**2+((y-40)/3.0)**2<=1;      // 岛体(沙岸环)
+ const islandGrass=((x-35)/3.9)**2+((y-40)/2.4)**2<=1; // 岛内草地
+ const sand=((x-36)/9.8)**2+((y-40)/6.2)**2<=1;
+ if(x>=38&&x<=40&&y<=36)map[y][x]='water'; // 河道南延入湖(优先于沙岸,不断流)
+ else if(islandGrass)map[y][x]='g';
+ else if(island)map[y][x]='sand';
  else if(lake)map[y][x]='water';
  else if(sand)map[y][x]='sand';
- else if(x===22&&y<=33)map[y][x]='path';
- else if(y===33&&x>=22&&x<=31)map[y][x]='path';
- else if(x>=41)map[y][x]=(x*7+y*13)%4===0?'tree':'g';
- else if([5,8,11,14].includes(x)&&[34,37].includes(y))map[y][x]='tree'; // 果园成排
- else if(x>=3&&x<=19&&(x*5+y*11)%9===0)map[y][x]='tree';
+ else if(x===22&&y<=39)map[y][x]='path';
+ else if(y===39&&x>=22&&x<=26)map[y][x]='path'; // 小路到湖边码头
+ else if(x>=42)map[y][x]=(x*7+y*13)%4===0?'tree':'g';
+ else if([5,8,11,14,17].includes(x)&&[34,37,41,44].includes(y))map[y][x]='tree'; // 果园成排
+ else if(x>=3&&x<=20&&(x*5+y*11)%11===0)map[y][x]='tree';
  else map[y][x]='g';
 }
-map[35][32]='dock';map[35][33]='dock'; // 木码头伸进湖里,小船停在 34,35 水面
-map[35][37]='tree'; // 湖心岛上的树
+map[40][27]='dock';map[40][28]='dock'; // 湖边主码头伸进湖里,小船停在 29,40 水面
+map[43][35]='dock';                    // 湖心岛南码头,靠岸点 35,44 水面
+for(const [x,y] of [[35,40],[35,41],[35,42]])map[y][x]='path'; // 岛上小路:南码头→宝箱
+map[38][38]='tree';map[42][32]='tree'; // 岛上两棵大树
 house(6,3,'home');for(let y=6;y<=8;y++)for(let x=6;x<=8;x++)map[y][x]='g';house(25,6,'shop');house(31,6,'house');house(16,4,'house');house(33,2,'house');house(26,1,'house');house(17,9,'house');house(27,13,'house');for(const [x,y] of [[25,9],[31,9],[16,7],[33,5],[26,4],[27,16]])for(let i=0;i<4;i++)map[y][x+i]='g';
 // 养殖场：家南边围栏草场（内场 x3-15,y8-10，双扇栅栏门在北 7-8,7 与南 7-8,11，走近自动开）
 const RANCH={x0:2,y0:7,x1:16,y1:11,gates:[[7,7],[8,7],[7,11],[8,11]]};
@@ -270,7 +276,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
  if(Q.innerHTML)P.insertAdjacentHTML('beforeend','<br>'+Q.innerHTML+'<br>');
  if(document.fullscreenEnabled){const b=document.createElement('button');b.textContent=document.fullscreenElement?'退出全屏':'全屏游玩';b.onclick=async()=>{close();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){say('当前浏览器未打开全屏')}};P.insertBefore(b,m)}
  
- P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去)')}
+ P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)')}
 const COL={sand:'#e6cf96',dock:'#9a6a3c',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
@@ -4366,7 +4372,7 @@ function travel(){
  }
  panel('旅行地图 · 到达后点目标直接互动，或靠近按右下圆键。雪灯谷全年开放。',[
  ['我的小屋',room],['雪灯谷',snowValley],...NPC.map((_,i)=>['找'+who(i),()=>visit(i)]),
-['⚓ 湖边码头（划船）',()=>go(31,35,1,0)],['🌼 南边草甸',()=>go(22,34,0,1)],['河湾钓鱼',()=>go(37,15,1,0)],['上游溪流钓鱼',()=>go(37,6,1,0)],['深潭池塘钓鱼',()=>go(37,24,1,0)],
+['⚓ 湖边码头（划船）',()=>go(26,40,1,0)],['🌼 南边草甸',()=>go(22,36,0,1)],['河湾钓鱼',()=>go(37,15,1,0)],['上游溪流钓鱼',()=>go(37,6,1,0)],['深潭池塘钓鱼',()=>go(37,24,1,0)],
  ['杂货店街机 · 三消 / 连连看',()=>go(28,10,0,-1)],['矿井入口',()=>go(43,22,0,-1)],
  ['🏡 牧场小屋（牧场门口）',()=>go(6,6,-1,0)],['回农场',()=>go(7,6,0,-1)],['返回菜单',menu]])
 }
@@ -5067,7 +5073,7 @@ setTimeout(syncBuildSigns,0);
 
 // ===== 第二批：菜单收纳、自由四季、广场基础设施、通宵结算 =====
 function notesBackup(){
- panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动；睡觉时点床/点她可窥探梦境、不要打扰、轻轻叫醒（迷糊约2游戏小时，每天每人最多2次），好感满夜里还可留宿（村民列表可看状态）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、买动物/喂食/收取/繁殖/升级都在牧场门口的「牧场小屋」里办，鸡舍/畜棚可放进草场。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 地图南边新开了草甸果园和大湖：湖边码头点小船上船，摇杆划船（只能在水上），靠岸/岛边按圆键上岸，船上按圆键钓鱼（湖心稀有鱼更多），湖心岛有宝箱和野花。· 果园消消乐有闯关/无尽/限时三种模式：无尽是肉鸽构筑+阶段任务+Fever双倍分，限时90秒3连消加时冲三星；商店门口游戏机里还有合成大西瓜。<br>· 操作：底部只有「✨自动」——靠近田地/作物/树/矿/水边/NPC/动物/设施会自动选对工具，右下圆键随目标变字（开垦/播种/浇水/收获/砍树/挖矿/钓鱼/聊天等），按住可连续作业；种子点自动旁的小种子袋选。点目标直接执行，远处点会自动走过去。栅栏门走近自动打开。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
+ panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动；睡觉时点床/点她可窥探梦境、不要打扰、轻轻叫醒（迷糊约2游戏小时，每天每人最多2次），好感满夜里还可留宿（村民列表可看状态）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、买动物/喂食/收取/繁殖/升级都在牧场门口的「牧场小屋」里办，鸡舍/畜棚可放进草场。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 地图南边新开了草甸果园和大湖：湖边码头点小船上船，摇杆划船（只能在水上），点岛/岸边会自动划过去上岸，靠岸按圆键只上岸、钓鱼点船边独立的钓鱼小按钮（湖心稀有鱼更多），河与湖连通可划船溯河，湖心岛有宝箱、野花、星露草和岛猫。· 果园消消乐有闯关/无尽/限时三种模式：无尽是肉鸽构筑+阶段任务+Fever双倍分，限时90秒3连消加时冲三星；商店门口游戏机里还有合成大西瓜。<br>· 操作：底部只有「✨自动」——靠近田地/作物/树/矿/水边/NPC/动物/设施会自动选对工具，右下圆键随目标变字（开垦/播种/浇水/收获/砍树/挖矿/钓鱼/聊天等），按住可连续作业；种子点自动旁的小种子袋选。点目标直接执行，远处点会自动走过去。栅栏门走近自动打开。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
   ['📤 导出存档（备份）',()=>{panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
@@ -8093,10 +8099,10 @@ function questPanel15(){
    ['↩ 返回菜单',menu]]);
 }
 function mapPanel15(){
- panel('🗺 地图 · 红点是你<br>左上:家、牧场和牧场小屋　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去)',
+ panel('🗺 地图 · 红点是你<br>左上:家、牧场和牧场小屋　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)',
   [['🧭 快速旅行（地点/找村民）',travel],
-   ['⚓ 湖边码头（划船去湖心岛）',()=>{close();G.x=31*16+8;G.y=35*16+8;face=[1,0];camX=null;homeCtx=null;stop();hud();save();say('到湖边码头啦，点小船上船，摇杆划船，靠岸按圆键上岸')}],
-   ['🌼 南边草甸',()=>{close();G.x=22*16+8;G.y=34*16+8;face=[0,1];camX=null;homeCtx=null;stop();hud();save();say('南边草甸：果园、花丛和长椅，往东是湖')} ],
+   ['⚓ 湖边码头（划船去湖心岛）',()=>{close();G.x=26*16+8;G.y=40*16+8;face=[1,0];camX=null;homeCtx=null;stop();hud();save();say('到湖边码头啦，点小船上船，摇杆划船，靠岸按圆键上岸')}],
+   ['🌼 南边草甸',()=>{close();G.x=22*16+8;G.y=36*16+8;face=[0,1];camX=null;homeCtx=null;stop();hud();save();say('南边草甸：果园、花丛和长椅，往东是湖')} ],
    ['🏠 回家（到小屋门口）',()=>{close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;homeCtx=null;stop();hud();save();say('到家啦，点门进屋，点床睡觉')}],
    ['↩ 返回菜单',menu]]);
  const m=document.createElement('canvas');m.width=W*4;m.height=H*4;
@@ -8268,7 +8274,7 @@ function questInfo24(){
   else if(hint[2]==='ranch')acts.push(['🏡 去牧场小屋',gotoRanchHouse27]);
   else if(hint[2]==='quest')acts.push(['📜 委托与村民',questPanel15]);
  }else lines.push('🎯 主线目标全部完成，自由经营小田园吧！');
- if(!G.boatSeen28)lines.push('⛵ 新去处：沿小路一直向南到大湖，码头有小船，划船去湖心岛看看（地图里也能快速旅行到码头）');
+ if(!G.boatSeen28)lines.push('⛵ 新去处：沿小路一直向南到大湖，码头有小船，划船去湖心岛看看，河与湖连通还能划船溯河（地图里也能快速旅行到码头）');
  const quests=(G.npc||[]).map((v,i)=>v&&v.quest?{v,i}:null).filter(Boolean);
  if(quests.length){
   lines.push('📜 进行中委托：');
@@ -8415,67 +8421,207 @@ globalThis.__PF27={FARMHOUSE27,farmhouseAt27,gotoRanchHouse27,migrate27};
 
 
 
-// ===== v28:划船 + 南边新区(草甸果园/大湖/码头/湖心岛) =====
-// 小船停在湖边码头(34,35)水面;上船后只能在水面划(加速度+漂移+尾迹),
-// 靠岸/岛边按圆键上岸,船上按圆键钓鱼(湖心稀有鱼权重↑)。船位置存档持久化。
-PRICE['莲蓬']=45;
-const DOCK28=[[32,35],[33,35]],BOAT_HOME28=[34*16+8,35*16+8];
-const ISLAND28={'38,35':'chest','39,36':'bench','38,37':'sign','37,36':'flowers','39,35':'flowers'};
-const MEADOW28={'10,35':'bench','16,36':'bench','22,32':'signS','30,34':'signDock'};
-let boatVX28=0,boatVY28=0,boatOar28=0,boatWake28=[];
+// ===== v29:大湖心岛 + 河湖连通 + 上下船交互重做 =====
+// 用户反馈:小岛跟河流没连接、岛太小、交互很差;下船容易出问题(误触钓鱼/落水)。
+// 地理:地图南扩到48行,河(x38-40)南延汇入大湖全程可划;岛面约9x5格可绕行,
+// 沙岸环+草地+小路+双码头(湖边主码头27-28,40 / 岛南码头35,43)。
+// 交互:靠岸圆键只上岸(不再弹窗二选一),钓鱼拆成船边独立小按钮;点岛/岸边自动
+// 划过去上岸(BFS水路),点水面自动划过去;上下船停连做+800ms冷却防误触钓鱼,
+// 上岸必落在码头/沙岸等可走格,永不落水。
+PRICE['莲蓬']=45;PRICE['星露草']=90;
+const DOCK29=[[27,40],[28,40],[35,43]];
+const MOOR29=[[29,40],[35,44]]; // 主码头/岛码头停靠水面
+const BOAT_HOME29=[29*16+8,40*16+8];
+const ISLAND29={'35,39':'chest','33,40':'bench','34,42':'sign','32,39':'flowers',
+ '38,39':'flowers','37,41':'flowers','33,41':'herb','36,41':'picnic',
+ '31,40':'shells','39,40':'shells'};
+const MEADOW29={'10,36':'bench','16,42':'bench','22,32':'signS','25,38':'signDock'};
+let boatVX29=0,boatVY29=0,boatOar29=0,boatWake29=[],sail29=null,boatGrace29=0;
+const boatGraceActive29=()=>performance.now()<boatGrace29;
 function ensureBoat28(){
  if(!G.boat||!isFinite(G.boat.x)||!isFinite(G.boat.y))
-  G.boat={x:BOAT_HOME28[0],y:BOAT_HOME28[1],riding:false};
+  G.boat={x:BOAT_HOME29[0],y:BOAT_HOME29[1],riding:false};
  const bt=at(Math.floor(G.boat.x/16),Math.floor(G.boat.y/16));
- if(bt!=='water'){G.boat.x=BOAT_HOME28[0];G.boat.y=BOAT_HOME28[1];G.boat.riding=false}
+ if(bt!=='water'){G.boat.x=BOAT_HOME29[0];G.boat.y=BOAT_HOME29[1];G.boat.riding=false}
  return G.boat;
 }
 function boatRiding28(){return !!(G.boat&&G.boat.riding)}
+function boatTilePass29(x,y){ // 水面,或河上石桥下(y12,x38-40)可穿桥而过
+ return at(x,y)==='water'||(y===12&&x>=38&&x<=40&&at(x,y)==='path')}
 function boatWaterFree28(px,py){
- return [[-6,-2],[6,-2],[-6,5],[6,5]].every(([a,b])=>
-  at(Math.floor((px+a)/16),Math.floor((py+b)/16))==='water');
+ return [[-5,-1],[5,-1],[-5,4],[5,4]].every(([a,b])=>
+  boatTilePass29(Math.floor((px+a)/16),Math.floor((py+b)/16)));
 }
-function boatStep28(jx28,jy28,dt){
+// BFS 水路:从船所在格到目标水面格,返回像素途经点(压缩共线)
+function waterPath29(tx,ty){
+ const sx=Math.floor(G.x/16),sy=Math.floor(G.y/16);
+ if(!boatTilePass29(tx,ty))return null;
+ const key=(x,y)=>x+','+y,prev=new Map([[key(sx,sy),null]]),q=[[sx,sy]];
+ while(q.length){
+  const [x,y]=q.shift();
+  if(x===tx&&y===ty){
+   const tiles=[];let k=key(x,y);
+   while(k&&k!==key(sx,sy)){tiles.push(k.split(',').map(Number));k=prev.get(k)}
+   tiles.reverse();
+   return tiles.filter((t,j)=>{const a=tiles[j-1],b=tiles[j+1];
+    return !a||!b||(b[0]-a[0])*(t[1]-a[1])!==(b[1]-a[1])*(t[0]-a[0])})
+    .map(([x2,y2])=>[x2*16+8,y2*16+8]);
+  }
+  for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+   const nx=x+dx,ny=y+dy,k=key(nx,ny);
+   if(prev.has(k)||!boatTilePass29(nx,ny))continue;
+   prev.set(k,key(x,y));q.push([nx,ny]);
+  }
+ }
+ return null;
+}
+function sailTo29(tx,ty,then,label){
+ const pts=waterPath29(tx,ty);
+ if(!pts)return false;
+ sail29={pts,then:then||null,until:performance.now()+45000};
+ if(label)say(label);
+ hud();return true;
+}
+// 点陆地:找离目标最近、且挨着陆地的水面停靠点,划过去上岸
+function sailToLand29(tx,ty){
+ const onIsland=tx>=30&&tx<=40&&ty>=37&&ty<=43;
+ const moors=onIsland?[[35,44],[29,40]]:[[29,40],[35,44]];
+ // 先试双码头停靠点(最稳),目标就在码头附近时直接用
+ for(const [mx,my] of moors)
+  if(Math.hypot(mx-tx,my-ty)<=3&&sailTo29(mx,my,'disembark','⛵ 划向码头上岸…'))return true;
+ // 否则 BFS 全水面,选挨着陆地且离目标最近的水格
+ const sx=Math.floor(G.x/16),sy=Math.floor(G.y/16);
+ const key=(x,y)=>x+','+y,dist=new Map([[key(sx,sy),0]]),q=[[sx,sy]];
+ let best=null,bs=1e18;
+ while(q.length){
+  const [x,y]=q.shift(),d=dist.get(key(x,y));
+  const nearLand=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{
+   const t=at(x+dx,y+dy);return t!=='water'&&!solid(x+dx,y+dy)&&!ISLAND29[(x+dx)+','+(y+dy)]});
+  if(nearLand){
+   const s=Math.hypot(x-tx,y-ty)*10+d*.15;
+   if(s<bs){bs=s;best=[x,y]}
+  }
+  for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+   const nx=x+dx,ny=y+dy,k=key(nx,ny);
+   if(dist.has(k)||!boatTilePass29(nx,ny))continue;
+   dist.set(k,d+1);q.push([nx,ny]);
+  }
+ }
+ if(best&&sailTo29(best[0],best[1],'disembark','⛵ 划向岸边上岸…'))return true;
+ say('那边划不过去，点水面或岛/岸边试试');return false;
+}
+function boatStep28(jx29,jy29,dt){
  const b=ensureBoat28();if(!b.riding)return;
- boatVX28+=jx28*95*dt;boatVY28+=jy28*95*dt;          // 划桨加速
- const damp=Math.exp(-1.15*dt);boatVX28*=damp;boatVY28*=damp; // 水阻漂移
- const sp=Math.hypot(boatVX28,boatVY28),cap=58;
- if(sp>cap){boatVX28*=cap/sp;boatVY28*=cap/sp}
+ if(jx29||jy29)sail29=null; // 手动摇杆接管,取消自动划行
+ let ax=0,ay=0;
+ if(sail29){
+  if(performance.now()>sail29.until){sail29=null;say('水路被挡住了，摇杆手动划吧')}
+  else{
+   while(sail29&&sail29.pts.length){
+    const [wx,wy]=sail29.pts[0];
+    if(Math.hypot(wx-G.x,wy-G.y)<(sail29.pts.length>1?11:7))sail29.pts.shift();
+    else break;
+   }
+   if(sail29&&!sail29.pts.length){
+    const then=sail29.then;sail29=null;boatVX29=boatVY29=0;
+    if(then==='disembark')disembark28();
+    return;
+   }
+   if(sail29){
+    const [wx,wy]=sail29.pts[0],dx=wx-G.x,dy=wy-G.y,d=Math.hypot(dx,dy)||1;
+    const want=Math.min(58,20+d*2.4);
+    ax=(dx/d*want-boatVX29)*2.4;ay=(dy/d*want-boatVY29)*2.4;
+   }
+  }
+ }else{ax=jx29*135;ay=jy29*135} // 划桨加速更跟手
+ boatVX29+=ax*dt;boatVY29+=ay*dt;
+ const damp=Math.exp(-.92*dt);boatVX29*=damp;boatVY29*=damp; // 水阻漂移
+ const sp=Math.hypot(boatVX29,boatVY29),cap=64;
+ if(sp>cap){boatVX29*=cap/sp;boatVY29*=cap/sp}
  const ox=G.x,oy=G.y;
- if(boatWaterFree28(G.x+boatVX28*dt,G.y))G.x+=boatVX28*dt;else boatVX28*=.25; // 撞岸滑开不上岸
- if(boatWaterFree28(G.x,G.y+boatVY28*dt))G.y+=boatVY28*dt;else boatVY28*=.25;
+ // 分轴移动+贴岸滑动,速度分量只衰减不反弹,不卡角不蹭上岸
+ if(boatWaterFree28(G.x+boatVX29*dt,G.y))G.x+=boatVX29*dt;else boatVX29*=.3;
+ if(boatWaterFree28(G.x,G.y+boatVY29*dt))G.y+=boatVY29*dt;else boatVY29*=.3;
  b.x=G.x;b.y=G.y;
  const moved=Math.hypot(G.x-ox,G.y-oy);
  if(moved>0){advanceTime15(moved*TIME15.walkMinPerPx*.6);
-  if(Math.abs(boatVX28)>Math.abs(boatVY28))face=[Math.sign(boatVX28)||1,0];
-  else if(Math.abs(boatVY28)>2)face=[0,Math.sign(boatVY28)];
-  boatOar28+=moved*.16;
-  if(Math.random()<moved*.5)boatWake28.push({x:G.x-face[0]*9,y:G.y+4,r:2,a:.5});
-  if((jx28||jy28)&&Math.random()<dt*1.6&&live())toneSoft(320,210,.16,.018); // 桨入水声
+  if(Math.abs(boatVX29)>Math.abs(boatVY29))face=[Math.sign(boatVX29)||1,0];
+  else if(Math.abs(boatVY29)>2)face=[0,Math.sign(boatVY29)];
+  boatOar29+=moved*.16;
+  if(Math.random()<moved*.5)boatWake29.push({x:G.x-face[0]*9,y:G.y+4,r:2,a:.5});
+  if((jx29||jy29||sail29)&&Math.random()<dt*1.6&&live())toneSoft(320,210,.16,.018);
  }
 }
 function boardBoat28(){
+ if(boatGraceActive29())return;
  const b=ensureBoat28();
- if(Math.hypot(b.x-G.x,b.y-G.y)>58)return say('小船在那边，走近码头/岸边再上船');
- b.riding=true;G.boatSeen28=1;boatVX28=boatVY28=0;
- G.x=b.x;G.y=b.y;camX=null;autoWalk=null;save();hud();
+ if(Math.hypot(b.x-G.x,b.y-G.y)>72){
+  // 人在码头、船在对岸:空船自己漂回码头,永不被困
+  const dock=DOCK29.find(([dx,dy])=>Math.hypot(dx*16+8-G.x,dy*16+8-G.y)<46);
+  if(dock){
+   const moor=MOOR29.reduce((a,m)=>Math.hypot(m[0]-dock[0],m[1]-dock[1])<
+    Math.hypot(a[0]-dock[0],a[1]-dock[1])?m:a,MOOR29[0]);
+   b.x=moor[0]*16+8;b.y=moor[1]*16+8;
+   say('⛵ 小船自己漂回码头啦');
+  }else return say('小船不在这边，去湖边码头或岛南码头上船');
+ }
+ release(); // 停掉圆键连做,防上船后误触
+ b.riding=true;G.boatSeen28=1;boatVX29=boatVY29=0;sail29=null;
+ G.x=b.x;G.y=b.y;face=[1,0];camX=null;autoWalk=null;
+ boatGrace29=performance.now()+800;save();hud();
  if(live())toneSoft(392,523,.18,.03);
- say('⛵ 上船啦！摇杆划船，点水面也能划过去；靠岸按圆键上岸，湖心按圆键钓鱼');
+ say('⛵ 上船啦！摇杆划船，点岛/岸边自动划过去上岸；钓鱼点船边小按钮');
 }
+// 上岸落点:相邻格找码头>沙岸>小路>草地,必为可走格,绝不落水(湖心不误判靠岸)
 function nearestLand28(){
- const tx=Math.floor(G.x/16),ty=Math.floor(G.y/16);
- const cands=[[tx+1,ty],[tx-1,ty],[tx,ty+1],[tx,ty-1],[tx+1,ty+1],[tx-1,ty+1],[tx+1,ty-1],[tx-1,ty-1]];
- return cands.find(([x,y])=>{const t=at(x,y);
-  return t!=='water'&&!solid(x,y)&&!ISLAND28[x+','+y]&&!MEADOW28[x+','+y]})||null;
+ const tx=Math.floor(G.x/16),ty=Math.floor(G.y/16),cands=[];
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  const x=tx+dx,y=ty+dy,t=at(x,y),k=x+','+y;
+  if(t==='water'||solid(x,y)||ISLAND29[k]==='chest'||ISLAND29[k]==='bench'||
+     ISLAND29[k]==='sign'||MEADOW29[k]==='bench'||deco()[k])continue;
+  const pri=t==='dock'?0:t==='sand'?1:t==='path'?2:3;
+  cands.push([pri,Math.hypot(x*16+8-G.x,y*16+8-G.y),x,y]);
+ }
+ cands.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ return cands.length?[cands[0][2],cands[0][3]]:null;
 }
 function disembark28(){
  const b=ensureBoat28(),land=nearestLand28();
- if(!land)return say('这里离岸太远，划到岸边/岛边再上岸');
- b.x=G.x;b.y=G.y;b.riding=false;boatVX28=boatVY28=0;
- G.x=land[0]*16+8;G.y=land[1]*16+8;autoWalk=null;save();hud();
+ if(!land)return say('这里离岸太远，点岛/岸边会自动划过去上岸');
+ release(); // 关键:停圆键连做,否则上岸后按钮变钓鱼会被连做误触开钓
+ sail29=null;b.x=G.x;b.y=G.y;b.riding=false;boatVX29=boatVY29=0;
+ const dx=land[0]*16+8-G.x,dy=land[1]*16+8-G.y;
+ G.x=land[0]*16+8;G.y=land[1]*16+8;
+ face=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx)||1,0]:[0,Math.sign(dy)||1]; // 面朝陆地,不对着水
+ autoWalk=null;boatGrace29=performance.now()+800;save();hud();
  if(live())toneSoft(523,392,.15,.03);
- const onIsland=land[0]>=36&&land[0]<=40&&land[1]>=35&&land[1]<=37;
- say(onIsland?'🏝 到湖心岛啦！宝箱、野花和长椅都在岛上，船就停在岛边':'上岸啦，小船停在岸边');
+ const onIsland=land[0]>=30&&land[0]<=40&&land[1]>=37&&land[1]<=43;
+ say(onIsland?'🏝 到湖心岛啦！宝箱在北边小路尽头，岛猫也在。船停岛边，点船回程'
+             :'上岸啦，小船停在岸边，点船再上船');
+}
+// 2格内有岸就算靠岸(河心/湖边):圆键上岸先自动划贴岸再下船,不瞬移不钓鱼
+function nearLand29(){
+ const tx=Math.floor(G.x/16),ty=Math.floor(G.y/16);
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const x=tx+dx,y=ty+dy,t=at(x,y);
+  if(t!=='water'&&!solid(x,y)&&!ISLAND29[x+','+y])return[x,y];
+ }
+ return null;
+}
+function disembarkOrSail29(){
+ if(nearestLand28())return disembark28();
+ const land=nearLand29();
+ if(land)return sailToLand29(land[0],land[1]);
+ return fishBoat29();
+}
+function fishBoat29(){
+ if(boatGraceActive29()||!boatRiding28()||open||scene)return;
+ if(!owned('鱼竿'))return say('船上钓鱼要先有鱼竿（找老周学）');
+ const cost=Math.ceil(8*(1-.25*lv('鱼竿')));
+ if(G.sta<cost)return say('体力不够钓鱼了，靠岸上岸休息吧');
+ sail29=null;boatVX29=boatVY29=0;
+ G.sta-=cost;advanceTime15(staminaMinutes15(cost));
+ fishing('深潭池塘·湖心');
 }
 function islandChest28(){
  if(G.islandChestDay===G.day)return say('宝箱今天已经开过了，明天再来看看');
@@ -8493,129 +8639,215 @@ function islandFlowers28(){
  let extra='';if(Math.random()<.4){add('蜂蜜',1);extra='，花丛里还藏着蜂蜜！'}
  save();chime(784,1047);say('🌸 摘了湖心岛的野花 ×2'+extra);
 }
-const solid28base=solid;
+function islandHerb29(){
+ if(G.islandHerbDay===G.day)return say('星露草今天采过了，明天清晨会再长');
+ G.islandHerbDay=G.day;add('星露草',1);
+ save();chime(880,1175);say('✨ 采到星露草 ×1（岛上特产，卖价不错）');
+}
+function islandShells29(){
+ if(G.islandShellDay===G.day)return say('岛边贝壳今天捡过了，潮水明天再送来');
+ G.islandShellDay=G.day;add('贝壳',2);
+ save();chime(784,988);say('🐚 在岛边沙岸捡到贝壳 ×2');
+}
+function islandCatPos29(t){
+ return [(36.6+Math.sin(t*.23)*1.5)*16+8,(40.4+Math.cos(t*.31)*.9)*16+8];
+}
+const solid29base=solid;
 solid=function(x,y){
- if(ISLAND28[x+','+y]==='chest'||ISLAND28[x+','+y]==='bench'||MEADOW28[x+','+y]==='bench')return true;
- return solid28base(x,y)};
-const interactAt28base=interactAt;
+ const k=x+','+y;
+ if(ISLAND29[k]==='chest'||ISLAND29[k]==='bench'||ISLAND29[k]==='sign'||
+    MEADOW29[k]==='bench')return true;
+ return solid29base(x,y)};
+const interactAt29base=interactAt;
 interactAt=function(x,y){
  const k=x+','+y,b=ensureBoat28();
  if(!b.riding&&Math.floor(b.x/16)===x&&Math.floor(b.y/16)===y)
   return ['⛵ 上船',boardBoat28];
  if(at(x,y)==='dock')return ['⚓ 码头 · 上船',boardBoat28];
- if(ISLAND28[k]==='chest')return ['🎁 湖心岛宝箱',islandChest28];
- if(ISLAND28[k]==='bench')return ['🪑 岛上长椅',()=>plazaRest(x,y)];
- if(ISLAND28[k]==='sign')return ['🪧 湖心岛',()=>say('🪧「湖心岛 · 宝箱每天刷新，野花留几朵给蝴蝶。船停岛边，点船回程。」')];
- if(ISLAND28[k]==='flowers')return ['🌸 岛上野花',islandFlowers28];
- if(MEADOW28[k]==='bench')return ['🪑 草甸长椅',()=>plazaRest(x,y)];
- if(MEADOW28[k]==='signS')return ['🪧 路牌',()=>say('🪧「向南：草甸果园 · 向东：大湖码头，划船去湖心岛」')];
- if(MEADOW28[k]==='signDock')return ['🪧 路牌',()=>say('🪧「湖边码头：点小船上船，摇杆划船，靠岸上岸，湖心钓鱼稀有鱼多」')];
- return interactAt28base(x,y)};
-const act28base=act;
+ const [catX,catY]=islandCatPos29(performance.now()/1000);
+ if(Math.floor(catX/16)===x&&Math.floor(catY/16)===y)
+  return ['🐱 岛猫',()=>{burst(catX,catY-6,'#ffb3cf');chime(988,1319);
+   say('🐱 岛猫蹭了蹭你的手，它是湖心岛的岛主')}];
+ if(ISLAND29[k]==='chest')return ['🎁 湖心岛宝箱',islandChest28];
+ if(ISLAND29[k]==='bench')return ['🪑 岛上长椅',()=>plazaRest(x,y)];
+ if(ISLAND29[k]==='sign')return ['🪧 湖心岛',()=>say('🪧「湖心岛 · 宝箱/野花/星露草/贝壳每天刷新。南码头点船回程，河与湖连通可划船溯河。」')];
+ if(ISLAND29[k]==='flowers')return ['🌸 岛上野花',islandFlowers28];
+ if(ISLAND29[k]==='herb')return ['✨ 星露草',islandHerb29];
+ if(ISLAND29[k]==='shells')return ['🐚 岛边贝壳',islandShells29];
+ if(ISLAND29[k]==='picnic')return ['🧺 野餐垫',()=>{const g=recoverSta(8,'nature');
+   burst(x*16+8,y*16+6,'#ffe36b');save();
+   say(g>0?'在岛上野餐垫歇了会儿，体力 +'+g:'湖风吹着，野餐垫上晒太阳真舒服')}];
+ if(MEADOW29[k]==='bench')return ['🪑 草甸长椅',()=>plazaRest(x,y)];
+ if(MEADOW29[k]==='signS')return ['🪧 路牌',()=>say('🪧「向南：草甸果园 · 向东：大湖码头，划船去湖心岛，还能溯河而上」')];
+ if(MEADOW29[k]==='signDock')return ['🪧 路牌',()=>say('🪧「湖边码头：点小船上船，点岛自动划过去；靠岸圆键上岸，钓鱼点小按钮」')];
+ return interactAt29base(x,y)};
+// 圆键:靠岸只上岸,湖心只钓鱼——两个动作永不混在一个弹窗里
+const act29base=act;
 act=function(){
  if(!open&&!scene&&bm===null&&!buildPlace){
-  if(boatRiding28()){
-   const fish28=()=>{
-    if(!owned('鱼竿'))return say('湖心钓鱼要先有鱼竿（找老周学）');
-    const cost=Math.ceil(8*(1-.25*lv('鱼竿')));
-    if(G.sta<cost)return say('体力不够钓鱼了，靠岸上岸休息吧');
-    G.sta-=cost;advanceTime15(staminaMinutes15(cost));
-    fishing('深潭池塘·湖心')};
-   if(nearestLand28())
-    return panel('⛵ 靠岸了<br>上岸，还是就在船上钓鱼？（湖心稀有鱼更多）',
-     [['🏝 上岸',disembark28],['🎣 船上钓鱼',fish28]]);
-   return fish28();
-  }
+  if(boatGraceActive29())return;
+  if(boatRiding28())return disembarkOrSail29(); // 靠岸只上岸,钓鱼走独立按钮
   const [x,y]=target(),b=ensureBoat28();
-  if(at(x,y)==='dock'||(Math.floor(b.x/16)===x&&Math.floor(b.y/16)===y))
-   return boardBoat28();
+  if(at(x,y)==='dock'||(Math.floor(b.x/16)===x&&Math.floor(b.y/16)===y)||
+     (at(x,y)==='water'&&Math.hypot(b.x-G.x,b.y-G.y)<44))
+   return boardBoat28(); // 船在身边时对着水按圆键=上船,不误开钓鱼
  }
- act28base()};
-const autoPlan28base=autoPlan14;
+ act29base()};
+const autoPlan29base=autoPlan14;
 autoPlan14=function(){
- if(boatRiding28())return[nearestLand28()?'上岸/钓鱼':'船上钓鱼',0];
- return autoPlan28base()};
-const tapWorld28base=tapWorld;
+ if(boatRiding28())return[nearLand29()?'上岸':'船上钓鱼',0];
+ const b=ensureBoat28(),[x,y]=target();
+ if((at(x,y)==='water'||at(x,y)==='dock')&&Math.hypot(b.x-G.x,b.y-G.y)<44)
+  return['上船',0];
+ return autoPlan29base()};
+// 船边独立钓鱼小按钮(T 键位复用):与上岸圆键彻底分开
+T.textContent='🎣 钓鱼';
+T.setAttribute&&T.setAttribute('aria-label','船上钓鱼');
+Object.assign(T.style,{display:'none',borderRadius:'50%',width:'64px',height:'64px',
+ zIndex:'12',background:'radial-gradient(circle at 35% 30%,#4aa3c9,#2f6da8 70%)',
+ border:'3px solid #d8f2ff',fontWeight:'700',alignItems:'center',justifyContent:'center'});
+T.onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();fishBoat29();hud()};
+const hud29base=hud;
+hud=function(){
+ hud29base();
+ const show=boatRiding28()&&!open&&!scene;
+ T.style.display=show?'flex':'none';
+};
+const tapWorld29base=tapWorld;
 tapWorld=function(wx,wy){
+ if(boatGraceActive29())return; // 上下船冷却:这一指不触发任何互动/钓鱼
  if(boatRiding28()&&!open&&!scene){
   const tx=Math.floor(wx/16),ty=Math.floor(wy/16);
-  if(at(tx,ty)==='water'){
-   autoWalk={x:tx,y:ty,label:'⛵ 划过去',sel:{},noAct:true,until:performance.now()+14000};
-   hud();return;
+  if(tx<0||ty<0||tx>=W||ty>=H)return;
+  if(boatTilePass29(tx,ty)){
+   if(Math.hypot(wx-G.x,wy-G.y)<18)return; // 点自己脚下不乱划
+   if(!sailTo29(tx,ty,null,'⛵ 划过去…'))say('那边划不过去');
+   return;
   }
-  if(nearestLand28()&&Math.hypot(wx-G.x,wy-G.y)<40){disembark28();return}
-  say('船只能在水上划，点水面划过去，靠岸后点岸边上岸');return;
+  sailToLand29(tx,ty); // 点岛/岸边/码头:自动划过去并上岸
+  return;
  }
- tapWorld28base(wx,wy)};
-const load28base=load;
-load=function(){load28base();try{
- const b=ensureBoat28();
- if(b.riding){ // 存档时在船上:回到船上继续划,不掉水里不回村
-  if(at(Math.floor(G.x/16),Math.floor(G.y/16))==='water'){b.x=G.x;b.y=G.y}
-  else{G.x=b.x;G.y=b.y}
+ if(!open&&!scene){
+  // 岛上物件放大点按区:点附近26px内都算点中
+  for(const k in ISLAND29){
+   const [ox,oy]=k.split(',').map(Number);
+   if(Math.hypot(ox*16+8-wx,oy*16+8-wy)<26)
+    return tapWorld29base(ox*16+8,oy*16+8);
+  }
+  const b=ensureBoat28();
+  if(Math.hypot(b.x-wx,b.y-wy)<30)return tapWorld29base(b.x,b.y); // 点船大热区
+ }
+ tapWorld29base(wx,wy)};
+const load29base=load;
+load=function(){load29base();try{
+ const b=ensureBoat28(); // 旧湖坐标失效的船回主码头,宝箱日期等字段原样保留
+ const pt=at(Math.floor(G.x/16),Math.floor(G.y/16));
+ if(b.riding){
+  if(pt==='water'){b.x=G.x;b.y=G.y}
+  else{G.x=b.x;G.y=b.y} // 存档在船上:回船上继续划
+ }else if(pt==='water'){
+  // 旧版小岛/湖面位置如今是水:送到岛上小路或主码头,绝不泡水里
+  const oldIsland=G.x>=35*16&&G.x<=41*16&&G.y>=34*16&&G.y<=38*16;
+  if(oldIsland){G.x=35*16+8;G.y=42*16+8}
+  else{G.x=26*16+8;G.y=40*16+8}
+  face=[1,0];
+ }
+ // 南扩地形变化:水面/码头/岛物件上的装饰与建筑清理回安全位
+ const d=deco();
+ for(const k in d){const [x,y]=k.split(',').map(Number);
+  if(at(x,y)==='water'||at(x,y)==='dock'||ISLAND29[k])delete d[k]}
+ for(const h of ['coop','barn'])if(G[h]&&G.buildPos&&G.buildPos[h]){
+  const [bx,by]=G.buildPos[h];
+  if([[bx,by],[bx+1,by],[bx,by+1],[bx+1,by+1]].some(([x,y])=>at(x,y)==='water'))
+   G.buildPos[h]=h==='coop'?[11,6]:[14,6];
  }
 }catch(e){}};
-// --- 绘制:码头/小船/岛上物件/草甸长椅路牌/芦苇荷叶/鱼影/蝴蝶飞鸟 ---
-function drawBoat28(x,y,t){
+// --- 绘制:双码头/小船/岛物件/岛猫/河口水流/芦苇荷叶/鱼影/蝴蝶飞鸟/近处标签 ---
+function drawBoat29(x,y,t){
  const bobY=Math.sin(t*1.7)*.8,dir=face[0]||1;
  oval('#00000030',x,y+6,13,3);
- // 船身
  for(let i=0;i<5;i++){const w=26-i*3.4;
   R2(i%2?'#7a4a26':'#8a5a30',x-w/2,y+1+i*1.7+bobY,w,1.8)}
  R2('#5a3a1a',x-13,y+bobY,26,1.6);R2('#c99a5a',x-12,y-1+bobY,24,1.4);
- R2('#a8763f',x-8,y+2.4+bobY,16,1.4); // 座板
- // 桨(划动时摆)
- const oarA=boatRiding28()?Math.sin(boatOar28)*.5:.25;
+ R2('#a8763f',x-8,y+2.4+bobY,16,1.4);
+ const oarA=boatRiding28()?Math.sin(boatOar29)*.5:.25;
  const ox=x-dir*11,oy=y+1+bobY;
  R2('#6b4423',ox,oy,dir*7,1.4);
  R2('#8a5a30',ox+dir*7,oy+oarA*4,dir*3.4,2.2);
- // 小旗
  R2('#6b4423',x+dir*10,y-9+bobY,1.2,9);
  R2('#e0455f',x+dir*11.2,y-9+bobY,dir*4.6,3);
 }
-const draw28base=draw;
+const draw29base=draw;
 draw=function(){
- draw28base();
+ draw29base();
  const [cx,cy]=cam(),t=performance.now()/1000,b=ensureBoat28();
  const vis=(wx,wy,m=30)=>wx-cx>-m&&wx-cx<VW+m&&wy-cy>-m&&wy-cy<VH+m;
- // 尾迹涟漪
- boatWake28=boatWake28.filter(w=>(w.a-=.008)>0);
- for(const w of boatWake28){w.r+=.35;if(vis(w.x,w.y))oval('rgba(255,255,255,'+Math.max(0,w.a).toFixed(2)+')',w.x-cx,w.y-cy,w.r,w.r*.36)}
- // 码头木板+桩
- for(const [tx,ty] of DOCK28){const x=tx*16-cx,y=ty*16-cy;if(!vis(tx*16,ty*16))continue;
+ boatWake29=boatWake29.filter(w=>(w.a-=.008)>0);
+ for(const w of boatWake29){w.r+=.35;if(vis(w.x,w.y))oval('rgba(255,255,255,'+Math.max(0,w.a).toFixed(2)+')',w.x-cx,w.y-cy,w.r,w.r*.36)}
+ // 河口水流:白色流线顺河向南汇入湖里,看得出连通
+ for(let i=0;i<14;i++){
+  const fy=((t*22+i*37)%176),wx=(38.3+(i%3)*.8)*16,wy=28*16+fy;
+  if(vis(wx,wy))gnd(()=>R2('#ffffff66',wx-cx,wy-cy,1.4,7));
+ }
+ // 岛岸泡沫环
+ for(let i=0;i<26;i++){
+  const a=i/26*Math.PI*2+Math.sin(t*.8+i)*.02;
+  const wx=(35+Math.cos(a)*4.85)*16+8,wy=(40+Math.sin(a)*3.25)*16+8;
+  if(vis(wx,wy))gnd(()=>oval('#ffffff88',wx-cx,wy-cy,2.6,1.1));
+ }
+ for(const [tx,ty] of DOCK29){const x=tx*16-cx,y=ty*16-cy;if(!vis(tx*16,ty*16))continue;
   yjob(ty*16+15,()=>{R2('#6b4423',x,y+11,16,4);R2('#9a6a3c',x,y+2,16,10);
    for(let i=0;i<4;i++){R2('#b5854e',x+i*4,y+2,3.2,10);R2('#00000026',x+i*4+3.2,y+2,.8,10)}
    R2('#4a2f1c',x+1,y+13,2.6,5);R2('#4a2f1c',x+12.4,y+13,2.6,5)})}
- // 芦苇+荷叶(湖岸固定点)+鱼影
- const reeds=[[33,34],[43,35],[35,38],[41,38],[36,34],[40,34]];
+ const reeds=[[29,37],[43,38],[30,43],[42,43],[37,35],[41,36],[28,39],[44,40]];
  for(const [tx,ty] of reeds){const x=tx*16+8-cx,y=ty*16+8-cy;if(!vis(tx*16,ty*16))continue;
   gnd(()=>{oval('#3f913d',x-4,y+3,4.6,2.4);oval('#63b04a',x+3,y+4,3.6,2);
-   if((tx+ty)%2===0)oval('#ffb3cf',x+3,y+2.6,1.6,1.6)}); // 荷叶荷花
+   if((tx+ty)%2===0)oval('#ffb3cf',x+3,y+2.6,1.6,1.6)});
   yjob(ty*16+13,()=>{for(let i=-1;i<2;i++){const sw=Math.sin(t*1.4+tx+i)*1.2;
-    R2('#2f7a35',x+i*3.4+sw,y-7,1.1,11);R2('#8a6420',x+i*3.4+sw,y-9.4,1.7,3)}})} // 芦苇
- for(let i=0;i<5;i++){ // 鱼影在湖里慢慢游
-  const fx=(38+Math.sin(t*.14+i*2.2)*3.6)*16, fy=(36+Math.cos(t*.11+i*1.7)*1.5)*16;
+    R2('#2f7a35',x+i*3.4+sw,y-7,1.1,11);R2('#8a6420',x+i*3.4+sw,y-9.4,1.7,3)}})}
+ for(let i=0;i<6;i++){ // 鱼影:湖里+河口
+  const inRiver=i===5;
+  const fx=inRiver?(39+Math.sin(t*.3)*.5)*16:(36+Math.sin(t*.14+i*2.2)*5.2)*16;
+  const fy=inRiver?(34+((t*4)%3))*16:(40+Math.cos(t*.11+i*1.7)*3.4)*16;
   if(!vis(fx,fy))continue;
   gnd(()=>oval('#17416b55',fx-cx,fy-cy,5.5,2.2))}
- // 岛上/草甸物件
  const objDraw=(tx,ty,fn)=>{const x=tx*16+8-cx,y=ty*16+8-cy;
   if(vis(tx*16,ty*16))yjob(ty*16+14,()=>fn(x,y))};
- objDraw(38,35,(x,y)=>{oval('#00000030',x,y+6,9,2.4); // 宝箱
+ objDraw(35,39,(x,y)=>{oval('#00000030',x,y+6,9,2.4);
   R2('#6b4423',x-8,y-3,16,9);R2('#8a5a30',x-8,y-6,16,4);
   R2('#c99a3a',x-8,y-2.6,16,1.6);R2('#ffd23c',x-1.6,y-3.4,3.2,4.4);
   if(G.islandChestDay!==G.day)R2('#fff2cc',x-1,y-11+Math.sin(t*3)*1.4,2,2)});
- for(const [tx,ty] of [[39,36],[10,35],[16,36]])objDraw(tx,ty,(x,y)=>{ // 长椅
+ for(const [tx,ty] of [[33,40],[10,36],[16,42]])objDraw(tx,ty,(x,y)=>{
   oval('#00000030',x,y+6,10,2.4);R2('#6b4423',x-9,y-2,18,2.6);R2('#a8763f',x-9,y+2,18,3.4);
   R2('#4a2f1c',x-7,y+5.4,2.4,3.4);R2('#4a2f1c',x+4.6,y+5.4,2.4,3.4)});
- for(const [tx,ty] of [[38,37],[22,32],[30,34]])objDraw(tx,ty,(x,y)=>{ // 路牌
+ for(const [tx,ty] of [[34,42],[22,32],[25,38]])objDraw(tx,ty,(x,y)=>{
   oval('#00000030',x,y+7,6,2);R2('#6b4423',x-1,y-6,2.2,13);
   R2('#8a5a30',x-8,y-11,16,6);R2('#c99a5a',x-8,y-11,16,1.4);R2('#fff2cc',x-5,y-8.6,10,1.2)});
- for(const [tx,ty] of [[37,36],[39,35]])objDraw(tx,ty,(x,y)=>{ // 岛上野花
+ for(const [tx,ty] of [[32,39],[38,39],[37,41]])objDraw(tx,ty,(x,y)=>{
   for(let i=0;i<7;i++){const fx=x-6+(i*37%13),fy=y-2+(i*23%8);
    R2('#3a8a35',fx,fy+2,1,3.4);oval(['#ff6f91','#ffe36b','#c58cff','#fff'][i%4],fx,fy,2,2)}});
- // 蝴蝶(草甸/岛上花丛)+飞鸟(湖面)
- if(season()<3)for(let i=0;i<6;i++){
-  const base=i<3?[10+i*4,35+(i%2)]:[37.6+i*.7,35.8];
+ objDraw(33,41,(x,y)=>{ // 星露草:蓝紫星形小花+闪光
+  for(let i=0;i<5;i++){const fx=x-5+(i*29%11),fy=y-3+(i*17%8);
+   R2('#2f7a6b',fx,fy+2,1,4);oval('#8ab8ff',fx,fy,2.2,2.2);oval('#fff',fx,fy,1,1)}
+  if(G.islandHerbDay!==G.day)R2('#fff2cc',x-1,y-11+Math.sin(t*3.4)*1.4,2,2)});
+ objDraw(36,41,(x,y)=>{ // 野餐垫
+  R2('#d95f6b',x-11,y-5,22,13);R2('#fff2cc',x-11,y-1,22,2);R2('#fff2cc',x-4,y-5,2,13);
+  R2('#8a5a30',x+3,y-3,6,4);oval('#ffe36b',x-6,y+1,2.4,2.4)});
+ for(const [tx,ty] of [[31,40],[39,40]])objDraw(tx,ty,(x,y)=>{ // 沙岸贝壳
+  oval('#fff0d8',x-4,y+2,2.6,2);oval('#ffb3cf',x+2,y+4,2.2,1.8);oval('#d8c8ff',x+5,y,1.8,1.6)});
+ // 岛猫:岛上慢慢踱步,尾巴摆动
+ const [catX,catY]=islandCatPos29(t);
+ if(vis(catX,catY,40))yjob(catY+5,()=>{
+  const x=catX-cx,y=catY-cy,step=Math.sin(t*6)*1.2;
+  oval('#00000030',x,y+5,7,2);
+  R2('#e89a3c',x-6,y-2,12,6);R2('#fff2cc',x-3,y+1,7,3);
+  oval('#e89a3c',x+6,y-4,4.6,4.2);
+  R2('#e89a3c',x+3,y-9,2.4,3);R2('#e89a3c',x+8,y-9,2.4,3);
+  R2('#3a2a1a',x+7.6,y-4.6,1.2,1.4);
+  R2('#c47a2d',x-9,y-6+step,3.4,1.8);
+  R2('#c47a2d',x-4,y+4,2,2.6);R2('#c47a2d',x+3,y+4,2,2.6)});
+ if(season()<3)for(let i=0;i<7;i++){
+  const base=i<3?[10+i*4,36+(i%2)*5]:[33+i*.9,39.4+(i%2)*1.6];
   const bx=(base[0]+Math.sin(t*.7+i*2.4)*1.6)*16-cx;
   const by=(base[1]+Math.cos(t*.9+i*1.9)*.8)*16-cy-8+Math.sin(t*3+i)*2;
   if(bx<-16||bx>VW+16||by<-16||by>VH+16)continue;
@@ -8625,26 +8857,30 @@ draw=function(){
    R2('#3a2a1a',bx-.5,by-1.6,1,3.4)})}
  for(let i=0;i<3;i++){
   const bx=((t*(9+i*3)+i*260)%(W*16+120))-60-cx;
-  const by=(33.4+Math.sin(t*.8+i*2)*.7)*16-cy-14;
+  const by=(36.4+Math.sin(t*.8+i*2)*.9)*16-cy-14;
   if(bx<-20||bx>VW+20||by<-20||by>VH+20)continue;
   const flap=Math.sin(t*9+i*2.2)*3;
   yjob(by+cy,()=>{R2('#3c4a5c',bx-6,by-flap,6,1.4);R2('#3c4a5c',bx,by-flap,6,1.4);
    oval('#5a6b7a',bx,by,3.4,1.8)})}
- // 小船(骑乘时在玩家脚下,停泊时在岸边)
  const bx=b.riding?G.x:b.x,by=b.riding?G.y:b.y;
- if(vis(bx,by,44))yjob(by+5,()=>drawBoat28(bx-cx,by-cy,t));
- // 码头名牌
- const dx=32*16+16-cx,dy=35*16-cy;
- if(vis(32*16,35*16,60)){
-  const dist=Math.hypot(32*16+16-G.x,35*16+8-G.y);
-  const alpha=dist<130?.95:dist<200?.5:0;
-  if(alpha)yjob(35*16+16,()=>{ctx.globalAlpha=alpha;
-   R2('#3a2414cc',dx-26,dy-24,52,11);R2('#3f86c9',dx-26,dy-24,52,1.6);
+ if(vis(bx,by,44))yjob(by+5,()=>drawBoat29(bx-cx,by-cy,t));
+ // 近处名牌:码头/宝箱/岛猫,走近才显示不挡画面
+ const label29=(wx,wy,text,col)=>{
+  if(Math.hypot(wx-G.x,wy-G.y)>110||!vis(wx,wy,70))return;
+  yjob(wy+16,()=>{ctx.globalAlpha=.95;
+   const w=text.length*9+12;
+   R2('#3a2414cc',wx-cx-w/2,wy-cy-26,w,12);R2(col,wx-cx-w/2,wy-cy-26,w,1.8);
    ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
-   ctx.fillText('⚓ 湖边码头',dx,dy-16,50);ctx.globalAlpha=1});
- }
+   ctx.fillText(text,wx-cx,wy-cy-17,w-4);ctx.globalAlpha=1})};
+ label29(27*16+16,40*16,'⚓ 湖边码头','#3f86c9');
+ label29(35*16+8,43*16,'⚓ 湖心岛码头','#3f86c9');
+ label29(35*16+8,39*16,'🎁 宝箱','#c99a3a');
+ label29(catX,catY-8,'🐱 岛猫','#e89a3c');
 };
-globalThis.__PF28={ensureBoat28,boatRiding28,boardBoat28,disembark28,boatStep28,boatWaterFree28,nearestLand28,islandChest28};
+globalThis.__PF29={ensureBoat28,boatRiding28,boardBoat28,disembark28,boatStep28,
+ boatWaterFree28,nearestLand28,islandChest28,waterPath29,sailTo29,sailToLand29,
+ fishBoat29,ISLAND29,DOCK29,MOOR29};
+globalThis.__PF28=globalThis.__PF29;
 
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
