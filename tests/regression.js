@@ -779,7 +779,7 @@ console.log('== 斗地主打磨+BGM v50 ==');
   has('BGM木鱼打击+紧张心跳', '紧张心跳');
   // 牌面:JQK人物/大小王/点阵/牌背菱格
   ok('数字牌点阵张数对', F.ddzPips50(5).length === 5 && F.ddzPips50(10).length === 10);
-  has('JQK人物牌冠袍', 'J 骑士盔');
+  has('JQK大字母牌面', 'J/Q/K:大字母+小冠+花色');
   has('大小王小丑帽', '大小王:小丑帽');
   has('牌背菱格番茄徽记', '牌背:菱格纹+番茄徽记');
   has('选中金色辉光', "sel?'rgba(255,176,32,.85)'");
@@ -909,6 +909,27 @@ console.log('== NPC行为真实性 v52(老周陆地钓鱼) ==');
   has('钓鱼道具只在到达后画','!npcArrived52(i))return');
   has('浮漂入水判定','at(x+fx,y+fy)===\'water\'');
   G.min=saveMin;G.w=saveW;G.x=saveX;G.y=saveY;F.reset52();
+}
+
+console.log('== 斗地主牌面布局 v53 ==');
+{
+  const F=sandbox.__PF53,D=sandbox.__PF47;
+  ok('__PF53导出',!!F);
+  if(F){
+    const geo=D.ddzHandGeom47(20);
+    ok('手牌底部留安全边距不切屏',geo.y+geo.h<=178,JSON.stringify(geo));
+    ok('手牌不压自己头像名牌',geo.x0>=52,JSON.stringify(geo));
+    ok('手牌右缘不超屏',geo.x0+geo.w+geo.step*19<=378,JSON.stringify(geo));
+    const m=F.ddzCardMetrics53(30,40),sm=F.ddzCardMetrics53(16,19);
+    ok('牌面单花色不堆点阵',m.centerPips===1&&sm.centerPips===1,JSON.stringify(m));
+    ok('角标点数清晰',m.rankSize>=11&&m.suitSize>=8,JSON.stringify(m));
+    ok('底牌小牌角标不溢出',sm.rankSize<=7.5&&sm.centerSize<=10,JSON.stringify(sm));
+    ok('中心花色不盖角标',m.centerX-m.centerSize*.35>m.cornerX+m.rankSize*.35,JSON.stringify(m));
+  }
+  has('v53单花色牌面','v53:单花色牌面');
+  has('v53水印缩小','v53:水印缩小');
+  has('v53手牌安全边距','v53:手牌安全边距');
+  has('点空白收回选牌','v53:点空白收回选牌');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v52">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v53">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v52 · 2026-12-17';
+const VERSION='v53 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -11503,7 +11503,9 @@ function suikaBattle45(role,code){
    activePtr=e.pointerId;aiming=true;aimX=x;
    try{cv.setPointerCapture(e.pointerId)}catch(err){}
    e.preventDefault();
-  }else pressAt(x,y)};
+  }else{const hit=hot.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+   if(!hit&&selected.size){selected.clear();hintIdx=-1; // v53:点空白收回选牌
+    softTone14(440);paintScene(0)}else pressAt(x,y)}};
  cv.onpointermove=e=>{if(e.pointerId!==activePtr)return;aimX=toLocal(e)[0];e.preventDefault()};
  cv.onpointerup=e=>{
   if(e.pointerId!==activePtr)return;
@@ -11838,7 +11840,13 @@ function ddzPips50(rank){ // 数字牌花色点阵(归一化坐标)
   9:[[L,T],[R,T],[L,.44],[C,M],[R,.44],[L,.60],[R,.60],[L,B],[R,B]],
   10:[[L,T],[C,.37],[R,T],[L,.47],[R,.47],[L,.57],[R,.57],[L,B],[C,.67],[R,B]]};
  return map[rank]||[]}
-function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){ // v50:专业牌面
+function ddzCardMetrics53(w,h){ // v53:单花色牌面尺寸(角标清晰/中心不盖角标/小牌不溢出)
+ return{centerPips:1,rankSize:Math.min(12.5,w*.42),suitSize:Math.min(9.5,w*.32),
+  centerSize:Math.min(h*.48,w*.58),cornerX:w*.25,centerX:w*.63}}
+function ddzCardTxt53(t,x,y,size,col){ // 牌面专用:精确字号(绕开txt()的8px下限,小牌不溢出)
+ ink.font='700 '+size+'px '+FONT_STACK;ink.textAlign='center';ink.textBaseline='middle';
+ ink.fillStyle=col;ink.fillText(String(t),x,y)}
+function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌面
  ink.save();
  ink.shadowColor=sel?'rgba(255,176,32,.85)':'rgba(0,0,0,.38)';
  ink.shadowBlur=sel?7:3;ink.shadowOffsetY=1.6;
@@ -11858,57 +11866,37 @@ function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){ // v50:专业牌面
    ink.beginPath();ink.moveTo(x+d,y);ink.lineTo(x+d+h,y+h);ink.stroke()}
   ink.restore();
   ddzRr47(x+2.2,y+2.2,w-4.4,h-4.4,2,null,'#ffd9e2');
-  if(w>=15){disk(x+w/2,y+h/2+1,Math.min(6.5,w*.26),'#e0452f');
-   txt('🍅',x+w/2,y+h/2,Math.min(11,w*.5),cream)}
+  if(w>=15)ddzCardTxt53('🍅',x+w/2,y+h/2,Math.min(10,w*.44),cream);
   ink.restore();return}
- const rank=ddzRank47(id),suit=ddzSuit47(id);
+ const rank=ddzRank47(id),suit=ddzSuit47(id),m=ddzCardMetrics53(w,h);
  const red=rank===17||suit===1||suit===3,col=red?'#d63a4a':'#232c42';
- const small=w<20;
- if(rank>=16){ // 大小王:小丑帽+竖排字+星
+ if(rank>=16){ // 大小王:小丑帽+竖排字,字号随牌宽不溢出
   const hat=rank===17?'#d63a4a':'#3a5a8c';
   for(let k=-1;k<=1;k++){ink.fillStyle=k?'#ffb020':hat;ink.beginPath();
-   ink.moveTo(x+w/2+k*w*.22-w*.10,y+h*.20);ink.lineTo(x+w/2+k*w*.26,y+h*.05);
-   ink.lineTo(x+w/2+k*w*.22+w*.10,y+h*.20);ink.closePath();ink.fill();
-   disk(x+w/2+k*w*.26,y+h*.05,Math.max(1.2,w*.05),'#ffd066')}
-  txt(rank===17?'大':'小',x+w/2,y+h*.42,Math.min(13,w*.54),col);
-  txt('王',x+w/2,y+h*.68,Math.min(13,w*.54),col);
-  txt('★',x+w/2,y+h*.88,Math.min(8,w*.34),'#ffb020');
+   ink.moveTo(x+w/2+k*w*.22-w*.10,y+h*.22);ink.lineTo(x+w/2+k*w*.26,y+h*.07);
+   ink.lineTo(x+w/2+k*w*.22+w*.10,y+h*.22);ink.closePath();ink.fill();
+   disk(x+w/2+k*w*.26,y+h*.07,Math.max(1,w*.045),'#ffd066')}
+  ddzCardTxt53(rank===17?'大':'小',x+w/2,y+h*.45,Math.min(12,w*.44),col);
+  ddzCardTxt53('王',x+w/2,y+h*.70,Math.min(12,w*.44),col);
+  ddzCardTxt53('★',x+w/2,y+h*.90,Math.min(7,w*.28),'#ffb020');
   ink.restore();return}
- // 左上/右下角标
- const rs=Math.min(11.5,w*(rank===10?.40:.5));
- txt(DDZ_RANKS47[rank],x+w*.24,y+h*.15,rs,col);
- txt(DDZ_SUITS47[suit],x+w*.24,y+h*.15+rs*.78,rs*.82,col);
- if(!small){ink.save();ink.translate(x+w*.76,y+h*.85);ink.rotate(Math.PI);
-  txt(DDZ_RANKS47[rank],0,-rs*.4,rs,col);
-  txt(DDZ_SUITS47[suit],0,rs*.38,rs*.82,col);ink.restore()}
- if(rank>=11&&rank<=13){ // J/Q/K 人物牌:冠/帽+大字母+花色
+ // 左上角标:点数大而清,花色在下(重叠手牌可见条里一眼可读)
+ const rs=rank===10?m.rankSize*.82:m.rankSize;
+ ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX,y+h*.17,rs,col);
+ ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX,y+h*.17+rs*.82,m.suitSize,col);
+ if(rank>=11&&rank<=13){ // J/Q/K:大字母+小冠+花色,不再挤人物
   const robe={11:'#3a5a8c',12:'#b84169',13:'#7a4a8c'}[rank];
-  disk(x+w*.56,y+h*.40,w*.20,'#ffcead'); // 脸
-  if(rank===11){ink.fillStyle='#3a5a8c';ink.beginPath(); // J 骑士盔
-   ink.arc(x+w*.56,y+h*.38,w*.21,Math.PI,0);ink.fill();
-   rect(x+w*.56-1,y+h*.16,2,h*.10,'#d63a4a')}
-  else{ink.fillStyle='#ffb020';ink.beginPath(); // Q/K 金冠
-   const cx=x+w*.56,cy=y+h*.27,cw=w*.20;
-   ink.moveTo(cx-cw,cy);ink.lineTo(cx-cw,cy-h*.10);ink.lineTo(cx-cw*.45,cy-h*.03);
-   ink.lineTo(cx,cy-h*.14);ink.lineTo(cx+cw*.45,cy-h*.03);ink.lineTo(cx+cw,cy-h*.10);
-   ink.lineTo(cx+cw,cy);ink.closePath();ink.fill();
-   disk(cx,cy-h*.05,Math.max(1,w*.045),rank===12?'#d63a4a':'#3a7bd5')}
-  disk(x+w*.56-w*.07,y+h*.40,Math.max(.8,w*.035),'#33231c');
-  disk(x+w*.56+w*.07,y+h*.40,Math.max(.8,w*.035),'#33231c');
-  ink.strokeStyle='#b85159';ink.lineWidth=1;ink.beginPath();
-  ink.arc(x+w*.56,y+h*.44,w*.07,.15*Math.PI,.85*Math.PI);ink.stroke();
-  ink.fillStyle=robe;ink.beginPath(); // 袍身
-  ink.moveTo(x+w*.34,y+h*.86);ink.lineTo(x+w*.44,y+h*.55);
-  ink.lineTo(x+w*.68,y+h*.55);ink.lineTo(x+w*.78,y+h*.86);ink.closePath();ink.fill();
-  txt(DDZ_RANKS47[rank],x+w*.56,y+h*.72,Math.min(13,w*.5),'#ffe580');
-  txt(DDZ_SUITS47[suit],x+w*.56,y+h*.92,Math.min(8,w*.32),col);
- }else if(rank===14||rank===15){ // A/2 大花色
-  txt(DDZ_SUITS47[suit],x+w*.56,y+h*.52,Math.min(20,w*.78),col);
-  if(rank===15)txt('★',x+w*.56,y+h*.80,Math.min(8,w*.3),'#ffb020');
- }else{ // 数字牌点阵
-  const ps=Math.min(9,w*.36);
-  for(const [px,py] of ddzPips50(rank))
-   txt(DDZ_SUITS47[suit],x+w*(.18+px*.68),y+h*py,ps,col)}
+  ink.fillStyle='#ffb020';ink.beginPath();
+  const cx=x+m.centerX,cy=y+h*.30,cw=w*.17;
+  ink.moveTo(cx-cw,cy);ink.lineTo(cx-cw,cy-h*.09);ink.lineTo(cx-cw*.45,cy-h*.02);
+  ink.lineTo(cx,cy-h*.13);ink.lineTo(cx+cw*.45,cy-h*.02);ink.lineTo(cx+cw,cy-h*.09);
+  ink.lineTo(cx+cw,cy);ink.closePath();ink.fill();
+  disk(cx,cy-h*.04,Math.max(.9,w*.04),rank===12?'#d63a4a':'#3a7bd5');
+  ddzCardTxt53(DDZ_RANKS47[rank],cx,y+h*.58,Math.min(17,w*.60),robe);
+  ddzCardTxt53(DDZ_SUITS47[suit],cx,y+h*.84,Math.min(10,w*.36),col);
+ }else{ // 数字/A/2:单个优雅花色居中右,不堆点阵
+  ddzCardTxt53(DDZ_SUITS47[suit],x+m.centerX,y+h*.58,m.centerSize,col);
+  if(rank===15)ddzCardTxt53('★',x+m.centerX,y+h*.86,Math.min(7,w*.26),'#ffb020')}
  ink.restore()}
 function ddzCrown50(cx,cy,s){ // 地主金冠
  ink.save();ink.fillStyle='#ffb020';ink.strokeStyle='#a86a00';ink.lineWidth=.8;
@@ -11986,9 +11974,9 @@ function ddzSfx50(kind){ // v50:出牌/过牌/叫抢拟声
   toneSoft(784,784,.14,.032,.09,'triangle')}
  else if(kind==='bomb'){noise(.4,700,.5);tone(150,45,.45,'sine',.32);
   toneSoft(1047,1568,.2,.04,.05,'square')}}
-function ddzHandGeom47(n){
- const w=28,step=n>1?Math.min(17.5,(328-w)/(n-1)):0,total=w+step*(n-1);
- return{x0:48+(328-total)/2,y:146,w,h:42,step}} // v50:左侧留自己头像位
+function ddzHandGeom47(n){ // v53:手牌安全边距(底部178/左54不压头像/右376)
+ const w=30,step=n>1?Math.min(17.5,(322-w)/(n-1)):0,total=w+step*(n-1);
+ return{x0:54+(322-total)/2,y:134,w,h:40,step}}
 function ddzScene47(ctrl){
  let selected=new Set(),hintIdx=-1,hintList=[],auto=false,msg='',msgT=0;
  let aiT=0,animT=1,shake=0,dealT=0,rewarded=false,overChimed=false;
@@ -12116,8 +12104,7 @@ function ddzScene47(ctrl){
   for(let i=0;i<150;i++){const fx=14+((i*73)%356),fy=32+((i*41)%146);
    rect(fx,fy,1.4,1,'rgba(255,255,255,.05)')} // 绒面噪点(确定性)
   disk(192,96,118,'rgba(255,246,200,.07)',54); // 桌心光池
-  txt('🍅',192,96,44,'rgba(255,255,255,.055)'); // 番茄水印
-  txt('斗 地 主',192,124,13,'rgba(255,255,255,.07)');
+  txt('🍅',192,88,17,'rgba(255,255,255,.05)'); // v53:水印缩小,不抢牌桌中心
   // 顶栏
   ddzRr47(0,0,384,24,0,'rgba(24,16,12,.92)',null);
   line(0,24,384,24,'rgba(201,160,90,.7)',1.4);
@@ -12210,16 +12197,16 @@ function ddzScene47(ctrl){
    const w=20,step=Math.min(13,196/Math.max(1,myCards.length));
    const total=w+step*(myCards.length-1),ease=1-Math.pow(1-animT,3);
    myCards.forEach((id,i)=>ddzDrawCard47(192-total/2+i*step,
-    140+(86-140)*ease-Math.sin(ease*Math.PI)*9,w,28,id,true));
+    128+(74-128)*ease-Math.sin(ease*Math.PI)*9,w,26,id,true));
   }else if(g.lastAction[my()]&&g.phase!=='bidding'){
    const pop=1+Math.max(0,.25-animT)*.8;
-   ink.save();ink.translate(192,102);ink.scale(pop,pop);
+   ink.save();ink.translate(192,92);ink.scale(pop,pop);
    ddzRr47(-24,-9.5,48,19,9,'rgba(255,253,244,.96)','#c9a05a');
    txt(g.lastAction[my()],0,.5,10,'#4a3520','center',46);ink.restore()}
   if(msgT>0&&msg){ddzRr47(112,62,160,20,10,'rgba(90,44,72,.92)',sun);
    txt(msg,192,72,10,sun,'center',152)}
   // 按钮区
-  const by=114;
+  const by=104; // v53:按钮上移,选中手牌不压按钮
   if(g.phase==='bidding'&&g.bidTurn===my()&&!auto){
    const rob=g.bidCandidate>=0;
    ddzBtn50(106,by,80,22,rob?'👑 抢地主':'👑 叫地主',()=>doBid(true),sun);
@@ -12264,16 +12251,16 @@ function ddzScene47(ctrl){
   // 自己信息+手牌
   const myTurn50=(g.phase==='playing'&&g.turn===my())||
    (g.phase==='bidding'&&g.bidTurn===my());
-  ddzAvatar50(ctrl.names[my()],26,154,15,my()===g.landlord,myTurn50,now50);
-  ddzRr47(6,172,44,13,6.5,'rgba(20,26,22,.78)',
+  ddzAvatar50(ctrl.names[my()],24,144,13,my()===g.landlord,myTurn50,now50);
+  ddzRr47(2,160,48,13,6.5,'rgba(20,26,22,.78)',
    my()===g.landlord?'#ffb020':'rgba(255,242,204,.35)');
-  txt(ctrl.names[my()]+' '+g.hands[my()].length+'张',28,178.5,8.5,
+  txt(ctrl.names[my()]+' '+g.hands[my()].length+'张',26,166.5,8.5,
    my()===g.landlord?'#ffd9a0':cream,'center',42);
   const hand=g.hands[my()],geo=ddzHandGeom47(hand.length);
   const hShake=handShake50>0?Math.sin(now50*55)*3*handShake50/.35:0;
   hand.forEach((id,i)=>{
    const sel=selected.has(id);
-   const tx=geo.x0+i*geo.step+hShake,ty=geo.y-(sel?11:0);
+   const tx=geo.x0+i*geo.step+hShake,ty=geo.y-(sel?9:0);
    if(dealT<.8){ // 发牌:从桌心牌堆飞入手牌位
     const t=Math.min(1,Math.max(0,dealT*1.7-i*.028));
     if(t<=0)return;
@@ -12297,7 +12284,7 @@ function ddzScene47(ctrl){
  }
  function cardAt(x,y){
   const hand=ctrl.g.hands[my()],geo=ddzHandGeom47(hand.length);
-  if(y<geo.y-12||y>geo.y+geo.h+4)return -1;
+  if(y<geo.y-10||y>geo.y+geo.h+4)return -1;
   for(let i=hand.length-1;i>=0;i--){
    const cx=geo.x0+i*geo.step;
    if(x>=cx&&x<cx+(i===hand.length-1?geo.w:geo.step))return hand[i]}
@@ -12906,6 +12893,7 @@ globalThis.__PF52={LIFE,ACT52,npcActivity,npcValid52,npcArrived52,npcOut52,
 globalThis.__PF48={ddzHost48,ddzGuest48,ddzOnlineMenu48};
 globalThis.__PF51={VOL51,setMusicVol51,setSfxVol51,applyAudio51,audioSettings,
  get musicVol(){return musicVol51},get sfxVol(){return sfxVol51}}; // v51:整体音量
+globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF50={ddzBgmStep50,ddzMusic50,ddzSfx50,ddzAvatar50,ddzBtn50,
  ddzDrawCard47,ddzPips50,ddzCrown50}; // v50:斗地主打磨+BGM
 // 邀请链接 ?ddz=CODE:打开直接进斗地主加入页
