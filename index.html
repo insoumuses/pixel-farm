@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v144">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v145">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -403,7 +403,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v144 · 2026-12-18';
+const VERSION='v145 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4683,7 +4683,16 @@ function furnishingInner(id,x,y,cell=-1,host=homeCtx){
  const wood=(a,b,w,h)=>{p(a,b,w,h,edge);p(a+1,b+1,w-2,h-2,oak);p(a+1,b+1,w-2,2,'#db8751')};
  switch(id){
  case 0:for(let a of [-10,6])wood(a,-2,4,10);wood(-12,-8,24,10);p(-11,-6,22,4,'#efaa63');p(-5,-8,10,10,cream);p(-5,0,10,1,red);p(-9,-6,5,4,'#6483bc');p(-8,-5,3,1,cream);p(6,-5,3,3,'#fff');p(7,-4,1,1,'#8a5a30');break;
- case 1:wood(-7,-14,14,12);p(-5,-11,10,4,soft);for(let a of [-6,3])wood(a,-1,4,9);wood(-8,-5,16,8);p(-6,-4,12,4,'#81b384');break;
+ case 1:{ // v145:藤木椅重画——椅背横档+软坐垫+椅腿横撑,落地影
+  disk(x,y+8,10,'#381e3744',2.5);
+  for(const a of[-7,5]){p(a,-15,2.5,13,oak);p(a,-15,1,13,'#db8751')} // 椅背立柱
+  p(-7,-15,14.5,3,oak);p(-7,-15,14.5,1,'#efaa63'); // 椅背横档(顶)
+  p(-5,-11,10,2.5,'#a9713f');p(-5,-11,10,1,'#db8751'); // 椅背横档(中)
+  p(-8,-3,16,3,oak);p(-8,-3,16,1,'#efaa63'); // 座框
+  p(-7,-6,14,3.5,'#81b384');p(-7,-6,14,1.2,'#a8d5a2');disk(x,y-4.2,1.6,'#5d8a5f'); // 坐垫+纽扣
+  for(const a of[-7,5]){p(a,0,2.5,8,oak);p(a,0,1,8,'#db8751')} // 前椅腿
+  p(-7,5,14.5,1.8,'#a9713f'); // 椅腿横撑
+  break}
  case 2:wood(-11,-19,22,28);p(-9,-16,18,21,soft);p(-7,-15,14,5,'#fff6e2');p(-10,-9,20,14,'#46839c');p(-10,-8,20,3,'#91c7cc');p(-2,-5,4,8,cream);p(-5,-3,10,4,cream);for(let j=0;j<4;j++)p(-8+j*4,-4,2,2,'#91c7cc88');break;
  case 3:case 8:
   for(let j=0;j<5;j++){
@@ -4703,10 +4712,19 @@ function furnishingInner(id,x,y,cell=-1,host=homeCtx){
   if(lampOn43)p(-4,-13,4,5,cream);
   if(id===10&&lampOn43)glint(x,y-15,4,'#fff');break}
  case 6:box(x-11,y-12,22,20,'#b24d60',edge);p(-9,-9,18,8,'#ed8290');p(-9,0,18,5,'#ffb494');p(-12,-5,4,11,red);p(8,-5,4,11,red);p(-6,-7,7,6,cream);p(2,-7,6,6,'#8ec8e8');p(-9,-1,18,1,'#0003');break;
- case 7:
-  wood(-12,-15,24,23);p(-8,-10,16,17,'#392335');p(-12,-16,24,3,'#f2ab70');
-  for(let j=0;j<6;j++){const h=4+Math.floor(3+3*Math.sin(clock*6+j));p(-6+j*2,5-h,2,h,j%2?gold:'#fe6e35')}
-  p(-4,1,7,4,cream);break;
+ case 7:{ // v145:红砖壁炉重画——砖纹+壁炉台+拱形炉膛+柴火火焰+炉台蜡烛花环,温馨
+  disk(x,y+8,13,'#381e3744',3);disk(x,y-1,13,'#ffb84d33',9); // 落地影+火光晕
+  p(-13,-14,26,22,'#8c3b34'); // 砖体
+  for(let r2=0;r2<6;r2++)for(let c2=0;c2<4;c2++){const bx=-13+c2*6.5+(r2%2?3:0);if(bx<11)p(bx,-14+r2*3.7,5.5,2.8,r2%2?'#a34a3e':'#b5563f')} // 砖纹
+  p(-14,-17,28,3.5,'#7a4a2b');p(-14,-17,28,1.2,'#c98a4b'); // 壁炉台
+  p(-8,-9,16,16,'#2b1a20');p(-8,-9,16,2,'#4a2c33');disk(x,y-9,8,'#2b1a20',3); // 拱形炉膛
+  for(const a of[-5,0]){p(a,3,9,2.6,'#6b3a22');disk(x+a+1,y+4.3,1.3,'#c98a4b')} // 柴火
+  for(let j=0;j<5;j++){const h=5+2.5*Math.sin(clock*7+j*1.7);p(-5+j*2.2,3-h,2.2,h,j%2?'#fe6e35':gold);p(-4.4+j*2.2,3-h*.55,1.2,h*.55,'#ffe9a0')} // 火焰
+  for(let j=0;j<4;j++)disk(x-4+j*2.6,y+6,1,j%2?'#ff8c42':'#ffd066'); // 余烬
+  p(-12,7,24,2.5,'#9a8a7a');p(-12,7,24,1,'#c9b8a3'); // 炉前石板
+  p(-11,-20,2,3,cream);disk(x-10,y-21,1.4,gold); // 蜡烛
+  for(let j=0;j<5;j++)disk(x-6+j*3,y-15.5+Math.sin(j)*.8,1.6,j%2?'#47835a':'#78bb66'); // 花环
+  break}
  case 9:{ // v124:鱼缸选鱼游动——选好的鱼在缸里来回游,没选显示默认小鱼
   wood(-11,-11,22,19);p(-10,-9,20,13,'#4d9ac2');p(-9,-9,18,2,'#a6effd');
   const tf=(typeof tankFish124==='function'&&tankFish124().length)?tankFish124():[FISH[5]];
@@ -4937,6 +4955,13 @@ function relocateDoorFurniture130(r){if(!r||!r.items)return r;
  return r}
 // v134:旧默认布局自动疏散——只动没被玩家挪过的默认家具(格+id都对上),自摆的不碰
 function spreadHome134(r){if(!r||!r.items)return r;
+ // v145:椅子离窗落地——客厅窗边上排(y<90)的椅子迁到地板区最近空格,不丢失
+ for(const k of Object.keys(r.items)){const i=+k;if(r.items[i]!==1||roomOf126(i)!=='living')continue;
+  const c=cellCenter130('living',i);if(!c||c.y>=90)continue;
+  let best=-1,bd=1e9;for(let j=0;j<60;j++){if(r.items[j]!=null||roomOf126(j)!=='living'||fixture119(j)||reserved124(j)||doorCell130(j)||j===r.pos)continue;
+   const cc=cellCenter130('living',j);if(!cc||cc.y<90||!landmarkClear143(j))continue;
+   const d=Math.abs(cc.x-c.x)+Math.abs(cc.y-c.y);if(d<bd){bd=d;best=j}}
+  if(best>=0){delete r.items[i];r.items[best]=1;if(r.rot&&r.rot[i]!=null){r.rot[best]=r.rot[i];delete r.rot[i]}}}
  for(const [from,id,to] of [[5,9,6],[41,11,42],[53,3,49],[38,6,37],[4,7,48]]){
   if(r.items[from]!==id||r.items[to]!=null||fixture119(to)||reserved124(to)||doorCell130(to))continue;
   delete r.items[from];r.items[to]=id;
@@ -4962,34 +4987,27 @@ const KITCHEN135={counterW:34,wallCabTop:-26,wallCabBottom:-16,counterTop:-11,ca
 // v143:地标像素贴墙内缘——牌嵌进墙带,左牌右缘=左墙内缘x39/右牌左缘=右墙内缘x263/北牌下缘=墙湾下缘y64,不伸进房间不突兀
 // v143:家具清出地标——压牌/门槛/房门的家具自动迁到同房间最近清空格,不丢失;摆放移动也禁放
 // v143:底部简洁——删顶部房间牌(压窗/兔子灯),底部只留房名,方向靠地标牌本身
-// v144:墙内嵌地标牌——深胡桃凹槽+双金边+图标/房名/方向箭头,只留地标无突出墙湾
-function landmark144(d){
+// v144:墙内嵌地标牌(已被v145小横牌取代)
+// v145:地标小横牌贴墙——像底部「房门」一样小而横(44x10),单箭头不突兀,左贴左墙/右贴右墙/北贴顶墙下缘
+function landmark145(d){
  const icon=d.sign.split(' ')[0],name=d.sign.replace(/^\S+ /,'');
- if(d.side==='left')return{icon,name,arrow:'◀',label:{x:3,y:76,w:24,h:40,text:'◀'+name},threshold:{x:27,y:76,w:6,h:40}};
- if(d.side==='right')return{icon,name,arrow:'▶',label:{x:275,y:76,w:24,h:40,text:name+'▶'},threshold:{x:269,y:76,w:6,h:40}};
- return{icon,name,arrow:'▲',label:{x:124,y:7,w:52,h:36,text:'▲'+name},threshold:{x:132,y:47,w:36,h:5}}}
-function landmark143(d){return landmark144(d)}
+ if(d.side==='left')return{icon,name,arrow:'◀',vertical:true,chars:[...name],label:{x:3,y:81,w:14,h:30,text:'◀ '+name},threshold:{x:17,y:81,w:3,h:30}}; // v145:左右地标竖排文字
+ if(d.side==='right')return{icon,name,arrow:'▶',vertical:true,chars:[...name],label:{x:285,y:81,w:14,h:30,text:name+' ▶'},threshold:{x:282,y:81,w:3,h:30}};
+ return{icon,name,arrow:'▲',label:{x:128,y:42,w:44,h:10,text:'▲ '+name},threshold:{x:140,y:52,w:20,h:3}}}
+function landmark144(d){return landmark145(d)}
+function landmark143(d){return landmark145(d)}
 const frontDoor143=()=>({x:126,y:157,w:48,h:8,text:'房门'});
-function drawLandmark144(d){ // v144:墙内嵌地标牌,凹槽阴影在墙内,金边箭头一眼可见
- const r=landmark144(d),t=r.threshold,l=r.label;
- rect(t.x,t.y,t.w,t.h,'#5a2d3d66');
- if(d.side==='north')rect(t.x,t.y,t.w,2,'#ffd066');
- else rect(d.side==='left'?t.x:t.x+t.w-2,t.y,2,t.h,'#ffd066');
- rect(l.x,l.y,l.w,l.h,'#2b160f'); // 凹槽底
- rect(l.x+1,l.y+1,l.w-2,l.h-2,'#4a2118');
- rect(l.x+2,l.y+2,l.w-4,l.h-4,'#6b2d3f');
- rect(l.x+3,l.y+3,l.w-6,1,'#ffd066');rect(l.x+3,l.y+l.h-4,l.w-6,1,'#ffd066');
- rect(l.x+3,l.y+3,1,l.h-6,'#ffd066');rect(l.x+l.w-4,l.y+3,1,l.h-6,'#ffd066');
- if(d.side==='north'){
-  txt(r.icon,l.x+13,l.y+13,11,cream,'center',20);
-  txt(r.name,l.x+35,l.y+13,10,'#fff2cc','center',28);
-  txt('▲ ▲ ▲',l.x+l.w/2,l.y+30,9,'#ffd066','center',l.w-6);
- }else{
-  txt(r.icon,l.x+l.w/2,l.y+11,11,cream,'center',20);
-  txt(r.name,l.x+l.w/2,l.y+24,9,'#fff2cc','center',20);
-  txt(d.side==='left'?'◀◀':'▶▶',l.x+l.w/2,l.y+34,8,'#ffd066','center',20);
- }}
-function drawLandmark143(d){drawLandmark144(d)}
+function drawLandmark145(d){ // v145:房门同款小横牌,单箭头
+ const r=landmark145(d),t=r.threshold,l=r.label;
+ rect(t.x,t.y,t.w,t.h,'#5a2d3d55');
+ rect(l.x,l.y,l.w,l.h,'#8c2c54');
+ if(r.vertical){rect(l.x+1,l.y+2,2,l.h-4,'#eb83a0');
+  txt(r.chars[0],l.x+l.w/2,l.y+8,7.5,cream,'center',12);
+  txt(r.chars[1],l.x+l.w/2,l.y+17,7.5,cream,'center',12);
+  txt(r.arrow,l.x+l.w/2,l.y+26,6,'#ffd9e2','center',12)}
+ else{rect(l.x+3,l.y+1,l.w-6,2,'#eb83a0');txt(l.text,l.x+l.w/2,l.y+5.5,7,cream,'center',l.w-4)}}
+function drawLandmark144(d){drawLandmark145(d)}
+function drawLandmark143(d){drawLandmark145(d)}
 function landmarkClear143(i){ // 家具视觉盒(中心±14f,上20f下14f)不压任何地标牌/门槛/房门
  const room=roomOf126(i),c=cellCenter130(room,i);if(!c)return true;
  const f=GRID128[room].f,box={x:c.x-14*f,y:c.y-20*f,w:28*f,h:34*f};
@@ -5018,7 +5036,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v144'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v145'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v145'};
 
 globalThis.__PF130={DEFAULT_HOME130,VERSION_BADGE130,doorCell130,homeNear130,homeLabel130,relocateDoorFurniture130,cellCenter130};
 const signRect126=r=>({label:ROOMS126[r].label,x:196,y:8,w:84,h:15}); // 牌挂墙面顶部,不压家具
@@ -5595,7 +5614,7 @@ function room(host=-1){
    if(curRoom126==='bathroom')for(let j=0;j<8;j++)disk(40+j*34,150,7,'#ffffff55',3);
    ink.strokeStyle='#4d2c35';ink.lineWidth=5;ink.strokeRect(5,5,292,158);
    ink.strokeStyle='#f6b273';ink.lineWidth=1.6;ink.strokeRect(8,8,286,152);
-   for(const d of DOORS128.filter(d=>d.from===curRoom126))drawLandmark144(d); // v144:只留地标无突出墙湾,牌贴外框/顶墙
+   for(const d of DOORS128.filter(d=>d.from===curRoom126))drawLandmark145(d); // v145:地标小横牌贴墙
   }
   for(let i=0;i<cols*5;i++){
    if(!guest&&!visible128(curRoom126,i))continue;
@@ -21727,5 +21746,5 @@ globalThis.__PF141={bridgeAudit141,EAST_ROUTE141,rodIcon141};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v144')){sessionStorage.setItem('pf-reload-v144','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v144').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v145')){sessionStorage.setItem('pf-reload-v145','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v145').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
