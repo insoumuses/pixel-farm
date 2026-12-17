@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v140'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v141'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4813,6 +4813,27 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v140画布铺满无绿边',v.x===0&&v.y===0&&v.w===956&&v.h===440&&v.bg!=='#23402c',JSON.stringify(v));
  }
  ok('v140页面背景非绿',!src.includes('background:#23402c'));
+}
+
+{
+ // v141 广场东桥东岸不是空白矩形死路;三桥两端连通;桥面在人物下
+ has('v141广场东桥标记','v141:广场东桥东岸连通');
+ has('v141桥面人物下标记','v141:桥面在人物下');
+ const at=sandbox.__PF106.at,solid=sandbox.__PF106.solid;
+ const route=[];for(let x=41;x<=48;x++)route.push([x,24]);
+ for(let y=23;y>=12;y--)route.push([48,y]);
+ ok('v141广场东桥东路全程石板路可走',route.every(([x,y])=>at(x,y)==='path'&&!solid(x,y)),
+  route.map(([x,y])=>x+','+y+':'+at(x,y)+(solid(x,y)?'!':'')).join(' '));
+ const F=sandbox.__PF141||{};
+ ok('v141桥审计模块导出',typeof F.bridgeAudit141==='function');
+ if(F.bridgeAudit141){
+  const a=F.bridgeAudit141();
+  ok('v141三桥两端都有连通落点',a.length===3&&a.every(b=>b.west&&b.east&&b.connected),JSON.stringify(a));
+  ok('v141所有桥面层低于人物层',a.every(b=>b.deckLayer<b.playerLayer&&b.playerLayer<b.frontRailLayer),JSON.stringify(a));
+  ok('v141东岸无空白矩形死路',a.find(b=>b.y===24)?.eastRouteLength>=12,JSON.stringify(a));
+  has('v141恢复旧鱼竿图标标记','v141:恢复旧鱼竿图标');
+  ok('v141旧鱼竿图标几何',typeof F.rodIcon141==='function'&&F.rodIcon141().rod==='#6b8a4a'&&F.rodIcon141().bobber==='#e0453a'&&F.rodIcon141().guides===0,JSON.stringify(F.rodIcon141&&F.rodIcon141()));
+ }
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v140">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v141">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -403,7 +403,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v140 · 2026-12-18';
+const VERSION='v141 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -19392,7 +19392,8 @@ draw=function(){
   for(const b of BRIDGES108){
    if(b.x1*16-cx<-30||b.x0*16-cx>VW+30||b.y*16-cy<-50||b.y*16-cy>VH+50)continue;
    const boatUnder=boatRiding28()&&G.x>(b.x0-1)*16&&G.x<(b.x1+2)*16&&Math.abs(G.y-(b.y*16+8))<42;
-   yjob(boatUnder?(b.y+2)*16:b.y*16+15,()=>drawBridge108(cx,cy,t,false,b));
+   const onBridge141=Math.floor(G.x/16)>=b.x0&&Math.floor(G.x/16)<=b.x1&&Math.floor(G.y/16)===b.y;
+   yjob(boatUnder?(b.y+2)*16:onBridge141?b.y*16+2:b.y*16+15,()=>drawBridge108(cx,cy,t,false,b)); // v141:桥面在人物下
    yjob(boatUnder?(b.y+2)*16+2:b.y*16+23,()=>drawBridge108(cx,cy,t,true,b))}}
  draw106base()};
 globalThis.__PF106={AQUA106,at,solid,interactAt,ctxAction34};
@@ -21596,7 +21597,79 @@ draw=function(){
  draw140base()};
 globalThis.__PF140={islandBridge140,birdGeometry140,viewport140};
 
+
+// ===== v141:广场东桥东岸连通/桥面在人物下 =====
+// 截图复核:v140只修湖心岛桥,广场东桥(y24)东岸仍是x41-44四格path死路,
+// 夜里看成一块空白横矩形。东路向东再北转,接回y12桥边矿车路;地面层
+// 逐格画石板/缝/边雪,不再是整块平色横条,也没有文字横幅。
+const EAST_ROUTE141=[];
+for(let x=41;x<=48;x++)EAST_ROUTE141.push([x,24]);
+for(let y=23;y>=12;y--)EAST_ROUTE141.push([48,y]);
+for(const [x,y] of EAST_ROUTE141)map[y][x]='path'; // v141:广场东桥东岸连通
+function bridgeAudit141(){
+ const defs=[{x0:38,x1:40,y:12,label:'河上小桥'},{x0:38,x1:40,y:24,label:'广场东桥'},
+  {x0:27,x1:31,y:38,label:'湖心岛桥'}];
+ return defs.map(b=>{
+  const west=!solid(b.x0-1,b.y),east=!solid(b.x1+1,b.y);
+  const deck=[...Array(b.x1-b.x0+1)].every((_,i)=>at(b.x0+i,b.y)==='bridge'&&!solid(b.x0+i,b.y));
+  return {...b,west,east,connected:west&&east&&deck,
+   eastRouteLength:b.y===24?EAST_ROUTE141.length:b.y===38?5:17,
+   deckLayer:b.y*16+2,playerLayer:b.y*16+14,frontRailLayer:b.y*16+23}})}
+const hud141base=hud;let eastClean141=false;
+hud=function(){
+ if(!eastClean141){eastClean141=true;
+  try{const d=deco();for(const [x,y] of EAST_ROUTE141)delete d[x+','+y]}catch(e){}}
+ hud141base()};
+const draw141base=draw;
+draw=function(){
+ const [cx,cy]=cam();
+ if(!scene)gnd(()=>{
+  for(const [x,y] of EAST_ROUTE141){
+   const px=x*16-cx,py=y*16-cy;
+   if(px<-20||px>VW+20||py<-20||py>VH+20)continue;
+   const turn=x===48&&y===24,vert=x===48&&y<24,h=((x*31+y*17)%5);
+   // 石板路:深色路基+两块错缝石板+高光/阴影,转弯处整块衔接
+   R2('#6e5636',px,py,16,16);
+   if(vert&&!turn){
+    R2('#cbb27e',px+2,py,12,7.4);R2('#d8bd8a',px+2,py+8.2,12,7.8);
+    R2('#e8d2a0',px+3,py+1,10,2);R2('#a98a5c',px+3,py+13.6,10,1.6);
+    R2('#8a6f45',px+2,py+7.6,12,.8);R2('#00000022',px+7.6,py+1,.8,14);
+   }else{
+    R2('#cbb27e',px,py+2,7.4,12);R2('#d8bd8a',px+8.2,py+2,7.8,12);
+    R2('#e8d2a0',px+1,py+3,14,2.4);R2('#a98a5c',px+1,py+12.4,14,1.6);
+    R2('#8a6f45',px+7.6,py+2,.8,12);R2('#00000022',px+1,py+8,14,.8);
+   }
+   R2('#8a6f45',px+3+h*2,py+5+(h%3)*3,1.6,.9);
+   R2('#fff3d0',px+11-h,py+10-(h%2)*4,1.3,.8);
+   if(season()===3){R2('rgba(240,248,255,.62)',px+1,py+1.4,14,1.8);
+    R2('rgba(240,248,255,.34)',px+2,py+13.8,12,1.2)}
+  }
+ });
+ draw141base()};
+
+// v141:恢复旧鱼竿图标——v44简洁绿竿/垂线/红浮漂/线轮,小尺寸更清楚;
+// 只恢复图标(HUD/背包/铁匠卡),抛竿使用动画仍用v115真工具绘制。
+function rodIcon141(){return{rod:'#6b8a4a',bobber:'#e0453a',guides:0,style:'v44'}}
+const toolIcon115orig141=toolIcon115;
+toolIcon115=function(kind,level,size=52){
+ if(kind!=='鱼竿')return toolIcon115orig141(kind,level,size);
+ const cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
+ cv.style.width=size+'px';cv.style.height=size+'px';cv.className='toolIcon115 rodIcon141';
+ cv.dataset.tool=kind;cv.dataset.level=String(Math.max(0,Math.min(2,level|0)));
+ cv.dataset.material=toolTier115(kind,level).name;cv.title=kind+' · '+cv.dataset.material;
+ if(cv.setAttribute)cv.setAttribute('aria-label',cv.title);
+ const g=cv.getContext('2d');g.scale(2,2);g.scale(size/52,size/52);
+ g.lineCap='round';g.lineJoin='round';
+ const ell=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832);g.fill()};
+ const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ ell(26,46,16,3,'#00000022');
+ line(10,44,42,8,'#6b8a4a',3.6);line(42,8,42,28,'#cfd8dc',1.6);
+ ell(42,30,3,3.6,'#e0453a');g.fillStyle='#ffffff';g.fillRect(40.6,25,2.8,4);
+ ell(14,40,4,4,'#3d3d55');ell(14,40,1.8,1.8,'#e8c25a');
+ return cv};
+globalThis.__PF141={bridgeAudit141,EAST_ROUTE141,rodIcon141};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf131r')){sessionStorage.setItem('pf131r','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v140').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.register('sw.js?v=v141').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
