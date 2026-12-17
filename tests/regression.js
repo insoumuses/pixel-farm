@@ -84,7 +84,7 @@ js += `\nglobalThis.__T={panel,panelBack,close,kitchen,eat,workshop,dishDetail41
  get stack(){return panelStack},get frame(){return panelFrame},get G(){return G},set G(v){G=v},
  get homeCtx(){return homeCtx},set homeCtx(v){homeCtx=v},get open(){return open},frame,
  get explicit(){return panelExplicitBack},
- get scene(){return scene},paintScene,pressAt,get hot(){return hot}};`;
+ get scene(){return scene},paintScene,pressAt,exitScene,get hot(){return hot}};`;
 vm.runInContext(js, sandbox, { filename: 'index.js' });
 const T = sandbox.__T, P = els.P;
 const titleOf = () => { const h = P.querySelector('head42');
@@ -1049,6 +1049,45 @@ console.log('== 多人PK互动道具 v57 ==');
   }
   has('v57道具抛物线','v57:道具抛物线');
   has('v57点头像选目标','v57:点头像选目标');
+}
+
+
+console.log('== 长按搬家 v58 ==');
+{
+  const F=sandbox.__PF58;
+  ok('__PF58导出',!!F);
+  if(F){
+    T.exitScene();T.close();
+    const G=T.G,save58={deco:G.deco,x:G.x,y:G.y,gold:G.gold};
+    G.deco={'10,10':{t:5,n:0}};G.x=10*16+8;G.y=11*16+8;G.gold=500;
+    ok('洒水器可长按搬',!!F.movableAt58(10,10));
+    ok('空地不可长按搬',!F.movableAt58(9,9));
+    // 短按:按下松开走原交互(洒水),不进入搬家模式
+    F.lpDown58({pointerId:1,clientX:0,clientY:0},10*16+8,10*16+8);
+    ok('按下未满450ms不拿起',!F.lpMode58());
+    F.lpUp58({pointerId:1});
+    ok('短按不进搬家模式',!F.lpMode58()&&!!G.deco['10,10']);
+    // 长按拿起→点新位置→确认放置,不扣费
+    F.lpDown58({pointerId:2,clientX:0,clientY:0},10*16+8,10*16+8);
+    F.lpFire58(); // 模拟450ms到时
+    ok('长按拿起洒水器',F.lpMode58()&&F.moving58()&&F.moving58().t===5);
+    F.lpSelect58(12,10);
+    ok('幽灵选中新位置',F.tapSel58()&&F.tapSel58().x===12);
+    F.confirmLp58();
+    ok('放置到新位置且不扣费',!G.deco['10,10']&&G.deco['12,10']&&G.deco['12,10'].t===5&&G.gold===500,JSON.stringify(G.deco));
+    ok('放置后退出搬家模式',!F.lpMode58());
+    // 长按拿起→取消→原地不动
+    G.x=12*16+8;G.y=11*16+8;
+    F.lpDown58({pointerId:3,clientX:0,clientY:0},12*16+8,10*16+8);F.lpFire58();
+    F.lpSelect58(14,10);F.cancelLp58();
+    ok('取消后原地不动',!!G.deco['12,10']&&!G.deco['14,10']&&!F.lpMode58());
+    // 放回原地
+    F.lpDown58({pointerId:4,clientX:0,clientY:0},12*16+8,10*16+8);F.lpFire58();
+    F.lpSelect58(12,10);F.confirmLp58();
+    ok('放回原地退出',!!G.deco['12,10']&&!F.lpMode58());
+    Object.assign(G,save58);
+  }
+  has('v58长按进度环','v58:长按进度环');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
