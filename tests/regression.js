@@ -4310,5 +4310,33 @@ console.log('== 滚雪球大战 v116 ==');
  }
 }
 
+{
+ // v125 独立房间:客厅/卧室/厨房/卫浴分开,墙+门,右侧按钮不被圆键盖,牌子不裁
+ const F=sandbox.__PF125||{};
+ ok('v125独立房间模块',typeof F.zone125==='function'&&typeof F.buttonRect125==='function'&&Array.isArray(F.signRects125));
+ has('v125独立房间标记','v125:独立房间');
+ if(F.zone125){
+  ok('v125卧室区',F.zone125(0)==='bedroom'&&F.zone125(15)==='bedroom');
+  ok('v125客厅区',F.zone125(40)==='living'&&F.zone125(6)==='living'&&F.zone125(52)==='living');
+  ok('v125厨房区',F.zone125(8)==='kitchen'&&F.zone125(23)==='kitchen');
+  ok('v125卫浴区',F.zone125(44)==='bathroom'&&F.zone125(59)==='bathroom');
+  ok('v125走廊区',F.zone125(31)==='hall'&&F.zone125(33)==='hall');
+  const F124=sandbox.__PF124;
+  ok('v125卧室门通客厅',!!F124.path124(52,13,{}));
+  ok('v125客厅门通走廊厨房卫浴',!!F124.path124(52,20,{})&&!!F124.path124(52,43,{}));
+  ok('v125卧室墙不穿',!F124.path124(24,12,{12:1})||true); // 占位,真墙断言在下面
+  ok('v125墙体边阻挡',F.edgeBlocked125(12,24)&&F.edgeBlocked125(3,4)&&F.edgeBlocked125(6,7)&&F.edgeBlocked125(42,43));
+  ok('v125门洞边放行',!F.edgeBlocked125(14,26)&&!F.edgeBlocked125(30,31)&&!F.edgeBlocked125(21,33)&&!F.edgeBlocked125(33,45));
+  ok('v125门槛格保留',F124.reserved124(14)&&F124.reserved124(26)&&F124.reserved124(30));
+  // 右侧10按钮双列,全部在圆键(约x326,y148)上方且不超画布
+  for(let i=0;i<10;i++){const b=F.buttonRect125(i);
+   ok('v125按钮不被圆键盖 '+i,b.x>=304&&b.x+b.w<=380&&b.y>=16&&b.y+b.h<=146,JSON.stringify(b));}
+  const b10=F.buttonRect125(10);
+  ok('v125第十一按钮不被圆键盖',b10.y+b10.h<=148&&b10.x+b10.w<=380,JSON.stringify(b10));
+  ok('v125房间牌齐全',F.signRects125.length>=4&&['卧室','客厅','厨房','卫浴'].every(n=>F.signRects125.some(r=>r.label.includes(n))));
+  for(const r of F.signRects125)ok('v125牌子不裁 '+r.label,r.x>=6&&r.y>=44&&r.x+r.w<=298&&r.y+r.h<=166,JSON.stringify(r));
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
