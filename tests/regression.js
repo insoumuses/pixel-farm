@@ -2174,7 +2174,7 @@ console.log('== 矿区北移 v85 ==');
       JSON.stringify(M.rails[M.rails.length-1])==='[57,8]',
       'rails='+JSON.stringify(M.rails));
     ok('旧矿口位置恢复通畅',!sandbox.__PF43.solid43(44,12)&&sandbox.__PF67.at(44,6)!=='wall'&&sandbox.__PF67.at(44,10)!=='cave',sandbox.__PF67.at(44,6)+'/'+sandbox.__PF67.at(44,10));
-    ok('指示牌不在桥出口',/指示牌/.test(sandbox.tileAction(41,11)),sandbox.tileAction(41,11));
+    ok('指示牌不在桥出口',/指示牌/.test(sandbox.tileAction(44,11))&&!/指示牌|铁轨/.test(sandbox.tileAction(41,12)),sandbox.tileAction(44,11)+'/'+sandbox.tileAction(41,12));
   }
 }
 
@@ -3885,12 +3885,12 @@ console.log('== 滚雪球大战 v116 ==');
  // 矿区右上山脚+矿车快旅:上车/加速/刹车/到站/返程
  ok('v118矿车模块存在',typeof F.rideCart118==='function'&&typeof F.cartStep118==='function'&&!!F.CART118);
  if(F.rideCart118){
-  ok('v118矿车站台桥边与矿区',JSON.stringify(F.CART118.station)==='[41,12]'&&
+  ok('v118矿车站台桥边与矿区',JSON.stringify(F.CART118.station)==='[44,12]'&&
    JSON.stringify(F.CART118.mine)==='[57,10]',JSON.stringify(F.CART118));
   const G=T.G;T.close();if(T.scene)T.exitScene();
   G.x=7*16+8;G.y=6*16+8;
   ok('v118快旅先到桥边上车',F.rideCart118('mine')===true&&F.cartState118().phase==='boarding'&&
-   Math.floor(G.x/16)===41,JSON.stringify(F.cartState118()));
+   Math.floor(G.x/16)===44,JSON.stringify(F.cartState118()));
   let maxSpeed=0,brakeSpeed=null;
   for(let i=0;i<60*8&&F.cartState118().phase!=='idle';i++){
    F.cartStep118(1/60);const st=F.cartState118();
@@ -3900,11 +3900,11 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v118矿车加速行驶',maxSpeed>=110,'max='+maxSpeed);
   ok('v118到站前刹车减速',brakeSpeed!==null&&brakeSpeed<maxSpeed,'brake='+brakeSpeed+' max='+maxSpeed);
   ok('v118矿车到矿区站下车',F.cartState118().phase==='idle'&&
-   Math.floor(G.x/16)===57&&Math.floor(G.y/16)===10,
+   Math.floor(G.x/16)===58&&Math.floor(G.y/16)===10,
    Math.floor(G.x/16)+','+Math.floor(G.y/16)+' '+JSON.stringify(F.cartState118()));
   ok('v118矿区站可乘车返回',F.rideCart118('bridge')===true);
   for(let i=0;i<60*8&&F.cartState118().phase!=='idle';i++)F.cartStep118(1/60);
-  ok('v118矿车返程到桥边',Math.floor(G.x/16)===41&&Math.floor(G.y/16)===12,
+  ok('v118矿车返程到桥边',Math.floor(G.x/16)===44&&Math.floor(G.y/16)===13,
    Math.floor(G.x/16)+','+Math.floor(G.y/16));
   // 行驶中手动刹车再继续
   F.rideCart118('mine');
@@ -3916,7 +3916,7 @@ console.log('== 滚雪球大战 v116 ==');
    spd+'->'+F.cartState118().speed);
   F.cartResume118();
   for(let i=0;i<60*8&&F.cartState118().phase!=='idle';i++)F.cartStep118(1/60);
-  ok('v118刹车后继续到站',Math.floor(G.x/16)===57);
+  ok('v118刹车后继续到站',Math.floor(G.x/16)===58);
  }
  has('v118矿车铃声刹车音','v118:矿车音效');
  has('v118矿车到站提示','到站啦');
@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v137'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v138'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4736,6 +4736,35 @@ console.log('== 滚雪球大战 v116 ==');
   ok(`v137 ${w}x${h}摇杆工具条圆键不重叠`,!overlap(b.J,b.HB)&&!overlap(b.A,b.HB)&&!overlap(b.J,b.A),
    JSON.stringify({J:b.J,HB:b.HB,A:b.A}));
   ok(`v137 ${w}x${h}双手触摸目标>=64`,b.J[2]>=64&&b.A[2]>=64,JSON.stringify({J:b.J,A:b.A}));
+ }
+}
+
+
+{
+ // v138 矿车站台不在铁轨上/站牌可见/圆键单行
+ has('v138站台不在铁轨标记','v138:站台不在铁轨');
+ has('v138站牌前景可见标记','v138:站牌前景可见');
+ has('v138圆键单行标记','v138:圆键单行');
+ const F=sandbox.__PF138||{};
+ ok('v138站台模块导出',typeof F.platform138==='function'&&typeof F.stationContext138==='function'&&typeof F.sign138==='function');
+ if(F.platform138){
+  ok('v138桥边站台在铁轨南侧',F.platform138(44.5*16,13.2*16)==='bridge'&&F.platform138(44.5*16,12.5*16)===null);
+  ok('v138矿区站台在铁轨东侧',F.platform138(58.2*16,10.5*16)==='mine'&&F.platform138(57.5*16,10.5*16)===null);
+  ok('v138铁轨中段不是站台',F.platform138(48.5*16,12.5*16)===null&&F.platform138(57.5*16,11.5*16)===null);
+  const G=T.G;T.close();if(T.scene)T.exitScene();sandbox.__PF137.debugReset137();
+  G.x=44.5*16;G.y=13.2*16;sandbox.__PF121.setFace121(0,-1);sandbox.hudSig14='';sandbox.hud();
+  const c=F.stationContext138();
+  ok('v138站台圆键乘矿车单行',!!c&&c.label==='🛒 乘矿车'&&els.A.textContent==='🛒 乘矿车'&&!/\n/.test(els.A.textContent),JSON.stringify(c)+' A='+els.A.textContent);
+  G.x=48.5*16;G.y=12.5*16;sandbox.__PF121.setFace121(0,1);sandbox.hudSig14='';sandbox.hud();
+  ok('v138站铁轨上不误上车不显示草地',F.stationContext138()===null&&els.A.textContent!=='🌿 草地'&&els.A.textContent!=='🛒 乘矿车','A='+els.A.textContent);
+  const sign=F.sign138();
+  ok('v138站牌完整文字几何',sign.text.includes('矿车站')&&sign.w>=34&&sign.h>=12,JSON.stringify(sign));
+  let treeNear='';for(let y=10;y<=14;y++)for(let x=42;x<=47;x++)if(sandbox.__PF106.at(x,y)==='tree')treeNear+=x+','+y+' ';
+  ok('v138站牌站台周围无树遮挡',!treeNear,treeNear);
+  ok('v138铁轨离开桥口',F.onTracks138(41.5*16,12.5*16)===false&&F.sign138().x>=43*16,JSON.stringify(F.sign138()));
+  G.x=44.5*16;G.y=14.6*16;sandbox.hudSig14='';sandbox.hud();
+  ok('v138站台边缘可靠上车',!!F.stationContext138()&&els.A.textContent==='🛒 乘矿车','A='+els.A.textContent);
+  ok('v138圆键CSS不换行',/#A\{[^}]*white-space:nowrap/.test(src));
  }
 }
 
