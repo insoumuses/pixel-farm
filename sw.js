@@ -1,7 +1,8 @@
 const root=self.registration.scope;
 const C='pixel-farm:'+root;
 const F=['index.html','manifest.json','icon.png'].map(name=>new URL(name,root).href);
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))}); // v15:新版本尽快接管,不再卡旧缓存
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
  const url=new URL(e.request.url);
