@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v105">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v109">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -354,7 +354,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v105 · 2026-12-17';
+const VERSION='v109 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -9056,6 +9056,7 @@ menu=function(){
   [['🎒 背包',bagPanel15],
    ['📜 委托与村民',questPanel15],
    ['💗 村庄生活（愿望/关系/新闻）',lifePanel],
+   ['🐠 水族馆（钓到的鱼都在这里）',()=>aquarium90()],
    ['🔨 工坊（建造/升级）',workshop15],
    ['📚 图鉴与休闲',bookPanel15],
    ['⚙️ 设置',settings15]]);
@@ -18092,6 +18093,277 @@ try{addEventListener('hashchange',()=>{
  if(parseQr101(location.hash||'')||(inv&&inv.kind==='o'))autoJoin99()})}catch(e){}
 autoJoin99();
 globalThis.__PF99={parseInvite99,b64urlEnc99,b64urlDec99,inviteBase99,autoJoin99};
+
+// ===== v106:水族馆建筑——湖边码头北侧,招牌+门前圆键+点建筑进馆 =====
+// v107:NPC真干活——阿梅田垄播种浇水生长收获,10人职业产出累积可见可领取
+// v108:新桥——广场东河桥+湖边湖心岛桥,陆路连通船过桥洞
+// v109:详细地图——建筑道路桥标签+NPC/玩家标记+图例+快速旅行
+const AQUA106={x:23,y:35,w:4,h:3,door:[24,38]};
+for(let y=AQUA106.y;y<AQUA106.y+AQUA106.h;y++)
+ for(let x=AQUA106.x;x<AQUA106.x+AQUA106.w;x++)map[y][x]='wall';
+for(let x=22;x<=26;x++)map[38][x]='path'; // 水族馆门前小路接码头路
+const BRIDGES108=[{x0:38,x1:40,y:24,label:'广场东桥'},{x0:27,x1:31,y:38,label:'湖心岛桥'}];
+for(const b of BRIDGES108)for(let x=b.x0;x<=b.x1;x++)map[b.y][x]='bridge';
+for(let x=41;x<=44;x++)map[24][x]='path'; // 广场东桥东岸接矿区/森林
+for(let x=32;x<=34;x++)map[38][x]='path'; // 岛桥接湖心岛小路
+function aquaAt106(x,y){return x>=AQUA106.x&&x<AQUA106.x+AQUA106.w&&y>=AQUA106.y&&y<AQUA106.y+AQUA106.h}
+const interactAt106base=interactAt;
+interactAt=function(x,y){
+ if(aquaAt106(x,y))return['🐠 水族馆',()=>aquarium90()];
+ return interactAt106base(x,y)};
+const tileAction106base=tileAction;
+tileAction=function(x,y){if(aquaAt106(x,y))return'🐠 水族馆';return tileAction106base(x,y)};
+const ctxAction106base=ctxAction34;
+ctxAction34=function(){
+ const d=Math.hypot((AQUA106.x+2)*16-G.x,(AQUA106.y+3)*16-G.y);
+ if(!open&&!scene&&d<42)return['水族馆',(AQUA106.x+2)*16,(AQUA106.y+3)*16,42,()=>aquarium90()];
+ return ctxAction106base()};
+// --- NPC真干活 ---
+const WORK107=[
+ {label:'菜篮子',item:null,max:18},{label:'鱼获',item:'小鱼',max:9},
+ {label:'矿石',item:'铜矿',max:7},{label:'素描画',item:'野花',max:5},
+ {label:'点心',item:'草莓酱',max:6},{label:'巡查记录',item:'肥料',max:8},
+ {label:'面包',item:'鸡蛋',max:14},{label:'草药',item:'野花',max:8},
+ {label:'演奏曲目',item:'蜂蜜',max:6},{label:'鱼获鱼饵',item:'鱼饵',max:10}];
+let workTickKey107='';
+function workState107(){
+ if(!G.npcWork107||G.npcWork107.day!==G.day)
+  G.npcWork107={day:G.day,counts:{},claimed:{}};
+ return G.npcWork107}
+function workElapsed107(i){
+ const m=clockMin();let elapsed=0,total=0;
+ for(const [a,b] of LIFE[i]){total+=b-a;elapsed+=Math.max(0,Math.min(m,b)-a)}
+ return {elapsed,total}}
+function npcWorkTick107(){
+ const st=workState107(),key=G.day+':'+clockMin();
+ if(workTickKey107===key)return st;workTickKey107=key;
+ let changed=false;
+ for(let i=0;i<10;i++){
+  const {elapsed,total}=workElapsed107(i),def=WORK107[i];
+  const count=elapsed<=0?0:Math.min(def.max,1+Math.floor((def.max-1)*elapsed/Math.max(1,total)));
+  if(st.counts[i]!==count){st.counts[i]=count;changed=true}}
+ if(changed)save();
+ return st}
+function ameCrop107(){
+ const s=season(),pool=CROPS.filter(c=>c[4].includes(s));
+ return pool.length?pool[G.day%pool.length]:CROPS[0]}
+function amePlots107(){
+ npcWorkTick107();const m=clockMin(),crop=ameCrop107(),plots=[];
+ for(const y of [18,21,24])for(let x=10;x<=15;x++){
+  const idx=plots.length,phase=((idx*37+G.day*11)%100)/100;let stage,wet=G.w>=2;
+  if(m<600){stage=2+Math.floor(phase*3);wet=wet||m>=430}
+  else if(m<840){const p=(m-600)/240;stage=phase<p?(phase<p/2?1:0):3+Math.floor(phase*2);wet=true}
+  else if(m<1020){const p=(m-840)/180;stage=phase<.3&&p>.4?5:Math.min(4,1+Math.floor(p*3+phase));wet=true}
+  else{stage=2+Math.floor(phase*3);wet=wet||m<1140}
+  plots.push({x,y,crop:crop[0],color:crop[5],stage,wet})}
+ return plots}
+function npcWorkState107(i){
+ const st=npcWorkTick107(),def=WORK107[i];
+ return {label:def.label,item:i===0?ameCrop107()[0]:def.item,
+  count:st.counts[i]||0,claimed:!!st.claimed[i],
+  progress:workElapsed107(i).elapsed/Math.max(1,workElapsed107(i).total)}}
+function claimWork107(i){
+ const st=npcWorkTick107(),o=npcWorkState107(i);
+ if(o.count<=0||st.claimed[i])return false;
+ st.claimed[i]=1;add(o.item,1);save();
+ say('🎁 '+who(i)+'把今天的'+o.label+'分你一份：'+o.item+'×1（今天已产出'+o.count+'）');
+ return true}
+const npcStateText107base=npcStateText;
+npcStateText=function(i){
+ const base=npcStateText107base(i),o=npcWorkState107(i);
+ return o.count>0?base+' · '+o.label+'×'+o.count:base};
+const npcChat107base=npcChatPanel94;
+npcChatPanel94=function(i){
+ npcChat107base(i);const o=npcWorkState107(i);
+ const b=document.createElement('button');
+ b.textContent=o.count>0?('🧺 今天的产出：'+o.label+'×'+o.count+(o.claimed?'（样品已领取）':'（点我领取样品 '+o.item+'×1）'))
+  :'🧺 今天的产出：还在干活，晚点再来看看';
+ b.onclick=()=>{if(claimWork107(i))npcChatPanel94(i);else say(o.count>0?'今天的样品已经领取啦':'产出还没攒出来，晚点再来')};
+ P.appendChild(b);
+ if(panelFrame){panelFrame.reopen=()=>npcChatPanel94(i);panelFrame.key='npcChat'+i}};
+const hud107base=hud;
+hud=function(){
+ // 旧存档站在新水族馆/桥位上时挪到门前,不卡墙里
+ if(aquaAt106(Math.floor(G.x/16),Math.floor(G.y/16))){
+  G.x=AQUA106.door[0]*16+8;G.y=AQUA106.door[1]*16+8;camX=null}
+ npcWorkTick107();hud107base()};
+// --- 绘制:水族馆建筑/新桥/阿梅田垄/职业产出堆(先入队同帧) ---
+function drawBridge108(cx,cy,t,front,b){
+ const x0=b.x0*16-6,x1=(b.x1+1)*16+6,w=x1-x0,top0=b.y*16+1;
+ const lift=u=>3.2*Math.sin(Math.PI*Math.max(0,Math.min(1,u)));
+ const X=x=>x-cx,Y=y=>y-cy;
+ if(front){
+  for(let x=x0+2;x<x1;x+=10){const u=(x-x0)/w,top=top0+9-lift(u);
+   R2('#5a3a1a',X(x),Y(top),2.6,10);R2('#8a5a30',X(x),Y(top),1.2,10)}
+  for(let x=x0;x<x1;x+=4){const u=(x-x0)/w;
+   R2('#6b4423',X(x),Y(top0+8-lift(u)),4.4,2.2);R2('#a8763f',X(x),Y(top0+8-lift(u)),4.4,.9);
+   R2('#7a4a26',X(x),Y(top0+13-lift(u)),4.4,1.6)}
+  for(const x of [x0+1,x1-4]){const u=(x-x0)/w;
+   R2('#4a2f1c',X(x),Y(top0+5-lift(u)),3.6,14);oval('#c99a5a',X(x+1.8),Y(top0+4.4-lift(u)),2.4,1.8)}
+  return}
+ for(let x=x0;x<x1;x+=4){const u=(x-x0)/w;
+  R2('rgba(10,40,70,.20)',X(x),Y(top0+16-lift(u)),4.4,7)}
+ for(const px of [x0+8,x1-13]){ // 桥墩靠两岸,中间留船道
+  R2('#4a2f1c',X(px),Y(top0+11),5,17);R2('#6b4423',X(px),Y(top0+11),2,17);
+  R2('#5a3a1a',X(px-2),Y(top0+17),9,2.4);
+  oval('rgba(255,255,255,.35)',X(px+2.5),Y(top0+28+Math.sin(t*2+px)*.6),6,1.6)}
+ for(const ax of [x0-6,x1-4]){
+  R2('#8d8478',X(ax),Y(top0-3),10,22);R2('#a79d8d',X(ax),Y(top0-3),10,3);
+  R2('#00000030',X(ax),Y(top0+4),10,1.2);R2('#00000030',X(ax),Y(top0+11),10,1.2)}
+ for(let x=x0;x<x1;x+=4){const u=(x-x0)/w,top=top0-lift(u),i=((x-x0)/4)|0;
+  R2(i%2?'#9a6a3c':'#a8763f',X(x),Y(top),4,15);
+  R2('#c99a5a',X(x),Y(top),4,1.2);R2('#00000038',X(x+3.4),Y(top),.8,15);
+  R2('#5a3a1a',X(x),Y(top+13.4),4,1.8)}
+ for(let x=x0+2;x<x1;x+=10){const u=(x-x0)/w,top=top0-lift(u);
+  R2('#5a3a1a',X(x),Y(top-8),2.6,9);R2('#8a5a30',X(x),Y(top-8),1.2,9)}
+ for(let x=x0;x<x1;x+=4){const u=(x-x0)/w,top=top0-lift(u);
+  R2('#6b4423',X(x),Y(top-8.6),4.4,2.2);R2('#a8763f',X(x),Y(top-8.6),4.4,.9);
+  R2('#7a4a26',X(x),Y(top-4),4.4,1.6)}
+ for(const x of [x0+1,x1-4]){const u=(x-x0)/w,top=top0-lift(u);
+  R2('#4a2f1c',X(x),Y(top-11),3.6,12);oval('#c99a5a',X(x+1.8),Y(top-11.6),2.4,1.8)}
+ if(season()===3)for(let x=x0;x<x1;x+=6){const u=(x-x0)/w;
+  R2('rgba(240,248,255,.75)',X(x),Y(top0-lift(u)),5,1.6)}}
+function drawAqua106(cx,cy,t){
+ const x=AQUA106.x*16-cx,y=AQUA106.y*16-cy;
+ oval('#00000038',x+32,y+50,34,4);
+ R2('#173a5e',x-3,y+8,70,42);R2('#1f5a8a',x-3,y+8,70,5); // 侧墙/檐
+ R2('#2a7ab8',x,y,64,14);R2('#35a0d8',x,y,64,4); // 蓝屋顶
+ for(let i=0;i<5;i++)R2('#9fe0ff',x+6+i*13,y+3+Math.sin(t*2+i)*1,7,2);
+ R2('#0d2a4a',x+3,y+14,58,34); // 玻璃幕墙
+ for(let i=0;i<4;i++){R2('#7ec8f0',x+6+i*15,y+16,12,24);
+  R2('#bfe8ff',x+7+i*15,y+17,4,22);
+  const fx=x+9+i*15+Math.sin(t*1.6+i*2)*2,fy=y+27+Math.sin(t*2.2+i)*3;
+  oval(i%2?'#ffb340':'#ff8fab',fx,fy,3.4,2);R2(i%2?'#e8912f':'#e05a7a',fx-4,fy-1.6,2.4,3.2)}
+ R2('#5a3a1a',x+27,y+34,10,16);R2('#ffd86b',x+34.6,y+41,1.6,1.6); // 门
+ R2('#123a63',x+10,y-13,44,12);R2('#35e08a',x+10,y-13,44,1.6); // 招牌
+ ctx.font='700 10px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+ ctx.fillText('🐠 水族馆',x+32,y-4,42);
+ const dist=Math.hypot((AQUA106.x+2)*16-G.x,(AQUA106.y+2)*16-G.y);
+ if(dist<170){ctx.globalAlpha=dist<110?.95:.55;
+  R2('#3a2414cc',x+2,y+52,60,11);R2('#35a0d8',x+2,y+52,60,1.6);
+  ctx.font='600 8.5px '+FONT_STACK;ctx.fillStyle='#fff2cc';
+  ctx.fillText('🐠 水族馆 · 点建筑进馆',x+32,y+60,58);ctx.globalAlpha=1}}
+function drawWork107(cx,cy,t){
+ // 阿梅专属田垄:湿土/种子/苗/生长/成熟/收获茬
+ for(const p of amePlots107()){
+  const x=p.x*16-cx,y=p.y*16-cy;
+  if(x<-20||x>VW+20||y<-20||y>VH+20)continue;
+  yjob(p.y*16+15,()=>{
+   R2(p.wet?'#4a311f':'#83592f',x+1,y+9,14,6);
+   R2(p.wet?'#2e1d12':'#5f4023',x+1,y+12,14,1);
+   if(p.stage===0){for(let k=0;k<3;k++)R2('#ffe9b8',x+4+k*4,y+11,1.4,1.4)}
+   else if(p.stage===5){for(let k=0;k<3;k++)R2('#c9a86a',x+4+k*4,y+8,1,4)}
+   else{const hh=2+p.stage*2.2,sw=Math.sin(t*2+p.x+p.y)*.6;
+    R2('#2f8a35',x+7.5,y+13-hh,1,hh);
+    oval('#46ad44',x+5+sw,y+12-hh*.6,1.6+p.stage*.7,1.2+p.stage*.4);
+    oval('#3a9a3c',x+11+sw,y+12-hh*.5,1.6+p.stage*.7,1.2+p.stage*.4);
+    if(p.stage>=4){oval(p.color,x+8+sw,y+13-hh-1,3.2,3.2);R2('#fff8',x+6.6+sw,y+11-hh,1.3,1.3)}}})}
+ // 各职业产出堆:跟在干活的人旁边,数量越多堆越高
+ NPC.forEach((_,i)=>{
+  if(npcHome(i)||!npcOut52(i))return;
+  const o=npcWorkState107(i);if(o.count<=0)return;
+  const [tx,ty]=where(i),x=tx*16+8-cx,y=ty*16+8-cy;
+  if(x<-30||x>VW+30||y<-30||y>VH+30)return;
+  yjob(ty*16+16,()=>{
+   const n=Math.min(6,o.count);
+   R2('#8a5a30',x+7,y+5,11,6);R2('#a8763f',x+7,y+5,11,1.6); // 筐/箱
+   for(let k=0;k<n;k++)
+    oval(['#e0452f','#7ec8f0','#9a8a7a','#ffd9e8','#ffb3cf','#ffe9b8','#f2c14e','#7ec850','#c9a0ff','#9fe0ff'][i],
+     x+9+(k%3)*3.4,y+4-Math.floor(k/3)*3,2,1.7);
+   ctx.font='700 6.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+   ctx.fillText('×'+o.count,x+12.5,y+14,16)})})}
+const draw106base=draw;
+draw=function(){
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ if(!scene){
+  drawWork107(cx,cy,t);
+  if(AQUA106.x*16-cx>-90&&AQUA106.x*16-cx<VW+30&&AQUA106.y*16-cy>-70&&AQUA106.y*16-cy<VH+30)
+   yjob((AQUA106.y+AQUA106.h)*16,()=>drawAqua106(cx,cy,t));
+  for(const b of BRIDGES108){
+   if(b.x1*16-cx<-30||b.x0*16-cx>VW+30||b.y*16-cy<-50||b.y*16-cy>VH+50)continue;
+   const boatUnder=boatRiding28()&&G.x>(b.x0-1)*16&&G.x<(b.x1+2)*16&&Math.abs(G.y-(b.y*16+8))<42;
+   yjob(boatUnder?(b.y+2)*16:b.y*16+15,()=>drawBridge108(cx,cy,t,false,b));
+   yjob(boatUnder?(b.y+2)*16+2:b.y*16+23,()=>drawBridge108(cx,cy,t,true,b))}}
+ draw106base()};
+globalThis.__PF106={AQUA106,at,solid,interactAt,ctxAction34};
+globalThis.__PF107={npcWorkTick107,npcWorkState107,amePlots107,claimWork107,WORK107};
+globalThis.__PF108={BRIDGES108,drawBridge108};
+// --- v109详细地图 ---
+function mapMarkers109(){
+ const ms=[];
+ const B=(x,y,label)=>ms.push({kind:'building',x,y,label});
+ B(8,4,'🏠 我的家');B(27,7,'🛒 杂货商店');B(32,7,'阿梅家');B(34,3,'老周家');
+ B(27,2,'铁柱家');B(17,5,'小雪家');B(18,10,'小妍家');B(28,14,'🏛 村长办公室');
+ B(8,43,'🍞 小枫面包房');B(13,43,'🎣 小李家');B(19,43,'🩺 林医生诊所');B(40,59,'🎻 阿弦家');
+ B(AQUA106.x+2,AQUA106.y+1,'🐠 水族馆');B(44,9,'⛏️ 星砂矿井');
+ B(22,55,'🎡 田园公园');B(27,40,'⚓ 湖边码头');B(35,40,'🏝 湖心岛');
+ ms.push({kind:'bridge',x:39,y:12,label:'🌉 河上小桥'});
+ for(const b of BRIDGES108)ms.push({kind:'bridge',x:(b.x0+b.x1)/2,y:b.y,label:'🌉 '+b.label});
+ NPC.forEach((_,i)=>{
+  const [x,y]=npcHome(i)?NPC_DOOR_FRONT[i]:where(i);
+  ms.push({kind:'npc',x,y,label:who(i)})});
+ ms.push({kind:'player',x:G.x/16,y:G.y/16,label:'你'});
+ return ms}
+function go109(x,y,label){
+ clearTransient87();close();G.x=x*16+8;G.y=y*16+8;face=[0,1];camX=null;
+ homeCtx=null;stop();hud();save();say(label+'到啦')}
+mapPanel15=function(){
+ panel('🗺 像素小田园地图 · 红点是你<br>建筑/道路/桥/湖岛公园矿区都在图上，点下面按钮快速旅行。',
+  [['🐠 水族馆（湖边）',()=>go109(AQUA106.door[0],AQUA106.door[1],'🐠 水族馆')],
+   ['🎡 田园公园',goPark66],
+   ['⛏️ 星砂矿井（桥边）',()=>go109(44,10,'⛏️ 星砂矿井')],
+   ['⚓ 湖边码头（划船）',()=>go109(26,40,'⚓ 湖边码头')],
+   ['🏛 广场',()=>go109(30,23,'🏛 广场')],
+   ['🏠 回家（到小屋门口）',()=>go109(7,6,'🏠 家门口')],
+   ['🧭 快速旅行（找村民）',travel],
+   ['↩ 返回菜单',menu]]);
+ const m=document.createElement('canvas');m.width=W*10;m.height=H*10;
+ m.style.cssText='position:static;display:block;width:min(540px,96%);height:auto;margin:6px auto;border-radius:10px';
+ const g=m.getContext('2d'),S=10;
+ const tileCol=t=>({water:'#3f86c9',bridge:'#3f86c9',dock:'#9a6a3c',path:'#d8bd8a',
+  plaza:'#c9c0ae',field:'#a8763f',sand:'#e6cf96',tree:'#2f6a3a',wall:'#8a5a3a',
+  home:'#8a5a3a',shop:'#c98a4a',house:'#8a5a3a',rock:'#8d8d8d',ore:'#c47a3d',
+  cave:'#5d5660',fence:'#a8763f',ranch:'#8fce62'})[t]||'#79b657';
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){g.fillStyle=tileCol(at(x,y));g.fillRect(x*S,y*S,S,S)}
+ // 道路描边/桥面
+ g.strokeStyle='rgba(90,58,26,.35)';g.lineWidth=1;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(at(x,y)==='path'||at(x,y)==='plaza')
+  g.strokeRect(x*S+.5,y*S+.5,S-1,S-1);
+ for(const b of [{x0:38,x1:40,y:12},...BRIDGES108]){
+  g.fillStyle='#a8763f';g.fillRect(b.x0*S-4,b.y*S+1,(b.x1-b.x0+1)*S+8,S-2);
+  g.fillStyle='#6b4423';g.fillRect(b.x0*S-4,b.y*S+1,(b.x1-b.x0+1)*S+8,2);
+  g.fillRect(b.x0*S-4,(b.y+1)*S-3,(b.x1-b.x0+1)*S+8,2)}
+ // 建筑块+屋顶
+ for(const mk of mapMarkers109().filter(m=>m.kind==='building')){
+  g.fillStyle='#fff2cc';g.fillRect(mk.x*S-13,mk.y*S-9,26,18);
+  g.fillStyle=/水族馆/.test(mk.label)?'#2a7ab8':'#b85a3a';
+  g.beginPath();g.moveTo(mk.x*S-15,mk.y*S-9);g.lineTo(mk.x*S,mk.y*S-19);
+  g.lineTo(mk.x*S+15,mk.y*S-9);g.closePath();g.fill()}
+ // 标签(建筑/桥)
+ g.font='700 11px '+FONT_STACK;g.textAlign='center';
+ for(const mk of mapMarkers109().filter(m=>m.kind!=='npc'&&m.kind!=='player')){
+  const x=mk.x*S,y=mk.y*S-22,w=g.measureText(mk.label).width+8;
+  g.fillStyle='rgba(58,36,20,.82)';g.fillRect(x-w/2,y-10,w,14);
+  g.fillStyle='#fff2cc';g.fillText(mk.label,x,y+1)}
+ // NPC标记:彩点+名字
+ for(const mk of mapMarkers109().filter(m=>m.kind==='npc')){
+  g.fillStyle='#ffd23c';g.beginPath();g.arc(mk.x*S,mk.y*S,5,0,7);g.fill();
+  g.strokeStyle='#5a3a1a';g.lineWidth=1.4;g.stroke();
+  g.font='700 9px '+FONT_STACK;g.fillStyle='#352433';
+  g.fillText(mk.label.slice(0,1),mk.x*S,mk.y*S+3);
+  g.font='600 9px '+FONT_STACK;g.fillStyle='#fff';
+  g.fillText(mk.label,mk.x*S,mk.y*S+14)}
+ // 玩家标记
+ const px=G.x/16*S,py=G.y/16*S;
+ g.strokeStyle='#ff3b30';g.lineWidth=3;g.beginPath();g.arc(px,py,9,0,7);g.stroke();
+ g.fillStyle='#ff3b30';g.beginPath();g.arc(px,py,4,0,7);g.fill();
+ g.font='700 11px '+FONT_STACK;g.fillStyle='#ff3b30';g.fillText('你',px,py-13);
+ P.appendChild(m);
+ P.insertAdjacentHTML('beforeend',
+  '<div style="margin:4px 8px;line-height:1.7">图例：🏠 建筑（棕顶/水族馆蓝顶）· 🟫 道路/广场 · 🌉 桥（船可从桥洞过）· '+
+  '🔵 湖泊/河流 · 🟡 NPC（圆点+名字）· 🔴 你（红圈）· 🌲 树林 · ⛏️ 矿区</div>')};
+globalThis.__PF109={mapMarkers109,go109};
+
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

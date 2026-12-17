@@ -3367,5 +3367,88 @@ console.log('== NPC聊天框/面板来源 v105 ==');
  has('v105标记','v105:NPC聊天框清理');
 }
 
+// ===== 水族馆入口/NPC真干活/新桥/详细地图 v106-v109 =====
+console.log('== 水族馆/NPC干活/桥/地图 v106-v109 ==');
+{
+ const btns106=()=>{const out=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)out.push(c);walk(c)})})(P);return out};
+ const labels106=()=>btns106().map(b=>b.textContent||'');
+ const find106=re=>btns106().find(b=>re.test(b.textContent||''));
+ T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+ // v106 主菜单水族馆入口
+ sandbox.menu();
+ ok('主菜单有水族馆入口',labels106().some(l=>/水族馆/.test(l)),labels106().join(','));
+ const aqBtn=find106(/水族馆/);if(aqBtn)aqBtn.click();
+ ok('主菜单点水族馆进馆',!!T.scene);
+ if(T.scene)T.exitScene();T.close();
+ const A106=sandbox.__PF106||{};
+ ok('水族馆建筑坐标导出',!!A106.AQUA106,JSON.stringify(A106.AQUA106));
+ if(A106.AQUA106){
+  const a=A106.AQUA106;
+  ok('水族馆建筑是实体',A106.solid(a.x+1,a.y+1)===true);
+  ok('水族馆门前可站',!A106.solid(a.door[0],a.door[1]));
+  const it=A106.interactAt(a.x+1,a.y+1);
+  ok('点水族馆建筑进馆',!!it&&/水族馆/.test(it[0]),it&&it[0]);
+  T.G.x=a.door[0]*16+8;T.G.y=a.door[1]*16+8;
+  const ctx=A106.ctxAction34&&A106.ctxAction34();
+  ok('水族馆门前圆键是水族馆',!!ctx&&/水族馆/.test(ctx[0]),ctx&&ctx[0]);
+ }
+ // v107 NPC真干活
+ const W107=sandbox.__PF107||{};
+ ok('NPC干活模块存在',typeof W107.npcWorkTick107==='function'&&typeof W107.amePlots107==='function');
+ if(W107.npcWorkTick107){
+  const G=T.G;G.day=40;G.seasonChoice=0;G.w=0;G.npcWork107=null;
+  G.min=430;W107.npcWorkTick107();
+  let plots=W107.amePlots107();
+  ok('阿梅田垄有作物状态',plots.length>=12&&plots.some(p=>p.stage>=1),JSON.stringify(plots.slice(0,3)));
+  ok('阿梅上午浇水田垄变湿',plots.some(p=>p.wet),JSON.stringify(plots.slice(0,3)));
+  G.min=700;W107.npcWorkTick107();plots=W107.amePlots107();
+  ok('阿梅播种后苗长大',plots.some(p=>p.stage>=2),JSON.stringify(plots.slice(0,4)));
+  G.min=900;W107.npcWorkTick107();plots=W107.amePlots107();
+  ok('阿梅下午有成熟/收获',plots.some(p=>p.stage>=4)||W107.npcWorkState107(0).count>0,
+   JSON.stringify(plots.slice(0,4))+' out='+JSON.stringify(W107.npcWorkState107(0)));
+  G.min=1140;W107.npcWorkTick107();
+  const outs=sandbox.__PF67.NPC.map((_,i)=>W107.npcWorkState107(i));
+  ok('10人职业都有产出状态',outs.length===10&&outs.every(o=>o&&o.label&&o.count>0),
+   JSON.stringify(outs.map(o=>o&&[o.label,o.count])));
+  const before=G.bag[outs[2].item]||0;
+  ok('领取职业产出样品真入背包',W107.claimWork107(2)===true&&(G.bag[outs[2].item]||0)>before);
+  ok('同日不能重复领取',W107.claimWork107(2)===false);
+  const packed=T.pack(),G0=T.G;T.G=T.unpack(packed);
+  ok('NPC产出进存档',!!T.G.npcWork107&&T.G.npcWork107.day===40);
+  T.G=G0;
+ }
+ // v108 新桥
+ const B108=sandbox.__PF108||{};
+ ok('新桥坐标导出',Array.isArray(B108.BRIDGES108)&&B108.BRIDGES108.length>=2,JSON.stringify(B108.BRIDGES108));
+ ok('广场东河桥是桥砖',A106.at(39,24)==='bridge');
+ ok('湖边岛桥是桥砖',A106.at(29,38)==='bridge');
+ const landPath=(x0,y0,x1,y1)=>{const seen=new Set([x0+','+y0]),q=[[x0,y0]];
+  while(q.length){const [x,y]=q.shift();if(x===x1&&y===y1)return true;
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;
+    if(seen.has(k)||A106.solid(nx,ny))continue;seen.add(k);q.push([nx,ny])}}return false};
+ ok('陆路广场过新桥到东岸',landPath(36,24,42,24));
+ ok('陆路湖边过岛桥到湖心岛',landPath(24,38,35,40));
+ ok('船可过广场东桥洞',sandbox.__PF95.boatRoute95(39,18,39,30));
+ ok('船可过湖岛桥洞',sandbox.__PF95.boatRoute95(30,35,30,42));
+ // v109 详细地图
+ sandbox.mapPanel15();
+ const ml=labels106();
+ ok('地图有快速旅行水族馆/公园/矿井',ml.some(l=>/水族馆/.test(l))&&ml.some(l=>/公园/.test(l))&&ml.some(l=>/矿井/.test(l)),ml.join(','));
+ const M109=sandbox.__PF109||{};
+ ok('地图标记导出',typeof M109.mapMarkers109==='function'&&M109.mapMarkers109().length>=12);
+ if(M109.mapMarkers109){
+  const kinds=new Set(M109.mapMarkers109().map(m=>m.kind));
+  ok('地图标记含建筑/桥/NPC/玩家',kinds.has('building')&&kinds.has('bridge')&&kinds.has('npc')&&kinds.has('player'),
+   [...kinds].join(','));
+  ok('地图标记有水族馆和三座桥',M109.mapMarkers109().some(m=>/水族馆/.test(m.label))&&
+   M109.mapMarkers109().filter(m=>m.kind==='bridge').length>=3,
+   JSON.stringify(M109.mapMarkers109().map(m=>m.label)));
+ }
+ ok('地图有图例',/图例/.test(P.children.map(c=>c._html||c.textContent||'').join(' ')));
+ T.close();if(T.scene)T.exitScene();
+ has('v106标记','v106:水族馆建筑');has('v107标记','v107:NPC真干活');
+ has('v108标记','v108:新桥');has('v109标记','v109:详细地图');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
