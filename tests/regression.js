@@ -3612,5 +3612,33 @@ console.log('== 切水果开局 v112 ==');
  has('v112体型标记','v112:物种体型分明');
 }
 
+// ===== 气球摊飞镖轨迹/爆裂连击 v113 =====
+console.log('== 气球摊飞镖 v113 ==');
+{
+ const F=sandbox.__PF95||{};
+ ok('飞镖轨迹函数',typeof F.balloonDart113==='function');
+ if(F.balloonDart113){
+  const a=F.balloonDart113(192,188,100,60,0),b=F.balloonDart113(192,188,100,60,.5),
+   c=F.balloonDart113(192,188,100,60,1);
+  ok('飞镖轨迹起终点准确',a[0]===192&&a[1]===188&&c[0]===100&&c[1]===60);
+  ok('飞镖轨迹带弧线',b[1]<124,'midY='+b[1].toFixed(1));}
+ ok('连击奖励递增',F.balloonComboBonus113&&F.balloonComboBonus113(2)===0&&
+  F.balloonComboBonus113(3)===5&&F.balloonComboBonus113(5)===15);
+ has('瞄准虚线轨迹','瞄准虚线轨迹');
+ has('爆裂橡胶碎片','burst113');
+ has('气球爆裂分层音','气球爆裂脆响');
+ has('按住瞄准松手扔镖','按住瞄准松手扔镖');
+ // 场景冒烟:开局绘制+扔镖飞行不抛错
+ T.close();if(T.scene)T.exitScene();
+ F.balloonScene95({seed:113,role:'solo'});
+ ok('气球摊场景打开',!!T.scene);
+ T.paintScene(.1);T.pressAt(192,80);
+ for(let i=0;i<8;i++)T.paintScene(.05);
+ ok('飞镖飞行绘制不抛错',!!T.scene);
+ const live113=F.balloonLive95();
+ ok('飞镖/碎片有上限',!live113||(live113.darts.length<=4&&live113.shards.length<=90));
+ if(T.scene)T.exitScene();T.close();
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
