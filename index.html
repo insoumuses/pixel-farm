@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v121">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v123">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -398,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v121 · 2026-12-18';
+const VERSION='v123 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1085,7 +1085,7 @@ function sellCat(i){const have=CATS[i][1]().filter(k=>G.bag[k]>0),list=[];
  for(const k of have)list.push([`卖1个${k} +${PRICE[k]}`,()=>sell(k,1)],[`${k}全卖（有${G.bag[k]}）`,()=>sell(k,1e9)]);
  list.push(['↩ 返回',sellMenu]);panel(CATS[i][0]+gold()+(have.length?'':'<br>这一类暂时没有货物'),list)}
 // 自由建造：名称,金币,材料,是否挡路
-const DECO=[['栅栏',10,{木材:2},1],['石板路',5,{石头:1},0],['花圃',20,{},0],['路灯',80,{木材:3},1],['长椅（每天回体力）',60,{木材:6},1],['洒水器（浇周围8格）',300,{铜矿:3},1],['蜂箱（3天产蜜）',250,{木材:10},1],['栅栏门（走近自动开）',15,{木材:3},0]];
+const DECO=[['栅栏',10,{木材:2},1],['石板路',5,{石头:1},0],['花圃',20,{},0],['路灯',80,{木材:3},1],['长椅（每天回体力）',60,{木材:6},1],['洒水器（浇周围8格）',300,{铜矿:3},1],['蜂箱（3天产蜜）',250,{木材:10},1],['栅栏门（走近自动开）',15,{木材:3},0],['建造工具箱（点它直接制造建造物品）',120,{木材:6,石头:2,铜矿:1},1]]; // v122:建造工具箱
 let bm=null;const deco=()=>G.deco||(G.deco={});
 const baseSolid=solid;solid=(x,y)=>{const d=deco()[x+','+y];return baseSolid(x,y)||!!(d&&DECO[d.t][3])};
 function buildMenu(){panel('建造'+gold()+'<br>选好后点空地选中，再按右下圆键放置',DECO.map((d,i)=>[`${d[0]} ${d[1]}金 ${Object.entries(d[2]).map(a=>a.join('×')).join(' ')}`,()=>pickB(i)]).concat([['🧹 拆除（退一半金币）',()=>pickB(-1)]]))}
@@ -1123,6 +1123,7 @@ const wDraw=draw;draw=function(){wDraw();const [cx,cy]=cam(),t=performance.now()
    R2('#8a5a30',px+1,py+2,2.6,13);R2('#8a5a30',px+12.4,py+2,2.6,13);
    const gw=near43?2.2:8.8;R2('#c9a86a',px+3.6,py+4,gw,9);R2('#a8763f',px+3.6,py+4,gw,1.8);
    if(!near43)R2('#5a3a1a',px+10,py+8,1.8,1.8)}
+  else if(d.t==8){R2('#8a4a28',px+1,py+4,14,11);R2('#b5653b',px+2,py+5,12,9);R2('#d98a4c',px+2,py+5,12,3);R2('#6b4423',px+5,py+1,6,4);R2('#e8c25a',px+6,py+9,4,3);R2('#4a2f1c',px+7,py+10,2,1);R2('#c8d4dc',px+3,py+7,3,1);R2('#e0455f',px+11,py+7,2,2)} // v122:建造工具箱本体(提手/箱盖/锁扣)
   else{R2('#c99a3a',px+2,py+3,12,12);for(let i=5;i<15;i+=3)R2('#8a6420',px+2,py+i,12,1);R2('#6b4423',px+1,py+1,14,3);R2('#2b160f',px+6,py+11,4,2);oval('#ffd23c',px+8+Math.sin(t/300)*8,py+Math.cos(t/220)*4,1.5,1);if(d.ready)R2('#ffd400',px+6,py-6,4,5)}})}};
 // 鸡舍与畜棚贴图
 [[10,6],[11,6],[12,6],[13,6],[14,6],[15,6],[10,7],[11,7],[12,7],[13,7],[14,7],[15,7],[11,8],[12,8],[14,8],[15,8]].forEach(([x,y])=>{if(map[y][x]=='tree')map[y][x]='g'});
@@ -10907,11 +10908,12 @@ const DECO_META36=[
  {cat:'装饰',icon:'🪑',desc:'坐下恢复体力(每天递减)'},
  {cat:'农田设施',icon:'💧',desc:'每天自动浇周围8格作物'},
  {cat:'农田设施',icon:'🐝',desc:'3天产一罐蜂蜜,最多4个'},
- {cat:'围栏道路',icon:'🚪',desc:'装在栅栏上,走近自动开'}];
+ {cat:'围栏道路',icon:'🚪',desc:'装在栅栏上,走近自动开'},
+ {cat:'农田设施',icon:'🧰',desc:'放房间/路边地面,点它直接制造建造物品'}]; // v122:建造工具箱
 let buildTab36='全部',moving36=null;
 const decoCount36=t=>Object.values(deco()).filter(d=>d.t===t).length;
 const costText36=d=>d[1]+'金'+Object.entries(d[2]).map(([k,v])=>' + '+k+'×'+v+'(有'+(G.bag[k]||0)+')').join('');
-const afford36=d=>G.gold>=d[1]&&Object.entries(d[2]).every(([k,v])=>(G.bag[k]||0)>=v);
+const afford36=d=>(G.bag[d[0].split('（')[0]]||0)>0||(G.gold>=d[1]&&Object.entries(d[2]).every(([k,v])=>(G.bag[k]||0)>=v)); // v122:有制造品视为可放
 function buildMenu36(tab){
  if(tab)buildTab36=tab;
  const cats=['全部','围栏道路','装饰','农田设施','管理'];
@@ -10920,10 +10922,10 @@ function buildMenu36(tab){
   items.push(['📦 移动已建物件（免费,点物件再点新位置）',()=>pickB36(-2)]);
   items.push(['🧹 拆除（退一半金币+一半材料）',()=>pickB36(-1)]);
  }
- DECO.forEach((d,i)=>{
+ [8,...DECO.keys()].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{const d=DECO[i]; // v122:工具箱置顶,核心建造入口
   const m=DECO_META36[i];
   if(buildTab36!=='全部'&&buildTab36!==m.cat)return;
-  const free=i===5&&(G.bag['洒水器']||0)>0;
+  const free=(G.bag[d[0].split('（')[0]]||0)>0; // v122:工具箱制造品免费放置
   const label=m.icon+' '+d[0].split('（')[0]+' 1×1｜'+(free?'背包里有,免费放':costText36(d))+'｜已建'+decoCount36(i)+'｜'+m.desc;
   items.push([label,()=>pickB36(i),(!free&&!afford36(d))?'金币或材料不够,先去攒一攒':null]);
  });
@@ -10946,7 +10948,7 @@ function decoValid36(x,y,t,ignoreKey){
  if(x<1||y<1||x>=W-1||y>=H-1)return '太靠地图边了';
  if(D[k]&&k!==ignoreKey)return '这里已经有'+DECO[D[k].t][0].split('（')[0]+'了';
  const terr=at(x,y);
- if(!['g','field','ranch'].includes(terr)&&!(t===1&&terr==='path'))return t===1?'石板路只能铺草地/土路/田边/草场':'只能放在草地/田边空地/养殖场草场'; // v121:石板路铺土路直接替换土路面
+ if(!['g','field','ranch'].includes(terr)&&!((t===1||t===8)&&terr==='path'))return t===1?'石板路只能铺草地/土路/田边/草场':t===8?'工具箱只能放草地/路边地面/田边/草场':'只能放在草地/田边空地/养殖场草场'; // v122:工具箱放路边地面 // v121:石板路铺土路直接替换土路面
  if(G.soil&&G.soil[k]&&G.soil[k].c!=null)return '这里种着作物,先收获再放'; // v119:已耕空田可放洒水器,作物格才拦
  if(G.soil&&G.soil[k]&&t!==5)return '这是耕好的田,只能放洒水器';
  if(built(x,y))return '这里已经有建筑了';
@@ -10989,8 +10991,8 @@ function place36(){
  const d=DECO[bm];
  const err=decoValid36(x,y,bm,null);
  if(err)return say(err);
- const free=bm===5&&(G.bag['洒水器']||0)>0;
- if(free)G.bag['洒水器']--;else if(!pay(d[1],d[2]))return; // 确认才扣费
+ const freeName=d[0].split('（')[0],free=(G.bag[freeName]||0)>0; // v122:工具箱制造品免费放置,只消耗成品
+ if(free)G.bag[freeName]--;else if(!pay(d[1],d[2]))return; // 确认才扣费
  D[k]={t:bm,n:0};if(bm===5)water(k);
  burst(x*16+8,y*16+8,'#e8c77a');save();hud();
  say(d[0].split('（')[0]+'建好啦'+(bm===0||bm===1?' · 继续点下一格连着铺,顶部条取消':''));
@@ -11043,6 +11045,7 @@ function ghost36(){
   else if(t===4){R2('#6b4423',px+1,py+3,14,3);R2('#a8763f',px+1,py+7,14,4)}
   else if(t===6){R2('#e8a84c',px+3,py+2,10,12);R2('#c47a3d',px+3,py+6,10,2);R2('#c47a3d',px+3,py+10,10,2)}
   else if(t===2){R2('#6b4423',px+1,py+9,14,6);for(let i=0;i<6;i++)oval(['#ff6f91','#ffe36b','#c58cff'][i%3],px+3+i%3*5,py+5+(i/3|0)*5,2,2)}
+  else if(t===8){R2('#b5653b',px+1,py+5,14,9);R2('#8a4a28',px+1,py+5,14,3);R2('#e8c25a',px+6,py+8,4,3);R2('#6b4423',px+5,py+2,6,3)} // v122:工具箱幽灵真造型
   else if(t===1){R2('#bdb8ae',px+1,py+1,14,14);R2('#8d8a84',px+7,py+1,2,14);R2('#8d8a84',px+1,py+7,14,2)}
  else if(deco()[k])oval('#ffffff',px+8,py+9,6,4.4);
   if(err){ctx.strokeStyle='#ff576b';ctx.lineWidth=2; // 无效红叉+原因
@@ -20398,6 +20401,296 @@ act=function(){
  return act121base();
 };
 globalThis.__PF121={treeVariant121,msgWidth121,context121,setFace121:(x,y)=>{face=[x,y]}};
+
+
+// ===== v122:建造工具箱——核心建造重做,直达制造,不绕菜单 =====
+// 用户:建造栏里选一个像我的世界一样的工具箱,放置在房间里或周围路边地面,
+// 在工具箱里制造建造物品。做法:建造栏置顶🧰工具箱(室外放草地/路边土路/
+// 田边/草场,室内作为家具摆放);点工具箱直接开分类图片卡制造台,配方只耗
+// 材料不耗金币(省钱是制造的意义),成品进背包;放置已制造品只消耗成品,
+// 不再二次扣金币材料。没工具箱时建造栏照旧可直接买放,不锁死老玩法。
+const REC122=[ // 与DECO同序:配方材料/一次产量
+ {mat:{木材:2},yield:2},              // 栅栏×2
+ {mat:{石头:2},yield:2},              // 石板路×2
+ {mat:{木材:2},yield:1},              // 花圃
+ {mat:{木材:3,石头:1},yield:1},       // 路灯
+ {mat:{木材:6},yield:1},              // 长椅
+ {mat:{铜矿:3,石头:2},yield:1},       // 洒水器
+ {mat:{木材:10},yield:1},             // 蜂箱
+ {mat:{木材:3},yield:1},              // 栅栏门
+ {mat:{木材:6,石头:2,铜矿:1},yield:1} // 建造工具箱(可再造一个放别处)
+];
+const decoName122=i=>DECO[i][0].split('（')[0];
+function craft122(i){
+ const r=REC122[i];if(!r)return 0;
+ if(!Object.entries(r.mat).every(([k,v])=>(G.bag[k]||0)>=v))return 0; // 缺料不扣不产
+ if(!pay(0,r.mat))return 0;
+ add(decoName122(i),r.yield);save();chime(523,659,784);
+ burst(G.x,G.y-12,'#e8c25a');
+ say('🧰 制造完成 · '+decoName122(i)+' ×'+r.yield+'（背包里有 '+(G.bag[decoName122(i)]||0)+'，放置免费）');
+ return r.yield;
+}
+let toolboxFrom122='world';
+function toolbox122(tab='全部',from){
+ if(from)toolboxFrom122=from;
+ injectStyle41();
+ const cats=['全部','围栏道路','装饰','农田设施'];
+ const tabs=cats.map(c=>{
+  const list=DECO.map((d,i)=>i).filter(i=>c==='全部'||DECO_META36[i].cat===c);
+  const can=list.filter(i=>Object.entries(REC122[i].mat).every(([k,v])=>(G.bag[k]||0)>=v)).length;
+  return [(c===tab?'● ':'')+(c==='全部'?'🧰':c==='围栏道路'?'🪵':c==='装饰'?'🌸':'🌾')+c+' '+list.length+(can?'（可造'+can+'）':''),()=>toolbox122(c)]});
+ const btns=[...tabs];
+ // 已制造品直达放置:点一下进放置模式,不绕建造菜单
+ DECO.forEach((d,i)=>{const n=G.bag[decoName122(i)]||0;
+  if(n>0)btns.push(['🏗 直接放置 '+DECO_META36[i].icon+decoName122(i)+'（成品×'+n+'，免费）',()=>pickB36(i)])});
+ btns.push(toolboxFrom122==='room'
+  ?['🏠 返回屋里',()=>room(homeCtx===null?-1:homeCtx)]
+  :['✕ 关闭工具箱',close]);
+ panel('🧰 建造工具箱 · '+tab+'<br>点卡片制造（只耗材料不耗金币），成品进背包，放置免费；也能在建造栏直接买放。',btns);
+ head42();
+ const grid=document.createElement('div');grid.className='grid41';
+ DECO.map((d,i)=>i).filter(i=>tab==='全部'||DECO_META36[i].cat===tab)
+  .sort((a,b)=>Number(Object.entries(REC122[b].mat).every(([k,v])=>(G.bag[k]||0)>=v))
+               -Number(Object.entries(REC122[a].mat).every(([k,v])=>(G.bag[k]||0)>=v)))
+  .forEach(i=>{
+   const d=DECO[i],r=REC122[i],m=DECO_META36[i];
+   const can=Object.entries(r.mat).every(([k,v])=>(G.bag[k]||0)>=v);
+   const el=document.createElement('div');el.className='card41 '+(can?'can':'cant');
+   const ic=document.createElement('div');ic.className='giftIcon88';ic.textContent=m.icon;el.appendChild(ic);
+   const ing=Object.entries(r.mat).map(([k,v])=>{
+    const have=G.bag[k]||0;
+    return '<span class="'+(have>=v?'ok':'no')+'">'+(ING_ICON41[k]||'🧺')+k+' '+have+'/'+v+'</span>'}).join(' ');
+   const t=document.createElement('div');
+   t.innerHTML='<b>'+decoName122(i)+(r.yield>1?' ×'+r.yield:'')+'</b><br><span class="ing">'+ing+'</span>'+
+    '<br><span class="fx">'+m.desc+' · 成品 '+(G.bag[decoName122(i)]||0)+' · 已建 '+decoCount36(i)+
+    (can?' · 点卡制造':' · 缺 '+Object.keys(r.mat).filter(k=>(G.bag[k]||0)<r.mat[k]).join('、'))+'</span>';
+   el.appendChild(t);
+   el.onclick=()=>{panelPending=panelFrame;queueMicrotask(()=>{panelPending=null});
+    if(!craft122(i))return say('材料不够，还缺 '+Object.keys(r.mat).filter(k=>(G.bag[k]||0)<r.mat[k]).join('、')+'（砍树/挖矿/商店买材料）');
+    toolbox122(tab)};
+   grid.appendChild(el);
+  });
+ P.appendChild(grid);
+}
+// 室外点工具箱直达制造台
+const decoInteract122base=decoInteract;
+decoInteract=function(x,y,d){
+ if(d.t===8)return['🧰 工具箱',()=>{burst(x*16+8,y*16+4,'#e8c25a');softTone14(659);toolbox122('全部','world')}];
+ return decoInteract122base(x,y,d);
+};
+// 室内:工具箱作为家具(第16件,礼物装饰页正好8格),摆下消耗背包成品,收起回背包
+if(!furniture.includes('建造工具箱'))furniture.push('建造工具箱');
+const furnishing122base=furnishing;
+furnishing=function(id,x,y,rot=0,cell=-1,host=homeCtx){
+ if(id!==15)return furnishing122base(id,x,y,rot,cell,host);
+ ink.save();ink.translate(x,y);if(rot)ink.rotate(rot*Math.PI/2);
+ disk(0,7,12,'#381e373b',3);
+ rect(-12,-4,24,13,'#8a4a28');rect(-11,-3,22,11,'#b5653b');rect(-11,-3,22,4,'#d98a4c');
+ rect(-6,-10,12,6,'#6b4423');rect(-4,-8,8,3,'#8a5a30'); // 提手
+ rect(-3,2,6,5,'#e8c25a');rect(-1,3,2,3,'#4a2f1c'); // 锁扣
+ rect(-9,0,5,2,'#c8d4dc');rect(5,0,4,3,'#e0455f'); // 工具探头
+ ink.restore();
+};
+const furnInteract122base=furnInteract14;
+furnInteract14=function(k,guest,host,showNote,leave,cell=-1){
+ if(k===15&&!guest&&leave){leave(()=>toolbox122('全部','room'));return '🧰 打开建造工具箱，制造建造物品'}
+ if(k===15&&guest)return '🧰 建造工具箱，工具摆得整整齐齐';
+ return furnInteract122base(k,guest,host,showNote,leave,cell);
+};
+globalThis.__PF122={toolbox122,craft122,REC122,decoName122,furniture122:furniture};
+
+
+// ===== v123:NPC互动小游戏——性格/难度/策略/奖励,成人化博弈 =====
+// 旧版一局定胜负、无性格、奖励固定。重做:10位村民各有擅长项目/技能/出拳
+// 偏好/胜负台词/奖励物;三档难度(多轮制/范围/牌数/节拍递进);猜拳会读招,
+// 猜数字是区间推理,翻牌先记后扣,节奏复现,新增钓鱼大赛(钓点×用饵策略:
+// 浅滩稳产/深水搏大鱼/草丛赌稀有,香饵耗鱼饵提升渔获);奖励随难度与连胜
+// 提升,输有安慰,金币/物品奖励每人每天前3胜防刷,战绩连胜存档。
+const PERSON123=[
+ {tag:'温和细心',fav:'memory',skill:.45,bias:[.3,.4,.3],reward:'草莓',win:'「记性真好，我输得心服口服。」',lose:'「嘿嘿，这局是我运气好。」'},
+ {tag:'沉稳老练',fav:'fish',skill:.72,bias:[.4,.25,.35],reward:'鱼饵',win:'「钓鱼和下棋一样，急不得。」',lose:'「后生可畏，这局你赢得漂亮。」'},
+ {tag:'直来直去',fav:'rps',skill:.6,bias:[.6,.15,.25],reward:'石头',win:'「力气大，出拳也得带劲！」',lose:'「好家伙，被你看穿了！」'},
+ {tag:'观察入微',fav:'memory',skill:.85,bias:[.25,.45,.3],reward:'野花',win:'「细节决定成败，你漏看了一处。」',lose:'「你观察得比我还仔细。」'},
+ {tag:'游戏高手',fav:'rhythm',skill:.9,bias:[.33,.33,.34],reward:'宝石',win:'「这局我可是认真打的。」',lose:'「输给你不丢人，再来！」'},
+ {tag:'老谋深算',fav:'guess',skill:.75,bias:[.35,.3,.35],reward:'蜂蜜',win:'「村里的事和数字一样，要算在前面。」',lose:'「算漏一步，甘拜下风。」'},
+ {tag:'热情爽朗',fav:'rps',skill:.55,bias:[.3,.3,.4],reward:'鸡蛋',win:'「赢啦！今晚多烤一个面包庆祝。」',lose:'「输啦输啦，面包还是管够。」'},
+ {tag:'冷静克制',fav:'memory',skill:.8,bias:[.3,.35,.35],reward:'肥料',win:'「保持冷静，胜率自然高。」',lose:'「你的专注力值得肯定。」'},
+ {tag:'节奏敏锐',fav:'rhythm',skill:.82,bias:[.3,.4,.3],reward:'野花',win:'「节奏乱了，就全乱了。」',lose:'「你的节拍感很好。」'},
+ {tag:'钓鱼痴',fav:'fish',skill:.68,bias:[.45,.25,.3],reward:'鱼饵',win:'「这片水域，我闭着眼都知道鱼在哪。」',lose:'「今天鱼更给你面子。」'}];
+const DIFF123=['休闲','认真','挑战'];
+function config123(d){return[
+ {rpsWin:2,guessMax:5,guessTry:3,cards:4,rhythm:3,fishRounds:3},
+ {rpsWin:2,guessMax:10,guessTry:4,cards:6,rhythm:4,fishRounds:4},
+ {rpsWin:3,guessMax:20,guessTry:5,cards:8,rhythm:5,fishRounds:5}][d]}
+function reward123(d,win,streak=0){
+ if(!win)return{love:2,warmth:1,coins:0,item:0};
+ const base=[{love:4,warmth:3,coins:10,item:0},{love:6,warmth:5,coins:25,item:1},{love:9,warmth:8,coins:50,item:2}][d];
+ return{...base,coins:base.coins+Math.min(30,streak*5)}}
+function rpsPick123(i,playerLast,diff,rng=Math.random){
+ const p=PERSON123[i];
+ // 挑战/认真档读招:按技能概率克制玩家上一拳(石头0->布2,剪刀1->石头0,布2->剪刀1)
+ if(playerLast>=0&&diff>0&&rng()<p.skill*(diff===2?.85:.45))return (playerLast+2)%3;
+ const r=rng();let acc=0;
+ for(let k=0;k<3;k++){acc+=p.bias[k];if(r<acc)return k}
+ return 2}
+const FISH_SPOT123=[['浅滩','稳产，少空军'],['深水','搏大鱼，波动大'],['草丛边','赌稀有，空军率高']];
+function fishCatch123(spot,bait,skill,rng=Math.random){
+ const r=rng();
+ let kg,rare=0;
+ if(spot===0){kg=.3+r*1.2;rare=r>.93?1:0}
+ else if(spot===1){kg=r<.25?0:.6+Math.pow(r,2)*4.2;rare=r>.88?1:0}
+ else{kg=r<.4?0:.4+r*1.8;rare=r>.72?1:0}
+ kg*=1+skill*.25+(bait?.18:0);
+ if(rare)kg*=1.6;
+ const score=Math.round((kg*10+rare*18)*10)/10;
+ const name=kg===0?'空军':rare?'稀有大鱼':kg>2.5?'大鱼':kg>1?'像样的鱼':'小鱼';
+ return{kg:Math.round(kg*100)/100,rare,score,name}}
+function miniStats123(i){const n=npc(i);return n.mini123||(n.mini123={w:0,l:0,streak:0,day:0,paid:0})}
+function finish123(i,fromWish,diff,win,text){
+ const n=npc(i),st=miniStats123(i),p=PERSON123[i];
+ if(st.day!==G.day){st.day=G.day;st.paid=0}
+ const rw=reward123(diff,win,win?st.streak:0);
+ let paidNote='';
+ if(win){st.w++;st.streak++;
+  if(st.paid<3){st.paid++;G.gold+=rw.coins;
+   if(rw.item)add(p.reward,rw.item);
+   paidNote=' · 奖金 '+rw.coins+'金'+(rw.item?' · '+p.reward+'×'+rw.item:'');
+  }else paidNote=' · 今日奖金已领满（好感照常）';
+ }else{st.l++;st.streak=0}
+ like(n,rw.love);G.warmth=(G.warmth||0)+rw.warmth;save();
+ if(win)chime(784,1047,1319);else softTone14(392);
+ const line=win?p.lose:p.win; // NPC输了说lose台词,赢了说win台词
+ const body='🎮 '+text+'<br>'+who(i)+'：'+line+
+  '<br>好感 +'+rw.love+' · 温暖值 +'+rw.warmth+paidNote+
+  '<br>战绩 '+st.w+'胜'+st.l+'负'+(st.streak>1?' · '+st.streak+'连胜':'');
+ if(fromWish)return completeWish(i,body);
+ panel(body,[['🎮 再来一局',()=>miniGame(i,false)],['💗 村庄生活',lifePanel],['关闭',close]]);
+}
+function miniMenu123(i,fromWish){
+ const p=PERSON123[i],st=miniStats123(i);
+ const games=[['rps','✊ 猜拳读招','多轮制，对方有出拳习惯'],['guess','🔢 数字推理','区间提示，步步缩小'],
+  ['memory','🃏 记忆翻牌','先记位置，再扣牌作答'],['rhythm','🎵 节奏复现','记住节拍顺序并复现'],
+  ['fish','🎣 钓鱼大赛','选钓点×用饵，拼总渔获']];
+ panel('🎮 和'+who(i)+'较量 · '+p.tag+' · 擅长'+games.find(g=>g[0]===p.fav)[1].slice(2)+
+  '<br>战绩 '+st.w+'胜'+st.l+'负'+(st.streak>1?' · '+st.streak+'连胜':'')+' · 先选项目，再选难度（奖励随难度提升）',
+  games.map(([g,label,desc])=>[label+(g===p.fav?' ★擅长':'')+' · '+desc,()=>{
+   panel('🎮 '+label+' · 对手'+who(i)+'（'+p.tag+'）<br>难度越高，轮次/范围越大，奖励越丰厚。',
+    DIFF123.map((dn,d)=>{const r=reward123(d,true,0);
+     return[(d===0?'🌿':d===1?'🔥':'👑')+' '+dn+' · 胜奖 '+r.coins+'金/好感+'+r.love+(r.item?'/'+p.reward+'×'+r.item:''),
+      ()=>play123(i,fromWish,g,d)]})
+    .concat([['↩ 换项目',()=>miniMenu123(i,fromWish)]]));
+  }]).concat([['关闭',close]]));
+}
+function play123(i,fromWish,game,diff){
+ const p=PERSON123[i],cfg=config123(diff),names=['✊ 石头','✌️ 剪刀','✋ 布'];
+ if(game==='rps'){
+  let pw=0,nw=0,last=-1,round=1;
+  const step=msg=>panel('✊ 猜拳读招 · '+DIFF123[diff]+' · 先胜'+cfg.rpsWin+'局<br>'+(msg||who(i)+'活动了一下手腕：「来吧。」')+
+   '<br>比分 你 '+pw+' : '+nw+' '+who(i)+' · 第'+round+'局',
+   names.map((label,k)=>[label,()=>{
+    const e=rpsPick123(i,last,diff);last=k;round++;
+    if(k===e)return step('你'+names[k]+'，'+who(i)+names[e]+'——平局，重出。');
+    const won=(k-e+3)%3===2;won?pw++:nw++;
+    const txt='你'+names[k]+'，'+who(i)+names[e]+'——'+(won?'你拿下这局。':who(i)+'拿下这局。');
+    if(pw>=cfg.rpsWin)return finish123(i,fromWish,diff,true,txt+' 总比分 '+pw+':'+nw+'，你赢了。');
+    if(nw>=cfg.rpsWin)return finish123(i,fromWish,diff,false,txt+' 总比分 '+pw+':'+nw+'，'+who(i)+'赢了。');
+    step(txt)}]).concat([['认输',()=>finish123(i,fromWish,diff,false,'你主动认输，'+who(i)+'摆摆手：「下次再战。」')]]));
+  return step();
+ }
+ if(game==='guess'){
+  const target=1+Math.floor(Math.random()*cfg.guessMax);
+  let left=cfg.guessTry,lo=1,hi=cfg.guessMax;
+  const step=msg=>{
+   const opts=[];
+   for(let n=lo;n<=hi;n++)opts.push([String(n),()=>{
+    if(n===target)return finish123(i,fromWish,diff,true,'猜中了，就是 '+target+'。'+who(i)+'挑了挑眉。');
+    left--;if(n<target)lo=n+1;else hi=n-1;
+    if(left<=0||lo>hi)return finish123(i,fromWish,diff,false,'答案是 '+target+'，就差一步推理。');
+    step(n+' 不对，答案'+(n<target?'更大':'更小')+'。')}]);
+   panel('🔢 数字推理 · '+DIFF123[diff]+'<br>'+who(i)+'心里想了 '+lo+'~'+hi+' 之间的一个数，还剩 '+left+' 次机会。'+(msg?'<br>'+msg:''),opts)};
+  return step();
+ }
+ if(game==='memory'){
+  const syms=['🍓','🐟','🌸','⭐','🍄','🐚','🦋','🍇'].slice(0,cfg.cards)
+   .sort(()=>Math.random()-.5);
+  const targets=diff===2?2:1;let found=0;
+  const ask=()=>{
+   const target=syms[Math.floor(Math.random()*syms.length)];
+   panel('🃏 记忆翻牌 · '+DIFF123[diff]+'<br>记住这排牌：'+syms.map((s,j)=>(j+1)+'.'+s).join(' ')+
+    '<br>看好后扣牌，找出「'+target+'」'+(targets>1?'（已找到 '+found+'/'+targets+'）':''),
+    [['记住了，扣牌',()=>{
+     panel('🃏 牌已扣下，「'+target+'」在第几张？',
+      syms.map((s,j)=>['第 '+(j+1)+' 张',()=>{
+       if(s!==target)return finish123(i,fromWish,diff,false,'翻开是 '+s+'，'+target+' 在第 '+(syms.indexOf(target)+1)+' 张。');
+       found++;
+       if(found>=targets)return finish123(i,fromWish,diff,true,'翻对了，'+target+' 就在这里，记性过人。');
+       ask()}]))}]]);
+  };
+  return ask();
+ }
+ if(game==='rhythm'){
+  const notes=['🎵 哆','🎶 来','🎼 咪','🎹 索'];
+  const seq=Array.from({length:cfg.rhythm},()=>Math.floor(Math.random()*4));
+  let pos=0;
+  const input=()=>panel('🎵 节奏复现 · '+DIFF123[diff]+'<br>按顺序复现（'+pos+'/'+seq.length+'）',
+   notes.map((label,k)=>[label,()=>{
+    softTone14(523+k*131);
+    if(k!==seq[pos])return finish123(i,fromWish,diff,false,'第 '+(pos+1)+' 个音错了，正确顺序是 '+seq.map(x=>notes[x].slice(2)).join('→')+'。');
+    pos++;
+    if(pos>=seq.length)return finish123(i,fromWish,diff,true,'一音不差，节奏感拉满。');
+    input()}]));
+  return panel('🎵 节奏复现 · '+DIFF123[diff]+'<br>'+who(i)+'敲出顺序：'+seq.map(x=>notes[x]).join(' → ')+
+   '<br>记住后照着复现，错一音就结束。',[['记住了，开始复现',input]]);
+ }
+ // 钓鱼大赛:每轮选钓点,香饵耗1鱼饵
+ let round=1,pScore=0,nScore=0;const log=[];
+ const step=()=>{
+  if(round>cfg.fishRounds){
+   const win=pScore>nScore,draw=pScore===nScore;
+   return finish123(i,fromWish,diff,win||draw,
+    '🎣 钓鱼大赛结束，总分 你 '+pScore.toFixed(1)+' : '+nScore.toFixed(1)+' '+who(i)+'。'+
+    (draw?'平局收场，并列第一。':win?'你的渔获更胜一筹。':who(i)+'的渔获更胜一筹。')+
+    '<br>'+log.join('<br>'));
+  }
+  const baitN=G.bag['鱼饵']||0;
+  const opts=[];
+  FISH_SPOT123.forEach(([sn,desc],spot)=>{
+   opts.push(['🎣 '+sn+' · '+desc,()=>cast(spot,0)]);
+   if(baitN>0)opts.push(['🪱 '+sn+'+香饵（耗鱼饵×1，有'+baitN+'）',()=>cast(spot,1)]);
+  });
+  panel('🎣 钓鱼大赛 · '+DIFF123[diff]+' · 第'+round+'/'+cfg.fishRounds+'轮<br>'+
+   '比分 你 '+pScore.toFixed(1)+' : '+nScore.toFixed(1)+' '+who(i)+
+   (log.length?'<br>'+log[log.length-1]:'<br>'+who(i)+'：「选钓点吧，策略比运气重要。」'),opts);
+ };
+ const cast=(spot,bait)=>{
+  if(bait){if(!(G.bag['鱼饵']>0))return say('没有鱼饵了');G.bag['鱼饵']--}
+  const mine=fishCatch123(spot,bait,.5);
+  // NPC按性格选点:擅长钓鱼偏深水/草丛,其他偏浅滩稳产
+  const nSpot=p.fav==='fish'?(Math.random()<.6?1:2):(Math.random()<.6?0:1);
+  const theirs=fishCatch123(nSpot,0,p.skill);
+  pScore+=mine.score;nScore+=theirs.score;
+  log.push('第'+round+'轮 你@'+FISH_SPOT123[spot][0]+(bait?'+香饵':'')+'：'+mine.name+' '+mine.kg+'kg（'+mine.score+'分）；'+
+   who(i)+'@'+FISH_SPOT123[nSpot][0]+'：'+theirs.name+' '+theirs.kg+'kg（'+theirs.score+'分）');
+  round++;save();step();
+ };
+ return step();
+}
+miniGame=function(i,fromWish){
+ if(npcAsleep(i))return sleepPanel(i,'睡着时不能一起玩游戏。');
+ miniMenu123(i,fromWish);
+};
+// v123:聊天入口一起玩小游戏(所有村民,不用等愿望)
+const talk123base=talk;
+talk=function(i,line){
+ talk123base(i,line);
+ if(!open||npcAsleep(i))return;
+ const b=document.createElement('button');
+ const p=PERSON123[i];
+ b.textContent='🎮 一起玩小游戏（'+p.tag+' · 擅长'+{rps:'猜拳',guess:'推理',memory:'翻牌',rhythm:'节奏',fish:'钓鱼'}[p.fav]+'）';
+ b.onclick=()=>miniGame(i,false);
+ P.appendChild(b);
+};
+globalThis.__PF123={PERSON123,DIFF123,config123,reward123,rpsPick123,fishCatch123,miniStats123,miniMenu123,play123};
 
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);

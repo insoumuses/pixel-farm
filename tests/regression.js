@@ -1239,8 +1239,7 @@ console.log('== NPC愿望触发完成 v65 ==');
     // 游戏愿望真完成:玩小游戏(猜拳出石头,平局不玩啦也算一起玩)
     sandbox.wishPanel(4);
     ok('一起玩按钮可点',click65(/一起玩小游戏/));
-    click65(/石头|第 1 张|^1$/);
-    click65(/不玩啦/);
+    click65(/猜拳读招/);click65(/休闲/);click65(/石头/);click65(/认输/); // v123:选项目->难度->多轮,认输也算一起玩完成愿望
     ok('游戏愿望完成气泡清除',sandbox.todaysWish(4).done===true&&F.wishAt65(px65,py65-26)===-1);
     ok('完成清追踪',!G.wishTrack);
     ok('完成给温暖值',G.warmth>=10,'warmth='+G.warmth);
@@ -4141,6 +4140,79 @@ console.log('== 滚雪球大战 v116 ==');
   sandbox.__PF36.pickB36(-1);sandbox.__PF36.place36();
   ok('v121土路上石板可拆退费',!G.deco['22,20']&&G.gold===97,G.gold);
  }
+}
+
+{
+ // v122 建造工具箱:建造栏可选/放室内外路边/点开直接制造建造物品/制造品免费放置
+ const F=sandbox.__PF122||{};
+ ok('v122工具箱模块存在',typeof F.toolbox122==='function'&&typeof F.craft122==='function'&&Array.isArray(F.REC122));
+ has('v122工具箱标记','v122:建造工具箱');
+ if(F.REC122){
+  ok('v122配方覆盖全部建造物',F.REC122.length>=9&&F.REC122.every(r=>r&&r.mat&&Object.keys(r.mat).length),JSON.stringify(F.REC122));
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  // 制造栅栏:扣木材,成品进背包
+  G.bag['木材']=10;G.bag['栅栏']=0;const w0=G.bag['木材'];
+  const made=F.craft122(0);
+  ok('v122制造栅栏真扣料真产出',made>0&&G.bag['木材']<w0&&G.bag['栅栏']===made,made+'/'+G.bag['木材']+'/'+G.bag['栅栏']);
+  // 缺料不产出不扣
+  G.bag['铜矿']=0;G.bag['洒水器']=0;const before=JSON.stringify(G.bag);
+  ok('v122缺料制造被拒',F.craft122(5)===0&&JSON.stringify(G.bag)===before);
+  // 工具箱可放路边土路与草地,不可放水面
+  const dv=sandbox.__PF36.decoValid36;
+  delete G.deco['22,22'];delete G.deco['5,20'];
+  ok('v122工具箱可放路边土路',dv(22,22,8,null)==='',dv(22,22,8,null));
+  ok('v122工具箱不能放水面',dv(39,20,8,null)!=='',dv(39,20,8,null));
+  // 已制造品放置免费:不扣金币材料,只消耗成品
+  G.gold=50;G.bag['木材']=0;G.bag['栅栏']=1;delete G.deco['5,20'];
+  G.x=5*16+8;G.y=21*16+8;sandbox.__PF121.setFace121(0,-1);
+  sandbox.__PF36.pickB36(0);sandbox.__PF36.place36();
+  ok('v122制造品免费放置',!!(G.deco['5,20']&&G.deco['5,20'].t===0)&&G.gold===50&&G.bag['栅栏']===0,
+    JSON.stringify(G.deco['5,20'])+' gold='+G.gold+' bag='+G.bag['栅栏']);
+  // 工具箱成品放室外免费且点开制造台
+  G.bag['建造工具箱']=1;delete G.deco['22,22'];
+  G.x=21*16+8;G.y=22*16+8;sandbox.__PF121.setFace121(1,0);
+  sandbox.__PF36.pickB36(8);sandbox.__PF36.place36();
+  ok('v122工具箱放路边',!!(G.deco['22,22']&&G.deco['22,22'].t===8)&&G.bag['建造工具箱']===0&&G.gold===50,
+    JSON.stringify(G.deco['22,22']));
+  F.toolbox122('全部','world');
+  ok('v122点工具箱开制造台',T.open===true||!!sandbox.P.children.length);
+  T.close();
+  // 室内家具含工具箱且可摆放(背包成品消耗由room逻辑chosen>=8保证)
+  ok('v122室内家具含工具箱',F.furniture122&&F.furniture122.includes('建造工具箱'),JSON.stringify(F.furniture122));
+ }
+}
+
+{
+ // v123 NPC互动小游戏加深:性格/难度/多轮/奖励
+ const F=sandbox.__PF123||{};
+ ok('v123小游戏模块存在',Array.isArray(F.PERSON123)&&typeof F.rpsPick123==='function'&&typeof F.reward123==='function'&&typeof F.config123==='function');
+ has('v123小游戏标记','v123:NPC互动小游戏');
+ if(F.PERSON123){
+  ok('v123十位村民各有性格',F.PERSON123.length===10&&F.PERSON123.every(x=>x.tag&&x.fav&&x.reward&&x.win&&x.lose));
+  ok('v123性格技能有差异',new Set(F.PERSON123.map(x=>x.skill)).size>=6&&new Set(F.PERSON123.map(x=>x.fav)).size>=3);
+  // 铁柱偏爱石头:低随机值出石头;挑战档会克制玩家上拳
+  ok('v123出拳带性格偏好',F.rpsPick123(2,-1,0,()=>0)===0);
+  ok('v123挑战档读招克制',F.rpsPick123(4,0,2,()=>0.99)===2,F.rpsPick123(4,0,2,()=>0.99)); // 玩家上次石头->布
+  const e=F.reward123(0,true,0),h=F.reward123(2,true,0),l=F.reward123(2,false,0);
+  ok('v123奖励随难度提升',h.coins>e.coins&&h.love>e.love&&h.warmth>e.warmth,JSON.stringify([e,h]));
+  ok('v123输了也有安慰好感',l.love>0&&l.coins===0);
+  ok('v123连胜加奖',F.reward123(1,true,3).coins>F.reward123(1,true,0).coins);
+  const c0=F.config123(0),c2=F.config123(2);
+  ok('v123难度参数递进',c2.guessMax>c0.guessMax&&c2.cards>c0.cards&&c2.rpsWin>c0.rpsWin&&c2.rhythm>c0.rhythm,JSON.stringify([c0,c2]));
+  ok('v123钓鱼大赛配置',typeof F.fishCatch123==='function'&&c2.fishRounds>c0.fishRounds);
+  if(F.fishCatch123){
+   const shallow=F.fishCatch123(0,0,.5,()=>0.5),deep=F.fishCatch123(1,0,.5,()=>0.99),baited=F.fishCatch123(0,1,.5,()=>0.5);
+   ok('v123深水大鱼上限高',deep.score>shallow.score,JSON.stringify([shallow,deep]));
+   ok('v123香饵提升渔获',baited.score>shallow.score,JSON.stringify([shallow,baited]));
+   ok('v123老周小李擅长钓鱼',F.PERSON123[1].fav==='fish'&&F.PERSON123[9].fav==='fish');
+  }
+  // 真开一局:选难度面板出现
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  sandbox.miniGame(4,false);
+  ok('v123开局先选难度',T.open===true);
+  T.close();
+ }
+ has('v123聊天入口小游戏','v123:聊天入口一起玩小游戏');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
