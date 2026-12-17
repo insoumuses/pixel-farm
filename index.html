@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v61">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v62">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v61 · 2026-12-17';
+const VERSION='v62 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -12043,6 +12043,14 @@ function ddzBtn50(x,y,w,h,label,fn,color=sun){ // v50:圆角渐变按钮,触点>
  txt(label,x+w/2,y+h/2+.5,10,fn?color:'#a59db7','center',w-8);
  ink.restore();
  if(fn)hot.push({x,y,w,h,fn,label})}
+function ddzActionGeom62(by){return{play:{x:144,y:by,w:96,h:24},pass:{x:262,y:by+1,w:40,h:22},passLabel:'过'}} // v62:出牌居中大按钮,过单字偏右留22px间距防误触
+let ddzBeatCache62={key:'',val:true};
+function ddzCanBeat62(hand,target){if(!target)return true;
+ const key=hand.join(',')+'|'+target.type+target.main+'/'+target.len+'/'+target.chain;
+ if(ddzBeatCache62.key===key)return ddzBeatCache62.val;
+ const val=ddzGenPlays47(hand).some(x=>ddzBeats47(x.combo,target));
+ ddzBeatCache62={key,val};return val}
+function ddzNoBeat62(hand,target){return!!target&&!ddzCanBeat62(hand,target)} // v62:要不起高亮过
 function ddzBgmStep50(phase,tense){return tense?.21:phase==='bidding'?.34:.27} // v55:放慢节奏,不急促
 let ddzBeat50=0,ddzNext50=0;
 function ddzMusic50(g){ // v50:斗地主专属BGM(原创民谣拨弦+木鱼打击),主BGM让位
@@ -12464,12 +12472,18 @@ function ddzScene47(ctrl){
    ddzBtn50(198,by59,80,22,rob?'不抢':'不叫',()=>doBid(false),'#ffcda2');
    ink.restore();
   }else if(g.phase==='playing'&&g.turn===my()&&!auto){
-   const target=ddzTarget47(g);
-   ddzBtn50(126,by,64,22,'出牌 ▶',()=>{
-    if(!selected.size){setMsg('先点选要出的牌');handShake50=.3;return}
-    doPlay([...selected])},selected.size?sun:'#a59db7');
-   if(target)ddzBtn50(198,by,64,22,'过牌',()=>doPlay(null),'#ffcda2');
-   else ddzBtn50(198,by,64,22,'领出必打',null,'#a59db7'); // v55:领出不能过牌,按钮禁用明示
+   const target=ddzTarget47(g),ag62=ddzActionGeom62(by); // v62:出牌居中
+   const noBeat62=ddzNoBeat62(g.hands[my()],target);
+   ddzBtn50(ag62.play.x,ag62.play.y,ag62.play.w,ag62.play.h,'出牌 ▶',()=>{
+    if(!selected.size){setMsg(noBeat62?'要不起,点「过」吧':'先点选要出的牌');handShake50=.3;return}
+    doPlay([...selected])},selected.size&&!noBeat62?sun:'#a59db7');
+   if(target){ddzBtn50(ag62.pass.x,ag62.pass.y,ag62.pass.w,ag62.pass.h,ag62.passLabel,
+     ()=>doPlay(null),noBeat62?sun:'#ffcda2');
+    if(noBeat62){const pu=.5+.5*Math.sin(now50*6); // v62:要不起高亮过(呼吸金圈+提示)
+     ink.save();ink.globalAlpha=.45+.55*pu;ink.lineWidth=2.4;
+     ddzRr47(ag62.pass.x-3-pu*2,ag62.pass.y-3-pu*2,ag62.pass.w+6+pu*4,ag62.pass.h+6+pu*4,14,null,sun);
+     ink.restore();txt('要不起',ag62.pass.x+ag62.pass.w/2,by-6,9,sun)}}
+   else ddzBtn50(ag62.pass.x,ag62.pass.y,ag62.pass.w,ag62.pass.h,'必打',null,'#a59db7'); // v62:领出不能过,小钮禁用明示
   }else if(auto&&(g.phase==='playing'||g.phase==='bidding')){
    txt('🤖 托管中…(顶栏取消)',192,by+11,10,'#ffcda2');
   }
@@ -13257,6 +13271,7 @@ globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
 globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
+globalThis.__PF62={ddzActionGeom62,ddzCanBeat62,ddzNoBeat62};
 globalThis.__PF61={ddzFxKind61,ddzPlaneSfx61,ddzFxSfx61};
 globalThis.__PF60={propTrayGeom60,propTray60};
 globalThis.__PF59={ddzBidView59,ddzBidWait59};

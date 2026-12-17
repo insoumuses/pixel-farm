@@ -983,7 +983,7 @@ console.log('== 斗地主结算层级+村民AI v55 ==');
   ok('BGM无急促鸡叫高音',!src.includes("toneSoft(1180,900,.045,.009"));
   has('BGM轻敲点缀','v55:轻敲点缀');
   has('领出清桌','v55:一圈都过,清桌重新领出');
-  has('领出必打按钮','领出必打');
+  has('领出必打按钮','v62:领出不能过');
   has('清桌淡出','v55:清桌淡出');
   has('牌型特效','v55:牌型特效');
   has('大牌冲击','v55:大牌冲击');
@@ -1147,6 +1147,26 @@ console.log('== 牌型特效升级 v61 ==');
   }
   has('v61飞机飞过','v61:飞机飞过');
   has('v61螺旋桨声像','v61:螺旋桨声像');
+}
+
+console.log('== 出牌居中过字防误触 v62 ==');
+{
+  const F=sandbox.__PF62;
+  ok('__PF62导出',!!F);
+  if(F){
+    const g=F.ddzActionGeom62(104);
+    ok('出牌大按钮居中',g.play.x+g.play.w/2===192&&g.play.w>=88&&g.play.h>=22,JSON.stringify(g.play));
+    ok('过单字小按钮偏右',g.passLabel==='过'&&g.pass.w<=44&&g.pass.h>=20&&g.pass.x>192);
+    ok('出牌与过间距防误触',g.pass.x-(g.play.x+g.play.w)>=18);
+    const single=m=>({type:'single',main:m,len:1,chain:1});
+    ok('有大牌可打',F.ddzCanBeat62([11],single(13))===true&&F.ddzNoBeat62([11],single(13))===false);
+    ok('完全要不起判定',F.ddzCanBeat62([0,1],single(15))===false&&F.ddzNoBeat62([0,1],single(15))===true);
+    ok('有炸弹不算要不起',F.ddzNoBeat62([0,13,26,39],{type:'pair',main:14,len:2,chain:1})===false);
+    ok('火箭压制要不起',F.ddzNoBeat62([0,13,26,39],{type:'rocket',main:17,len:2,chain:1})===true);
+    ok('领出不高亮过',F.ddzNoBeat62([0],null)===false);
+  }
+  has('v62出牌居中','v62:出牌居中');
+  has('v62要不起高亮过','v62:要不起高亮过');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
