@@ -4468,7 +4468,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.doorCell130){
   ok('v130正前方卫浴墙湾无客厅家具格压门',F.doorCell130(27)===false);
   ok('v130家具压右边卧室门被识别',F.doorCell130(31)===true);
-  ok('v130家具压卧室门下段被识别',F.doorCell130(42)===true);
+  ok('v134家具离卧室门下段有间距',F.doorCell130(42)===false); // v134:客厅列映射收回墙内,c6不再压门
   const def=F.DEFAULT_HOME130||{};
   ok('v130默认家具不压门',Object.keys(def).every(k=>!F.doorCell130(+k)),JSON.stringify(def));
   const r={items:{31:1,43:9,42:11,12:2,38:6},rot:{31:1},pos:40};
@@ -4560,9 +4560,74 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v133版本字符串',(sandbox.__PF14.VERSION||'').includes('v133'),sandbox.__PF14.VERSION);
+ ok('v134版本字符串',(sandbox.__PF14.VERSION||'').includes('v134'),sandbox.__PF14.VERSION);
 }
 
+
+{
+ // v134 鱼缸选鱼:面板原地覆盖不退出房间场景(旧版leave+room(host)重进客厅出生点=闪现),鱼类图片卡片不是纯文字按钮
+ const F=sandbox.__PF124||{};
+ has('v134鱼缸选鱼不闪现标记','v134:鱼缸选鱼不闪现');
+ has('v134鱼类图片卡片标记','v134:鱼类图片卡片');
+ ok('v134选鱼不再leave重进房间',!src.includes('leave(()=>tankPanel124'));
+ ok('v134鱼图标绘制函数',typeof F.fishIcon134==='function');
+ const G=T.G;G.fish={'小鱼':{n:20,max:15},'鲫鱼':{n:16,max:20},'樱花鳟':{n:6,max:30},'冰晶鳕':{n:1,max:40}};G.tank124=[];
+ T.close();if(T.scene)T.exitScene();
+ const sceneBefore=T.scene;
+ F.tankPanel124();
+ const grid=P.querySelector('tankGrid134');
+ ok('v134选鱼面板有图片卡片墙',!!grid&&grid.children.length===4,grid?('cards='+grid.children.length):'no grid');
+ ok('v134每张鱼卡有鱼图canvas',!!grid&&grid.children.every(c=>c.children.some(x=>x.tagName==='CANVAS')));
+ ok('v134打开选鱼不退出房间场景',T.scene===sceneBefore&&P.style.display==='block');
+ if(grid&&grid.children[0]){
+  grid.children[0].click();
+  ok('v134点鱼卡进缸且面板还在',G.tank124.length===1&&P.style.display==='block'&&T.scene===sceneBefore,JSON.stringify(G.tank124));
+  const grid2=P.querySelector('tankGrid134');
+  ok('v134已选鱼卡高亮',!!grid2&&grid2.children.some(c=>(c.className||'').includes('sel')));
+  if(grid2)grid2.children.find(c=>(c.className||'').includes('sel')).click();
+  ok('v134再点已选鱼卡移出',G.tank124.length===0,JSON.stringify(G.tank124));
+ }
+ // ✕关闭面板回当前房间,不重进客厅
+ T.panelBack();
+ ok('v134选鱼✕只关面板',P.style.display==='none'&&T.scene===sceneBefore);
+ G.tank124=[];
+
+ // v134 房间减挤:家具缩放收小/列映射不进墙/默认家具拉开间距/旧默认布局自动疏散
+ has('v134房间减挤标记','v134:房间减挤');
+ const G128=sandbox.__PF128.GRID128,CC=sandbox.__PF130.cellCenter130;
+ ok('v134家具缩放收小',G128.living.f<=1.15&&['bedroom','kitchen','bathroom'].every(r=>G128[r].f<=1.5),
+  JSON.stringify(Object.fromEntries(Object.entries(G128).map(([k,g])=>[k,g.f]))));
+ const livingXs=[24,25,26,27,28,29,30,31].map(i=>CC('living',i).x);
+ ok('v134客厅列中心都在墙内',livingXs.every(x=>x>=46&&x<=262),livingXs.map(x=>Math.round(x)).join(','));
+ ok('v134客厅列距均匀不挤',livingXs.every((x,j)=>j===0||x-livingXs[j-1]>=26),livingXs.map(x=>Math.round(x)).join(','));
+ const fixXs=[8,9,10,11].map(i=>CC('kitchen',i).x).concat([44,47,56,57].map(i=>CC('bathroom',i).x));
+ ok('v134厨卫设施中心离墙有距',fixXs.every(x=>x>=52&&x<=250),fixXs.map(x=>Math.round(x)).join(','));
+ const defLiving=Object.keys(sandbox.__PF130.DEFAULT_HOME130).map(Number)
+  .filter(i=>sandbox.__PF128.visible128('living',i)).map(i=>CC('living',i));
+ let minD=1e9;for(let a=0;a<defLiving.length;a++)for(let b=a+1;b<defLiving.length;b++)
+  minD=Math.min(minD,Math.hypot(defLiving[a].x-defLiving[b].x,defLiving[a].y-defLiving[b].y));
+ ok('v134默认客厅家具间距>=28',minD>=28,'minD='+minD.toFixed(1));
+ const F134=sandbox.__PF134||{};
+ ok('v134旧默认疏散函数',typeof F134.spreadHome134==='function');
+ if(F134.spreadHome134){
+  const r={items:{5:9,4:7,39:1,27:0,38:6,41:11,53:3},rot:{},pos:40};
+  F134.spreadHome134(r);
+  const ids=Object.values(r.items);
+  ok('v134旧默认家具疏散不丢失',[9,7,1,0,6,11,3].every(id=>ids.includes(id))&&r.items[6]===9&&r.items[42]===11&&r.items[37]===6&&r.items[49]===3&&r.items[48]===7,JSON.stringify(r.items));
+  const r2={items:{6:9,20:11},rot:{},pos:40};F134.spreadHome134(r2);
+  ok('v134玩家自摆家具不动',r2.items[6]===9&&r2.items[20]===11,JSON.stringify(r2.items));
+ }
+
+ // v134 洗浴含蓄:毛巾裹身遮住衣服+摘帽,蒸汽泡沫遮挡,不穿衣服洗澡也不露
+ has('v134洗浴毛巾裹身标记','v134:洗浴毛巾裹身');
+ has('v134蒸汽泡沫遮挡标记','v134:蒸汽泡沫遮挡');
+ ok('v134毛巾绘制函数',typeof F134.towelWrap134==='function'&&typeof F134.bathLook134==='function');
+ if(F134.bathLook134){
+  const bl=F134.bathLook134([0,5,2,13,9]);
+  ok('v134洗浴摘帽保发型',bl[0]===1&&bl[1]===5&&bl[2]===2,JSON.stringify(bl));
+ }
+ ok('v134泡澡淋浴都裹毛巾',(src.match(/towelWrap134\(/g)||[]).length>=3);
+}
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
