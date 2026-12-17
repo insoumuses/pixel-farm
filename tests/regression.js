@@ -4425,5 +4425,26 @@ console.log('== 滚雪球大战 v116 ==');
 }
 
 
+{
+ // v129 家里能走:全屏房间碰撞不能再用旧拼图坐标冻住出生点;门画在家具之上;圆键近距才变字;版本号可见
+ const F=sandbox.__PF129||{};
+ ok('v129家里碰撞模块',typeof F.homeBlocked129==='function');
+ if(F.homeBlocked129){
+  const spawns={living:[206,116],bedroom:[172,138],kitchen:[77,138],bathroom:[126,84]};
+  for(const [room,[x,y]] of Object.entries(spawns))
+   ok('v129出生点能走 '+room,!F.homeBlocked129(room,x,y,[]));
+  ok('v129客厅右半能走',!F.homeBlocked129('living',270,120,[])&&!F.homeBlocked129('living',98,88,[]));
+  ok('v129卧室厨房卫浴全屏能走',!F.homeBlocked129('bedroom',260,80,[])&&!F.homeBlocked129('kitchen',260,130,[])&&!F.homeBlocked129('bathroom',60,140,[]));
+  ok('v129墙边挡住',F.homeBlocked129('living',8,100,[])&&F.homeBlocked129('living',150,160,[]));
+  ok('v129家具挡住',F.homeBlocked129('living',170,84,[{x:170,y:84,rx:20,ry:18}]));
+  ok('v129别的房间家具不挡',!F.homeBlocked129('living',206,116,[{x:20,y:20,rx:20,ry:18}]));
+ }
+ has('v129门画在家具之上','v129:门画在家具之上');
+ has('v129圆键近距','v129:圆键近距才变字');
+ has('v129版本号可见','v129:版本号可见');
+ has('v129点按直达兜底','v129:点按直达兜底');
+ ok('v129版本字符串',(sandbox.__PF14.VERSION||'').includes('v129'),sandbox.__PF14.VERSION);
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
