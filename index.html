@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v17">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v18">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -244,7 +244,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v17 · 2026-12-17';
+const VERSION='v18 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null; // 动态分辨率档位/摇杆当前手指
@@ -2376,26 +2376,209 @@ function orchard(){
 }
 let orchardResizeBound=false,orchardResetView=null;
 
-// ===== v16 合成大西瓜:农场水果链,横屏手游,物理合成 =====
+// ===== v18 合成大西瓜:精致像素水果 + 舒适操作(横屏手游) =====
+// SUIKA-PIXEL-BEGIN (纯逻辑/像素绘制,Node 测试可直接抽取验证)
 const SUIKA=[
  ['蓝莓',7,'#5a6ac2'],['草莓',10,'#ff576b'],['柠檬',13,'#ffe36b'],['橙子',16,'#ffac37'],
  ['苹果',19,'#e0452f'],['梨',22,'#97d348'],['桃子',26,'#ffb0a0'],['菠萝',30,'#f2d23c'],
  ['哈密瓜',34,'#b8e986'],['南瓜',38,'#e87912'],['大西瓜',43,'#2e9a4a']];
+const SUIKA_GEOM={X0:106,X1:278,TOP:36,FLOOR:184};
+const SUIKA_COOL=.35; // 落果冷却:短而有节奏,下一颗滑入不消失
 const suikaScore=t=>(t+1)*(t+1)*5;
 const suikaReward=score=>Math.min(120,Math.floor(score/250)*10);
-globalThis.__suikaTest={SUIKA,suikaScore,suikaReward};
+const suikaClampX=(x,r)=>Math.max(SUIKA_GEOM.X0+r,Math.min(SUIKA_GEOM.X1-r,x));
+function suikaHex(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function suikaMix(a,b,t){const A=suikaHex(a),B=suikaHex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
+function suikaShade(hex,f){const A=suikaHex(hex);return 'rgb('+A.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(',')+')'}
+// 逐像素水果:36×36 网格,果身占半径 .88(上方留茎叶),图案/表情按等级
+function suikaFruitPixel(tier,gx,gy){
+ const N=36,u=(gx+.5)/N*2-1,v=(gy+.5)/N*2-1;
+ const bu=u/.88,bv=(v-.08)/.88; // 果身坐标
+ // 茎与叶(果身上方)
+ const stem=(Math.abs(u)<.045&&v<-.72&&v>-.98);
+ const leaf=(cx,cy,rx,ry)=>((u-cx)/rx)**2+((v-cy)/ry)**2<1;
+ if(tier===7){ // 菠萝冠叶:三片尖叶
+  if(leaf(0,-.88,.1,.2)||leaf(-.17,-.82,.09,.16)||leaf(.17,-.82,.09,.16))return suikaShade('#3f9e4d',1-(gy%3)*.08);
+ }else if(tier===1){ // 草莓叶萼
+  if(bv<-.78&&Math.abs(bu)<.62&&((gx>>1)%2===0||bv<-.92))return suikaShade('#43a047',.92+(gx%3)*.07);
+ }else if(tier===9){ // 南瓜粗茎
+  if(Math.abs(u-.02)<.07&&v<-.7&&v>-.95)return suikaShade('#6d8f3a',.9+gx%2*.12);
+ }else if([3,4,5,6,10].includes(tier)){
+  if(stem)return '#6b4a2a';
+  if(leaf(.16,-.86,.17,.07))return suikaShade('#57b24a',.94+(gx%3)*.06);
+ }
+ // 果身形状
+ let w=1,h=1;
+ if(tier===1)w=1-.34*Math.pow(Math.max(0,bv),1.4);       // 草莓下尖
+ if(tier===2){w=1.02;h=.9}                                // 柠檬横椭圆
+ if(tier===5)w=1-.24*Math.max(0,-bv);                     // 梨上窄下宽
+ if(tier===7)w=.86;                                       // 菠萝竖椭圆
+ if(tier===9)h=.9;                                        // 南瓜扁圆
+ const d2=(bu/w)**2+(bv/h)**2;
+ if(d2>1)return null;
+ const dist=Math.sqrt(d2);
+ let col=SUIKA[tier][2];
+ // 各等级特征图案
+ if(tier===0){ // 蓝莓:顶部冠座 + 霜粉
+  if(bv<-.62&&Math.abs(bu)<.3)col='#3d4a96';
+  else if((gx*7+gy*13)%11===0)col='#8fa0e8';
+ }else if(tier===1){ // 草莓籽
+  if(bv>-.7&&(gx%4===1)&&((gy+((gx>>2)%2)*2)%4===1))col='#ffe9b8';
+ }else if(tier===2){ // 柠檬毛孔与两端
+  if((gx*5+gy*9)%13===0)col='#f2c94c';
+  if(Math.abs(bu)>.82)col='#fff3a0';
+ }else if(tier===3){ // 橙子毛孔
+  if((gx*7+gy*11)%9===0)col='#f08c1e';
+ }else if(tier===4){ // 苹果顶部凹陷
+  if(bv<-.8&&Math.abs(bu)<.25)col='#b72e1e';
+ }else if(tier===5){ // 梨斑点
+  if((gx*11+gy*7)%17===0)col='#7a5a34';
+ }else if(tier===6){ // 桃子:上深下浅 + 果缝
+  col=suikaMix('#ff8f7a','#ffd9b0',Math.max(0,Math.min(1,(bv+.7)/1.5)));
+  if(Math.abs(bu-.14*Math.sin(bv*2.2))<.022&&bv>-.85)col='#eda08c';
+  return suikaFace(tier,bu,bv,suikaPixelShade(col,bu,bv,dist),dist);
+ }else if(tier===7){ // 菠萝格纹
+  if(((gx+gy)%5===0)||((gx-gy+36)%5===0))col='#d9a92e';
+  else if((gx+gy)%5===2&&(gx-gy+36)%5===2)col='#ffe98a';
+ }else if(tier===8){ // 哈密瓜网纹
+  if(((gx+gy)%4===0)||((gx-gy+36)%4===0))col='#eef7c8';
+ }else if(tier===9){ // 南瓜棱
+  const rib=Math.sin(bu*Math.PI*3.2);
+  col=rib>.55?'#c95f0a':rib<-.55?'#f58d26':'#e87912';
+ }else if(tier===10){ // 西瓜条纹(波浪竖纹)
+  if(Math.sin((bu+.07*Math.sin(bv*3))*Math.PI*3.1)>.32)col='#1e6a34';
+ }
+ return suikaFace(tier,bu,bv,suikaPixelShade(col,bu,bv,dist),dist);
+}
+function suikaPixelShade(col,bu,bv,dist){
+ if(dist>.94)return col.startsWith('#')?suikaShade(col,.52):col; // 描边
+ const light=(-bu-bv)/2; // 左上光源
+ let f=1+light*.3-dist*dist*.16;
+ f=Math.round(f*5)/5; // 五档色阶,像素感
+ if(col.startsWith('#'))return suikaShade(col,f);
+ const m=col.match(/\d+/g).map(Number);
+ return 'rgb('+m.map(x=>Math.max(0,Math.min(255,Math.round(x*f)))).join(',')+')';
+}
+function suikaFace(tier,bu,bv,base,dist){
+ if(dist>.94)return base;
+ const dark='#33202e';
+ // 腮红
+ for(const s of [-1,1]){
+  if(((bu-s*.54)/.13)**2+((bv-.16)/.075)**2<1)return 'rgba(255,150,150,.55)';
+ }
+ // 眼睛(蓝莓困倦弧线 / 柠檬桃子眨眼 / 其余圆眼带高光)
+ for(const s of [-1,1]){
+  const ex=s*.34,ey=-.06;
+  if(tier===0){if(Math.abs(bv-ey+.05*Math.cos((bu-ex)*9))<.035&&Math.abs(bu-ex)<.13)return dark;continue}
+  if((tier===2||tier===6)&&s>0){if(Math.abs(bv-ey)<.032&&Math.abs(bu-ex)<.13)return dark;continue}
+  if(((bu-ex)/.075)**2+((bv-ey)/.105)**2<1){
+   if(((bu-ex+.028)/.032)**2+((bv-ey+.04)/.042)**2<1)return '#ffffff';
+   return dark;
+  }
+ }
+ // 嘴:小弧 / 大果张嘴笑 / 南瓜咧嘴
+ if(tier>=8){
+  if((bu/.16)**2+((bv-.2)/.12)**2<1&&bv>.14)return '#7a3b2e';
+  if((bu/.1)**2+((bv-.24)/.06)**2<1&&bv>.2)return '#ff9d8a';
+ }else{
+  const md=Math.hypot(bu,bv-.1);
+  if(Math.abs(md-.15)<.04&&bv>.12)return dark;
+ }
+ // 高光
+ if(((bu+.42)/.15)**2+((bv+.46)/.1)**2<1)return 'rgba(255,255,255,.5)';
+ if(((bu+.3)/.07)**2+((bv+.62)/.05)**2<1)return 'rgba(255,255,255,.75)';
+ return base;
+}
+// 物理:240Hz 子步,位置修正按质量分配(不过冲),带旋转/挤压/落地事件
+function suikaStep(bodies,dt,events){
+ const {X0,X1,TOP,FLOOR}=SUIKA_GEOM,step=1/240;
+ let acc=Math.min(dt,.05),guard=0;
+ while(acc>0&&guard++<14){
+  const h=Math.min(step,acc);acc-=h;
+  for(const b of bodies){
+   b.age+=h;b.vy+=620*h;
+   b.vx*=Math.pow(.6,h); // 空气阻力(每秒衰减)
+   b.x+=b.vx*h;b.y+=b.vy*h;b.ang=(b.ang||0)+(b.av||0)*h;
+   b.sq=Math.max(0,(b.sq||0)-h*5);b.pop=Math.max(0,(b.pop||0)-h*3.2);
+   if(b.x<X0+b.r){b.x=X0+b.r;if(b.vx<0)b.vx*=-.22;b.av=(b.av||0)*.8}
+   if(b.x>X1-b.r){b.x=X1-b.r;if(b.vx>0)b.vx*=-.22;b.av=(b.av||0)*.8}
+   if(b.y>FLOOR-b.r){
+    b.y=FLOOR-b.r;
+    if(b.vy>150){events.push({type:'land',x:b.x,y:FLOOR,impact:b.vy});b.sq=Math.min(1,b.vy/420)}
+    b.vy=b.vy>60?-b.vy*.16:0;
+    b.vx*=Math.pow(.45,h);b.av=b.vx/Math.max(6,b.r); // 地面滚动阻力
+    if(Math.abs(b.vx)<3)b.vx=0;
+   }
+  }
+  const merges=[];
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+   const a=bodies[i],b=bodies[j];if(a.dead||b.dead)continue;
+   let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
+   if(d>=min)continue;
+   if(d<.001){dx=.01;dy=0;d=.01}
+   if(a.tier===b.tier&&a.age>.08&&b.age>.08){merges.push([a,b]);a.dead=b.dead=true;continue}
+   const nx=dx/d,ny=dy/d,overlap=min-d,ma=a.r*a.r,mb=b.r*b.r,tot=ma+mb;
+   a.x-=nx*overlap*(mb/tot)*.85;a.y-=ny*overlap*(mb/tot)*.85;
+   b.x+=nx*overlap*(ma/tot)*.85;b.y+=ny*overlap*(ma/tot)*.85;
+   const rvx=b.vx-a.vx,rvy=b.vy-a.vy,vel=rvx*nx+rvy*ny;
+   if(vel<0){
+    const imp=-(1.14)*vel/(1/ma+1/mb);
+    a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;
+    // 切向摩擦带动旋转
+    const tx=-ny,ty=nx,tv=rvx*tx+rvy*ty;
+    a.av=(a.av||0)+tv/a.r*.12;b.av=(b.av||0)+tv/b.r*.12;
+    a.vx+=tx*tv*.04;a.vy+=ty*tv*.04;b.vx-=tx*tv*.04;b.vy-=ty*tv*.04;
+    if(vel<-190)events.push({type:'land',x:(a.x+b.x)/2,y:(a.y+b.y)/2,impact:-vel});
+   }
+   // 静置阻尼,防果堆抖动
+   for(const q of [a,b])if(Math.hypot(q.vx,q.vy)<9){const dmp=Math.pow(.02,h);q.vx*=dmp;q.vy*=dmp;q.av=(q.av||0)*Math.pow(.05,h)}
+  }
+  for(const [a,b] of merges){
+   const tier=a.tier+1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+   events.push({type:'merge',tier,x:mx,y:my});
+   if(tier<SUIKA.length)bodies.push({x:mx,y:my,vx:(a.vx+b.vx)/2,vy:Math.min(a.vy,b.vy)-46,
+    r:SUIKA[tier][1],tier,age:0,over:0,dead:false,ang:0,av:(Math.random()-.5)*1.6,sq:0,pop:1});
+  }
+  if(merges.length)for(let i=bodies.length-1;i>=0;i--)if(bodies[i].dead)bodies.splice(i,1);
+ }
+ if(bodies.length>80)bodies.splice(0,bodies.length-80);
+}
+globalThis.__suikaTest={SUIKA,SUIKA_GEOM,SUIKA_COOL,suikaScore,suikaReward,suikaClampX,suikaFruitPixel,suikaStep};
+// SUIKA-PIXEL-END
+const suikaSprites=[];
+function suikaSprite(tier){
+ if(suikaSprites[tier])return suikaSprites[tier];
+ const cv=document.createElement('canvas');cv.width=cv.height=144;
+ const c=cv.getContext('2d');
+ for(let gy=0;gy<36;gy++)for(let gx=0;gx<36;gx++){
+  const col=suikaFruitPixel(tier,gx,gy);
+  if(col){c.fillStyle=col;c.fillRect(gx*4,gy*4,4,4)}
+ }
+ return suikaSprites[tier]=cv;
+}
+function suikaDrawFruit(tier,x,y,r,ang=0,sx=1,sy=1,alpha=1){
+ const size=2*r/.88;
+ ink.save();ink.globalAlpha=alpha;ink.translate(x,y);ink.rotate(ang);ink.scale(sx,sy);
+ ink.drawImage(suikaSprite(tier),-size/2,-size/2-.04*size,size,size);
+ ink.restore();
+}
 function suika(){
- const X0=122,X1=262,TOP=36,FLOOR=184;
- let bodies=[],score=0,combo=0,lastMerge=-9,cool=0,aimX=192,dragging=false,over=false,rewarded=false;
- let cur=rollTier(),next=rollTier(),particles=[],floats=[],shake=0,beat=0,nextNote=0,bounceT=0,acc=0;
+ const {X0,X1,TOP,FLOOR}=SUIKA_GEOM;
+ let bodies=[],score=0,shownScore=0,combo=0,comboPop=0,lastMerge=-9,cool=0,aimX=192,over=false,rewarded=false;
+ let cur=rollTier(),next=rollTier(),particles=[],rings=[],floats=[],shake=0,beat=0,nextNote=0,bounceT=0;
+ let activePtr=null,aiming=false,banner=null,maxTier=0,overT=0,dropAnim=0;
  function rollTier(){const r=Math.random();return r<.34?0:r<.63?1:r<.83?2:r<.94?3:4}
  function sfx(kind,tier=0){
   if(!live())return;
-  if(kind==='drop')toneSoft(500,240,.16,.035,0,'triangle');
-  else if(kind==='bounce')toneSoft(180,120,.07,.02);
-  else if(kind==='merge'){const f=440*Math.pow(2,tier/6);toneSoft(f,f*1.25,.2,.06,0,'square');toneSoft(f*1.5,f*1.7,.22,.04,.05)}
-  else if(kind==='big')[523,659,784,1047,1319].forEach((f,i)=>toneSoft(f,f,.35,.06,i*.08,'square'));
-  else if(kind==='over')[392,349,294,262].forEach((f,i)=>toneSoft(f,f,.4,.05,i*.17));
+  if(kind==='drop'){noise(.12,700,.12);toneSoft(520,260,.14,.03,0,'triangle')}
+  else if(kind==='land')toneSoft(150,90,.09,.035,0,'sine');
+  else if(kind==='merge'){ // 果汁 pop:音高随等级,连锁五声音阶上行
+   const f=392*Math.pow(2,tier/6)*Math.pow(2,Math.min(combo-1,4)*2/12);
+   toneSoft(f*.7,f*1.5,.16,.07,0,'sine');noise(.07,1400+tier*120,.1);
+   toneSoft(f*2,f*2.4,.12,.03,.04,'triangle');
+  }
+  else if(kind==='big')[523,659,784,1047,1319,1568].forEach((f,i)=>toneSoft(f,f,.38,.06,i*.07,'triangle'));
+  else if(kind==='over')[392,349,294,262].forEach((f,i)=>toneSoft(f,f,.42,.05,i*.17));
   else if(kind==='click')toneSoft(700,760,.06,.028);
  }
  function grant(){
@@ -2403,72 +2586,55 @@ function suika(){
   rewarded=true;const gold=suikaReward(score);G.gold+=gold;
   G.suikaBest=Math.max(G.suikaBest||0,score);save();return gold
  }
- function reset(){grant();bodies=[];score=0;combo=0;over=false;rewarded=false;cur=rollTier();next=rollTier();particles=[];floats=[]}
+ function reset(){grant();bodies=[];score=0;shownScore=0;combo=0;over=false;overT=0;rewarded=false;
+  cur=rollTier();next=rollTier();particles=[];rings=[];floats=[];banner=null;maxTier=0;cool=0}
  function drop(){
-  if(over||cool>0)return;
+  if(over||cool>0)return false;
   const r=SUIKA[cur][1];
-  bodies.push({x:Math.max(X0+r,Math.min(X1-r,aimX)),y:TOP-6,vx:0,vy:30,r,tier:cur,age:0,over:0,dead:false});
-  cur=next;next=rollTier();cool=.5;sfx('drop')
+  bodies.push({x:suikaClampX(aimX,r),y:TOP-12,vx:0,vy:36,r,tier:cur,age:0,over:0,dead:false,ang:0,av:0,sq:0,pop:0});
+  maxTier=Math.max(maxTier,cur);
+  cur=next;next=rollTier();cool=SUIKA_COOL;dropAnim=1;sfx('drop');return true
  }
- function physics(dt){
-  acc+=dt;const step=1/240;let guard=0;
-  while(acc>=step&&guard++<12){
-   acc-=step;
-   for(const b of bodies){
-    b.age+=step;b.vy+=560*step;b.x+=b.vx*step;b.y+=b.vy*step;
-    b.vx*=.999;
-    if(b.x<X0+b.r){b.x=X0+b.r;b.vx=Math.abs(b.vx)*.25}
-    if(b.x>X1-b.r){b.x=X1-b.r;b.vx=-Math.abs(b.vx)*.25}
-    if(b.y>FLOOR-b.r){b.y=FLOOR-b.r;if(b.vy>130&&bounceT<=0){sfx('bounce');bounceT=.12}b.vy*=-.12;b.vx*=.92;if(Math.abs(b.vy)<14)b.vy=0}
-   }
-   const merges=[];
-   for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
-    const a=bodies[i],b=bodies[j];if(a.dead||b.dead)continue;
-    let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
-    if(d>=min||d===0)continue;
-    if(a.tier===b.tier&&a.age>.12&&b.age>.12){merges.push([a,b]);a.dead=b.dead=true;continue}
-    const nx=dx/d,ny=dy/d,overlap=(min-d)/2,ma=a.r*a.r,mb=b.r*b.r,tot=ma+mb;
-    a.x-=nx*overlap*(mb/tot)*2;a.y-=ny*overlap*(mb/tot)*2;
-    b.x+=nx*overlap*(ma/tot)*2;b.y+=ny*overlap*(ma/tot)*2;
-    const rvx=b.vx-a.vx,rvy=b.vy-a.vy,vel=rvx*nx+rvy*ny;
-    if(vel<0){
-     const imp=-(1.12)*vel/(1/ma+1/mb);
-     a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;
-     if(vel<-150&&bounceT<=0){sfx('bounce');bounceT=.12}
-    }
-   }
-   for(const [a,b] of merges){
-    const tier=a.tier+1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-    combo=clock-lastMerge<1.2?combo+1:1;lastMerge=clock;
-    if(tier>=SUIKA.length){
-     score+=1000;floats.push([mx,my,'🍉双西瓜 +1000',1.2,13,sun]);sfx('big');shake=6;
-    }else{
-     const pts=Math.round(suikaScore(tier)*(1+.25*(combo-1)));
-     score+=pts;
-     bodies.push({x:mx,y:my,vx:(a.vx+b.vx)/2,vy:Math.min(a.vy,b.vy)-30,r:SUIKA[tier][1],tier,age:0,over:0,dead:false});
-     floats.push([mx,my-8,SUIKA[tier][0]+' +'+pts+(combo>1?' '+combo+'连锁!':''),1,tier>=7?13:10,tier>=7?sun:cream]);
-     sfx(tier>=8?'big':'merge',tier);if(tier>=7)shake=Math.max(shake,tier-4);
-    }
-    for(let k=0;k<14&&particles.length<260;k++){
-     const ang=Math.random()*6.28,sp=24+Math.random()*55;
-     particles.push([mx,my,Math.cos(ang)*sp,Math.sin(ang)*sp-24,.6,Math.random()<.3?2:1,SUIKA[Math.min(tier,10)][2]])
-    }
-   }
-   if(merges.length)bodies=bodies.filter(b=>!b.dead);
+ function burst(x,y,tier,big){
+  const col=SUIKA[Math.min(tier,10)][2];
+  rings.push([x,y,4,26+tier*3,.45,big?sun:col]);
+  const n=big?34:16+tier;
+  for(let k=0;k<n&&particles.length<300;k++){
+   const ang=Math.random()*6.28,sp=26+Math.random()*(big?95:58);
+   particles.push([x,y,Math.cos(ang)*sp,Math.sin(ang)*sp-38,.55+Math.random()*.3,
+    Math.random()<.35?2.2:1.4,Math.random()<.3?'#ffffff':col,Math.random()<.5?1:0])
   }
-  if(bodies.length>70)bodies.splice(0,bodies.length-70);
  }
- function fruitBall(tier,x,y,r){
-  const [name,,col]=SUIKA[tier];
-  disk(x,y,r,col,r*.96);
-  disk(x-r*.34,y-r*.38,r*.3,'#ffffff55',r*.22);
-  if(tier===10){for(let i=-2;i<=2;i++)rect(x+i*r*.36-1.5,y-r*.82,3,r*1.64,'#1e6a34')}
-  if(tier===7){for(let i=-2;i<=2;i++){line(x+i*r*.34,y-r*.8,x+i*r*.2,y+r*.8,'#c9a227',1.4)}}
-  rect(x-1,y-r-4,2,5,'#5a8a3a');rect(x,y-r-6,r*.34,3,'#74be47');
-  const er=Math.max(1.2,r*.07);
-  disk(x-r*.3,y-r*.05,er,'#2b1a2e');disk(x+r*.3,y-r*.05,er,'#2b1a2e');
-  rect(x-r*.14,y+r*.22,r*.28,1.6,'#2b1a2e');
-  if(r>=19)txt(name,x,y+r*.52,Math.min(10,r*.34),'#2b1a2e');
+ function handleEvents(events){
+  for(const e of events){
+   if(e.type==='land'){if(bounceT<=0){sfx('land');bounceT=.14}continue}
+   const tier=e.tier;
+   combo=clock-lastMerge<1.2?combo+1:1;lastMerge=clock;comboPop=1;
+   if(tier>=SUIKA.length){
+    score+=1000;floats.push([e.x,e.y-10,'🍉双西瓜 +1000',1.4,14,sun]);
+    banner=['🍉 双西瓜诞生!',1.6];sfx('big');shake=5;burst(e.x,e.y,10,true);
+   }else{
+    const pts=Math.round(suikaScore(tier)*(1+.25*(combo-1)));
+    score+=pts;maxTier=Math.max(maxTier,tier);
+    floats.push([e.x,e.y-10,'+'+pts+(combo>1?'  '+combo+'连锁!':''),1.05,tier>=7?13:11,tier>=7?sun:cream]);
+    if(tier>=9)banner=[SUIKA[tier][0]+' 合成!',1.4];
+    sfx(tier>=9?'big':'merge',tier);
+    if(tier>=8)shake=Math.max(shake,1.6+(tier-8)*1.4);
+    burst(e.x,e.y,tier,tier>=8);
+   }
+  }
+ }
+ function rr(x,y,w,h,r,fill,stroke){
+  ink.beginPath();
+  if(ink.roundRect)ink.roundRect(x,y,w,h,r);else ink.rect(x,y,w,h);
+  if(fill){ink.fillStyle=fill;ink.fill()}
+  if(stroke){ink.strokeStyle=stroke;ink.lineWidth=1.6;ink.stroke()}
+ }
+ function panelBg(x,y,w,h){
+  const g=ink.createLinearGradient(x,y,x,y+h);
+  g.addColorStop(0,'rgba(74,44,66,.94)');g.addColorStop(1,'rgba(52,32,54,.94)');
+  rr(x,y,w,h,9,g,'#ffce79');
+  rr(x+2.5,y+2.5,w-5,h-5,7,null,'rgba(255,255,255,.14)');
  }
  function music16(){
   globalThis.__m3Until=performance.now()+600;
@@ -2482,76 +2648,165 @@ function suika(){
    beat++;nextNote+=.24
   }
  }
+ function landingY(x,r){
+  let y=FLOOR-r;
+  for(const b of bodies){
+   const dx=Math.abs(b.x-x),min=r+b.r;
+   if(dx<min)y=Math.min(y,b.y-Math.sqrt(min*min-dx*dx));
+  }
+  return y;
+ }
  function paint(dt){
   music16();cool=Math.max(0,cool-dt);bounceT=Math.max(0,bounceT-dt);
-  if(!over)physics(Math.min(dt,.05));
-  // 游戏结束:果子在警戒线以上静止堆积超过2秒
+  comboPop=Math.max(0,comboPop-dt*3.4);dropAnim=Math.max(0,dropAnim-dt*2.8);
+  if(banner&&(banner[1]-=dt)<=0)banner=null;
+  if(clock-lastMerge>1.6)combo=0;
+  shownScore+=(score-shownScore)*Math.min(1,dt*9);
+  if(Math.abs(score-shownScore)<1)shownScore=score;
+  if(!over){const events=[];suikaStep(bodies,dt,events);handleEvents(events)}
   if(!over)for(const b of bodies){
    if(b.age>1&&b.y-b.r<TOP&&Math.hypot(b.vx,b.vy)<28)b.over+=dt;else b.over=Math.max(0,b.over-dt*2);
-   if(b.over>2){over=true;const gold=grant();floats.push([192,86,'堆满啦! 奖励 +'+gold+'金',2,13,sun]);sfx('over');save();break}
+   if(b.over>2){over=true;overT=0;const gold=grant();sfx('over');save();break}
   }
+  if(over)overT+=dt;
   orchardSky(384,192);
-  ink.save();if(shake>0){ink.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt*16)}
-  // 容器
-  box(X0-6,TOP-8,X1-X0+12,FLOOR-TOP+14,'#3e2437','#592d36');
-  box(X0-4,TOP-6,X1-X0+8,FLOOR-TOP+10,'#623340','#ffce79');
-  rect(X0,TOP,X1-X0,FLOOR-TOP,'#2b2140');
-  const danger=bodies.some(b=>b.over>.2);
-  for(let x=X0;x<X1;x+=10)rect(x,TOP,6,2,danger&&Math.sin(clock*10)>0?'#ff576b':'#ff94ad88');
-  ink.save();ink.beginPath();ink.rect(X0,TOP-16,X1-X0,FLOOR-TOP+16);ink.clip();
-  for(const b of bodies)fruitBall(b.tier,b.x,b.y,b.r);
+  rect(0,0,384,192,'rgba(38,24,54,.18)');
+  ink.save();if(shake>0){ink.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-dt*13)}
+  // 容器:玻璃缸 + 木托 + 内阴影
+  rr(X0-7,TOP-14,X1-X0+14,FLOOR-TOP+22,10,'rgba(58,36,58,.9)','#ffce79');
+  const glass=ink.createLinearGradient(X0,TOP,X0,FLOOR);
+  glass.addColorStop(0,'rgba(190,230,255,.30)');glass.addColorStop(.5,'rgba(120,170,220,.16)');glass.addColorStop(1,'rgba(70,110,170,.26)');
+  rr(X0,TOP-8,X1-X0,FLOOR-TOP+8,7,glass,null);
+  const inner=ink.createLinearGradient(X0,0,X1,0);
+  inner.addColorStop(0,'rgba(20,16,40,.34)');inner.addColorStop(.12,'rgba(20,16,40,0)');
+  inner.addColorStop(.88,'rgba(20,16,40,0)');inner.addColorStop(1,'rgba(20,16,40,.34)');
+  rect(X0,TOP-8,X1-X0,FLOOR-TOP+8,inner);
+  rect(X0-7,FLOOR+2,X1-X0+14,6,'#7a4a34');rect(X0-7,FLOOR+2,X1-X0+14,2,'#a8764f');
+  // 警戒线
+  const danger=bodies.some(b=>b.over>.15);
+  ink.save();ink.strokeStyle=danger?(Math.sin(clock*11)>0?'#ff576b':'#ffb3c0'):'rgba(255,148,173,.65)';
+  ink.lineWidth=danger?2.2:1.4;ink.setLineDash([6,5]);ink.lineDashOffset=-clock*14;
+  ink.beginPath();ink.moveTo(X0+2,TOP);ink.lineTo(X1-2,TOP);ink.stroke();ink.restore();
+  if(danger)txt('⚠️ 快堆满啦',192,TOP-9,9,'#ff8fa3');
+  // 瞄准:虚线 + 落点影 + 果子(手指上方可见,1:1 跟随)
+  const r=SUIKA[cur][1],ax=suikaClampX(aimX,r),aimY=TOP-13+Math.sin(clock*3.6)*1.1;
+  if(!over){
+   const ly=Math.max(aimY+r+4,landingY(ax,r));
+   ink.save();ink.strokeStyle=aiming?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
+   ink.lineWidth=1.6;ink.setLineDash([4,5]);ink.lineDashOffset=-clock*26;
+   ink.beginPath();ink.moveTo(ax,aimY+r+2);ink.lineTo(ax,ly);ink.stroke();ink.restore();
+   disk(ax,Math.min(FLOOR-2,ly+r*.92),r*.82,'rgba(24,16,44,.34)',r*.24);
+   const slide=cool>0?cool/SUIKA_COOL:0; // 下一颗从上方滑入,不消失
+   const pop=1+.16*Math.sin(Math.min(1,dropAnim)*Math.PI);
+   suikaDrawFruit(cur,ax,aimY-slide*16,r*(1-slide*.25)*pop,Math.sin(clock*2.2)*.06,1,1,1-slide*.35);
+   if(aiming){ // 夹墙软反馈:贴边时墙面发光
+    if(aimX<X0+r)rect(X0,TOP-8,3,FLOOR-TOP+8,'rgba(255,224,130,.8)');
+    if(aimX>X1-r)rect(X1-3,TOP-8,3,FLOOR-TOP+8,'rgba(255,224,130,.8)');
+   }
+  }
+  // 果堆(带旋转/挤压/合成弹出/落地影)
+  ink.save();ink.beginPath();ink.rect(X0-4,TOP-30,X1-X0+8,FLOOR-TOP+34);ink.clip();
+  for(const b of bodies){
+   if(b.y<FLOOR-8)disk(b.x,FLOOR-2,b.r*.8,'rgba(24,16,44,.20)',b.r*.2);
+   const popS=b.pop>0?1+.34*Math.sin((1-b.pop)*Math.PI)*(b.pop):1;
+   const sqx=(1+.2*(b.sq||0))*popS,sqy=(1-.24*(b.sq||0))*popS;
+   suikaDrawFruit(b.tier,b.x,b.y,b.r,b.ang||0,sqx,sqy,over?.55:1);
+  }
   ink.restore();
-  if(!over&&cool<=0){
-   const r=SUIKA[cur][1],ax=Math.max(X0+r,Math.min(X1-r,aimX));
-   for(let y=TOP;y<FLOOR;y+=9)rect(ax-.7,y,1.4,5,'#ffffff55');
-   fruitBall(cur,ax,TOP-8+Math.sin(clock*4)*1.2,r);
+  // 玻璃高光
+  rect(X0+5,TOP-4,7,FLOOR-TOP-6,'rgba(255,255,255,.10)');
+  rect(X0+15,TOP-4,3,FLOOR-TOP-20,'rgba(255,255,255,.07)');
+  // 特效:果汁粒子 + 扩散光圈 + 飘分
+  rings=rings.filter(q=>(q[4]-=dt)>0);
+  for(const q of rings){
+   q[2]+=(q[3]-q[2])*dt*10;
+   ink.save();ink.globalAlpha=Math.max(0,q[4]/.45)*.8;ink.strokeStyle=q[5];ink.lineWidth=2.4;
+   ink.beginPath();ink.arc(q[0],q[1],q[2],0,6.2832);ink.stroke();ink.restore();
   }
   particles=particles.filter(q=>(q[4]-=dt)>0);
-  for(const q of particles){q[0]+=q[2]*dt;q[1]+=q[3]*dt;q[3]+=110*dt;glint(q[0],q[1],q[5],q[6])}
+  for(const q of particles){
+   q[0]+=q[2]*dt;q[1]+=q[3]*dt;q[3]+=300*dt;
+   if(q[7])disk(q[0],q[1],q[5],q[6]);else glint(q[0],q[1],q[5],q[6]);
+  }
   floats=floats.filter(q=>(q[3]-=dt)>0);
-  for(const q of floats)txt(q[2],q[0],q[1]-=dt*20,q[4],q[5]);
+  for(const q of floats)txt(q[2],q[0],q[1]-=dt*22,q[4],q[5]);
+  if(banner){
+   const s=1+.12*Math.sin(Math.min(1,(1.6-banner[1])*4)*Math.PI);
+   ink.save();ink.translate(192,64);ink.scale(s,s);
+   rr(-72,-15,144,30,15,'rgba(90,44,72,.92)',sun);
+   txt(banner[0],0,1,15,sun);ink.restore();
+  }
   ink.restore();
   // 左侧 HUD
-  box(6,6,108,180,'#3e2437','#592d36');box(8,8,104,174,'#623340','#ffce79');
-  txt('合成大西瓜',60,22,14,'#ffe580');
-  txt('得分',18,44,9,'#ffcda2','left');txt(String(score),102,44,16,cream,'right');
-  txt('最高 '+(G.suikaBest||0),60,60,9,mint);
-  txt('下一个',60,78,9,'#ffcda2');fruitBall(next,60,102,SUIKA[next][1]);
-  txt(SUIKA[next][0],60,128,9,cream);
-  txt(combo>1?combo+' 连锁!':'拖动瞄准 · 松手落下',60,146,9,combo>1?sun:mint,'center',104);
-  txt('相同水果合成升级',60,162,8.5,cream,'center',104);
-  txt('堆过红线就结束',60,176,8.5,'#ff94ad','center',104);
+  panelBg(4,4,94,184);
+  txt('🍉 合成大西瓜',51,17,12,'#ffe580','center',90);
+  txt('得分',14,36,9,'#ffcda2','left');
+  txt(String(Math.round(shownScore)),88,36,17,cream,'right');
+  txt('最高 '+(G.suikaBest||0),51,52,9,mint);
+  disk(51,82,25,'rgba(255,255,255,.13)'); // 下一个气泡
+  ink.save();ink.strokeStyle='rgba(255,206,121,.75)';ink.lineWidth=1.6;
+  ink.beginPath();ink.arc(51,82,25,0,6.2832);ink.stroke();ink.restore();
+  txt('下一个',51,62,8.5,'#ffcda2');
+  suikaDrawFruit(next,51,84,Math.min(17,SUIKA[next][1]),Math.sin(clock*2.6)*.08);
+  txt(SUIKA[next][0],51,114,9.5,cream);
+  if(combo>1){
+   ink.save();ink.translate(51,134);const s=1+.3*comboPop;ink.scale(s,s);
+   txt('🔥 '+combo+' 连锁!',0,0,12,sun);ink.restore();
+  }else txt('按住拖动瞄准',51,132,9,mint,'center',90);
+  txt('松手落下',51,146,9,mint,'center',90);
+  txt('相同水果合成升级',51,164,8.5,cream,'center',90);
+  txt('堆过红线就结束',51,178,8.5,'#ff94ad','center',90);
   // 右侧进化链 + 按钮
-  box(270,6,108,180,'#3e2437','#592d36');box(272,8,104,174,'#623340','#ffce79');
-  txt('进化链',324,20,11,sun);
+  panelBg(286,4,94,184);
+  txt('进化链',333,16,11,sun);
   SUIKA.forEach(([name],i)=>{
-   const cx=286+(i%2)*38,cy=36+Math.floor(i/2)*21;
-   fruitBall(i,cx,cy,8);txt(name,cx+12,cy,8,cream,'left',40)
+   const cx=302+(i%2)*40,cy=32+Math.floor(i/2)*20;
+   if(i===maxTier&&maxTier>0)disk(cx-8,cy,10.5,'rgba(255,208,102,.4)');
+   suikaDrawFruit(i,cx-8,cy,8,0,1,1,i<=maxTier?1:.45);
+   txt(name,cx+3,cy,8.5,i<=maxTier?cream:'#9a8fb0','left',34);
   });
-  keycap(280,158,42,24,'重开',()=>{sfx('click');reset()},mint);
-  keycap(326,158,42,24,'结算',()=>{grant();sfx('click');exitScene()},'#ff9ecb');
+  keycap(292,156,40,26,'重开',()=>{sfx('click');reset()},mint);
+  keycap(336,156,40,26,'结算',()=>{grant();sfx('click');exitScene()},'#ff9ecb');
   if(over){
-   rect(0,0,384,192,'#150f29b8');
-   box(112,58,160,76,'#452539',sun);
-   txt('🍉 堆满啦!',192,76,15,sun);
-   txt(score+' 分 · 最高 '+(G.suikaBest||0),192,94,11,cream);
-   txt('奖励金币 +'+suikaReward(score)+'（封顶120）',192,110,9,mint);
-   keycap(126,120,62,24,'再来一局',()=>{reset()},mint);
-   keycap(196,120,62,24,'回农场',exitScene,'#ffa788');
+   const a=Math.min(1,overT*2.4);
+   rect(0,0,384,192,'rgba(21,15,41,'+(.72*a)+')');
+   ink.save();ink.translate(192,96);const s=.82+.18*a;ink.scale(s,s);ink.translate(-192,-96);
+   panelBg(112,54,160,88);
+   suikaDrawFruit(10,192,72,15,Math.sin(clock*3)*.1);
+   txt('堆满啦!',192,94,15,sun);
+   txt(score+' 分 · 最高 '+(G.suikaBest||0),192,110,11,cream);
+   txt('奖励金币 +'+suikaReward(score)+'（封顶120）',192,124,9,mint);
+   ink.restore();
+   keycap(124,146,64,26,'再来一局',()=>{reset()},mint);
+   keycap(196,146,64,26,'回农场',exitScene,'#ffa788');
   }
  }
  wake();enterScene(paint,()=>{},false);
  const cv=scene.cv;
- const toLocal=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)*384/r.width};
+ const toLocal=e=>{const r=cv.getBoundingClientRect();
+  return [(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
  cv.onpointerdown=e=>{
-  if(e.isPrimary===false)return;wake();
-  const x=toLocal(e);
-  if(x>=X0-14&&x<=X1+14&&!over){dragging=true;aimX=x;try{cv.setPointerCapture(e.pointerId)}catch(err){}}
-  else pressAt(x,(e.clientY-cv.getBoundingClientRect().top)*192/cv.getBoundingClientRect().height);
+  if(activePtr!==null||e.isPrimary===false)return; // 多指:只认第一根
+  wake();
+  const [x,y]=toLocal(e);
+  if(!over&&x>=X0-22&&x<=X1+22){ // 容器及周边整列都是瞄准区,手指不用够到顶部
+   activePtr=e.pointerId;aiming=true;aimX=x; // 1:1 跟随,无平滑延迟
+   try{cv.setPointerCapture(e.pointerId)}catch(err){}
+   e.preventDefault();
+  }else pressAt(x,y);
  };
- cv.onpointermove=e=>{if(dragging)aimX=toLocal(e)};
- cv.onpointerup=e=>{if(dragging){dragging=false;aimX=toLocal(e);drop()}};
- cv.onpointercancel=()=>{dragging=false};
+ cv.onpointermove=e=>{
+  if(e.pointerId!==activePtr)return;
+  aimX=toLocal(e)[0];e.preventDefault();
+ };
+ cv.onpointerup=e=>{
+  if(e.pointerId!==activePtr)return;
+  aimX=toLocal(e)[0];activePtr=null;aiming=false;drop();e.preventDefault();
+ };
+ cv.onpointercancel=e=>{
+  if(e.pointerId!==activePtr)return;
+  activePtr=null;aiming=false; // 系统打断不误落
+ };
  save();
 }
 
