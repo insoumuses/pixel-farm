@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v47">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v48">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -308,7 +308,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v47 · 2026-12-17';
+const VERSION='v48 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4653,7 +4653,7 @@ function landmark(){
 const fieldAct=act;act=function(){
  if(open)return;
  if(bm===null)switch(landmark()){
-  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机）',ddzMenu47],['🐟 鱼塘连连看',arcade]])
+  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['🐟 鱼塘连连看',arcade]])
   case '进矿井':return cave();
   case '找村民':return talk(YAN)
  }
@@ -8393,7 +8393,7 @@ function workshop15(){
 function bookPanel15(){
  panel('📚 图鉴与休闲',
   [['🏆 成就',achieve],['🐟 鱼类图鉴',fishBook],['🎁 钓鱼宝藏图鉴',treasureBook],
-   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机）',ddzMenu47],['↩ 返回菜单',menu]]);
+   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['↩ 返回菜单',menu]]);
 }
 function settings15(){
  panel('⚙️ 设置 · 像素小田园 '+VERSION,
@@ -10488,7 +10488,7 @@ const interactAt40base=interactAt;
 interactAt=function(x,y){
  if(x===28&&y===9)return['🎮 游戏机',()=>{
   juicy40(x,y,true);
-  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机）',ddzMenu47],['🐟 鱼塘连连看',arcade]])}];
+  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机/三人PK）',ddzMenu47],['🐟 鱼塘连连看',arcade]])}];
  if(x>=41&&x<=45&&y>=18&&y<=19)return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}];
  return interactAt40base(x,y)};
 const tileAction40base=tileAction;
@@ -11841,6 +11841,7 @@ function ddzScene47(ctrl){
   else ctrl.submitPlay(ddzAiPlay47(g,seat),seat);
   aiT=0}
  function paint(dt){
+  if(ctrl.tick)ctrl.tick(dt);
   const g=ctrl.g;if(!g)return;
   msgT-=dt;dealT+=dt;animT=Math.min(1,animT+dt*3.2);
   shake=Math.max(0,shake-dt);
@@ -11919,7 +11920,9 @@ function ddzScene47(ctrl){
   };
   drawOpp(leftSeat,36,false);drawOpp(rightSeat,348,true);
   // 中央信息
-  if(g.phase==='bidding'){
+  if(g.phase==='redeal'){
+   txt('没人叫地主,重新发牌…',192,52,13,sun);
+  }else if(g.phase==='bidding'){
    txt(g.bidCandidate>=0?'等待抢地主…':'叫地主阶段',192,44,12,sun);
    if(g.bidCandidate>=0)txt(ctrl.names[g.bidCandidate]+' 已叫地主',192,60,10,cream);
   }else if(g.phase==='playing'){
@@ -12040,6 +12043,286 @@ globalThis.__PF47={ddzRank47,ddzSuit47,ddzLabel47,ddzDeal47,ddzAnalyze47,ddzBeat
  ddzGenPlays47,ddzTurns47,ddzEval47,ddzNewGame47,ddzApplyBid47,ddzApplyPlay47,
  ddzSettle47,ddzAiBid47,ddzAiPlay47,ddzSimulate47,ddzMenu47,ddzHandGeom47};
 
+
+// ===== v48 斗地主三人PK联机(房间码) =====
+// 复用 v45 MQTT-over-WSS 公共broker(免账号/免付费),topic用 DDZ 前缀与合成房间隔离。
+// 房主权威:发牌种子/叫抢/出牌全部由房主校验后广播快照;客人只发意图。
+// 快照只给本人手牌(底牌定地主前不下发),其余为公开信息;只传游戏状态,不传个人信息。
+// 3座位:满3人自动开局,房主也可提前开始(AI补空位);30秒回合计时超时自动过/托管出;
+// 断线10秒AI托管该座位,原客户端重连凭id夺回;再来一局全员同意换种子。
+const DDZ_AI_NAMES48=['','阿梅','老周'];
+function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
+ const seats=[{id:hostId,name:'房主',kind:'human',connected:true,hosted:false,lastSeen:now()},
+  {id:null,name:'等待加入…',kind:'empty',connected:false,hosted:false,lastSeen:0},
+  {id:null,name:'等待加入…',kind:'empty',connected:false,hosted:false,lastSeen:0}];
+ const st={seats,g:null,started:false,seq:0,deadline:0,actionKey:'',
+  rematchVotes:new Set(),redealAt:0,closed:false};
+ function snapshotFor(seat){
+  const g=st.g;
+  return{t:'ddzState',to:seats[seat].id,seat,seq:++st.seq,
+   seats:seats.map(s=>({name:s.name,kind:s.kind,connected:s.connected,hosted:s.hosted})),
+   started:st.started,
+   deadlineIn:st.deadline?Math.max(0,st.deadline-now()):0,
+   rematchVotes:[...st.rematchVotes],
+   g:g?{phase:g.phase,counts:g.hands.map(h=>h.length),myHand:g.hands[seat],
+    bottom:g.landlord>=0?g.bottom:[-1,-1,-1],landlord:g.landlord,
+    bidTurn:g.bidTurn,bidCandidate:g.bidCandidate,mult:g.mult,turn:g.turn,
+    lastPlay:g.lastPlay,lastCards:g.lastCards,lastAction:g.lastAction,
+    playedCount:g.playedCount,robCount:g.robCount,winner:g.winner,spring:g.spring,
+    antiSpring:g.antiSpring,finalMult:g.finalMult,redeal:g.redeal}:null}}
+ function broadcast(){
+  seats.forEach((s,i)=>{if(s.kind==='human'&&s.id&&i!==0)send(snapshotFor(i))});
+  if(st.onChange)st.onChange()}
+ function resetDeadline(){
+  const g=st.g;
+  if(!g||g.phase==='over'||g.phase==='redeal'){st.deadline=0;return}
+  const key=g.phase+'/'+(g.phase==='bidding'?g.bidTurn:g.turn)+'/'+
+   g.playedCount.join(',')+'/'+g.bidLog.length;
+  if(key!==st.actionKey){st.actionKey=key;st.deadline=now()+turnMs}}
+ function afterAction(){resetDeadline();
+  if(st.g&&st.g.phase==='redeal')st.redealAt=now()+1200;
+  broadcast()}
+ function startGame(seed){
+  seats.forEach((s,i)=>{if(s.kind==='empty'){
+   s.kind='ai';s.name=DDZ_AI_NAMES48[i]+'(AI)';s.connected=true;s.hosted=false}});
+  st.started=true;st.rematchVotes.clear();
+  st.g=ddzNewGame47(seed||1+Math.floor(Math.random()*2147483646));
+  st.actionKey='';resetDeadline();broadcast();
+  if(st.onStart)st.onStart()}
+ const api={state:st,seats,
+  get g(){return st.g},
+  aiSeats(){const s=new Set();
+   seats.forEach((x,i)=>{if(x.kind==='ai'||x.hosted)s.add(i)});return s},
+  hostedSeats(){const s=new Set();
+   seats.forEach((x,i)=>{if(x.hosted)s.add(i)});return s},
+  start(aiFill=true){
+   if(st.started)return{ok:false,why:'已经开局了'};
+   if(!aiFill&&seats.some(s=>s.kind==='empty'))
+    return{ok:false,why:'还没满3人'};
+   startGame();return{ok:true}},
+  applyBid(seat,call){
+   if(!st.g)return{ok:false,why:'还没开局'};
+   const r=ddzApplyBid47(st.g,seat,call);
+   if(r.ok)afterAction();return r},
+  applyPlay(seat,cards){
+   if(!st.g)return{ok:false,why:'还没开局'};
+   const r=ddzApplyPlay47(st.g,seat,cards);
+   if(r.ok)afterAction();return r},
+  rematch(seat){
+   if(!st.g||st.g.phase!=='over')return;
+   st.rematchVotes.add(seat);
+   const humans=seats.map((s,i)=>s.kind==='human'?i:-1).filter(i=>i>=0);
+   if(humans.every(i=>st.rematchVotes.has(i)))startGame();
+   else broadcast()},
+  onMessage(m){
+   if(!m||m.from===hostId||st.closed)return;
+   if(m.t==='ddzJoin'){
+    let seat=seats.findIndex(s=>s.id===m.from);
+    if(seat<0)seat=seats.findIndex(s=>s.kind==='empty');
+    if(seat<0){send({t:'ddzFull',to:m.from});return}
+    const s=seats[seat];
+    s.id=m.from;s.kind='human';s.connected=true;s.hosted=false;
+    s.name=m.name||('玩家'+(seat+1));s.lastSeen=now();
+    send({t:'ddzSeat',to:m.from,seat});
+    broadcast();
+    if(!st.started&&seats.every(x=>x.kind==='human'))startGame();
+    return}
+   const seat=seats.findIndex(s=>s.id===m.from);
+   if(seat<0)return;
+   seats[seat].lastSeen=now();
+   if(seats[seat].hosted){seats[seat].hosted=false;seats[seat].connected=true;broadcast()}
+   if(m.t==='ddzPing')return;
+   if(m.t==='ddzBid'){
+    const r=api.applyBid(seat,!!m.call);
+    if(!r.ok)send({t:'ddzErr',to:m.from,why:r.why})}
+   else if(m.t==='ddzPlay'){
+    const cards=Array.isArray(m.cards)?m.cards.filter(
+     id=>Number.isInteger(id)&&id>=0&&id<=53):null;
+    const r=api.applyPlay(seat,cards&&cards.length?cards:null);
+    if(!r.ok)send({t:'ddzErr',to:m.from,why:r.why})}
+   else if(m.t==='ddzRematch')api.rematch(seat);
+   else if(m.t==='ddzBye'){
+    seats[seat].connected=false;
+    if(st.started){seats[seat].hosted=true;broadcast()}
+    else{seats[seat]={id:null,name:'等待加入…',kind:'empty',
+     connected:false,hosted:false,lastSeen:0};broadcast()}}},
+  tick(){
+   if(st.closed)return;
+   const t=now();let changed=false;
+   seats.forEach((s,i)=>{
+    if(i===0||s.kind!=='human')return;
+    if(t-s.lastSeen>10000&&s.connected){
+     s.connected=false;
+     if(st.started)s.hosted=true; // 断线AI托管,不卡局
+     else seats[i]={id:null,name:'等待加入…',kind:'empty',
+      connected:false,hosted:false,lastSeen:0};
+     changed=true}});
+   if(changed)broadcast();
+   if(st.g&&st.g.phase==='redeal'&&st.redealAt&&t>=st.redealAt){
+    st.redealAt=0;startGame();return}
+   if(st.g&&st.deadline&&t>st.deadline&&
+    (st.g.phase==='bidding'||st.g.phase==='playing')){
+    // 回合超时:叫抢自动不叫,跟牌自动过,领出AI代打
+    if(st.g.phase==='bidding')api.applyBid(st.g.bidTurn,false);
+    else if(ddzTarget47(st.g))api.applyPlay(st.g.turn,null);
+    else api.applyPlay(st.g.turn,ddzAiPlay47(st.g,st.g.turn))}},
+  leave(){st.closed=true;send({t:'ddzHostBye',from:hostId})},
+  snapshotFor,broadcast};
+ return api}
+function ddzGuest48({id,send,now=()=>Date.now()}){
+ const st={seat:-1,g:null,seats:[],started:false,seq:0,deadline:0,
+  rematchVotes:[],lastHostMsg:0,full:false,hostLeft:false,err:''};
+ const api={state:st,
+  get g(){return st.g},get seat(){return st.seat},
+  join(name){send({t:'ddzJoin',from:id,name:name||'玩家'})},
+  ping(){send({t:'ddzPing',from:id})},
+  bid(call){send({t:'ddzBid',from:id,call:!!call});return{ok:true}},
+  play(cards){send({t:'ddzPlay',from:id,cards:cards||null});return{ok:true}},
+  rematch(){send({t:'ddzRematch',from:id})},
+  leave(){send({t:'ddzBye',from:id})},
+  hostStale(){return st.started&&st.lastHostMsg>0&&now()-st.lastHostMsg>12000},
+  onMessage(m){
+   if(!m||m.from===id)return;
+   if(m.t==='ddzHostBye'){st.hostLeft=true;
+    if(st.onChange)st.onChange();return}
+   if(m.to&&m.to!==id)return;
+   st.lastHostMsg=now();
+   if(m.t==='ddzSeat'){st.seat=m.seat;if(st.onChange)st.onChange();return}
+   if(m.t==='ddzFull'){st.full=true;if(st.onChange)st.onChange();return}
+   if(m.t==='ddzErr'){st.err=m.why||'操作被拒绝';
+    if(st.onErr)st.onErr(st.err);return}
+   if(m.t!=='ddzState')return;
+   if(m.seq<=st.seq)return;st.seq=m.seq;
+   st.seat=m.seat;st.seats=m.seats;st.started=m.started;
+   st.rematchVotes=m.rematchVotes||[];
+   st.deadline=m.deadlineIn?now()+m.deadlineIn:0;
+   if(m.g){const s=m.g;
+    st.g={phase:s.phase,landlord:s.landlord,bidTurn:s.bidTurn,
+     bidCandidate:s.bidCandidate,mult:s.mult,turn:s.turn,bottom:s.bottom,
+     lastPlay:s.lastPlay,lastCards:s.lastCards,lastAction:s.lastAction,
+     playedCount:s.playedCount,robCount:s.robCount||[0,0,0],winner:s.winner,spring:s.spring,
+     antiSpring:s.antiSpring,finalMult:s.finalMult,redeal:s.redeal,
+     hands:s.counts.map((n,i)=>i===m.seat?s.myHand:Array(n).fill(-1))}}
+   if(st.onChange)st.onChange()}};
+ return api}
+// --- 联机大厅 UI ---
+function ddzOnlineMenu48(){
+ panel('🌐 斗地主三人PK<br>创建房间把邀请链接发给两位朋友,满3人自动开局;也可以房主提前开始,AI补空位。安卓/苹果都能进,免注册。只传游戏状态,不传个人信息。',
+  [['🏠 创建房间（生成房间码）',()=>ddzHostLobby48(makeCode45())],
+   ['🔑 输入房间码加入',ddzJoin48],
+   ['↩ 返回斗地主',ddzMenu47]])}
+function ddzJoin48(prefill=''){
+ panel('🔑 加入斗地主房间<br>输入朋友给的 6 位房间码,或直接点朋友分享的邀请链接。只传游戏状态,不传个人信息。',
+  [['↩ 返回',ddzOnlineMenu48]]);
+ const wrap=document.createElement('div');
+ wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
+ const input=document.createElement('input');
+ input.value=prefill;input.maxLength=6;input.placeholder='房间码';
+ input.style.cssText='font-size:26px;letter-spacing:6px;text-align:center;width:190px;'+
+  'padding:8px;border-radius:10px;border:2px solid #ffce79;background:#fff8ec;color:#4a3520;'+
+  'text-transform:uppercase';
+ const btn=document.createElement('button');btn.textContent='加入房间';
+ btn.onclick=()=>{
+  const code=input.value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))return say('房间码是 6 位字母数字,再核对一下');
+  ddzGuestLobby48(code)};
+ wrap.appendChild(input);wrap.appendChild(btn);P.appendChild(wrap);
+ setTimeout(()=>{try{input.focus()}catch(e){}},50)}
+function ddzCopyInvite48(code){
+ const invite=location.origin+location.pathname+'?ddz='+code;
+ const done=()=>say('邀请链接已复制,发给两位朋友点开就能加入');
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(invite).then(done,()=>prompt('复制邀请链接',invite));
+ else prompt('复制邀请链接',invite)}
+function ddzHostLobby48(code){
+ const hostId='host-'+Math.random().toString(36).slice(2,10);
+ let status='连接中…',entered=false;
+ const host=ddzHost48({hostId,send:m=>client.send(m)});
+ const client=mqttClient45('DDZ'+code,m=>host.onMessage(m),
+  s=>{status=s;render()});
+ host.state.onChange=()=>render();
+ host.state.onStart=()=>enter();
+ function seatLine(i){const s=host.seats[i];
+  return (i===0?'👑 ':'')+'座位'+(i+1)+':'+s.name+
+   (s.kind==='human'&&i>0?' ✅已加入':s.kind==='empty'?' ⏳等待':'')}
+ function render(){
+  if(entered||host.state.started)return;
+  panel('🏠 斗地主房间<br><span style="font-size:34px;letter-spacing:8px;color:#ffe580">'+
+   code+'</span><br>'+[0,1,2].map(seatLine).join('<br>')+
+   '<br>'+status+' · 满3人自动开局,或提前开始AI补位。只传游戏状态,不传个人信息。',
+   [['📋 复制邀请链接',()=>ddzCopyInvite48(code)],
+    ['▶️ 开始游戏（AI补空位）',()=>host.start(true)],
+    ['↩ 返回',()=>{host.leave();client.close();ddzOnlineMenu48()}]])}
+ function enter(){
+  if(entered)return;entered=true;
+  const ctrl={mySeat:0,names:['你','阿梅','老周'],canRestart:false,
+   get g(){return host.g},
+   aiSeats:host.aiSeats(),hostedSeats:host.hostedSeats(),
+   status:()=>'房间 '+code+' · '+status,
+   deadline:()=>host.state.deadline,
+   submitBid:(call,seat=0)=>host.applyBid(seat,call),
+   submitPlay:(cards,seat=0)=>host.applyPlay(seat,cards),
+   rematchLabel:()=>'再来一局 ('+host.state.rematchVotes.length+'/'+
+    host.seats.filter(s=>s.kind==='human').length+')',
+   onRematch:()=>host.rematch(0),
+   onExit:()=>{host.leave();client.close()},
+   tick:()=>{host.tick();
+    ctrl.aiSeats=host.aiSeats();ctrl.hostedSeats=host.hostedSeats();
+    ctrl.names=host.seats.map((s,i)=>i===0?'你':s.name.replace('(AI)',''))}};
+  ctrl.tick();
+  ddzScene47(ctrl)}
+ render()}
+function ddzGuestLobby48(code){
+ const id='guest-'+Math.random().toString(36).slice(2,10);
+ let status='连接中…',entered=false,joinT=null,pingT=null;
+ const guest=ddzGuest48({id,send:m=>client.send(m)});
+ const client=mqttClient45('DDZ'+code,m=>guest.onMessage(m),
+  s=>{status=s;render()});
+ guest.state.onChange=()=>{
+  if(guest.state.started&&guest.g)enter();
+  else render()};
+ guest.state.onErr=why=>{if(sceneRef)setMsgRef(why);else say(why)};
+ let sceneRef=null,setMsgRef=()=>{};
+ function render(){
+  if(entered)return;
+  panel('🔑 斗地主房间<br><span style="font-size:34px;letter-spacing:8px;color:#ffe580">'+
+   code+'</span><br>'+
+   (guest.state.full?'房间已满3人,等下一局或换个房间码。':
+    guest.seat>=0?'✅ 已加入座位'+(guest.seat+1)+',等房主开始(满3人自动开局)…':
+    '正在找房主…')+'<br>'+status+' · 只传游戏状态,不传个人信息。',
+   [['↩ 返回',()=>{cleanup();ddzOnlineMenu48()}]])}
+ function cleanup(){clearInterval(joinT);clearInterval(pingT);
+  guest.leave();client.close()}
+ function enter(){
+  if(entered)return;entered=true;clearInterval(joinT);
+  const ctrl={mySeat:guest.seat,names:['房主','玩家2','玩家3'],
+   canRestart:false,aiSeats:new Set(),hostedSeats:new Set(),
+   get g(){return guest.g},
+   status:()=>'房间 '+code+' · '+(guest.state.hostLeft?'房主已离开':
+    guest.hostStale()?'房主断线,等待重连…':status),
+   deadline:()=>guest.state.deadline,
+   submitBid:call=>guest.bid(call),
+   submitPlay:cards=>guest.play(cards),
+   rematchLabel:()=>'再来一局 ('+guest.state.rematchVotes.length+'/3)',
+   onRematch:()=>guest.rematch(),
+   onExit:cleanup,
+   tick:()=>{ctrl.mySeat=guest.seat;
+    ctrl.names=guest.state.seats.map((s,i)=>i===guest.seat?'你':s.name.replace('(AI)',''));
+    ctrl.hostedSeats=new Set(guest.state.seats
+     .map((s,i)=>s.hosted?i:-1).filter(i=>i>=0))}};
+  ctrl.tick();
+  const sc=ddzScene47(ctrl);sceneRef=sc;setMsgRef=sc.setMsg}
+ guest.join('玩家');
+ joinT=setInterval(()=>{if(guest.seat<0&&!guest.state.full)guest.join('玩家')},1500);
+ pingT=setInterval(()=>guest.ping(),3000);
+ render()}
+globalThis.__PF48={ddzHost48,ddzGuest48,ddzOnlineMenu48};
+// 邀请链接 ?ddz=CODE:打开直接进斗地主加入页
+try{
+ const ddzParam=new URLSearchParams(location.search).get('ddz');
+ if(ddzParam&&/^[A-HJ-NP-Z2-9]{6}$/i.test(ddzParam))
+  setTimeout(()=>ddzGuestLobby48(ddzParam.toUpperCase()),600);
+}catch(e){}
 globalThis.__PF41={dishCat41,canCook41,missing41,cook41,KITCHEN_CATS41};
 globalThis.__PF42={head42};
 globalThis.__PF43={ranchDrawBounds43,ranchLayerVisible43,roomLampOn43:()=>G.roomLamp14!==0,furnInteract14,penFenceTiles:()=>penFenceTiles(),solid43:(x,y)=>solid(x,y)};

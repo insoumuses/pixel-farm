@@ -608,7 +608,106 @@ console.log('== 斗地主单机 v47 ==');
     const geo = D.ddzHandGeom47(20);
     ok('20张手牌不超屏', geo.x0 >= 0 && geo.x0 + geo.w + geo.step * 19 <= 384,
       JSON.stringify(geo));
-    has('街机入口有斗地主', '斗地主（单机）');
+    has('街机入口有斗地主', '斗地主（单机/三人PK）');
+  }
+}
+
+
+console.log('== 斗地主三人PK联机 v48(回环模拟) ==');
+{
+  const D = sandbox.__PF47, N = sandbox.__PF48;
+  ok('__PF48 导出', !!N);
+  if (D && N) {
+    // 三客户端回环:房主+2客人经内存总线互通(模拟MQTT广播)
+    function makeRoom(turnMs = 30000) {
+      let nowMs = 1000000;
+      const guests = [];
+      const host = N.ddzHost48({ hostId: 'host1', turnMs,
+        now: () => nowMs,
+        send: m => guests.forEach(g => g.onMessage(JSON.parse(JSON.stringify(m)))) });
+      const mkGuest = id => {
+        const g = N.ddzGuest48({ id, now: () => nowMs,
+          send: m => host.onMessage(JSON.parse(JSON.stringify(m))) });
+        guests.push(g); return g; };
+      return { host, mkGuest, advance: ms => { nowMs += ms; },
+        now: () => nowMs };
+    }
+    const room = makeRoom();
+    const gA = room.mkGuest('guestA'), gB = room.mkGuest('guestB');
+    gA.join('小明'); gB.join('小红');
+    ok('客人分配座位1/2', gA.seat === 1 && gB.seat === 2,
+      gA.seat + '/' + gB.seat);
+    ok('满3人自动开局', room.host.state.started && !!room.host.g &&
+      gA.state.started && gB.state.started);
+    ok('客人只拿到自己手牌', gA.g.hands[1].length === 17 &&
+      gA.g.hands[1].every(id => id >= 0) &&
+      gA.g.hands[0].every(id => id === -1) &&
+      gA.g.hands[2].every(id => id === -1));
+    ok('底牌定地主前不下发', gA.g.bottom.every(id => id === -1));
+    ok('客人手牌与房主一致', JSON.stringify([...gA.g.hands[1]].sort((a,b)=>a-b)) ===
+      JSON.stringify([...room.host.g.hands[1]].sort((a,b)=>a-b)));
+    // 第4人加入被拒
+    const gC = room.mkGuest('guestC'); gC.join('路人');
+    ok('房间满员拒绝', gC.state.full === true);
+    // 全局驱动:当前行动者用AI决策提交意图,直到结束
+    const clients = [null, gA, gB];
+    let steps = 0, err = '';
+    while (room.host.g.phase !== 'over' && steps++ < 600) {
+      const g = room.host.g;
+      if (g.phase === 'redeal') { room.advance(2000); room.host.tick(); continue; }
+      const seat = g.phase === 'bidding' ? g.bidTurn : g.turn;
+      const view = seat === 0 ? g : clients[seat].g;
+      if (g.phase === 'bidding') {
+        const call = D.ddzAiBid47(view, seat);
+        if (seat === 0) room.host.applyBid(0, call); else clients[seat].bid(call);
+      } else {
+        const cards = D.ddzAiPlay47(view, seat);
+        if (seat === 0) room.host.applyPlay(0, cards);
+        else clients[seat].play(cards);
+      }
+      if (room.host.g.phase !== 'over' && steps > 590) err = '步数超限';
+    }
+    ok('三人联机全模拟打完一局', room.host.g.phase === 'over' && !err,
+      'steps=' + steps + ' ' + err);
+    ok('客人看到结算状态', gA.g.phase === 'over' &&
+      gA.g.winner === room.host.g.winner);
+    // 再来一局:全员同意换新局
+    const seed1 = room.host.g.seed;
+    room.host.rematch(0); gA.rematch();
+    ok('未全员同意不开新局', room.host.g.phase === 'over');
+    gB.rematch();
+    ok('全员同意再来一局', room.host.g.phase === 'bidding' &&
+      room.host.g.seed !== seed1 && gA.g.phase === 'bidding');
+    // 非法出牌被房主拒绝并回错误
+    const room2 = makeRoom();
+    const hA = room2.mkGuest('hA'); hA.join('阿强');
+    room2.host.start(true); // AI补位提前开始
+    ok('AI补空位开局', room2.host.state.started &&
+      room2.host.seats[2].kind === 'ai' && room2.host.aiSeats().has(2));
+    // 推进到客人回合或直接伪造:客人发不属于自己的牌
+    let errWhy = '';
+    hA.state.onErr = w => { errWhy = w; };
+    hA.play([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+    ok('伪造出牌被房主拒绝', !!errWhy, errWhy+' phase='+room2.host.g.phase+' seat='+hA.seat+' bidTurn='+room2.host.g.bidTurn);
+    // 回合计时超时:房主tick自动处理
+    const room3 = makeRoom(1000);
+    const tA = room3.mkGuest('tA'), tB = room3.mkGuest('tB');
+    tA.join('甲'); tB.join('乙'); // 满员自动开局,进入叫地主
+    const bidTurn0 = room3.host.g.bidTurn, log0 = room3.host.g.bidLog.length;
+    room3.advance(1500); room3.host.tick();
+    ok('叫地主超时自动不叫轮转', room3.host.g.bidLog.length === log0 + 1 &&
+      room3.host.g.bidLog[log0][0] === bidTurn0);
+    // 断线托管:客人10秒无心跳 -> AI托管;重连夺回
+    room3.advance(11000); room3.host.tick();
+    ok('断线座位AI托管', room3.host.seats[1].hosted === true &&
+      room3.host.aiSeats().has(1));
+    tA.ping();
+    ok('重连夺回座位', room3.host.seats[1].hosted === false);
+    // 房主离开通知
+    room3.host.leave();
+    ok('房主离开客人收到通知', tA.state.hostLeft === true);
+    has('斗地主邀请链接参数', '?ddz=');
+    has('联机隐私说明', '只传游戏状态,不传个人信息');
   }
 }
 
