@@ -1000,5 +1000,29 @@ console.log('== 斗地主结算层级+村民AI v55 ==');
    r=D.ddzApplyPlay47(g,0,null);ok('领出不能过牌',!r.ok);}
 }
 
+console.log('== 软碰撞+斗地主顶栏 v56 ==');
+{
+  const F=sandbox.__PF56;
+  ok('__PF56导出',!!F);
+  if(F){
+    // 鸡挡在玩家正前方:推开后玩家能穿过原位置,鸡仍在围栏内
+    const a={t:0,x:100,y:100,age:3},G=T.G;
+    const save56={coop:G.coop,animals:G.animals,x:G.x,y:G.y};
+    G.coop=1;G.animals=[a];G.x=92;G.y=100;
+    const before=a.x;
+    for(let i=0;i<30;i++){G.x+=1;F.pushAnimals56(.016)}
+    ok('玩家挤过鸡原位置',G.x>before+8,'x='+G.x);
+    ok('鸡被轻轻挤开',a.x>before+4||Math.abs(a.y-100)>4,JSON.stringify(a));
+    const b=F.ranchBounds(a);
+    ok('鸡挤开后仍在围栏内',a.x>=b[0]&&a.x<=b[1]&&a.y>=b[2]&&a.y<=b[3],JSON.stringify({a,b}));
+    ok('动物不再硬挡路',F.animalBlocks(100,100)===false);
+    ok('NPC不再硬挡路',F.npcBlocks(G.x,G.y)===false);
+    Object.assign(G,save56);
+  }
+  has('v56软碰撞','v56:软碰撞');
+  has('托管在顶栏倍速旁','v56:托管提示进顶栏');
+  ok('底栏无托管提示按钮',!src.includes("ddzBtn50(264,by,56,22,'🤖托管'")&&!src.includes("ddzBtn50(204,by,56,22,'💡提示'"));
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

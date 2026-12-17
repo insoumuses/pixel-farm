@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v55">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v56">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v55 · 2026-12-17';
+const VERSION='v56 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -521,12 +521,12 @@ const dt=Math.min(.05,(now-last)/1000);last=now;
 if(Math.abs(jx)<.004&&!joyTX)jx=0;if(Math.abs(jy)<.004&&!joyTY)jy=0}
 if(!open){if((jx||jy)&&(swingRide||restPose))dismountRide();
 if((jx||jy)&&!swingRide&&!restPose){face=Math.abs(jx)>Math.abs(jy)?[Math.sign(jx),0]:[0,Math.sign(jy)];
-const free=(x,y)=>!npcBlocks(x,y)&&!animalBlocks(x,y)&&![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((x+a)/16),Math.floor((y+b)/16)));
+const free=(x,y)=>![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((x+a)/16),Math.floor((y+b)/16)));
 if(typeof boatRiding28==='function'&&boatRiding28()){boatStep28(jx,jy,dt)}
 else{
 const steps15=Math.max(1,Math.ceil(Math.hypot(jx,jy)*80*dt/2)),sdt15=dt/steps15,ox15=G.x,oy15=G.y; // v15:低帧率分步碰撞,贴墙滑动不穿角
 for(let si15=0;si15<steps15;si15++){const nx=G.x+jx*80*sdt15,ny=G.y+jy*80*sdt15;if(free(nx,G.y))G.x=nx;if(free(G.x,ny))G.y=ny}
-advanceTime15(Math.hypot(G.x-ox15,G.y-oy15)*TIME15.walkMinPerPx)}} // 走路按实际距离慢走时
+advanceTime15(Math.hypot(G.x-ox15,G.y-oy15)*TIME15.walkMinPerPx);if(typeof pushAnimals56==='function')pushAnimals56(dt)}} // 走路按实际距离慢走时
   if(!(jx||jy)){if(typeof boatRiding28==='function'&&boatRiding28())boatStep28(0,0,dt);advanceTime15(dt*TIME15.idleMinPerSec)}if(G.min>=1440){G.sta=Math.max(0,G.sta-dt*.02);if(G.sta<1)G.sta=Math.floor(G.sta*10)/10} // v15:站着几乎不走时,劳动/走路才推进
   }
  if(!document.hidden&&(autoT+=dt)>10){autoT=0;save()} // v32:面板/场景里也自动存档
@@ -582,7 +582,7 @@ const baseDay=nextDay;nextDay=function(){baseDay();for(const a of animals()){con
 const baseDraw=draw;draw=function(){baseDraw();const [cx,cy]=cam();
  for(const a of animals()){updateAnimal(a);if(a.x-cx<-24||a.x-cx>VW+24||a.y-cy<-28||a.y-cy>VH+24){PERF14.culled++;continue}yjob(a.y+5,()=>{
   const pet=AN[a.t][2]=='pet',big=AN[a.t][2]=='barn',s=(big?12:8)-(!pet&&a.age<AN[a.t][3]?3:0),px=a.x-cx,py=a.y-cy;
-  oval('#0003',px,py+4,s/2+1,1.5);const bob=a.moving?-Math.abs(Math.sin(a.step||0))*.9:Math.sin(performance.now()/700+(a.seed||0))*.35;
+  oval('#0003',px,py+4,s/2+1,1.5);const bob=(a.startle56&&performance.now()-a.startle56<420)?-Math.abs(Math.sin((performance.now()-a.startle56)/420*Math.PI))*3.2:a.moving?-Math.abs(Math.sin(a.step||0))*.9:Math.sin(performance.now()/700+(a.seed||0))*.35; // v56:受惊扑腾跳开
   oval(AN[a.t][7],px,py-1+bob,s/2+1,s*.4);oval(AN[a.t][7],px+s/2,py-s/2+bob,3,3);R2('#222',px+s/2,py-s/2-3+bob,1,1);
   const leg=a.moving?Math.sin(a.step||0)*1.6:0;R2('#c87a20',px-2+leg,py+2,.5,3);R2('#c87a20',px+1.5-leg,py+2,.5,3);
   if(a.t<2){oval('#0002',px-1,py-1+bob,s*.3,s*.2);R2('#e0452f',px+s/2-1,py-s/2-4+bob,2,1.5);R2('#f0a020',px+s/2+2.5,py-s/2+bob,2,1)}
@@ -5195,10 +5195,7 @@ function ensureNpcPos(){
  })
 }
 function npcStepPhase(i){ensureNpcPos();return npcPosState[i].step}
-function npcBlocks(x,y){
- ensureNpcPos();
- return NPC.some((_,i)=>!npcHome(i)&&Math.hypot(npcPosState[i].x-x,npcPosState[i].y-y)<13)
-}
+function npcBlocks(x,y){return false} // v56:软碰撞,NPC不硬挡路(贴近侧身让开)
 const baseWhere=where;
 where=function(i){
  ensureNpcPos();
@@ -5563,7 +5560,35 @@ const ranchLv=()=>G.ranchLv||0;
 const ranchCap=h=>4+ranchLv()*2;
 function animalName(a){if(!a.name)a.name=AN_NAMES[(animals().indexOf(a)*5+a.t*3)%AN_NAMES.length];return a.name}
 function migrateAnimals(){for(const a of animals()){if(a.clean==null)a.clean=80;if(a.love==null)a.love=0;if(a.age==null)a.age=0;animalName(a)}}
-function animalBlocks(x,y){return animals().some(a=>a.x&&Math.hypot(a.x-x,a.y-(y+2))<9)}
+function animalBlocks(x,y){return false} // v56:软碰撞,动物不硬挡路
+function pushAnimals56(dt){ // v56:软碰撞——走进动物轻轻挤开,鸡受惊咯咯叫扑腾让路
+ const now=performance.now();
+ for(const a of animals()){
+  if(!a.x)continue;
+  let dx=a.x-G.x,dy=a.y-(G.y+2),d=Math.hypot(dx,dy);
+  if(d>=14)continue;
+  if(d<.01){dx=face[0]||1;dy=face[1]||0;d=Math.hypot(dx,dy)||1}
+  const ux=dx/d,uy=dy/d,push=Math.max(0,12-d)+52*(dt||.016);
+  const pet=AN[a.t][2]==='pet';
+  const [x0,x1,y0,y1]=pet?[20,W*16-20,20,H*16-20]:ranchBounds(a);
+  let nx=Math.max(x0,Math.min(x1,a.x+ux*push));
+  let ny=Math.max(y0,Math.min(y1,a.y+uy*push));
+  if(!pet&&(solid(Math.floor(nx/16),Math.floor(ny/16))&&at(Math.floor(nx/16),Math.floor(ny/16))!=='ranch')){
+   // 正前方是设施/围栏就侧向让开,不出栏
+   const sx=Math.max(x0,Math.min(x1,a.x-uy*push)),sy=Math.max(y0,Math.min(y1,a.y+ux*push));
+   if(!(solid(Math.floor(sx/16),Math.floor(sy/16))&&at(Math.floor(sx/16),Math.floor(sy/16))!=='ranch')){nx=sx;ny=sy}
+   else continue}
+  a.x=nx;a.y=ny;a.moving=true;a.step=(a.step||0)+push*.55;
+  a.tx=Math.max(x0,Math.min(x1,a.x+ux*22));a.ty=Math.max(y0,Math.min(y1,a.y+uy*22));a.pause=0;
+  if(!a.startle56||now-a.startle56>900){a.startle56=now;
+   if((a.t===0||a.t===1)&&typeof softTone14==='function'){softTone14(a.t===0?1150:880);setTimeout(()=>softTone14(a.t===0?900:700),90)}}}
+ // NPC同样软碰撞:玩家贴近时侧身让开,不硬挡
+ if(typeof npcPosState!=='undefined'&&npcPosState)NPC.forEach((_,i)=>{
+  if(npcHome(i))return;const q=npcPosState[i];
+  let dx=q.x-G.x,dy=q.y-G.y;const d=Math.hypot(dx,dy);
+  if(d>=13||d<.01)return;
+  const nx=q.x+dx/d*Math.max(0,12-d),ny=q.y+dy/d*Math.max(0,12-d);
+  if(typeof npcTileFree==='function'&&npcTileFree(nx,ny,i,q.x,q.y)){q.x=nx;q.y=ny;q.step+=.4}})}
 function penFor(h){
  const [bx,by]=buildPosOf(h);
  if(bx>=2&&bx<=16&&by>=5&&by<=8)return {ranch:true,x0:3,x1:15,y0:8,y1:10,gate:[8,11]};
@@ -6251,7 +6276,6 @@ function updateAutoWalk(dt){
  if(d<26){const sel=autoWalk.sel;autoWalk=null;executeTile(x,y,sel);return}
  if(performance.now()>autoWalk.until){autoWalk=null;say('路被挡住了，走不过去');return}
  const free=(px,py)=>(typeof boatRiding28==='function'&&boatRiding28())?boatWaterFree28(px,py):
-  !npcBlocks(px,py)&&!animalBlocks(px,py)&&
   ![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>solid(Math.floor((px+a)/16),Math.floor((py+b)/16)));
  const mx=(cx2-G.x)/d*80*dt,my=(cy2-G.y)/d*80*dt;
  face=Math.abs(mx)>Math.abs(my)?[Math.sign(mx),0]:[0,Math.sign(my)];
@@ -6660,8 +6684,7 @@ updateAutoWalk=function(dt){
  if(performance.now()>autoWalk.until){
   autoWalk=null;say('路被挡住了，走不过去');return;
  }
- const free=(px,py)=>(typeof boatRiding28==='function'&&boatRiding28())?boatWaterFree28(px,py):!npcBlocks(px,py)&&!animalBlocks(px,py)&&
-  ![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>
+ const free=(px,py)=>(typeof boatRiding28==='function'&&boatRiding28())?boatWaterFree28(px,py):![[-5,0],[5,0],[-5,6],[5,6]].some(([a,b])=>
    solid(Math.floor((px+a)/16),Math.floor((py+b)/16)));
  const mx=(destX-G.x)/d*80*dt,my=(destY-G.y)/d*80*dt;
  face=Math.abs(mx)>Math.abs(my)?[Math.sign(mx),0]:[0,Math.sign(my)];
@@ -6673,7 +6696,7 @@ updateAutoWalk=function(dt){
    const pl=Math.hypot(px2,py2)||1,sx=px2/pl*80*dt,sy=py2/pl*80*dt;
    if(free(G.x+sx,G.y+sy)){G.x+=sx;G.y+=sy;moved=true;break}}
  }
- if(moved)autoWalk.stuck=0;
+ if(moved){autoWalk.stuck=0;if(typeof pushAnimals56==='function')pushAnimals56(dt)}
  else if(++autoWalk.stuck>50){autoWalk=null;say('路被挡住了，换个方向试试')}
 };
 // 长椅/凉亭下来时找周围可走格，不被设施围死
@@ -12158,12 +12181,18 @@ function ddzScene47(ctrl){
    const flip=g.landlord>=0?Math.min(1,Math.max(0,bottomFlip50*1.6-i*.3)):0;
    const fw=16*Math.abs(flip<.5?1-flip*2:flip*2-1)+.5;
    ddzDrawCard47(142+i*18+(16-fw)/2,2.5,fw,19,id,flip>=.5)});
-  if(ctrl.status)txt(ctrl.status(),238,12,8.5,mint,'center',76);
-  ddzBtn50(280,2,30,20,fast50?'▶▶':'⏩',()=>{
+  if(ctrl.status)txt(ctrl.status(),40,120,8,mint,'center',76); // v56:房间状态挪左下,顶栏让给提示/托管
+  // v56:托管提示进顶栏(倍速旁边),底栏只留出牌/过牌
+  const canHint55=g.phase==='playing'&&g.turn===my()&&!auto;
+  ddzBtn50(198,2,36,20,'💡提示',canHint55?hint:null,mint);
+  ddzBtn50(238,2,36,20,auto?'取消':'🤖托管',
+   (g.phase==='playing'||g.phase==='bidding')?()=>{
+    auto=!auto;aiT=0;setMsg(auto?'已托管,AI替你打':'已取消托管')}:null,'#ff9ecb');
+  ddzBtn50(278,2,28,20,fast50?'▶▶':'⏩',()=>{
    fast50=!fast50;setMsg(fast50?'快进中':'正常速度')},mint);
-  if(ctrl.canRestart)ddzBtn50(314,2,32,20,'重开',()=>{
+  if(ctrl.canRestart)ddzBtn50(310,2,32,20,'重开',()=>{
    ctrl.onRestart();selected.clear();dealT=0;setMsg('重新发牌')},'#ffcda2');
-  ddzBtn50(350,2,30,20,'✕',()=>{if(ctrl.onExit)ctrl.onExit();
+  ddzBtn50(346,2,34,20,'✕',()=>{if(ctrl.onExit)ctrl.onExit();
    globalThis.__m3Until=0; // v50:退出停斗地主BGM,主BGM恢复
    homeCtx=null;exitScene();ddzMenu47()},cream); // ✕返回一级:回斗地主菜单,不弹回屋里
   const leftSeat=(my()+2)%3,rightSeat=(my()+1)%3;
@@ -12257,16 +12286,13 @@ function ddzScene47(ctrl){
    ddzBtn50(198,by,80,22,rob?'不抢':'不叫',()=>doBid(false),'#ffcda2');
   }else if(g.phase==='playing'&&g.turn===my()&&!auto){
    const target=ddzTarget47(g);
-   ddzBtn50(76,by,64,22,'出牌 ▶',()=>{
+   ddzBtn50(126,by,64,22,'出牌 ▶',()=>{
     if(!selected.size){setMsg('先点选要出的牌');handShake50=.3;return}
     doPlay([...selected])},selected.size?sun:'#a59db7');
-   if(target)ddzBtn50(144,by,56,22,'过牌',()=>doPlay(null),'#ffcda2');
-   else ddzBtn50(144,by,56,22,'领出必打',null,'#a59db7'); // v55:领出不能过牌,按钮禁用明示
-   ddzBtn50(204,by,56,22,'💡提示',hint,mint);
-   ddzBtn50(264,by,56,22,'🤖托管',()=>{auto=true;aiT=0;setMsg('已托管,AI替你打')},'#ff9ecb');
+   if(target)ddzBtn50(198,by,64,22,'过牌',()=>doPlay(null),'#ffcda2');
+   else ddzBtn50(198,by,64,22,'领出必打',null,'#a59db7'); // v55:领出不能过牌,按钮禁用明示
   }else if(auto&&(g.phase==='playing'||g.phase==='bidding')){
-   ddzBtn50(148,by,88,22,'取消托管',()=>{auto=false;setMsg('已取消托管')},'#ff9ecb');
-   txt('🤖 托管中…',192,by-11,10,'#ffcda2');
+   txt('🤖 托管中…(顶栏取消)',192,by+11,10,'#ffcda2');
   }
   if(ctrl.deadline&&g.phase!=='over'){
    const left=Math.max(0,Math.ceil((ctrl.deadline()-Date.now())/1000));
@@ -12955,6 +12981,7 @@ function ddzNewPlaySeats54(prev,cur){ // v54:只有新出牌的座位动画;过�
 globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
+globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
 globalThis.__PF50={ddzBgmStep50,ddzMusic50,ddzSfx50,ddzAvatar50,ddzBtn50,
  ddzDrawCard47,ddzPips50,ddzCrown50}; // v50:斗地主打磨+BGM
 // 邀请链接 ?ddz=CODE:打开直接进斗地主加入页
