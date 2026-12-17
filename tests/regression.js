@@ -1118,5 +1118,22 @@ console.log('== 斗地主叫抢流程 v59 ==');
   has('v59王冠飞向地主','v59:王冠飞向地主');
 }
 
+console.log('== PK道具栏打磨 v60 ==');
+{
+  const F=sandbox.__PF60;
+  ok('__PF60导出',!!F);
+  if(F){
+    const g=F.propTrayGeom60(2,104);
+    ok('道具托盘五圆钮',g.buttons.length===5&&g.buttons.every(b=>b.r>=9));
+    ok('托盘不压手牌区(y134起)',g.y+g.h<=134,JSON.stringify(g));
+    ok('托盘不压自己头像(24,144,r13)',g.y+g.h<131);
+    ok('圆钮互不重叠',g.buttons.every((b,i)=>i===0||b.cx-g.buttons[i-1].cx>=2*b.r));
+    const g2=F.propTrayGeom60(278,164);
+    ok('合成托盘在屏内',g2.x+g2.w<=384&&g2.y+g2.h<=192);
+  }
+  has('v60圆托盘','v60:道具圆托盘');
+  has('v60道具旋转溅落','v60:道具旋转溅落');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

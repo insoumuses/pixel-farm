@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v59">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v60">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v59 · 2026-12-17';
+const VERSION='v60 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -11263,6 +11263,41 @@ const PROPS57=[{id:'tomato',icon:'🍅',name:'番茄',c:'#e0452f'},
  {id:'egg',icon:'🥚',name:'鸡蛋',c:'#f5e6b8'},{id:'flower',icon:'🌸',name:'鲜花',c:'#ff94ad'},
  {id:'tea',icon:'🍵',name:'茶杯',c:'#72f2ca'},{id:'bomb',icon:'💣',name:'炸弹',c:'#ffd066'}];
 const propById57=id=>PROPS57.find(p=>p.id===id)||null;
+function propTrayGeom60(x,y){ // v60:道具圆托盘几何(五圆钮)
+ return{x,y,w:104,h:26,buttons:PROPS57.map((pr,i)=>({id:pr.id,cx:x+13+i*19.5,cy:y+13,r:9.5}))};
+}
+function propTray60(x,y,cd,selId,onThrow){ // v60:道具圆托盘(选中金环/冷却扫过)
+ const g=propTrayGeom60(x,y);
+ ink.save();ink.shadowColor='rgba(0,0,0,.45)';ink.shadowBlur=5;ink.shadowOffsetY=2;
+ ddzRr47(x,y,g.w,g.h,13,'rgba(43,28,48,.88)','rgba(255,209,102,.55)');
+ ink.restore();
+ ddzRr47(x+3,y+2.5,g.w-6,9,4.5,'rgba(255,255,255,.10)',null);
+ g.buttons.forEach((b,i)=>{
+  const pr=PROPS57[i],sel=selId===pr.id,cy=b.cy-(sel?2.5:0);
+  disk(b.cx,cy+1,b.r,'rgba(0,0,0,.35)');
+  disk(b.cx,cy,b.r,cd>0?'rgba(74,66,88,.95)':'rgba(255,248,232,.97)');
+  ink.strokeStyle=sel?'#ffd066':pr.c;ink.lineWidth=sel?2.4:1.5;
+  ink.beginPath();ink.arc(b.cx,cy,b.r,0,6.2832);ink.stroke();
+  txt(pr.icon,b.cx,cy+.5,12,cream);
+  if(cd>0){ink.save();ink.fillStyle='rgba(30,24,44,.55)';ink.beginPath();
+   ink.moveTo(b.cx,cy);ink.arc(b.cx,cy,b.r,-1.5708,-1.5708+6.2832*Math.min(1,cd/1.2));
+   ink.closePath();ink.fill();ink.restore()}
+  if(sel)txt(pr.name,b.cx,y-6,8,'#ffd066');
+  if(cd<=0&&onThrow)hot.push({x:b.cx-b.r-1,y:cy-b.r-1,w:(b.r+1)*2,h:(b.r+1)*2,
+   label:'扔'+pr.name,fn:()=>onThrow(pr.id)});
+ });
+ return g;
+}
+function propFlyDraw60(pr,fx,fy,t2,x1,y1){ // v60:道具旋转溅落
+ if(t2<1){ink.save();ink.translate(fx,fy);ink.rotate(t2*9);
+  txt(pr.icon,0,0,15+t2*5,cream);ink.restore();
+  disk(fx,fy+7,3.5,'rgba(0,0,0,.25)',1.6);return}
+ const st=Math.min(1,(t2-1)*3+1);
+ disk(x1,y1,11*st,pr.c+'cc',8*st); // 溅开的色团
+ txt(pr.icon,x1,y1-3,24,cream);
+ for(let k=0;k<10;k++){const a=k*2.4,d=13*st;
+  disk(x1+Math.cos(a)*d,y1+Math.sin(a)*d*.72,2,pr.c)}
+}
 function propSfx57(id){if(typeof softTone14!=='function')return;
  if(id==='bomb'){if(typeof noise==='function')noise(.25,700,.35);softTone14(180)}
  else if(id==='flower'||id==='tea'){softTone14(880);setTimeout(()=>softTone14(1175),80)}
@@ -11371,7 +11406,7 @@ function suikaBattle45(role,code){
  let seq=[],seqIdx=0,cur=0,next=0,curExpr=0,nextExpr=0,over=false,started=false,countdown=0;
  let timeLeft=180,stateT=0,helloT=0,attackT=0,banner=null,particles=[];
  let activePtr=null,aiming=false,rewarded=false,staleWarned=false;
- let propFly57=[],propCd57=0; // v57:互动道具
+ let propFly57=[],propCd57=0,propSel60=null; // v57:互动道具 v60:选中态
  const session=session45({role,id:myId,send:m=>client.send(m)});
  const client=mqttClient45(code,m=>{
    const before=session.state.phase;
@@ -11504,26 +11539,20 @@ function suikaBattle45(role,code){
   ink.save();ink.strokeStyle='rgba(255,148,173,.7)';ink.setLineDash([4,4]);
   ink.beginPath();ink.moveTo(ox0,otop);ink.lineTo(ox1,otop);ink.stroke();ink.restore();
   if(session.state.pendingAttack>0)
-   txt('⚠️ 干扰果 ×'+session.state.pendingAttack,333,164,9,'#ff8fa3','center',88);
-  else txt(combo>1?'🔥 '+combo+' 连锁!':'大合成扔干扰果',333,164,8.5,mint,'center',88);
-  // v57:互动道具栏(右下,扔向对手小窗)
-  PROPS57.forEach((pr,i)=>{
-   const bx=290+i*17,by2=166;
-   rr(bx,by2,16,16,5,propCd57>0?'rgba(58,54,72,.9)':'rgba(90,44,72,.95)',pr.c);
-   txt(pr.icon,bx+8,by2+8.5,10,cream);
-   if(propCd57<=0&&session.state.phase==='playing')
-    hot.push({x:bx,y:by2,w:16,h:16,label:'扔'+pr.name,fn:()=>{
-     propCd57=1.2;session.sendProp(pr.id);
-     propFly57.push({prop:pr.id,fromOpp:false,t:0})}})});
+   txt('⚠️ 干扰果 ×'+session.state.pendingAttack,333,158,9,'#ff8fa3','center',88);
+  else txt(combo>1?'🔥 '+combo+' 连锁!':'大合成扔干扰果',333,158,8.5,mint,'center',88);
+  // v60:道具圆托盘(右下,扔向对手小窗,不压对手窗/状态字)
+  propTray60(278,164,propCd57,propSel60,
+   session.state.phase==='playing'?id=>{
+    propSel60=id;propCd57=1.2;session.sendProp(id);
+    propFly57.push({prop:id,fromOpp:false,t:0})}:null);
   propFly57=propFly57.filter(f=>(f.t+=dt)<.85);
   for(const f of propFly57){const pr=propById57(f.prop);if(!pr)continue;
    const t2=Math.min(1,f.t/.55),e2=t2;
    const x0=f.fromOpp?333:192,y0=f.fromOpp?70:120,x1=f.fromOpp?192:333,y1=f.fromOpp?120:70;
    const fx=x0+(x1-x0)*e2,fy=y0+(y1-y0)*e2-Math.sin(e2*Math.PI)*46;
-   if(t2<1)txt(pr.icon,fx,fy,17,cream);
-   else{txt(pr.icon,x1,y1,24,cream); // 溅落
-    for(let k=0;k<8;k++)disk(x1+Math.cos(k)*10*(f.t-.55)*3,y1+Math.sin(k)*8*(f.t-.55)*3,1.8,pr.c);
-    if(!f.sfx){f.sfx=true;propSfx57(f.prop)}}} // v57:道具抛物线
+   propFlyDraw60(pr,fx,fy,t2,x1,y1); // v60:旋转溅落
+   if(t2>=1&&!f.sfx){f.sfx=true;propSfx57(f.prop)}} // v57:道具抛物线
   // 中央状态
   if(session.state.phase==='lobby'){
    rect(0,0,384,192,'rgba(21,15,41,.55)');
@@ -12072,7 +12101,7 @@ function ddzScene47(ctrl){
  let parts50=[],banner50=null,multPop50=0,prevMult50=1,prevLandlord50=-2;
  let aiWait50=.8,fast50=false,handShake50=0,bottomFlip50=1,prevActs50=['','',''];
  let prevPlayKey50='',coinFly50=0,ghost55=null,prevTable55=[[],[],[]]; // v55:清桌淡出一次
- let propFly57=[],propCd57=0,propTarget57=-1,propSeen57=new Set(); // v57:互动道具
+ let propFly57=[],propCd57=0,propTarget57=-1,propSeen57=new Set(),propSel60=null; // v57:互动道具 v60:选中态
  let bidBubble59={seat:-1,t:9},prevBidLen59=0,bidBtnT59=9,prevMyBid59=false,crownFly59=null; // v59:叫抢逐个气泡/按钮入场/王冠飞
  const seatPos57=seat=>seat===my()?[24,144]:seat===(my()+2)%3?[38,50]:[346,50];
  function throwProp57(prop,fromSeat,toSeat){
@@ -12081,7 +12110,7 @@ function ddzScene47(ctrl){
  function myThrow57(prop){
   if(propCd57>0)return;
   const to=propTarget57>=0?propTarget57:(my()+1)%3;
-  propCd57=1.2;throwProp57(prop,my(),to);
+  propSel60=prop;propCd57=1.2;throwProp57(prop,my(),to);
   if(ctrl.onProp)ctrl.onProp(prop,to);
   // 单机AI被砸偶尔回敬
   if(ctrl.aiSeats&&ctrl.aiSeats.has(to)&&Math.random()<.45)
@@ -12411,23 +12440,18 @@ function ddzScene47(ctrl){
     ink.beginPath();ink.arc(ax,ay,21,0,6.2832);ink.stroke();
     txt('🎯',ax+16,ay-16,10,cream)}
    hot.push({x:ax-18,y:ay-18,w:36,h:36,label:'选'+ctrl.names[seat]+'为道具目标',
-    fn:()=>{propTarget57=seat;setMsg('道具目标:'+ctrl.names[seat]+',点下方道具扔过去')}})}
-  PROPS57.forEach((pr,i)=>{
-   const bx=4+i*19,by2=112;
-   ddzRr47(bx,by2,18,18,6,propCd57>0?'rgba(58,54,72,.9)':'rgba(90,44,72,.95)',pr.c);
-   txt(pr.icon,bx+9,by2+9.5,11,cream);
-   if(propCd57<=0)hot.push({x:bx,y:by2,w:18,h:18,label:'扔'+pr.name,fn:()=>myThrow57(pr.id)})});
+    fn:()=>{propTarget57=seat;
+     if(propSel60&&propCd57<=0)myThrow57(propSel60); // v60:已选道具点头像直接扔
+     else setMsg('道具目标:'+ctrl.names[seat]+',点下方道具扔过去')}})}
+  propTray60(2,104,propCd57,propSel60,id=>myThrow57(id)); // v60:圆托盘不压头像手牌
   propFly57=propFly57.filter(f=>(f.t+=dt)<.9);
   for(const f of propFly57){const pr=propById57(f.prop);if(!pr)continue;
    const [x0,y0]=seatPos57(f.fromSeat),[x1,y1]=seatPos57(f.toSeat);
    const t2=Math.min(1,f.t/.55);
    const fx=x0+(x1-x0)*t2,fy=y0+(y1-y0)*t2-Math.sin(t2*Math.PI)*52;
-   if(t2<1)txt(pr.icon,fx,fy,16,cream);
-   else{txt(pr.icon,x1,y1-4,23,cream);
-    for(let k=0;k<10;k++)disk(x1+Math.cos(k*2.4)*12*(f.t-.55)*3,
-     y1+Math.sin(k*2.4)*9*(f.t-.55)*3,1.9,pr.c);
-    if(!f.sfx){f.sfx=true;propSfx57(f.prop);
-     spawn50(x1,y1,16,[pr.c,'#fff2cc'],48)}}} // v57:道具抛物线+溅落
+   propFlyDraw60(pr,fx,fy,t2,x1,y1-4); // v60:旋转溅落
+   if(t2>=1&&!f.sfx){f.sfx=true;propSfx57(f.prop);
+    spawn50(x1,y1,16,[pr.c,'#fff2cc'],48)}} // v57:道具抛物线+溅落
   if(crownFly59&&crownFly59.t<.85){ // v59:王冠飞向地主
    const [tx59,ty59]=seatPos57(crownFly59.seat),t59=Math.min(1,crownFly59.t/.7);
    const e59=1-Math.pow(1-t59,2);
@@ -13127,6 +13151,7 @@ globalThis.__PF53={ddzCardMetrics53,ddzDrawCard47,ddzHandGeom47};
 globalThis.__PF54={ddzNewPlaySeats54};
 globalThis.__PF55={DDZ_SETTLE55,DDZ_VILLAGERS55,ddzPickOpponents55,ddzRng47,ddzBgmStep50};
 globalThis.__PF56={pushAnimals56,animalBlocks,npcBlocks,ranchBounds};
+globalThis.__PF60={propTrayGeom60,propTray60};
 globalThis.__PF59={ddzBidView59,ddzBidWait59};
 globalThis.__PF57={PROPS57,propById57,ddzHost48,ddzGuest48,session45};
 globalThis.__PF50={ddzBgmStep50,ddzMusic50,ddzSfx50,ddzAvatar50,ddzBtn50,
