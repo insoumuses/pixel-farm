@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v95">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v96">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -333,7 +333,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v95 · 2026-12-17';
+const VERSION='v96 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4681,7 +4681,8 @@ const INTERIOR72=[
   items:{0:4,2:11,5:0,8:2,9:3,20:1,23:6,29:5,37:6,40:8,49:12},
   props:{0:{k:'archive',label:'💿 唱片柜',note:'唱片按心情分类，雨天听的那张在最前面。'},
    2:{k:'easel',label:'🎼 乐谱架',note:'新曲子写了一半，副歌处画了个小星星。'},
-   5:{k:'violin',label:'🎻 小提琴',note:'琴身擦得发亮。请阿弦演奏一曲，回体力加好感。',act:'music'}}},
+   5:{k:'violin',label:'🎻 小提琴',note:'琴身擦得发亮。请阿弦演奏一曲，回体力加好感。',act:'music'},
+   23:{k:'piano',label:'🎹 钢琴',note:'阿弦的钢琴,琴键擦得发亮。点它自己弹一曲。',act:'piano'}}},
 ];
 function drawProp72(k,x,y){
  const p=(a,b,w,h,c)=>rect(x+a,y+b,w,h,c);
@@ -4703,6 +4704,11 @@ function drawProp72(k,x,y){
  else if(k==='desk'||k==='bench'){p(-10,-7,20,3,'#efaa63');p(-7,-11,8,4,cream);p(3,-10,5,3,'#e0452f')}
  else if(k==='violin'){disk(x-3,y-2,6,'#a85a28',5);disk(x+3,y-6,4.4,'#c4743a',3.6);
   line(x+4,y-8,x+11,y-16,'#6b3a1a',2);line(x-8,y+6,x+9,y-13,'#e8d8b0',1)}
+ else if(k==='piano'){p(-13,-12,26,16,'#3a2a1e');p(-13,-14,26,4,'#54382a');
+  for(let j=0;j<7;j++)p(-11+j*3.4,-4,2.8,7,'#fffaf0');
+  for(let j=0;j<5;j++)p(-9.4+j*3.4,-4,1.8,4,'#241a30');
+  p(-11,4,3,6,'#2b1d14');p(8,4,3,6,'#2b1d14');
+  txt('🎵',x+9,y-16+Math.sin(clock*2.4)*1.6,8,sun)}
 }
 globalThis.__PF72={INTERIOR72,last:null};
 function room(host=-1){
@@ -4766,7 +4772,8 @@ function room(host=-1){
   if(guest&&int72.props[i]){const pr=int72.props[i];
    if(pr.act&&present){if(pr.act==='bake'){if(bake67())showNote('🍞 蜂蜜蛋糕烤好啦，放进背包了');else showNote(pr.note);return}
     if(pr.act==='doctor'){if(doctor67())showNote('🩺 诊疗完，体力回满啦');else showNote(pr.note);return}
-    if(pr.act==='music'){if(music67())showNote('🎻 一曲拉完，心情大好');else showNote(pr.note);return}
+    if(pr.act==='piano'){pianoScene96();return}
+    if(pr.act==='music'){if(!music67())showNote(pr.note);return}
     if(pr.act==='chief')return leave(chiefPanel)
     if(pr.act==='bait'){if(bait80())showNote('🪱 小李分你鱼饵×3，钓鱼自动使用');else showNote(pr.note);return}}
    showNote(pr.note+(pr.act&&!present?'（主人不在家，等他回来）':''));return}
@@ -14312,8 +14319,8 @@ globalThis.__PF65={npcPx65:i=>{const [tx,ty]=where(i);return [tx*16+8,ty*16+8]},
 const PARK66={x0:3,x1:44,y0:49,y1:62};
 const FAC66={'8,52':'swing','14,52':'seesaw','20,51':'slide','30,52':'roundabout','37,52':'spring',
  '8,58':'bench','36,58':'bench','14,59':'picnic','30,59':'picnic','22,59':'sandbox',
- '20,50':'sign','5,52':'flower','42,52':'flower','12,54':'lamp','32,54':'lamp','22,61':'flower'};
-const FAC_LABEL66={swing:'🎠 公园秋千',seesaw:'⚖️ 跷跷板',slide:'🛝 滑梯',roundabout:'🎡 旋转转盘',
+ '21,49':'sign','5,52':'flower','42,52':'flower','12,54':'lamp','32,54':'lamp','22,61':'flower'};
+const FAC_LABEL66={swing:'🌈 公园秋千',seesaw:'⚖️ 跷跷板',slide:'🛝 滑梯',roundabout:'🎡 旋转转盘',
  spring:'🐴 摇摇马',bench:'🪑 公园长椅',picnic:'🧺 野餐垫',sandbox:'🏖 沙坑',sign:'🪧 田园公园',
  flower:'🌸 花坛浇水',lamp:'💡 公园路灯'};
 const solid66base=solid;
@@ -14446,7 +14453,12 @@ interactAt=function(x,y){
    '🪧 田园公园<br>秋千、跷跷板、滑梯、旋转转盘、摇摇马都在北边游乐区；南边长椅、野餐垫、沙坑。'+
    '<br>点设施或靠近按右下圆键就能玩，玩的时候点屏幕加速，轮盘移动下来。'+
    '<br>阿梅下午来喝茶，小雪来写生，村长傍晚巡视，碰到他们可以聊聊天。',
-   [['🎠 去玩秋千',()=>{clearTransient87();close();G.x=8*16+8;G.y=54*16+8;face=[0,-1];camX=null;hud();say('秋千在面前，点它或按圆键')}],
+   [['🌈 去玩秋千',()=>parkGo96(8,54,'秋千')],
+    ['⚖️ 去玩跷跷板',()=>parkGo96(14,54,'跷跷板')],
+    ['🛝 去玩滑梯',()=>parkGo96(20,54,'滑梯')],
+    ['🎈 去玩气球摊',()=>parkGo96(25,54,'气球摊')],
+    ['🎡 去玩旋转转盘',()=>parkGo96(30,54,'旋转转盘')],
+    ['🐴 去玩摇摇马',()=>parkGo96(37,54,'摇摇马')],
     ['关闭',close]])];
  }
  return interactAt66base(x,y);
@@ -17035,6 +17047,133 @@ act=function(){
 globalThis.__PF95={qrMatrix95,qrDecode95,base45Enc95,base45Dec95,
  sdpPack95,sdpUnpack95,peer95,hub95,loopback95,coop95,coopGuestBlocked95,
  balloon95,lake95,boatRoute95,localMenu95,coopMenu95,W,at};
+
+// ===== v96:阿弦真演奏+音乐屋钢琴 =====
+// 旧版假演奏:4个下滑音+立刻发奖。现:完整曲目小提琴合成(锯齿波+颤音+低通),
+// 拉弓动画+音符飘散,演奏完(或中途离场)才结算体力/好感。
+const pianoFreq96=midi=>440*Math.pow(2,(midi-69)/12);
+const violinSong96=[[74,.5],[76,.5],[78,.5],[81,.75],[78,.5],[76,.5],
+ [74,.75],[71,.5],[69,.5],[71,.5],[74,.75],[76,.5],[74,1],[69,.5],
+ [71,.5],[74,.5],[76,.5],[78,.75],[76,.5],[74,1.25]]
+ .map(([m,d])=>[pianoFreq96(m),d]);
+function violinNote96(freq,len,wait=0){
+ if(!live())return;
+ const t=au.currentTime+wait,o=au.createOscillator(),g=au.createGain(),
+  fl=au.createBiquadFilter(),lfo=au.createOscillator(),lg=au.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(freq,t);
+ lfo.frequency.value=5.6;lg.gain.value=freq*.006;
+ lfo.connect(lg);lg.connect(o.frequency);
+ fl.type='lowpass';fl.frequency.value=2600;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(.16,t+.09);
+ g.gain.setValueAtTime(.16,t+Math.max(.1,len-.08));
+ g.gain.exponentialRampToValueAtTime(.001,t+len);
+ o.connect(fl);fl.connect(g);g.connect(sfxBus51||au.destination);
+ o.start(t);lfo.start(t);o.stop(t+len+.05);lfo.stop(t+len+.05)}
+function pianoNote96(midi,wait=0,vol=.2){
+ if(!live())return;
+ const t=au.currentTime+wait,f=pianoFreq96(midi);
+ [[f,'triangle',vol],[f*2,'sine',vol*.45],[f*3,'sine',vol*.16]]
+ .forEach(([fr,type,v])=>{
+  const o=au.createOscillator(),g=au.createGain();
+  o.type=type;o.frequency.value=fr;
+  g.gain.setValueAtTime(v,t);
+  g.gain.exponentialRampToValueAtTime(.0008,t+1.7);
+  o.connect(g);g.connect(sfxBus51||au.destination);
+  o.start(t);o.stop(t+1.75)})}
+const music67base96=music67;
+music67=function(){
+ if(G.musicDay67===G.day){say('阿弦今天已经为你拉过啦，明天再来听');return false}
+ G.musicDay67=G.day;save();
+ const fromRoom=homeCtx===8;
+ let t=0,idx=0,settled=false;const notes=[];
+ const total=violinSong96.reduce((a,n)=>a+n[1],0);
+ function settle(finished){
+  if(settled)return;settled=true;
+  const got=recoverSta(10,'music');like(npc(8),3);save();hud();
+  say(finished?'🎻 一曲拉完,体力 +'+got+',好感 +3':
+   '🎻 先听到这儿,体力 +'+got+',好感 +3')}
+ function leave(){
+  settle(t>=total-.2);
+  if(fromRoom)room(8);else{homeCtx=null;exitScene()}}
+ function paint(dt){
+  t+=dt;
+  while(idx<violinSong96.length&&
+   violinSong96.slice(0,idx+1).reduce((a,n)=>a+n[1],0)-violinSong96[idx][1]<=t){
+   violinNote96(violinSong96[idx][0],violinSong96[idx][1]*.96);
+   notes.push({x:150+Math.random()*90,y:84,vy:14+Math.random()*10,
+    ch:['♪','♫','♬'][idx%3],life:1});
+   idx++}
+  rect(0,0,384,192,'#241d3d');
+  rect(0,140,384,52,'#4a3560'); // 舞台地板
+  for(let i=0;i<8;i++)line(i*52,140,i*52-18,192,'#5d4478',2);
+  disk(192,86,58,'rgba(255,214,120,.16)');
+  disk(192,86,42,'rgba(255,214,120,.14)');
+  const sway=Math.sin(t*2.2)*2.4;
+  npcArt(ctx,8,192+sway,116,2.35,t);
+  // 拉弓:弓随节拍左右滑动
+  const bow=Math.sin(t*4.4)*13;
+  line(196+sway+bow,74,232+sway+bow,58,'#e8d8b0',2);
+  line(196+sway+bow,76,232+sway+bow,60,'#8a5a30',1.4);
+  for(const n of notes){n.y-=n.vy*dt;n.x+=Math.sin(t*3+n.y*.05)*.3;
+   n.life-=dt*.45;
+   if(n.life>0)txt(n.ch,n.x,n.y,13,'rgba(255,229,128,'+n.life.toFixed(2)+')')}
+  txt('🎻 阿弦 · 《湖边小调》',192,20,13,sun);
+  rect(92,158,200,6,'#3a2c55');
+  rect(92,158,200*Math.min(1,t/total),6,'#ffd93b');
+  txt(t>=total?'演奏完毕,谢谢聆听':'正在演奏…听完回体力+好感',192,176,10,cream);
+  keycap(322,8,54,20,t>=total?'离场':'提前离场',leave,cream)}
+ wake();close();enterScene(paint,()=>{},false);
+ return true};
+// v96:音乐屋钢琴——两八度真琴键,触摸发声
+const pianoKeys96=[];
+for(let m=60;m<=84;m++)pianoKeys96.push(m);
+function pianoScene96(){
+ const fromRoom=homeCtx===8;
+ let pressed=-1,pressT=0,demoT=-1,demoIdx=0;
+ const demo=[60,60,67,67,69,69,67,65,65,64,64,62,62,60];
+ const white=pianoKeys96.filter(m=>![1,3,6,8,10].includes(m%12));
+ const kw=352/white.length;
+ function keyX(m){const wi=white.filter(w=>w<m).length;
+  return [1,3,6,8,10].includes(m%12)?16+wi*kw-7:16+wi*kw}
+ function paint(dt){
+  pressT+=dt;
+  if(demoT>=0){demoT+=dt;
+   const at=Math.floor(demoT/.42);
+   if(at<demo.length&&at>=demoIdx){
+    pianoNote96(demo[at]);pressed=demo[at];pressT=0;demoIdx=at+1}
+   if(at>=demo.length)demoT=-1}
+  rect(0,0,384,192,'#2b2140');
+  rect(8,34,368,124,'#3a2a1e'); // 琴身
+  rect(8,34,368,10,'#54382a');
+  txt('🎹 阿弦的钢琴 · 点琴键弹奏',192,20,13,sun);
+  white.forEach((m,i)=>{
+   const x=16+i*kw,on=m===pressed&&pressT<.35;
+   rect(x+1,52,kw-2,96,on?'#ffe9a8':'#fffaf0');
+   if(m%12===0)txt('C'+(m/12-1),x+kw/2,140,8,'#8a6a4a')});
+  for(const m of pianoKeys96){
+   if(![1,3,6,8,10].includes(m%12))continue;
+   const x=keyX(m),on=m===pressed&&pressT<.35;
+   rect(x,52,14,58,on?'#6a4a8a':'#241a30')}
+  keycap(16,162,110,22,'▶ 阿弦示范一首',()=>{
+   demoT=0;demoIdx=0},mint);
+  keycap(258,162,110,22,'↩ 回音乐屋',()=>{
+   if(fromRoom)room(8);else{homeCtx=null;exitScene()}},cream)}
+ function tap(x,y){
+  if(y<52||y>148)return;
+  for(const m of pianoKeys96){ // 黑键优先
+   if(![1,3,6,8,10].includes(m%12))continue;
+   const kx=keyX(m);
+   if(x>=kx&&x<=kx+14&&y<=110){
+    pianoNote96(m);pressed=m;pressT=0;return}}
+  const i=Math.floor((x-16)/kw);
+  if(i>=0&&i<white.length){
+   pianoNote96(white[i]);pressed=white[i];pressT=0}}
+ wake();close();enterScene(paint,tap,false)}
+function parkGo96(tx,ty,name){
+ clearTransient87();close();G.x=tx*16+8;G.y=ty*16+8;face=[0,-1];
+ camX=null;hud();say(name+'在面前，点它或按圆键')}
+globalThis.__PF96={violinSong96,pianoKeys96,pianoFreq96,pianoScene96,music67};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

@@ -2781,5 +2781,29 @@ console.log('== 扫码局域网联机/朋友来村里/气球摊 v95 ==');
  has('v95同WiFi热点引导','同一WiFi');
 }
 
+// ===== 阿弦真演奏+音乐屋钢琴 v96 =====
+console.log('== 阿弦演奏/钢琴 v96 ==');
+{
+ const F=sandbox.__PF96;
+ ok('v96模块存在',!!F);
+ if(F){
+  ok('小提琴曲目足够长',F.violinSong96.length>=16&&F.violinSong96.every(n=>n[0]>200&&n[1]>0),
+   'notes='+F.violinSong96.length);
+  ok('钢琴键位两八度',F.pianoKeys96.length>=24);
+  ok('钢琴音高准',Math.abs(F.pianoFreq96(69)-440)<.01&&Math.abs(F.pianoFreq96(60)-261.63)<.1);
+  const props=sandbox.__PF72.INTERIOR72[8].props;
+  ok('音乐屋有钢琴',Object.values(props).some(p=>p.k==='piano'&&p.act==='piano'));
+ }
+ has('v96演奏场景标记','v96:阿弦真演奏');
+ has('v96钢琴标记','v96:音乐屋钢琴');
+}
+
+{
+ const F=sandbox.__PF96;
+ ok('公园牌子远离滑梯',src.includes("'21,49':'sign'")&&!src.includes("'20,50':'sign'"));
+ ok('公园牌子选项齐全图标对',src.includes('去玩跷跷板')&&src.includes('去玩滑梯')&&
+  src.includes('去玩气球摊')&&src.includes('去玩摇摇马')&&src.includes('去玩旋转转盘'));
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
