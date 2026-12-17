@@ -1799,5 +1799,61 @@ console.log('== 公园扩图 v66 ==');
 }
 
 
+
+// v78 船钓世界内:不需要转场动画,小人在船上直接抛竿钓鱼
+{
+ console.log('== 船钓世界内 v78 ==');
+ const G=T.G,F78=sandbox.__PF78;
+ T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+ ok('__PF78导出',!!F78);
+ // 湖心船上:点钓鱼小按钮不进scene,世界内开始抛竿
+ G.x=33*16+8;G.y=36*16+8;G.boat={x:G.x,y:G.y,riding:true,dir:0};
+ G.tools=G.tools||{};G.tools['鱼竿']=1;G.sta=100;G.bait=2;
+ const sta78=G.sta;
+ els.T.onclick&&els.T.onclick({stopPropagation(){}});
+ ok('船钓不转场(scene为空)',!T.scene);
+ let st=F78&&F78.state();
+ ok('船钓世界内抛竿状态',!!st&&st.phase==='cast',JSON.stringify(st));
+ ok('船钓扣体力',G.sta<sta78,G.sta+'<'+sta78);
+ if(F78){
+  let frameErr78='';try{T.frame(4000000);T.frame(4000017)}catch(e){frameErr78=e.message}
+  ok('世界内抛竿整帧绘制不抛错',!frameErr78,frameErr78);
+  F78.update(.8);st=F78.state();T.hud();
+  ok('等待期圆键收竿',els.A.textContent==='收竿',els.A.textContent);
+  ok('抛竿后浮漂落船边水里等待',st.phase==='wait'&&Math.hypot(st.bobX-G.x,st.bobY-G.y)>18&&
+   Math.hypot(st.bobX-G.x,st.bobY-G.y)<70,JSON.stringify(st));
+  const sh0=st.shadowP;
+  let guard78=0;
+  while(F78.state().phase==='wait'&&guard78++<60)F78.update(.25);
+  st=F78.state();
+  ok('鱼影游近浮漂',st.shadowP>sh0&&st.shadowP>.8,sh0+'→'+st.shadowP);
+  ok('咬钩浮漂沉下去',st.phase==='bite'&&st.bobSink>=3,JSON.stringify(st));
+  T.hud();ok('咬钩圆键提竿',els.A.textContent==='提竿！',els.A.textContent);
+  frameErr78='';try{T.frame(4000100)}catch(e){frameErr78=e.message}
+  ok('咬钩整帧绘制不抛错',!frameErr78,frameErr78);
+  F78.tap();st=F78.state();
+  ok('点按提竿进入收线',st.phase==='reel',st.phase);
+  const bag78=JSON.stringify(G.bag);
+  guard78=0;
+  while(F78.state()&&F78.state().phase==='reel'&&guard78++<40){F78.tap();F78.update(.12)}
+  st=F78.state();
+  ok('收线完成渔获弹窗',!!st&&st.phase==='catch'&&!!st.catch,JSON.stringify(st));
+  ok('渔获真进背包',JSON.stringify(G.bag)!==bag78);
+  ok('全程不转场',!T.scene);
+  // 划船取消:再抛一竿,摇杆划船取消
+  F78.tap(); // 关弹窗
+  els.T.onclick&&els.T.onclick({stopPropagation(){}});
+  ok('再抛一竿世界内',!!F78.state()&&F78.state().phase==='cast'&&!T.scene);
+  F78.update(.8);
+  F78.rowCancel();
+  ok('划船取消钓鱼',!F78.state());
+ }
+ // 岸边钓鱼仍是原场景(不误伤)
+ T.fishing('河湾');
+ ok('岸钓仍进场景',!!T.scene&&sandbox.__fishState().onBoat===false);
+ T.exitScene();
+ has('v78船钓世界内标记','v78:船钓世界内');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

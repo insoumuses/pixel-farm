@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v77">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v78">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v77 · 2026-12-17';
+const VERSION='v78 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -14661,6 +14661,273 @@ globalThis.__PF69={who,npc,nameTag69,migrateName69,
  art69:['npcArt6','npcArt7','npcArt8'],
  houseDepth69:['sideWall','roofThickness','eavesShadow','foundation','groundShadow','gable']};
 
+
+
+// ===== v78:船钓世界内 =====
+// 用户:不需要转场动画,在船上直接小人抛竿钓鱼。船钓不再 enterScene:
+// 世界地图里坐姿小人挥竿,浮漂落船边水面,鱼影游近,咬钩浮漂沉下去,
+// 点屏幕/圆键提竿,连点收线,渔获小弹窗;推摇杆划船即取消。岸钓原场景不变。
+let boatFish78=null,boatFishCombo78=0,boatFishLast78=0;
+function boatFishState78(){
+ if(!boatFish78)return null;
+ const f=boatFish78;
+ return {phase:f.phase,t:f.t,bobX:f.bobX,bobY:f.bobY,shadowP:f.shadowP,
+  bobSink:f.phase==='bite'?3.6:(f.nibble?1.2:0),prog:f.prog,
+  fish:f.fish&&f.fish[0],catch:f.catch||null,perfect:!!f.perfect};
+}
+function boatFishCancel78(msg){
+ if(!boatFish78)return false;
+ boatFish78=null;boatFishCombo78=0;
+ if(msg)say(msg);
+ hud();return true;
+}
+function startBoatFish78(){
+ if(boatGraceActive29()||transition31||open||scene||boatFish78)return;
+ if(!boatRiding28())return;
+ if(!owned('鱼竿'))return say('船上钓鱼要先有鱼竿（找老周学）');
+ const rod=lv('鱼竿'),cost=Math.ceil(8*(1-.25*rod));
+ if(G.sta<cost)return say('体力不够钓鱼了，靠岸上岸休息吧');
+ // 浮漂落点:船侧前方水面,逐角度找水格,不抛到岸上/岛上
+ let bob=null;
+ for(const off of [.95,-.95,.45,-.45,0,1.7,-1.7,Math.PI])
+  for(const dist of [44,36,54,30]){
+   const a=boatHeading31+off,x=G.x+Math.cos(a)*dist,y=G.y+Math.sin(a)*dist;
+   const t=at(Math.floor(x/16),Math.floor(y/16));
+   if(t==='water'||t==='bridge'){bob=[x,y,a];break}
+  }
+ if(!bob)return say('这边水面太窄，划到开阔处再抛竿');
+ sail29=null;sailMarker31=null;boatVX29=boatVY29=0;release();
+ G.sta-=cost;advanceTime15(staminaMinutes15(cost));
+ const bait=(G.bait||0)>0;if(bait)G.bait--;
+ const fish=rollFish('池塘',true); // 湖心稀有鱼权重(同旧船钓)
+ boatFish78={phase:'cast',t:0,rod,cost,bait,fish,
+  shiny:Math.random()<((bait?.035:.02)+.004*profLv(1)),
+  bobX:bob[0],bobY:bob[1],castAng:bob[2],
+  wait:(1.9+Math.random()*1.9)*(bait?.6:1)*(1-.05*profLv(1)),
+  shadowP:0,nibble:false,nibAt:0,prog:0,perfect:false,catch:null,rip:0};
+ boatFish78.nibAt=boatFish78.wait*(.35+Math.random()*.3);
+ save();hud();
+ if(live()){noise(.22,900,.1);toneSoft(300,700,.28,.035,0,'triangle')}
+ say('🎣 抛竿！盯着船边浮漂，鱼影游过来了…');
+}
+function boatFishTap78(){
+ const f=boatFish78;if(!f)return false;
+ if(f.phase==='bite'){
+  f.perfect=f.t<=.28;f.phase='reel';f.t=0;f.prog=f.perfect?.42:.26;
+  if(live()){noise(.16,1400,.14);toneSoft(740,1180,.2,.06,0,'square')}
+  say(f.perfect?'🎯 完美提竿！连点收线！':'咬住了！连点收线！');
+ }else if(f.phase==='reel'){
+  f.prog+=.115+.012*f.rod;f.tension=1;
+  if(live())toneSoft(1250,900,.035,.018,0,'square');
+  if(f.prog>=1)boatFishLand78();
+ }else if(f.phase==='catch'||f.phase==='escape'){
+  boatFish78=null;say('🎣 点钓鱼小按钮再抛一竿，推摇杆划船');
+ }else if(f.phase==='wait'&&f.nibble){
+  f.wait+=1.3;f.nibAt=f.t+1.6;say('只是试探！惊到它了，再等等…');chime(300,220);
+ }else if(f.phase==='wait'){
+  say('还没咬钩，盯着浮漂…推摇杆划船可取消');
+ }
+ hud();return true;
+}
+function boatFishLand78(){
+ const f=boatFish78;if(!f)return;
+ boatFishCombo78++;
+ const fish=f.fish;
+ const size=Math.min(fish[3],Math.floor((fish[2]+Math.random()*(fish[3]-fish[2]+1)+boatFishCombo78-1)*(f.perfect?1.12:1)));
+ const rec=recordFish(fish,size,f.shiny);
+ const prize=boatFishCombo78%3===0||Math.random()<f.rod*.2?2:1;
+ add(fish[0]+(f.shiny?'✨':''),prize);
+ let bonus=rollTreasure('池塘',fish)||'';
+ if(boatFishCombo78===3){G.gold+=60;bonus=(bonus?bonus+' · ':'')+'🔥连钓3条+60金'}
+ if(boatFishCombo78===5){G.bait=(G.bait||0)+3;bonus=(bonus?bonus+' · ':'')+'🔥连钓5条鱼饵×3'}
+ if(boatFishCombo78===8){G.gold+=300;bonus=(bonus?bonus+' · ':'')+'🏆连钓8条+300金'}
+ G.xp=(G.xp||0)+8+fish.tier*4+(f.perfect?6:0);
+ if(f.perfect){G.gold+=15;bonus=(bonus?bonus+' · ':'')+'🎯完美提竿+15金'}
+ f.phase='catch';f.t=0;
+ f.catch={name:fish[0]+(f.shiny?'✨':''),prize,size,kg:rec.kg,
+  record:rec.isRecord,bonus,tier:fish.tier,story:fish.story};
+ save();burst(f.bobX,f.bobY-4,'#ffe36b');spawnWake33(f.bobX,f.bobY+2,1.2);
+ chime(392,523,659,784);if(fish.tier>=2||f.shiny)chime(659,784,1047,1319,1568);
+ hud();
+}
+function updateBoatFish78(dt){
+ const f=boatFish78;if(!f)return;
+ if(!boatRiding28()||open||scene){boatFish78=null;return}
+ // 推摇杆划船=取消(渔获弹窗阶段划船也关弹窗)
+ if(Math.hypot(jx,jy)>.28||Math.hypot(joyTX,joyTY)>.28){
+  boatFishCancel78(f.phase==='catch'?'':'🎣 收竿划船，鱼吓跑啦');return;
+ }
+ f.t+=dt;f.rip-=dt;
+ if(f.phase==='cast'&&f.t>=.65){
+  f.phase='wait';f.t=0;spawnWake33(f.bobX,f.bobY+2,1.1);
+  if(live()){noise(.18,1100,.12);toneSoft(520,260,.18,.04)}
+ }else if(f.phase==='wait'){
+  f.shadowP=Math.min(1,f.t/Math.max(.1,f.wait));
+  f.nibble=f.t>f.nibAt&&f.t<f.nibAt+.45;
+  if(f.rip<=0){f.rip=f.nibble?.35:.9;spawnWake33(f.bobX,f.bobY+2,f.nibble?.8:.55)}
+  if(f.t>=f.wait){
+   f.phase='bite';f.t=0;f.nibble=false;f.shadowP=1;
+   spawnWake33(f.bobX,f.bobY+2,1.3);
+   if(live()){noise(.22,1600,.17);toneSoft(990,1320,.18,.07,0,'square')}
+   say('🎣 浮漂沉下去了！立刻点屏幕提竿！');hud();
+  }
+ }else if(f.phase==='bite'){
+  if(f.t>1.1+.08*f.rod){
+   f.phase='escape';f.t=0;boatFishCombo78=0;
+   say('提竿太晚了，鱼吐钩跑了…');hud();
+  }
+ }else if(f.phase==='reel'){
+  f.prog-=dt*.045*f.fish[4];f.tension=Math.max(0,(f.tension||0)-dt*2.2);
+  if(f.rip<=0){f.rip=.28;spawnWake33(f.bobX,f.bobY+2,.9)}
+  if(f.prog<=0){f.phase='escape';f.t=0;boatFishCombo78=0;
+   say('收线太慢，鱼挣脱了！咬钩后连点收线');hud()}
+  else if(f.t>25){f.phase='escape';f.t=0;boatFishCombo78=0;
+   say('耗太久，鱼挣脱了！');hud()}
+ }else if((f.phase==='catch'||f.phase==='escape')&&f.t>6){
+  boatFish78=null;hud();
+ }
+}
+function drawBoatFish78(){
+ const f=boatFish78;if(!f||!boatRiding28())return;
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ const bx=f.bobX-cx,by=f.bobY-cy;
+ const sink=f.phase==='bite'?3.6:(f.nibble?1.2:0);
+ // 地面层:鱼影游近浮漂+浮漂水圈(船/人之下,不盖船)
+ gnd(()=>{
+  if(f.phase==='wait'||f.phase==='bite'||f.phase==='reel'){
+   const p=f.shadowP,away=46*(1-p);
+   const sx=bx+Math.cos(f.castAng)*away+Math.sin(t*2.4)*3*(1-p);
+   const sy=by+3+Math.sin(f.castAng)*away*.55+Math.sin(t*3.1)*1.2;
+   const wag=Math.sin(t*(f.phase==='reel'?14:7))*2.4;
+   oval('rgba(10,42,74,.55)',sx,sy,7+p*4,2.6+p*1.2);
+   R2('rgba(10,42,74,.55)',sx+7+p*3,sy-2+wag*.4,5,1.6);
+   R2('rgba(10,42,74,.55)',sx+7+p*3,sy+1-wag*.4,5,1.6);
+   if(p>.55)R2('#cfefff',sx-5,sy-1.4,1.6,1.6); // 鱼眼反光
+  }
+  if(f.phase!=='cast'){
+   ctx.strokeStyle='rgba(220,245,255,.65)';ctx.lineWidth=1.1;
+   ctx.beginPath();ctx.ellipse(bx,by+2,5+Math.sin(t*4)*1.4,1.9,0,0,6.2832);ctx.stroke();
+  }
+ });
+ // 实体层:竿+线+浮漂,排在船/骑手之后(y+24),坐姿小人手里抛竿
+ yjob(G.y+24,()=>{
+  const px=G.x-cx,py=G.y-cy+bobY78(t);
+  const handX=px+Math.cos(f.castAng)*5,handY=py-7+Math.sin(f.castAng)*2;
+  let tipX,tipY,bobDrawX=bx,bobDrawY=by+sink;
+  if(f.phase==='cast'){
+   const k=Math.min(1,f.t/.65),swing=Math.sin(k*Math.PI);
+   tipX=handX+Math.cos(f.castAng)*(10+9*k)-Math.sin(f.castAng)*4*swing;
+   tipY=handY-13*swing+Math.sin(f.castAng)*6*k;
+   bobDrawX=handX+(bx-handX)*k;
+   bobDrawY=handY+(by-handY)*k-Math.sin(k*Math.PI)*17;
+  }else{
+   const bend=f.phase==='bite'?3.4:f.phase==='reel'?2.6+(f.tension||0)*2:1.1;
+   tipX=handX+Math.cos(f.castAng)*19;
+   tipY=handY-8+Math.sin(f.castAng)*7+bend;
+   if(f.phase==='reel'){ // 收线浮漂被拉向船
+    const pull=Math.max(0,Math.min(1,f.prog))*.45;
+    bobDrawX=bx+(px-bx)*pull;bobDrawY=by+(py-by)*pull+sink;
+   }
+  }
+  // 鱼线:竿尖→浮漂,带一点垂度
+  ctx.strokeStyle='rgba(255,248,220,.9)';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.moveTo(tipX,tipY);
+  ctx.quadraticCurveTo((tipX+bobDrawX)/2,(tipY+bobDrawY)/2+3,bobDrawX,bobDrawY-3);
+  ctx.stroke();
+  // 鱼竿:手→竿尖,分段变细
+  ctx.strokeStyle='#5a3a1a';ctx.lineCap='round';
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(handX,handY);
+  ctx.lineTo(handX+(tipX-handX)*.55,handY+(tipY-handY)*.55);ctx.stroke();
+  ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.1;ctx.beginPath();
+  ctx.moveTo(handX+(tipX-handX)*.55,handY+(tipY-handY)*.55);
+  ctx.lineTo(tipX,tipY);ctx.stroke();
+  R2('#c99a5a',handX-1.6,handY-1.6,3.2,3.2); // 握把/手
+  // 浮漂:咬钩只剩红漂尖露出水面
+  if(f.phase==='bite')R2('#f84d52',bobDrawX-1,bobDrawY-4.5,2.2,4);
+  else if(f.phase!=='catch'&&f.phase!=='escape'){
+   R2('#fff2cc',bobDrawX-1.4,bobDrawY-5.5,2.8,6);
+   R2('#f84d52',bobDrawX-1.4,bobDrawY-5.5,2.8,3);
+  }
+  if(f.phase==='bite'){
+   const bb=1+Math.sin(t*20)*.14;
+   oval('#de4259',bx,by-15-Math.abs(Math.sin(t*9))*3,6.5*bb,6.5*bb);
+   ctx.font='700 10px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff';
+   ctx.fillText('!',bx,by-11.5-Math.abs(Math.sin(t*9))*3);
+  }else if(f.nibble){
+   oval('#8a7a5a',bx,by-13,5,5);
+   ctx.font='700 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff';
+   ctx.fillText('?',bx,by-10.4);
+  }
+  if(f.phase==='reel'){ // 收线进度小条(船边,不挡画面)
+   R2('#2b2118cc',px-17,py-30,34,5);
+   R2('#35e08a',px-16,py-29,32*Math.max(0,Math.min(1,f.prog)),3);
+  }
+ });
+}
+const bobY78=t=>Math.sin(t*1.7)*.8;
+function drawBoatFishPopup78(){
+ const f=boatFish78;if(!f||f.phase!=='catch'||!f.catch)return;
+ const c=f.catch,w=Math.min(250,VW-24),h=54,x=(VW-w)/2,y=Math.max(42,VH*.2);
+ R2('#2b2118e6',x,y,w,h);R2('#e8c77a',x,y,w,2);
+ const saveInk=ink;ink=ctx;
+ try{fishArt(f.fish,x+34,y+27,1.7,performance.now()/160)}catch(e){}
+ ink=saveInk;
+ ctx.textAlign='left';ctx.fillStyle='#ffe36b';
+ ctx.font='700 11px '+FONT_STACK;
+ ctx.fillText('🎣 '+c.name+' ×'+c.prize+'  '+c.size+'cm · '+c.kg+'kg'+(c.record?' 新纪录!':''),x+62,y+21,w-70);
+ ctx.fillStyle='#cfe8d8';ctx.font='600 8.5px '+FONT_STACK;
+ ctx.fillText(c.bonus||c.story,x+62,y+36,w-70);
+ ctx.fillStyle='#fff2cc';
+ ctx.fillText('点屏幕继续 · 推摇杆划船',x+62,y+48,w-70);
+}
+// 入口覆盖:钓鱼小按钮/湖心圆键都走世界内,不再 fishing() 转场
+fishBoat29=startBoatFish78;
+const act78base=act;
+act=function(){
+ if(boatFish78&&!open&&!scene){
+  if(boatFish78.phase==='cast'||boatFish78.phase==='wait')
+   return boatFishCancel78('🎣 收竿啦');
+  return boatFishTap78();
+ }
+ return act78base();
+};
+const hud78base=hud;
+hud=function(){
+ hud78base();
+ if(!boatFish78||open||scene)return;
+ const label={'cast':'收竿','wait':'收竿','bite':'提竿！','reel':'收线',
+  'catch':'好的','escape':'好的'}[boatFish78.phase]||'钓鱼';
+ A.textContent=label;A.setAttribute&&A.setAttribute('aria-label',label);
+ T.textContent='🎣 '+label;T.style.display='flex';
+};
+T.onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();
+ if(boatFish78)boatFishTap78();else startBoatFish78();hud()};
+const tapWorld78base=tapWorld;
+tapWorld=function(wx,wy){
+ if(boatFish78&&!open&&!scene){
+  // 咬钩/收线点屏幕=提竿收线;等待点远处水面=划过去取消
+  if(boatFish78.phase==='bite'||boatFish78.phase==='reel'||
+     boatFish78.phase==='catch'||boatFish78.phase==='escape')
+   return boatFishTap78();
+  if(Math.hypot(wx-boatFish78.bobX,wy-boatFish78.bobY)<30)
+   return boatFishTap78();
+  boatFishCancel78('🎣 收竿划船');
+ }
+ return tapWorld78base(wx,wy);
+};
+const draw78base=draw;
+draw=function(){
+ const now=performance.now();
+ const dt=Math.min(.05,Math.max(0,(now-boatFishLast78)/1000)||.016);
+ boatFishLast78=now;
+ if(!open&&!scene)updateBoatFish78(dt);
+ drawBoatFish78(); // 先入队再调底层,同帧同相机坐标(v35/v71教训)
+ draw78base();
+ try{drawBoatFishPopup78()}catch(e){}
+};
+globalThis.__PF78={start:startBoatFish78,tap:boatFishTap78,update:updateBoatFish78,
+ cancel:boatFishCancel78,rowCancel:()=>boatFishCancel78('🎣 收竿划船'),
+ state:boatFishState78,draw:drawBoatFish78};
 
 // v70:小枫年轻男性——短发+眼镜+厨师帽,名牌♂,台词用他,立绘/小人/斗地主头像共用npcArt
 // 等菜单和状态栏的所有功能都加载后再绑定。
