@@ -4433,17 +4433,17 @@ console.log('== 滚雪球大战 v116 ==');
   const spawns={living:[206,116],bedroom:[172,138],kitchen:[77,138],bathroom:[126,84]};
   for(const [room,[x,y]] of Object.entries(spawns))
    ok('v129出生点能走 '+room,!F.homeBlocked129(room,x,y,[]));
-  ok('v129客厅右半能走',!F.homeBlocked129('living',270,120,[])&&!F.homeBlocked129('living',98,88,[]));
-  ok('v129卧室厨房卫浴全屏能走',!F.homeBlocked129('bedroom',260,80,[])&&!F.homeBlocked129('kitchen',260,130,[])&&!F.homeBlocked129('bathroom',60,140,[]));
+  ok('v129客厅中部能走',!F.homeBlocked129('living',240,120,[])&&!F.homeBlocked129('living',98,88,[]));
+  ok('v129卧室厨房卫浴房内能走',!F.homeBlocked129('bedroom',240,80,[])&&!F.homeBlocked129('kitchen',240,130,[])&&!F.homeBlocked129('bathroom',60,140,[]));
   ok('v129墙边挡住',F.homeBlocked129('living',8,100,[])&&F.homeBlocked129('living',150,160,[]));
   ok('v129家具挡住',F.homeBlocked129('living',170,84,[{x:170,y:84,rx:20,ry:18}]));
   ok('v129别的房间家具不挡',!F.homeBlocked129('living',206,116,[{x:20,y:20,rx:20,ry:18}]));
  }
- has('v129门画在家具之上','v129:门画在家具之上');
+ has('v129门画在家具之上','v132:门扇嵌在墙段里');
  has('v129圆键近距','v129:圆键近距才变字');
  has('v129版本号可见已升级','v130:版本号避开圆键');
  has('v129点按直达兜底','v129:点按直达兜底');
- ok('v131版本字符串',(sandbox.__PF14.VERSION||'').includes('v131'),sandbox.__PF14.VERSION);
+ ok('v132版本字符串',(sandbox.__PF14.VERSION||'').includes('v132'),sandbox.__PF14.VERSION);
 }
 
 {
@@ -4466,12 +4466,12 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v130卧室近床标签睡觉',F.homeLabel130('bedroom',12,2)==='睡觉');
  }
  if(F.doorCell130){
-  ok('v130旧默认椅子压卧室门被识别',F.doorCell130(25)===true);
-  ok('v130旧鱼缸贴厨房门被识别',F.doorCell130(6)===true);
-  ok('v130旧画架贴卫浴门被识别',F.doorCell130(42)===true);
+  ok('v130正前方卫浴墙湾无客厅家具格压门',F.doorCell130(27)===false);
+  ok('v130家具压右边卧室门被识别',F.doorCell130(31)===true);
+  ok('v130家具压卧室门下段被识别',F.doorCell130(42)===true);
   const def=F.DEFAULT_HOME130||{};
   ok('v130默认家具不压门',Object.keys(def).every(k=>!F.doorCell130(+k)),JSON.stringify(def));
-  const r={items:{25:1,6:9,42:11,12:2,38:6},rot:{25:1},pos:40};
+  const r={items:{31:1,43:9,42:11,12:2,38:6},rot:{31:1},pos:40};
   F.relocateDoorFurniture130(r);
   const ids=Object.values(r.items);
   ok('v130迁移后家具不压门不丢失',Object.keys(r.items).every(k=>!F.doorCell130(+k))&&[1,9,11,2,6].every(id=>ids.includes(id)),JSON.stringify(r.items));
@@ -4516,6 +4516,27 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v131厨房按钮相关',hasB('kitchen','厨房')&&hasB('kitchen','吃饭')&&!hasB('kitchen','睡觉')&&!hasB('kitchen','衣柜'),B.kitchen.join(','));
   ok('v131卫浴按钮相关',!hasB('bathroom','睡觉')&&!hasB('bathroom','厨房')&&!hasB('bathroom','吃饭')&&!hasB('bathroom','衣柜')&&!hasB('bathroom','工坊'),B.bathroom.join(','));
   ok('v131每房保留摆放移动',Object.values(B).every(v=>v.some(x=>x.includes('摆放'))&&v.some(x=>x.includes('移动'))));
+ }
+}
+
+{
+ // v132 客厅地标墙门:左厨房/右卧室/正前方卫浴,门嵌墙不悬浮路中间
+ const F=sandbox.__PF132||{};
+ ok('v132墙门模块',Array.isArray(F.DOORS132)&&Array.isArray(F.WALLS132)&&typeof F.doorInWall132==='function');
+ has('v132门嵌墙','v132:门嵌墙');
+ has('v132左厨房右卧室正前方卫浴','v132:左厨房右卧室正前方卫浴');
+ if(F.DOORS132){
+  const L=Object.fromEntries(F.DOORS132.filter(d=>d.from==='living').map(d=>[d.to,d]));
+  ok('v132左边厨房门',L.kitchen&&L.kitchen.side==='left'&&L.kitchen.x<40,JSON.stringify(L.kitchen));
+  ok('v132右边卧室门',L.bedroom&&L.bedroom.side==='right'&&L.bedroom.x>260,JSON.stringify(L.bedroom));
+  ok('v132正前方卫浴门',L.bathroom&&L.bathroom.side==='north'&&L.bathroom.x>130&&L.bathroom.x<170&&L.bathroom.y<55,JSON.stringify(L.bathroom));
+  ok('v132三门都在墙段内',Object.values(L).every(d=>F.doorInWall132(d)),JSON.stringify(L));
+  ok('v132回客厅门也嵌墙',F.DOORS132.filter(d=>d.from!=='living').every(d=>F.doorInWall132(d)));
+  ok('v132门牌地标',Object.values(L).every(d=>d.sign&&d.sign.length>=2));
+  const B=sandbox.__PF129.homeBlocked129;
+  ok('v132左右墙挡住不能穿',B('living',24,96,[])&&B('living',278,96,[]));
+  ok('v132正前方墙湾挡住',B('living',150,58,[]));
+  ok('v132门前站位能走',!B('living',52,96,[])&&!B('living',250,96,[])&&!B('living',150,72,[]));
  }
 }
 
