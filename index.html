@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v50">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v51">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v50 · 2026-12-17';
+const VERSION='v51 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -747,31 +747,70 @@ A.onpointerup=A.onpointercancel=A.onpointerleave=release;
 T.onclick=()=>G.tool=(G.tool+1)%TOOLS.length;S.onclick=pickSeed;
 // 原创背景音乐（WebAudio 合成）
 let au=null,beat=0,next=0,mute=false;try{mute=localStorage.getItem('pixelfarmMute')=='1'}catch(e){}
+// v51:整体音量——旧版无主增益、BGM/音效增益0.02-0.09且低通820Hz发闷,要开最大音量。
+// 新链路:音乐总线/音效总线 -> 主增益1.15 -> 压缩限幅 -> 输出,手机半音量舒适且不削波。
+const VOL51={master:1.15,music:1,sfx:1,softSfx:1.9,softMusic:2.4,tone:1.15,noise:1.05};
+function loadVol51(k,d){try{const v=parseFloat(localStorage.getItem(k));return isFinite(v)?Math.min(1,Math.max(0,v)):d}catch(e){return d}}
+let musicVol51=loadVol51('pixelfarmMusicVol',.85),sfxVol51=loadVol51('pixelfarmSfxVol',.9);
+let bgmBus,sfxBus51,masterBus51,limiter51,bgOff=false;
+try{bgOff=localStorage.getItem('pixelfarmBGM')==='1'}catch(e){}
+function applyAudio51(){if(!au)return;const t=au.currentTime;
+ const set=(g,v)=>{if(!g)return;try{g.gain.setTargetAtTime(v,t,.02)}catch(e){g.gain.value=v}};
+ set(masterBus51,mute?0:VOL51.master);set(bgmBus,bgOff?0:musicVol51*VOL51.music);set(sfxBus51,sfxVol51*VOL51.sfx)}
+function setMusicVol51(v){musicVol51=Math.min(1,Math.max(0,+v||0));
+ try{localStorage.setItem('pixelfarmMusicVol',String(musicVol51))}catch(e){}applyAudio51()}
+function setSfxVol51(v){sfxVol51=Math.min(1,Math.max(0,+v||0));
+ try{localStorage.setItem('pixelfarmSfxVol',String(sfxVol51))}catch(e){}applyAudio51()}
 const TUNE=[0,4,7,9,7,null,4,null,2,4,7,4,2,null,0,null,4,7,9,12,9,null,7,null,9,7,4,2,0,null,null,null],BASS=[0,-3,5,-5,0,-3,-5,0];
 function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(bgmBus);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
 function music(){if(!au||mute||bgOff||au.state!='running'||(globalThis.__m3Until||0)>performance.now())return; // v16:消消乐专属音乐期间主BGM让位
  const night=daylight().dark>.4,key=[0,2,-3,-5][season()];if(next<au.currentTime)next=au.currentTime+.05; // v32:修复注释吞代码,主BGM恢复
- while(next<au.currentTime+.4){const n=TUNE[beat%32];if(n!=null)note(n+key,next,.6,'triangle',night?.05:.09);if(beat%4==0)note(BASS[(beat>>2)%8]+key-12,next,1.2,'sine',.08);beat++;next+=night?.42:.3}}
-function wake(){if(mute)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!au){au=new C();bgmBus=au.createGain();bgmBus.connect(au.destination);bgmBus.gain.value=bgOff?0:1;setInterval(music,100)}if(au.state!='running')au.resume().catch(()=>{})}
-let bgmBus,bgOff=false;
-try{bgOff=localStorage.getItem('pixelfarmBGM')==='1'}catch(e){}
+ while(next<au.currentTime+.4){const n=TUNE[beat%32];if(n!=null)note(n+key,next,.6,'triangle',night?.10:.17);if(beat%4==0)note(BASS[(beat>>2)%8]+key-12,next,1.2,'sine',.15);beat++;next+=night?.42:.3}}
+function wake(){if(mute)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ if(!au){au=new C();
+  limiter51=au.createDynamicsCompressor(); // v51:限幅防多音叠加削波
+  limiter51.threshold.value=-10;limiter51.knee.value=12;limiter51.ratio.value=12;
+  limiter51.attack.value=.003;limiter51.release.value=.18;limiter51.connect(au.destination);
+  masterBus51=au.createGain();masterBus51.connect(limiter51);
+  bgmBus=au.createGain();bgmBus.connect(masterBus51);
+  sfxBus51=au.createGain();sfxBus51.connect(masterBus51);
+  applyAudio51();setInterval(music,100)}
+ if(au.state!='running')au.resume().catch(()=>{})}
 function audioSettings(){
  panel('声音设置 · 仅保存在本机',[
  ['背景音乐 BGM · '+(bgOff?'关':'开'),()=>{
-  bgOff=!bgOff;if(bgmBus)bgmBus.gain.value=bgOff?0:1;
+  bgOff=!bgOff;applyAudio51();
   try{localStorage.setItem('pixelfarmBGM',bgOff?'1':'0')}catch(e){}
   audioSettings()
  }],
  ['全部声音 · '+(mute?'静音':'开'),()=>{
   mute=!mute;try{localStorage.setItem('pixelfarmMute',mute?'1':'0')}catch(e){}
-  if(mute)au?.suspend();else wake();audioSettings()
+  applyAudio51();if(mute)au?.suspend();else wake();audioSettings()
  }],['返回菜单',menu]])
+ // v51:音乐/音效音量滑杆(持久化,拖动即时生效+试听,不重开面板免打断拖动)
+ const slider51=(label,val,set,preview)=>{
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 4px;font-size:15px';
+  const lab=document.createElement('span');lab.textContent=label;lab.style.cssText='min-width:76px;text-align:left';
+  const inp=document.createElement('input');inp.type='range';inp.min='0';inp.max='100';inp.step='5';
+  inp.value=String(Math.round(val*100));inp.setAttribute('aria-label',label);
+  inp.style.cssText='flex:1;height:44px;accent-color:#ffb020;touch-action:pan-x';
+  const pct=document.createElement('span');pct.textContent=Math.round(val*100)+'%';
+  pct.style.cssText='min-width:44px;text-align:right';
+  inp.oninput=()=>{set(+inp.value/100);pct.textContent=inp.value+'%'};
+  inp.onchange=()=>{wake();preview()};
+  row.appendChild(lab);row.appendChild(inp);row.appendChild(pct);P.appendChild(row)};
+ slider51('🎵 音乐音量',musicVol51,setMusicVol51,()=>{if(!bgOff)toneSoft(523,784,.35,.05,0,'triangle','music')});
+ slider51('🔔 音效音量',sfxVol51,setSfxVol51,()=>toneSoft(880,1320,.22,.06,0,'triangle'));
+ const tip51=document.createElement('div');
+ tip51.textContent='默认已调到手机半音量舒适响度,不用再开最大音量';
+ tip51.style.cssText='opacity:.75;font-size:13px;margin:6px 4px;text-align:left';P.appendChild(tip51);
 }
 if(document.body){for(const e of ['touchend','pointerup','click'])addEventListener(e,wake);document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.suspend():wake()})}
 // 沉浸感：音效、环境声、光影与生气
 const live=()=>au&&!mute&&au.state=='running';
-function tone(f,to,len,type,vol,wait){const t=au.currentTime+(wait||0),o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);const fl=au.createBiquadFilter();fl.type='lowpass';fl.frequency.value=2400;o.connect(fl);fl.connect(g);g.connect(au.destination);o.onended=()=>{try{o.disconnect();fl.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
-let nb=null;function noise(len,freq,vol){if(!nb){nb=au.createBuffer(1,au.sampleRate,au.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain(),t=au.currentTime;s.buffer=nb;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(au.destination);s.start(t,Math.random()*.4,len)}
+function tone(f,to,len,type,vol,wait){const t=au.currentTime+(wait||0),o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(Math.min(.42,vol*VOL51.tone),t);g.gain.exponentialRampToValueAtTime(.001,t+len);const fl=au.createBiquadFilter();fl.type='lowpass';fl.frequency.value=3600;o.connect(fl);fl.connect(g);g.connect(sfxBus51||au.destination);o.onended=()=>{try{o.disconnect();fl.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
+let nb=null;function noise(len,freq,vol){if(!nb){nb=au.createBuffer(1,au.sampleRate,au.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain(),t=au.currentTime;s.buffer=nb;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(Math.min(.6,vol*VOL51.noise),t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(sfxBus51||au.destination);s.start(t,Math.random()*.4,len)}
 const sfxAct=act;act=function(){const [x,y]=target(),t=at(x,y),sta=G.sta,gold=G.gold,h=G.harvest||0,tool=G.tool||plan()[1];sfxAct();if(!live())return;
  if((G.harvest||0)>h){tone(520,1040,.15,'square',.06);tone(780,1560,.2,'square',.05,.08)}else if(G.gold>gold)tone(990,1320,.25,'triangle',.12); else if(G.sta<sta){
   if(tool==2){for(let i=0;i<16;i++){const f=900+Math.random()*900;tone(f,f*1.6,.05,'sine',.05,i*.028+Math.random()*.02)}}
@@ -2425,9 +2464,9 @@ function orchard(){
   const bass=[0,-5,-3,-5,0,-5,2,-5];
   while(m3Next<au.currentTime+.35){
    const wait=m3Next-au.currentTime,n=mel[m3Beat%32];
-   if(n!=null)toneSoft(523*Math.pow(2,n/12),523*Math.pow(2,n/12),.17,fever?.038:.028,wait,'square');
-   if(m3Beat%4===0){const b=bass[(m3Beat>>2)%8];toneSoft(131*Math.pow(2,b/12),131*Math.pow(2,b/12),.5,.045,wait,'triangle')}
-   if(m3Beat%2===1)toneSoft(1568,1568,.04,.008,wait,'square'); // 轻踩镲
+   if(n!=null)toneSoft(523*Math.pow(2,n/12),523*Math.pow(2,n/12),.17,fever?.038:.028,wait,'square','music');
+   if(m3Beat%4===0){const b=bass[(m3Beat>>2)%8];toneSoft(131*Math.pow(2,b/12),131*Math.pow(2,b/12),.5,.045,wait,'triangle','music')}
+   if(m3Beat%2===1)toneSoft(1568,1568,.04,.008,wait,'square','music'); // 轻踩镲
    m3Beat++;m3Next+=step
   }
  }
@@ -3278,8 +3317,8 @@ function suika(){
   const mel=[7,null,9,null,12,null,9,7,4,null,7,null,9,null,null,null];
   while(nextNote<au.currentTime+.35){
    const wait=nextNote-au.currentTime,n=mel[beat%16];
-   if(n!=null)toneSoft(392*Math.pow(2,n/12),392*Math.pow(2,n/12),.2,.024,wait,'triangle');
-   if(beat%8===0)toneSoft(98,98,.7,.04,wait,'sine');
+   if(n!=null)toneSoft(392*Math.pow(2,n/12),392*Math.pow(2,n/12),.2,.024,wait,'triangle','music');
+   if(beat%8===0)toneSoft(98,98,.7,.04,wait,'sine','music');
    beat++;nextNote+=.24
   }
  }
@@ -5079,16 +5118,16 @@ setTimeout(()=>{
 
 // ===== 追加优化：柔和动物声、NPC 在家一致性、平滑移动与碰撞体积 =====
 let lastAnimalCall=0;
-function toneSoft(f,to,len,vol,wait=0,type='sine'){
+function toneSoft(f,to,len,vol,wait=0,type='sine',bus51){ // v51:bus51='music'走音乐总线,否则音效总线
  if(!live())return;
  const t=au.currentTime+wait,o=au.createOscillator(),g=au.createGain(),fl=au.createBiquadFilter();
  o.type=type;o.frequency.setValueAtTime(f,t);
  o.frequency.exponentialRampToValueAtTime(Math.max(40,to),t+len);
- fl.type='lowpass';fl.frequency.value=820;
+ fl.type='lowpass';fl.frequency.value=3400; // v51:820Hz太闷,打开亮度
  g.gain.setValueAtTime(0,t);
- g.gain.linearRampToValueAtTime(vol,t+len*.35);
+ g.gain.linearRampToValueAtTime(Math.min(.3,vol*(bus51==='music'?VOL51.softMusic:VOL51.softSfx)),t+len*.35); // v51:增益抬升
  g.gain.exponentialRampToValueAtTime(.0008,t+len);
- o.connect(fl);fl.connect(g);g.connect(au.destination);
+ o.connect(fl);fl.connect(g);g.connect(bus51==='music'?(bgmBus||au.destination):(sfxBus51||au.destination));
  o.start(t);o.stop(t+len+.03)
 }
 function animalCall(t){
@@ -11931,12 +11970,12 @@ function ddzMusic50(g){ // v50:斗地主专属BGM(原创民谣拨弦+木鱼打�
   const wait=ddzNext50-au.currentTime,b=ddzBeat50%32,n=mel[b];
   const sparse=g.phase==='bidding'&&b%2===1;
   if(n!=null&&!sparse){const f=392*Math.pow(2,n/12);
-   toneSoft(f,f*.995,.22,tense?.034:.027,wait,'triangle');
-   if(g.phase==='playing'&&b%4===2)toneSoft(f*2,f*2,.10,.010,wait,'sine')}
+   toneSoft(f,f*.995,.22,tense?.034:.027,wait,'triangle','music');
+   if(g.phase==='playing'&&b%4===2)toneSoft(f*2,f*2,.10,.010,wait,'sine','music')}
   if(b%4===0){const bf=98*Math.pow(2,bass[(b>>2)%8]/12);
-   toneSoft(bf,bf,.55,tense?.062:.048,wait,'sine')}
-  if(b%2===1)toneSoft(1180,900,.045,.009,wait,'square'); // 木鱼/梆子
-  if(tense&&b%8===4)toneSoft(65,55,.16,.07,wait,'sine'); // 紧张心跳
+   toneSoft(bf,bf,.55,tense?.062:.048,wait,'sine','music')}
+  if(b%2===1)toneSoft(1180,900,.045,.009,wait,'square','music'); // 木鱼/梆子
+  if(tense&&b%8===4)toneSoft(65,55,.16,.07,wait,'sine','music'); // 紧张心跳
   ddzBeat50++;ddzNext50+=step}}
 function ddzSfx50(kind){ // v50:出牌/过牌/叫抢拟声
  if(!live())return;
@@ -12585,6 +12624,8 @@ function ddzGuestLobby48(code){
  pingT=setInterval(()=>guest.ping(),3000);
  render()}
 globalThis.__PF48={ddzHost48,ddzGuest48,ddzOnlineMenu48};
+globalThis.__PF51={VOL51,setMusicVol51,setSfxVol51,applyAudio51,audioSettings,
+ get musicVol(){return musicVol51},get sfxVol(){return sfxVol51}}; // v51:整体音量
 globalThis.__PF50={ddzBgmStep50,ddzMusic50,ddzSfx50,ddzAvatar50,ddzBtn50,
  ddzDrawCard47,ddzPips50,ddzCrown50}; // v50:斗地主打磨+BGM
 // 邀请链接 ?ddz=CODE:打开直接进斗地主加入页

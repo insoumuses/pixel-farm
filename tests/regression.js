@@ -815,5 +815,41 @@ console.log('== 斗地主打磨+BGM v50 ==');
   sandbox.close && sandbox.close();
 }
 
+console.log('== 整体音量 v51 ==');
+{
+  const F = sandbox.__PF51;
+  ok('__PF51 导出', !!F);
+  if (F) {
+    ok('主增益>=1.1且有限幅', F.VOL51.master >= 1.1 && F.VOL51.master <= 1.4);
+    ok('柔和音效增益抬升', F.VOL51.softSfx >= 1.7 && F.VOL51.softSfx <= 2.4);
+    ok('小游戏BGM增益高于音效倍率', F.VOL51.softMusic > F.VOL51.softSfx && F.VOL51.softMusic <= 3);
+    ok('默认音乐/音效音量舒适区', F.musicVol >= .7 && F.musicVol <= 1 && F.sfxVol >= .7 && F.sfxVol <= 1,
+       F.musicVol + '/' + F.sfxVol);
+    F.setMusicVol51(.6); F.setSfxVol51(.55);
+    ok('音乐滑杆持久化', store.pixelfarmMusicVol === '0.6' && Math.abs(F.musicVol - .6) < 1e-9);
+    ok('音效滑杆持久化', store.pixelfarmSfxVol === '0.55' && Math.abs(F.sfxVol - .55) < 1e-9);
+    F.setMusicVol51(9); F.setSfxVol51(-3);
+    ok('音量钳制0..1', F.musicVol === 1 && F.sfxVol === 0);
+    F.setMusicVol51(.85); F.setSfxVol51(.9);
+    // 设置面板真有两条滑杆且值同步
+    F.audioSettings();
+    const inputs = [];
+    (function walk(e){ (e.children||[]).forEach(c=>{ if(c.tagName==='INPUT')inputs.push(c); walk(c); }); })(sandbox.P);
+    ok('声音设置含音乐/音效滑杆', inputs.length >= 2, 'inputs=' + inputs.length);
+    ok('滑杆值与音量同步', inputs.some(i=>Math.abs(+i.value-85)<1) && inputs.some(i=>Math.abs(+i.value-90)<1),
+       inputs.map(i=>i.value).join(','));
+    sandbox.close && sandbox.close();
+  }
+  has('压缩限幅防削波', 'createDynamicsCompressor');
+  has('音乐/音效总线分离', 'sfxBus51');
+  has('主BGM旋律增益抬升', "night?.10:.17");
+  has('toneSoft低通打开不发闷', 'fl.frequency.value=3400');
+  has('消消乐BGM走音乐总线', "fever?.038:.028,wait,'square','music'");
+  has('合成BGM走音乐总线', ".2,.024,wait,'triangle','music'");
+  has('斗地主BGM走音乐总线', "tense?.034:.027,wait,'triangle','music'");
+  has('静音仍生效', "if(mute)au?.suspend()");
+  has('BGM开关仍生效', 'bgOff?0:musicVol51');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
