@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v24">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v25">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -98,6 +98,8 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P.hudPop .seasonGrid button{margin:0;min-height:64px;text-align:left;line-height:1.45}
 #P.hudPop .seasonGrid button.cur{background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688}
 #P.hudPop .seasonGrid small{display:block;color:#f3e2c2;font-size:.86em}
+/* v25:街机小游戏打开时隐藏世界顶栏,不再盖住小游戏标题/进化链 */
+body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -255,7 +257,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v24 · 2026-12-17';
+const VERSION='v25 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -900,7 +902,7 @@ function paintScene(dt){
  if(scene?.autoClose)keycap(356,3,25,21,'关闭',exitScene,cream);
  syncHot()
 }
-function exitScene(){if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save();stop();try{resize(true)}catch(e){}hud()}
+function exitScene(){document.body.classList.remove('arcadeOpen');if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save();stop();try{resize(true)}catch(e){}hud()}
 function shuffled(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function barMeter(x,y,w,p,col){rect(x,y,w,4,'#0e1022');rect(x+1,y+1,(w-2)*Math.min(1,Math.max(0,p)),2,col)}
 // name, sale, min/max length, difficulty, habitat, weight, body, shade, fins, silhouette
@@ -2407,7 +2409,7 @@ function orchard(){
   if(guide||augChoice||(!frames.length&&p.result))modal();
   ink.restore()
  }
- wake();enterScene(paint,tap,false);
+ wake();enterScene(paint,tap,false);document.body.classList.add('arcadeOpen'); // v25:消消乐隐藏世界顶栏
  const cv=scene.cv;cv.onpointerdown=start;cv.onpointerup=finish;cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
  orchardResetView=()=>{view=null};
  if(!orchardResizeBound){orchardResizeBound=true;addEventListener('resize',()=>orchardResetView&&orchardResetView())}
@@ -3070,36 +3072,36 @@ function suika(){
    txt(banner[0],0,1,15,sun);ink.restore();
   }
   ink.restore();
-  // 左侧 HUD
+  // 左侧 HUD(v25:标签/气泡/说明分开排,不再重叠)
   panelBg(4,4,94,184);
-  txt('🍉 合成大西瓜',51,17,12,'#ffe580','center',90);
-  txt('得分',14,36,9,'#ffcda2','left');
-  txt(String(Math.round(shownScore)),88,36,17,cream,'right');
-  txt('最高 '+(G.suikaBest||0),51,52,9,mint);
-  disk(51,82,25,'rgba(255,255,255,.13)'); // 下一个气泡
+  txt('🍉 合成大西瓜',51,15,11,'#ffe580','center',88);
+  txt('得分',12,31,9,'#ffcda2','left');
+  txt(String(Math.round(shownScore)),90,31,16,cream,'right');
+  txt('最高 '+(G.suikaBest||0),51,45,9,mint);
+  txt('下一个',51,56,8.5,'#ffcda2');
+  disk(51,84,18,'rgba(255,255,255,.13)'); // 下一个气泡(标签在气泡上方,不压圈)
   ink.save();ink.strokeStyle='rgba(255,206,121,.75)';ink.lineWidth=1.6;
-  ink.beginPath();ink.arc(51,82,25,0,6.2832);ink.stroke();ink.restore();
-  txt('下一个',51,62,8.5,'#ffcda2');
-  suikaDrawFruit(next,51,84,Math.min(17,SUIKA[next][1]),Math.sin(clock*2.6)*.08);
-  txt(SUIKA[next][0],51,114,9.5,cream);
+  ink.beginPath();ink.arc(51,84,18,0,6.2832);ink.stroke();ink.restore();
+  suikaDrawFruit(next,51,85,Math.min(13,SUIKA[next][1]),Math.sin(clock*2.6)*.08);
+  txt(SUIKA[next][0],51,108,9.5,cream,'center',88);
   if(combo>1){
-   ink.save();ink.translate(51,134);const s=1+.3*comboPop;ink.scale(s,s);
+   ink.save();ink.translate(51,126);const s=1+.3*comboPop;ink.scale(s,s);
    txt('🔥 '+combo+' 连锁!',0,0,12,sun);ink.restore();
-  }else txt('按住拖动瞄准',51,132,9,mint,'center',90);
-  txt('松手落下',51,146,9,mint,'center',90);
-  txt('相同水果合成升级',51,164,8.5,cream,'center',90);
-  txt('堆过红线就结束',51,178,8.5,'#ff94ad','center',90);
-  // 右侧进化链 + 按钮
+  }else txt('按住拖动瞄准',51,124,9,mint,'center',88);
+  txt('松手落下',51,138,9,mint,'center',88);
+  txt('相同水果合成升级',51,156,8.5,cream,'center',88);
+  txt('堆过红线就结束',51,170,8.5,'#ff94ad','center',88);
+  // 右侧进化链 + 按钮(v25:两列网格,图标在上名字在下,格宽45装得下「大番茄1号」不压邻居)
   panelBg(286,4,94,184);
-  txt('进化链',333,16,11,sun);
+  txt('进化链',333,13,11,sun);
   SUIKA.forEach(([name],i)=>{
-   const cx=302+(i%2)*40,cy=32+Math.floor(i/2)*20;
-   if(i===maxTier&&maxTier>0)disk(cx-8,cy,10.5,'rgba(255,208,102,.4)');
-   suikaDrawFruit(i,cx-8,cy,8,0,1,1,i<=maxTier?1:.45);
-   txt(name,cx+3,cy,8.5,i<=maxTier?cream:'#9a8fb0','left',34);
+   const cx=310+(i%2)*46,cy=29+Math.floor(i/2)*21.5; // 格中心x:310/356;图标r5.5+名字一行,行距21.5不互压
+   if(i===maxTier&&maxTier>0)disk(cx,cy-4,8,'rgba(255,208,102,.4)');
+   suikaDrawFruit(i,cx,cy-4,5.5,0,1,1,i<=maxTier?1:.45);
+   txt(name,cx,cy+6,8.5,i<=maxTier?cream:'#9a8fb0','center',44);
   });
-  keycap(292,156,40,26,'重开',()=>{sfx('click');reset()},mint);
-  keycap(336,156,40,26,'结算',()=>{grant();sfx('click');exitScene()},'#ff9ecb');
+  keycap(292,158,40,25,'重开',()=>{sfx('click');reset()},mint);
+  keycap(336,158,40,25,'结算',()=>{grant();sfx('click');exitScene()},'#ff9ecb');
   if(over){
    const a=Math.min(1,overT*2.4);
    rect(0,0,384,192,'rgba(21,15,41,'+(.72*a)+')');
@@ -3114,7 +3116,7 @@ function suika(){
    keycap(196,146,64,26,'回农场',exitScene,'#ffa788');
   }
  }
- wake();enterScene(paint,()=>{},false);
+ wake();enterScene(paint,()=>{},false);document.body.classList.add('arcadeOpen'); // v25:合成隐藏世界顶栏
  const cv=scene.cv;
  const toLocal=e=>{const r=cv.getBoundingClientRect();
   return [(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
@@ -3197,6 +3199,7 @@ function arcade(){
   }else if(!pair(b)){reshuffle(b);msg='已自动洗牌'}
   save()
  }
+ document.body.classList.add('arcadeOpen'); // v25:连连看隐藏世界顶栏
  enterScene(()=>{
   rect(0,0,384,192,'#15132f');
   for(let i=0;i<70;i++)rect(i*73%384,(i*31+clock*6)%192,1,1,'#64588b');
