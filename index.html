@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v132">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v133">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -398,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v132 · 2026-12-18';
+const VERSION='v133 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -8611,6 +8611,38 @@ const STAY_WAKE=[
  '小雪把草莓蛋糕推过来：「我画了你睡觉的样子……不许看。先吃早餐。」',
  '小妍揉着眼睛，把草莓奶昔塞给你：「昨晚梦见我们一起通关了。早餐我做的，夸我。」',
  '村长：「早啊年轻人。」'];
+
+// v133:恋人同床含蓄亲密——只限真恋人清醒在家夜里,先明确同意,可选只抱着睡;睡着绝不触发
+const loverIntimateEligible133=s=>!!s&&!!s.since&&!s.asleep&&!!s.home&&!!s.night&&s.partner===s.self;
+const canLoverIntimate133=i=>i>=0&&i<5&&loverIntimateEligible133({since:npc(i).since,love:npc(i).love||0,
+ asleep:npcAsleep(i),home:npcHome(i),night:stayNight(),partner:partner(),self:i});
+const intimatePhase133=(t,mode='intimate')=>{
+ if(t<1.6)return{phase:'talk',fade:0,hearts:0,close:0};
+ if(t<3.2)return{phase:'hug',fade:.08,hearts:1,close:(t-1.6)/1.6};
+ if(t<5)return{phase:'fade',fade:mode==='cuddle'?.08+.2*((t-3.2)/1.8):.08+.86*((t-3.2)/1.8),hearts:3,close:1};
+ if(t<7)return{phase:'hearts',fade:mode==='cuddle'?.3:.96,hearts:mode==='cuddle'?3:7,close:1};
+ return{phase:'sleep',fade:mode==='cuddle'?.35:1,hearts:2,close:.55}};
+const intimacyGain133=mode=>mode==='intimate'?3:mode==='cuddle'?1:0;
+const LOVER_ASK133=[
+ '阿梅把被角掖好，耳根有点红：「今晚……可以再靠近一点吗？你愿意的话，我就把灯关小。」',
+ '老周望着窗外的月亮，声音放得很轻：「今晚想和你再亲近一点。你愿意吗？不想也没关系。」',
+ '铁柱挠挠头，脸比矿灯还红：「那个……今晚可以抱紧一点吗？你点头我才敢。」',
+ '小雪把画册合上，小声说：「今晚的最后一页，我想和你一起画。你愿意靠近一点吗？」',
+ '小妍推了推眼镜，钻进被窝只露眼睛：「今晚不打游戏了……可以亲近一点吗？你愿意才行。」'];
+const LOVER_MORNING133=[
+ '阿梅靠在你肩边醒来，笑着说：「昨晚睡得好沉。草莓奶昔在桌上，今天也要一起浇水。」',
+ '老周醒来时手还搭在你手边：「河边的清晨再好，也比不上睁眼看见你。」',
+ '铁柱迷迷糊糊把你往怀里带了带，又赶紧松开：「嘿嘿，早。饭团趁热吃。」',
+ '小雪把一张小速写塞给你：「画了昨晚的月亮，还有靠在一起的我们。」',
+ '小妍揉着眼睛蹭过来：「昨晚比通关还开心。早餐我做了，夸我，也抱我一下。」'];
+function loverConsent133(i){ // v133:同意对话——愿意/只抱着睡/安静睡/先不睡,选择都尊重
+ if(!canLoverIntimate133(i))return stayoverPanel(i);
+ panel('💗 '+LOVER_ASK133[i]+'<br><small>亲密度 '+(npc(i).intimacy||0)+' · 不想亲近也没关系，抱着睡或安安静静睡都好。</small>',
+  [['💗 好，今晚靠近一点',()=>startStayover(i,'intimate')],
+   ['🤗 今晚只想抱着睡',()=>startStayover(i,'cuddle')],
+   ['🌙 安安静静睡旁边',()=>startStayover(i,'sleep')],
+   ['先不睡，留在屋里',()=>stayInRoom(i)]]);
+}
 function stayoverPanel(i,leave){
  // 第十三批:睡着时先走睡眠选项(梦境/不要打扰/叫醒/留宿);留宿拒绝台词只在她清醒且在家时说
  if(npcAsleep(i)&&!(stayEligible(i)&&stayNight()))return sleepPanel(i);
@@ -8625,21 +8657,24 @@ function stayoverPanel(i,leave){
   return;
  }
  const n=npc(i),cnt=n.stay||0,asleep=npcAsleep(i);
- const opts=[['🌙 睡在'+who(i)+'旁边',()=>startStayover(i)]];
+ const opts=canLoverIntimate133(i)
+  ?[['💗 和'+who(i)+'亲近一下再睡',()=>loverConsent133(i)],['🌙 安安静静睡在'+who(i)+'旁边',()=>startStayover(i,'sleep')]]
+  :[['🌙 睡在'+who(i)+'旁边',()=>startStayover(i)]];
  if(asleep)opts.push(['💭 先窥探一下梦境',()=>showDream(i)],['⏰ 轻轻叫醒',()=>wakeNpc(i)],[dontDisturbLabel(i),()=>stayInRoom(i)]);
  else opts.push(['先不睡，留在屋里',()=>stayInRoom(i)]);
  panel((asleep?'🌙 💤 '+who(i)+'睡得正香，被窝另一半空着。梦话：「'+dreamTalkLine(i)+'」'
        :'🌙 '+who(i)+'往床里边挪了挪，拍拍枕头：「今晚就睡这儿吧，被窝给你留了一半。」')
   +(cnt?'<br><small>已经在'+who(i)+'家留宿过 '+cnt+' 次啦。</small>':'<br><small>第一次留宿，有点小紧张，又有点开心。</small>'),opts);
 }
-function startStayover(i){
+function startStayover(i,mode='sleep'){
  if(!stayEligible(i))return stayoverPanel(i);
+ if((mode==='intimate'||mode==='cuddle')&&!canLoverIntimate133(i))mode='sleep'; // v133:睡着/非恋人绝不触发亲密,自动降级安静留宿
  roomActive=false;homeCtx=null;
  if(scene)exitScene();
  close();stop();release();
  if(live())toneSoft(392,330,.5,.02);
  let done=false;const t0=clock;
- const finish=()=>{if(done)return;done=true;settleStayover(i)};
+ const finish=()=>{if(done)return;done=true;settleStayover(i,mode)};
  enterScene(dt=>{
   const t=clock-t0,breath=Math.sin(clock*1.7)*1.2,breath2=Math.sin(clock*1.7+1.1)*1.2;
   // 夜色房间
@@ -8651,7 +8686,7 @@ function startStayover(i){
   rect(0,150,384,42,'#2e2340');rect(0,150,384,3,'#4a3a5e');
   disk(320,44,26,'#ffd86b22');disk(320,44,15,'#ffd86b30'); // 床头小灯柔光
   rect(317,34,6,16,'#8a6a3a');disk(320,32,8,'#ffe9a0',6);
-  txt('🌙 在'+who(i)+'家留宿',192,16,11,sun);
+  txt(mode==='intimate'?'💗 和'+who(i)+'的夜晚':mode==='cuddle'?'🤗 抱着'+who(i)+'睡':'🌙 在'+who(i)+'家留宿',192,16,11,sun);
   // 双人床:床架/枕头/双人被窝(呼吸起伏)
   const bx=192,by=118;
   rect(bx-104,by-46,208,14,'#6b3a24');rect(bx-104,by-46,208,3,'#9a5a34');
@@ -8671,9 +8706,11 @@ function startStayover(i){
    rect(hx-8,hy-1,6,1.8,'#2a1b12');rect(hx+3,hy-1,6,1.8,'#2a1b12'); // 闭眼
    disk(hx-9,hy+5,3,'#f2a18c88');disk(hx+10,hy+5,3,'#f2a18c88');
    rect(hx-2,hy+6.5,5,1.6,'#c97a6a')};
-  head(bx-50,by-20+breath*.3,'#6b3f22','#f4c99a',false);
+  const ph133=mode==='sleep'?{phase:'sleep',fade:0,hearts:0,close:0}:intimatePhase133(t,mode);
+  const close133=ph133.close*(mode==='intimate'?15:10); // v133:聊天后慢慢靠近拥抱
+  head(bx-50+close133,by-20+breath*.3,'#6b3f22','#f4c99a',false);
   const hairs=['#6b3418','#e8e8e8','#3a2414','#1d1a38','#bd5976','#e8e8e8'];
-  head(bx+50,by-20+breath2*.3,hairs[i],i===2?'#d99a63':'#f4c99a',i===4);
+  head(bx+50-close133,by-20+breath2*.3,hairs[i],i===2?'#d99a63':'#f4c99a',i===4);
   // 小手搭在被子中间,偶尔动一动
   const wig=Math.sin(clock*.9)>0.86?2:0;
   disk(bx-4,by+2+breath*.5,5,'#f4c99a',4);disk(bx+5,by+2+breath2*.5-wig,5,'#f4c99a',4);
@@ -8687,12 +8724,20 @@ function startStayover(i){
   // 小爱心偶尔飘
   if(Math.sin(clock*.7)>0.55){const q=(clock*.25)%1;
    txt('♥',bx+Math.sin(clock)*8,by-52-q*18,10+q*5,'rgba(255,111,145,'+(1-q*.7)+')')}
-  txt(t<2?'钻进被窝,暖暖的……':'呼吸慢慢同步了,睡个好觉',192,168,10,cream);
+  if(mode!=='sleep'){ // v133:关灯淡出爱心——只剩被窝轮廓与爱心,不露骨
+   if(ph133.fade>0)rect(0,0,384,192,'rgba(9,7,22,'+(ph133.fade*.94)+')');
+   for(let j=0;j<ph133.hearts;j++){const q=(clock*.22+j/Math.max(1,ph133.hearts))%1;
+    txt('♥',192+Math.sin(j*2.4+clock)*46,118-q*62,11+q*13,'rgba(255,111,145,'+(1-q*.75)+')')}
+  }
+  txt(mode==='intimate'
+    ?(ph133.phase==='talk'?'靠在枕边,小声聊今天的事……':ph133.phase==='hug'?'被窝里慢慢靠近,抱紧了一点……':ph133.phase==='fade'?'灯熄了,剩下的交给夜晚。':ph133.phase==='hearts'?'♥ ♥ ♥':'呼吸慢慢同步了,睡个好觉')
+    :mode==='cuddle'?(t<2?'钻进被窝,抱着睡……':'呼吸慢慢同步了,睡个好觉')
+    :(t<2?'钻进被窝,暖暖的……':'呼吸慢慢同步了,睡个好觉'),192,168,10,cream);
   keycap(292,158,84,24,'睡到天亮 ☀️',finish,sun);
-  if(t>7)finish(); // 演出约7秒自动结算,也可点按钮跳过
+  if(t>(mode==='intimate'?8.6:mode==='cuddle'?7.6:7))finish(); // 演出自动结算,也可点按钮跳过
  },()=>{},false);
 }
-function settleStayover(i){
+function settleStayover(i,mode='sleep'){
  const n=npc(i);
  if(scene)exitScene();
  nextDay(); // 日期推进/体力回满/作物结算与每日摘要
@@ -8703,17 +8748,24 @@ function settleStayover(i){
  if((n.love||0)<100){like(n,3);reward='好感 +3'}else{G.warmth=(G.warmth||0)+4;reward='温暖值 +4'}
  const dish=stories[i][6];
  if(dish&&(n.stay%3===1||n.stay===1)){add(dish,1);reward+=' · 早餐打包了'+dish+'×1'}
- n.memory='在'+who(i)+'家留宿过 '+n.stay+' 次,被窝里有阳光和早餐的味道。';
+ const gain133=intimacyGain133(mode); // v133:次晨亲密度真增加并存档
+ if(gain133){n.intimacy=Math.min(999,(n.intimacy||0)+gain133);n.lastIntimateDay=G.day;
+  reward+=' · 亲密度 +'+gain133+'（累计 '+n.intimacy+'）'}
+ n.memory=mode==='intimate'?'和'+who(i)+'亲近的夜晚,灯熄后只剩心跳和月光。亲密度 '+n.intimacy+'。'
+  :mode==='cuddle'?'抱着'+who(i)+'睡了一夜,醒来被窝还是暖的。亲密度 '+(n.intimacy||0)+'。'
+  :'在'+who(i)+'家留宿过 '+n.stay+' 次,被窝里有阳光和早餐的味道。';
  const [dx,dy]=NPC_DOOR_FRONT[i];G.x=dx*16+8;G.y=dy*16+8;face=[0,1];camX=null;homeCtx=null;
  save();chime(523,659,784);
  room(i); // 醒来还在她家,不强制回自己家
- panel('☀️ 第'+G.day+'天清晨 · 在'+who(i)+'家醒来(第'+n.stay+'次留宿)<br>'+STAY_WAKE[i]
+ panel('☀️ 第'+G.day+'天清晨 · 在'+who(i)+'家醒来(第'+n.stay+'次留宿)<br>'
+  +(mode==='intimate'?LOVER_MORNING133[i]:mode==='cuddle'?who(i)+'醒来还靠在你肩边，笑着说：「抱着睡真暖。早餐趁热吃。」':STAY_WAKE[i])
   +'<br><small>体力回满 · '+reward+'</small>',
   [['🍽 吃完早餐,留在屋里',()=>room(i)],
    ['💬 和'+who(i)+'聊天',()=>{roomActive=false;homeCtx=null;if(scene)exitScene();talk(i)}],
    ['🚪 出门干活',()=>{roomActive=false;homeCtx=null;if(scene)exitScene();say('新的一天开始啦')}]]);
 }
 
+globalThis.__PF133={loverIntimateEligible133,canLoverIntimate133,intimatePhase133,intimacyGain133};
 // 第十批:每帧先统一相机,再绘制所有层(标签/气泡/地面同坐标系,无虚影)
 const drawFinal10=draw;
 draw=function(){drawFinal10(); // v35:相机已在 frame() 里更新,不再中途更新
@@ -21114,4 +21166,4 @@ globalThis.__PF123={PERSON123,DIFF123,config123,reward123,rpsPick123,fishCatch12
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf131r')){sessionStorage.setItem('pf131r','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v132').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.register('sw.js?v=v133').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

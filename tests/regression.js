@@ -4443,7 +4443,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v129圆键近距','v129:圆键近距才变字');
  has('v129版本号可见已升级','v130:版本号避开圆键');
  has('v129点按直达兜底','v129:点按直达兜底');
- ok('v132版本字符串',(sandbox.__PF14.VERSION||'').includes('v132'),sandbox.__PF14.VERSION);
+ ok('v132版本字符串已升级',(sandbox.__PF14.VERSION||'').includes('v13'),sandbox.__PF14.VERSION);
 }
 
 {
@@ -4539,6 +4539,30 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v132门前站位能走',!B('living',52,96,[])&&!B('living',250,96,[])&&!B('living',150,72,[]));
  }
 }
+
+{
+ // v133 恋人同床含蓄亲密:只限真恋人+清醒在家+夜里+明确同意,关灯淡出爱心,次晨亲密度
+ const F=sandbox.__PF133||{};
+ ok('v133恋人亲密模块',typeof F.loverIntimateEligible133==='function'&&typeof F.intimatePhase133==='function'&&typeof F.intimacyGain133==='function');
+ has('v133同意对话','v133:同意对话');
+ has('v133关灯淡出爱心','v133:关灯淡出爱心');
+ has('v133次晨亲密度','v133:次晨亲密度');
+ if(F.loverIntimateEligible133){
+  const base={since:3,love:100,asleep:false,home:true,night:true,partner:4,self:4};
+  ok('v133恋人清醒夜里可亲密',F.loverIntimateEligible133(base)===true);
+  ok('v133睡着绝不触发亲密',F.loverIntimateEligible133({...base,asleep:true})===false);
+  ok('v133非恋人好感满不触发',F.loverIntimateEligible133({...base,since:0})===false);
+  ok('v133已有别的恋人不触发',F.loverIntimateEligible133({...base,partner:1})===false);
+  ok('v133白天不在家不触发',F.loverIntimateEligible133({...base,night:false})===false&&F.loverIntimateEligible133({...base,home:false})===false);
+  const p0=F.intimatePhase133(0),p1=F.intimatePhase133(2),p2=F.intimatePhase133(4),p3=F.intimatePhase133(6),p4=F.intimatePhase133(8);
+  ok('v133阶段聊天拥抱淡出爱心入睡',[p0,p1,p2,p3,p4].map(x=>x.phase).join(',')==='talk,hug,fade,hearts,sleep',[p0,p1,p2,p3,p4].map(x=>x.phase).join(','));
+  ok('v133淡出逐渐变暗',p1.fade<p2.fade&&p2.fade<p3.fade&&p3.fade>=.9,[p1,p2,p3].map(x=>x.fade.toFixed(2)).join(','));
+  ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
+  ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
+ }
+ ok('v133版本字符串',(sandbox.__PF14.VERSION||'').includes('v133'),sandbox.__PF14.VERSION);
+}
+
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
