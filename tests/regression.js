@@ -1686,5 +1686,51 @@ console.log('== 公园扩图 v66 ==');
 }
 
 
+
+// v75 滑梯后实体层消失:flush队列无异常隔离,一个job抛错/污染alpha就毒化双缓冲队列,
+// 地面垫子还在但玩家/设施/树整层不画;滑梯后残留park restPose也会藏玩家
+{
+ console.log('== 滑梯后实体层 v75 ==');
+ const F=sandbox.__PF66,F75=sandbox.__PF75,G=T.G;
+ T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+ ok('__PF75导出',!!F75);
+ if(F75){
+  const ctx75=els.c.getContext();let marker75=0,alpha75=null;
+  // 实体队列:抛错+污染alpha的job不能毒化队列,后面的job照常画且alpha恢复
+  F75.yjob(1,()=>{ctx75.globalAlpha=0;throw new Error('poison75')});
+  F75.yjob(2,()=>{marker75++;alpha75=ctx75.globalAlpha});
+  let threw75=false;try{F75.flushY()}catch(e){threw75=true}
+  ok('实体job抛错被隔离不外抛',!threw75);
+  ok('抛错job之后的实体照常绘制',marker75===1,'marker='+marker75);
+  ok('污染的alpha被恢复',alpha75===1,'alpha='+alpha75);
+  F75.yjob(1,()=>{marker75++});F75.flushY();
+  ok('下一帧实体队列不带毒',marker75===2,'marker='+marker75);
+  // 地面队列同理:地面job抛错不能连累实体层
+  let gMarker75=0;
+  F75.gnd(()=>{throw new Error('gpoison75')});
+  F75.gnd(()=>{gMarker75++});
+  threw75=false;try{F75.flushGround()}catch(e){threw75=true}
+  ok('地面job抛错被隔离',!threw75&&gMarker75===1,'gMarker='+gMarker75);
+ }
+ // 滑梯全流程后整帧:玩家/设施/树实体层真绘制(不是只有地面垫子)
+ {
+  const ctx75=els.c.getContext(),rec75=[];
+  const oldFR75=ctx75.fillRect;
+  ctx75.fillRect=function(x,y,w,h){rec75.push(this.fillStyle)};
+  const [x,y]=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='slide').split(',').map(Number);
+  F.startPark66('slide',x,y);
+  for(let i=0;i<60&&F.parkRide66();i++)F.updatePark66(.05);
+  ok('滑梯流程结束',!F.parkRide66());
+  let t75=3000000;
+  for(let i=0;i<3;i++){rec75.length=0;T.frame(t75+=16.7)}
+  ok('滑梯后实体层绘制量正常',rec75.length>300,'rects='+rec75.length);
+  ok('滑梯后秋千座/滑梯平台可见',rec75.includes('#8c4a2e')&&rec75.includes('#3f7d74'));
+  ok('滑梯后玩家落点有限且在公园',Number.isFinite(G.x)&&Number.isFinite(G.y)&&G.y>49*16,G.x+','+G.y);
+  ctx75.fillRect=oldFR75;
+ }
+ has('v75实体层守卫标记','v75:绘制队列隔离');
+}
+
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
