@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v46">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v47">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -262,7 +262,7 @@ function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相�
   ['🛒 杂货商店',()=>shop()],['购买',()=>buyMenu()],['出售',()=>sellMenu()],
   ['🍳 小厨房',()=>kitchen()],['🧺 餐篮',()=>eat()],['🎁 礼物工坊',()=>workshop()],
   ['⚒️ 铁匠铺',()=>smith()],['🔨 木匠',()=>carpenter()],['🌱 种子商店',()=>buySeeds()],
-  ['🌾 饲料制作',()=>feedCraft44()],['🏡 牧场小屋',()=>hutPanel37()],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
+  ['🌾 饲料制作',()=>feedCraft44()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
  for(const [k,fn] of M)if(norm.startsWith(k))return [fn,k];
  if(creator&&creator.name)return [creator,creator.name];
  return [null,null]}
@@ -308,7 +308,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v46 · 2026-12-17';
+const VERSION='v47 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4653,7 +4653,7 @@ function landmark(){
 const fieldAct=act;act=function(){
  if(open)return;
  if(bm===null)switch(landmark()){
-  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🐟 鱼塘连连看',arcade]])
+  case '游戏机':return panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机）',ddzMenu47],['🐟 鱼塘连连看',arcade]])
   case '进矿井':return cave();
   case '找村民':return talk(YAN)
  }
@@ -8393,7 +8393,7 @@ function workshop15(){
 function bookPanel15(){
  panel('📚 图鉴与休闲',
   [['🏆 成就',achieve],['🐟 鱼类图鉴',fishBook],['🎁 钓鱼宝藏图鉴',treasureBook],
-   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['↩ 返回菜单',menu]]);
+   ['🍎 果园消消乐',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机）',ddzMenu47],['↩ 返回菜单',menu]]);
 }
 function settings15(){
  panel('⚙️ 设置 · 像素小田园 '+VERSION,
@@ -10488,7 +10488,7 @@ const interactAt40base=interactAt;
 interactAt=function(x,y){
  if(x===28&&y===9)return['🎮 游戏机',()=>{
   juicy40(x,y,true);
-  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🐟 鱼塘连连看',arcade]])}];
+  panel('🎮 杂货店街机 · 选个游戏吧',[['🍎 果园消消乐（闯关/无尽/限时）',orchard],['🍉 合成大西瓜（单人/联机）',suikaMenu45],['🃏 斗地主（单机）',ddzMenu47],['🐟 鱼塘连连看',arcade]])}];
  if(x>=41&&x<=45&&y>=18&&y<=19)return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}];
  return interactAt40base(x,y)};
 const tileAction40base=tileAction;
@@ -11471,6 +11471,574 @@ try{
  if(roomParam&&/^[A-HJ-NP-Z2-9]{6}$/i.test(roomParam))
   setTimeout(()=>suikaJoin45(roomParam.toUpperCase()),600);
 }catch(e){}
+
+
+// ===== v47 斗地主:单机(AI阿梅/老周) =====
+// 规则:54张,17+3底牌,叫/抢地主(抢一次倍数x2),地主20张先出,农民合作;
+// 牌型 单/对/三/三带一/三带二/顺子/连对/飞机(带单/带对)/四带二/四带两对/炸弹/火箭;
+// 炸弹火箭倍数x2,春天/反春x2,结算金币封顶+街机当日减半防刷。AI只看自己手牌+公开信息,不偷看。
+const DDZ_RANKS47=['','','','3','4','5','6','7','8','9','10','J','Q','K','A','2','小王','大王'];
+const DDZ_SUITS47=['♠','♥','♣','♦'];
+const ddzRank47=id=>id>=52?id-36:3+(id%13); // 52小王=16,53大王=17;其余3..15(14=A,15=2)
+const ddzSuit47=id=>id>=52?4:Math.floor(id/13);
+const ddzLabel47=id=>id>=52?DDZ_RANKS47[ddzRank47(id)]:DDZ_RANKS47[ddzRank47(id)]+DDZ_SUITS47[ddzSuit47(id)];
+const ddzSort47=ids=>[...ids].sort((a,b)=>ddzRank47(b)-ddzRank47(a)||ddzSuit47(a)-ddzSuit47(b));
+function ddzRng47(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;
+ let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296}}
+function ddzDeal47(seed){
+ const r=ddzRng47(seed),deck=Array.from({length:54},(_,i)=>i);
+ for(let i=53;i>0;i--){const j=Math.floor(r()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ return{hands:[0,1,2].map(p=>ddzSort47(deck.slice(p*17,p*17+17))),
+  bottom:ddzSort47(deck.slice(51,54)),firstBidder:Math.floor(r()*3)}}
+function ddzCounts47(cards){const m=new Map();
+ for(const id of cards){const r=ddzRank47(id);m.set(r,(m.get(r)||0)+1)}return m}
+// 牌型判定:返回{type,main,len,chain}或null。main=比较大小的主牌点,chain=顺子/连对/飞机长度
+function ddzAnalyze47(cards){
+ if(!cards||!cards.length||new Set(cards).size!==cards.length)return null;
+ const n=cards.length,counts=ddzCounts47(cards),ranks=[...counts.keys()].sort((a,b)=>a-b);
+ const of=c=>ranks.filter(r=>counts.get(r)===c);
+ if(n===2&&counts.has(16)&&counts.has(17))return{type:'rocket',main:17,len:2,chain:1};
+ if(n===1)return{type:'single',main:ranks[0],len:1,chain:1};
+ if(n===2&&of(2).length===1)return{type:'pair',main:ranks[0],len:2,chain:1};
+ if(n===3&&of(3).length===1)return{type:'trio',main:ranks[0],len:3,chain:1};
+ if(n===4&&of(4).length===1)return{type:'bomb',main:ranks[0],len:4,chain:1};
+ if(n===4&&of(3).length===1)return{type:'trio1',main:of(3)[0],len:4,chain:1};
+ if(n===5&&of(3).length===1&&of(2).length===1)return{type:'trio2',main:of(3)[0],len:5,chain:1};
+ const consec=rs=>rs.every((r,i)=>i===0||r===rs[i-1]+1);
+ if(n>=5&&ranks.length===n&&ranks[n-1]<=14&&consec(ranks))
+  return{type:'straight',main:ranks[n-1],len:n,chain:n};
+ if(n>=6&&n%2===0&&of(2).length===n/2&&ranks[ranks.length-1]<=14&&consec(ranks))
+  return{type:'pairSeq',main:ranks[ranks.length-1],len:n,chain:n/2};
+ // 四带二(带两单)/四带两对:四条本体不算炸弹
+ const fours=of(4);
+ if(fours.length&&n===6){const rest=ranks.filter(r=>r!==fours[0]);
+  if(rest.length===2&&rest.every(r=>counts.get(r)===1))
+   return{type:'four2',main:fours[0],len:6,chain:1}}
+ if(fours.length&&n===8){const rest=new Map(counts);rest.set(fours[0],0);
+  if([...rest.values()].every(c=>c%2===0))
+   return{type:'four2p',main:fours[0],len:8,chain:1}}
+ // 飞机:连续三条(<=A),可不带/带等量单/带等量对;优先解释成最长机身
+ for(let chain=Math.floor(n/3);chain>=2;chain--){
+  for(let start=14-chain+1;start>=3;start--){
+   let ok=true;for(let r=start;r<start+chain;r++)if((counts.get(r)||0)<3){ok=false;break}
+   if(!ok)continue;
+   const rest=new Map(counts);
+   for(let r=start;r<start+chain;r++)rest.set(r,rest.get(r)-3);
+   const restN=[...rest.values()].reduce((a,b)=>a+b,0),main=start+chain-1;
+   if(restN===0&&n===chain*3)return{type:'plane',main,len:n,chain};
+   if(restN===chain&&n===chain*4)return{type:'plane1',main,len:n,chain};
+   if(restN===chain*2&&n===chain*5&&[...rest.values()].every(c=>c%2===0))
+    return{type:'plane2',main,len:n,chain};
+  }}
+ return null}
+function ddzBeats47(play,target){ // play/target为analyze结果;target=null表示领出
+ if(!play)return false;if(!target)return true;
+ if(play.type==='rocket')return target.type!=='rocket';
+ if(target.type==='rocket')return false;
+ if(play.type==='bomb'&&target.type!=='bomb')return true;
+ if(play.type!=='bomb'&&target.type==='bomb')return false;
+ return play.type===target.type&&play.len===target.len&&play.chain===target.chain&&
+  play.main>target.main}
+const DDZ_TYPE_NAME47={single:'单张',pair:'对子',trio:'三张',trio1:'三带一',trio2:'三带二',
+ straight:'顺子',pairSeq:'连对',plane:'飞机',plane1:'飞机带单',plane2:'飞机带对',
+ four2:'四带二',four2p:'四带两对',bomb:'炸弹',rocket:'火箭'};
+// 生成手牌所有可出牌型(供AI/提示/托管),翅膀组合限量取低牌变体
+function ddzGenPlays47(hand){
+ const byRank=new Map();
+ for(const id of hand){const r=ddzRank47(id);
+  if(!byRank.has(r))byRank.set(r,[]);byRank.get(r).push(id)}
+ const ranks=[...byRank.keys()].sort((a,b)=>a-b),out=[],seen=new Set();
+ const add=cards=>{if(!cards||!cards.length)return;
+  const key=[...cards].sort((a,b)=>a-b).join(',');
+  if(seen.has(key))return;seen.add(key);
+  const combo=ddzAnalyze47(cards);if(combo)out.push({cards:ddzSort47(cards),combo})};
+ const take=(r,n)=>byRank.get(r).slice(0,n);
+ for(const r of ranks){add(take(r,1));if(byRank.get(r).length>=2)add(take(r,2));
+  if(byRank.get(r).length>=3)add(take(r,3));if(byRank.get(r).length>=4)add(take(r,4))}
+ if(byRank.has(16)&&byRank.has(17))add([52,53]);
+ for(const r of ranks)if(byRank.get(r).length>=3)for(const s of ranks)if(s!==r){
+  add([...take(r,3),...take(s,1)]);
+  if(byRank.get(s).length>=2)add([...take(r,3),...take(s,2)])}
+ for(const r of ranks)if(byRank.get(r).length===4){
+  const singles=ranks.filter(s=>s!==r);
+  for(let i=0;i<singles.length;i++)for(let j=i+1;j<singles.length;j++)
+   add([...take(r,4),...take(singles[i],1),...take(singles[j],1)]);
+  const pairs=ranks.filter(s=>s!==r&&byRank.get(s).length>=2);
+  for(let i=0;i<pairs.length;i++)for(let j=i+1;j<pairs.length;j++)
+   add([...take(r,4),...take(pairs[i],2),...take(pairs[j],2)]);
+  if(pairs.some(s=>byRank.get(s).length===4))
+   add([...take(r,4),...take(pairs.find(s=>byRank.get(s).length===4),4)])}
+ const window=(minCount,minChain,maxChain,per)=>{
+  for(let chain=minChain;chain<=maxChain;chain++)
+   for(let start=3;start+chain-1<=14;start++){
+    let ok=true;for(let r=start;r<start+chain;r++)
+     if(!byRank.has(r)||byRank.get(r).length<minCount){ok=false;break}
+    if(!ok)continue;
+    const body=[];for(let r=start;r<start+chain;r++)body.push(...take(r,per));
+    add(body);
+    if(per===3){ // 飞机翅膀:低单/低对的几种组合
+     const wingSingles=ranks.filter(r=>byRank.get(r).length>(r>=start&&r<start+chain?3:0))
+      .flatMap(r=>take(r,byRank.get(r).length).slice(r>=start&&r<start+chain?3:0));
+     const combos=(arr,k,cap)=>{const res=[];
+      const rec=(i,pick)=>{if(res.length>=cap)return;
+       if(pick.length===k){res.push([...pick]);return}
+       for(let x=i;x<arr.length;x++){pick.push(arr[x]);rec(x+1,pick);pick.pop()}};
+      rec(0,[]);return res};
+     if(wingSingles.length>=chain)
+      for(const w of combos(wingSingles.slice(0,chain+3),chain,6))add([...body,...w]);
+     const wingPairs=ranks.filter(r=>byRank.get(r).length-(r>=start&&r<start+chain?3:0)>=2);
+     if(wingPairs.length>=chain)
+      for(const w of combos(wingPairs.slice(0,chain+2),chain,6))
+       add([...body,...w.flatMap(r=>{const ids=take(r,byRank.get(r).length);
+        return ids.slice(ids.length-2)})]);
+    }}};
+ window(1,5,12,1);window(2,3,10,2);window(3,2,6,3);
+ add(hand); // 整手能一把出完的怪翅膀组合也包含
+ return out}
+// 手牌强度:贪心拆牌估算手数 + 大牌/炸弹火力。只用自己的牌,不偷看
+function ddzTurns47(hand){
+ const counts=ddzCounts47(hand);let turns=0;
+ const get=r=>counts.get(r)||0,sub=(r,n)=>counts.set(r,get(r)-n);
+ if(get(16)&&get(17)){turns++;sub(16,1);sub(17,1)}
+ for(let r=3;r<=15;r++)if(get(r)===4){turns++;sub(r,4)}
+ let guard=0;
+ while(guard++<30){ // 最长顺子/连对/飞机优先拆
+  let best=null;
+  for(let chain=12;chain>=5;chain--)for(let s=3;s+chain-1<=14;s++){
+   let ok=true;for(let r=s;r<s+chain;r++)if(get(r)<1){ok=false;break}
+   if(ok&&(!best||chain>best.cards))best={cards:chain,apply:()=>{for(let r=s;r<s+chain;r++)sub(r,1)}}}
+  for(let chain=10;chain>=3;chain--)for(let s=3;s+chain-1<=14;s++){
+   let ok=true;for(let r=s;r<s+chain;r++)if(get(r)<2){ok=false;break}
+   if(ok&&(!best||chain*2>best.cards))best={cards:chain*2,apply:()=>{for(let r=s;r<s+chain;r++)sub(r,2)}}}
+  for(let chain=6;chain>=2;chain--)for(let s=3;s+chain-1<=14;s++){
+   let ok=true;for(let r=s;r<s+chain;r++)if(get(r)<3){ok=false;break}
+   if(ok&&(!best||chain*3>best.cards))best={cards:chain*3,apply:()=>{for(let r=s;r<s+chain;r++)sub(r,3)}}}
+  if(!best)break;best.apply();turns++}
+ for(let r=3;r<=15;r++)while(get(r)>=3){turns++;sub(r,3);
+  let wing=-1;for(let s=3;s<=17;s++)if(get(s)>=2){wing=s;break}
+  if(wing>0)sub(wing,2);else for(let s=3;s<=17;s++)if(get(s)>=1){sub(s,1);break}}
+ for(let r=3;r<=17;r++)while(get(r)>=2){turns++;sub(r,2)}
+ for(let r=3;r<=17;r++)while(get(r)>=1){turns++;sub(r,1)}
+ return turns}
+function ddzEval47(hand){
+ const counts=ddzCounts47(hand);let power=0;
+ if(counts.has(16)&&counts.has(17))power+=12;
+ for(let r=3;r<=15;r++)if(counts.get(r)===4)power+=9;
+ power+=(counts.get(17)||0)*5+(counts.get(16)||0)*4+(counts.get(15)||0)*2.6+
+  (counts.get(14)||0)*1.1+(counts.get(13)||0)*.5;
+ return{turns:ddzTurns47(hand),power,
+  score:(17-ddzTurns47(hand))*2.6+power}}
+// --- 对局状态机(单机/联机房主/模拟共用) ---
+function ddzNewGame47(seed){
+ const d=ddzDeal47(seed);
+ return{seed,phase:'bidding',hands:d.hands,bottom:d.bottom,landlord:-1,
+  bidTurn:d.firstBidder,bidCandidate:-1,bidPasses:0,bidLog:[],robCount:[0,0,0],
+  mult:1,turn:-1,lastPlay:null,lastCards:[[],[],[]],lastAction:['','',''],
+  playedCount:[0,0,0],bombs:0,winner:-1,spring:false,antiSpring:false,finalMult:1,
+  redeal:false}}
+function ddzApplyBid47(g,p,call){
+ if(g.phase!=='bidding'||p!==g.bidTurn)return{ok:false,why:'还没轮到你叫地主'};
+ if(call&&g.bidCandidate===p)return{ok:false,why:'你已经是地主候选了'};
+ g.bidLog.push([p,call?1:0]);
+ g.lastAction[p]=call?(g.bidCandidate>=0?'抢地主!':'叫地主!'):(g.bidCandidate>=0?'不抢':'不叫');
+ if(call){
+  if(g.bidCandidate>=0){g.mult=Math.min(64,g.mult*2);g.robCount[p]++} // 倍数封顶64
+  g.bidCandidate=p;g.bidPasses=0;
+ }else g.bidPasses++;
+ if(g.bidCandidate>=0&&g.bidPasses>=2){ // 另外两人都不抢,候选人当地主
+  g.landlord=g.bidCandidate;g.phase='playing';g.turn=g.landlord;
+  g.hands[g.landlord]=ddzSort47([...g.hands[g.landlord],...g.bottom]);
+  g.lastAction=['','',''];return{ok:true,landlord:g.landlord}}
+ if(g.bidCandidate<0&&g.bidPasses>=3){g.phase='redeal';g.redeal=true;
+  return{ok:true,redeal:true}}
+ g.bidTurn=(g.bidTurn+1)%3;
+ if(g.bidTurn===g.bidCandidate)g.bidTurn=(g.bidTurn+1)%3; // 候选人不用跟自己抢
+ return{ok:true}}
+function ddzTarget47(g){return g.lastPlay&&g.lastPlay.player!==g.turn?g.lastPlay.combo:null}
+function ddzApplyPlay47(g,p,cards){ // cards=null表示过牌
+ if(g.phase!=='playing'||p!==g.turn)return{ok:false,why:'还没轮到你出牌'};
+ const target=ddzTarget47(g);
+ if(!cards||!cards.length){
+  if(!target)return{ok:false,why:'你是领出,不能过牌'};
+  g.lastCards[p]=[];g.lastAction[p]='过';
+  g.turn=(g.turn+1)%3;
+  if(g.turn===g.lastPlay.player){g.lastPlay=null} // 一圈都过,回到领出者重新领出
+  return{ok:true,pass:true}}
+ const hand=g.hands[p];
+ if(new Set(cards).size!==cards.length||!cards.every(id=>hand.includes(id)))
+  return{ok:false,why:'选的牌不在手里'};
+ const combo=ddzAnalyze47(cards);
+ if(!combo)return{ok:false,why:'这组牌不是合法牌型'};
+ if(target&&!ddzBeats47(combo,target))
+  return{ok:false,why:'打不过上家的'+DDZ_TYPE_NAME47[target.type]};
+ g.hands[p]=hand.filter(id=>!cards.includes(id));
+ g.playedCount[p]++;g.lastCards[p]=ddzSort47(cards);g.lastAction[p]='';
+ g.lastPlay={player:p,cards:ddzSort47(cards),combo};
+ if(combo.type==='bomb'||combo.type==='rocket'){g.mult=Math.min(64,g.mult*2);g.bombs++}
+ if(g.hands[p].length===0){
+  g.winner=p;g.phase='over';
+  const farmers=[0,1,2].filter(x=>x!==g.landlord);
+  g.spring=p===g.landlord&&farmers.every(x=>g.playedCount[x]===0);
+  g.antiSpring=p!==g.landlord&&g.playedCount[g.landlord]===1;
+  g.finalMult=Math.min(64,g.mult*(g.spring||g.antiSpring?2:1));
+  return{ok:true,combo,over:true}}
+ g.turn=(g.turn+1)%3;
+ return{ok:true,combo}}
+function ddzSettle47(g,p){ // 金币结算:赢按倍数,地主双倍,封顶120;输安慰5
+ const win=g.winner===p||(g.winner>=0&&g.winner!==g.landlord&&p!==g.landlord);
+ const gold=win?Math.min(120,15*g.finalMult*(p===g.landlord?2:1)):5;
+ return{win,gold,mult:g.finalMult,spring:g.spring,antiSpring:g.antiSpring}}
+// --- AI:只看自己手牌+公开信息(各家剩余张数/桌面牌) ---
+function ddzAiBid47(g,p){
+ const ev=ddzEval47(g.hands[p]);
+ if(g.bidCandidate<0)return ev.score>=30;
+ if(g.bidCandidate===p)return false;
+ return ev.score>=38+g.robCount[p]*6}
+function ddzPlayCost47(play,hand){ // 出这手牌的代价:主牌越大/拆结构/动炸弹越贵
+ const c=play.combo,counts=ddzCounts47(hand),used=ddzCounts47(play.cards);
+ let cost=c.main*1.4+play.cards.length*.35;
+ if(c.type==='bomb')cost+=55;if(c.type==='rocket')cost+=75;
+ for(const [r,n] of used){
+  const have=counts.get(r)||0;
+  if(have===4&&n<4)cost+=26;              // 拆炸弹
+  else if(have===3&&n<3&&c.type!=='trio1'&&c.type!=='trio2')cost+=7; // 拆三条
+  else if(have===2&&n===1)cost+=4.5;      // 拆对子
+  if(r===15)cost+=n*3.2;if(r===16)cost+=7;if(r===17)cost+=9; // 动2/王
+ }
+ if(['straight','pairSeq','plane','plane1','plane2'].includes(c.type))cost-=6;
+ if(c.type==='trio2'||c.type==='trio1')cost-=3;
+ return cost}
+function ddzAiPlay47(g,p){
+ const hand=g.hands[p],target=ddzTarget47(g);
+ const plays=ddzGenPlays47(hand);
+ const finish=plays.find(x=>x.cards.length===hand.length&&
+  (!target||ddzBeats47(x.combo,target)));
+ if(finish)return finish.cards;
+ const landlord=g.landlord,teammate=p===landlord?-1:3-landlord-p;
+ const next=(p+1)%3,oppLow=Math.min(...[0,1,2].filter(x=>x!==p&&x!==teammate)
+  .map(x=>g.hands[x].length));
+ if(!target){ // 领出
+  if(teammate>=0&&g.hands[teammate].length<=2&&g.hands[landlord].length>2){
+   const small=plays.filter(x=>x.combo.type==='single')
+    .sort((a,b)=>a.combo.main-b.combo.main)[0];
+   if(small)return small.cards} // 送队友走
+  let cand=plays.filter(x=>x.combo.type!=='bomb'&&x.combo.type!=='rocket');
+  if(!cand.length)cand=plays;
+  if(g.hands[next].length===1&&next!==teammate) // 下家报单,不领单张送走
+   cand=cand.filter(x=>x.combo.type!=='single').length?
+    cand.filter(x=>x.combo.type!=='single'):cand;
+  if(g.hands[next].length===2&&next!==teammate)
+   cand=cand.filter(x=>x.combo.type!=='pair').length?
+    cand.filter(x=>x.combo.type!=='pair'):cand;
+  const landlordNext=next===landlord&&teammate>=0;
+  const scored=cand.map(x=>({x,s:ddzPlayCost47(x,hand)-x.cards.length*2.2+
+    (landlordNext&&g.hands[landlord].length<=5&&x.combo.main<12?16:0)}))
+   .sort((a,b)=>a.s-b.s).slice(0,22);
+  let best=null,bestScore=1e9;
+  for(const {x,s} of scored){
+   const rest=hand.filter(id=>!x.cards.includes(id));
+   const score=s+ddzTurns47(rest)*7-(rest.length<=2?14:0);
+   if(score<bestScore){bestScore=score;best=x}}
+  return best?best.cards:plays[0].cards}
+ // 跟牌
+ if(g.lastPlay.player===teammate){ // 农民合作:下家让队友赢墩;上家(下个是地主)顶大牌逼地主
+  if(next===landlord&&(target.main<=11||g.hands[landlord].length<=6)){
+   const block=plays.filter(x=>ddzBeats47(x.combo,target)&&
+    x.combo.type!=='bomb'&&x.combo.type!=='rocket'&&x.combo.main>=12)
+    .sort((a,b)=>ddzPlayCost47(a,hand)-ddzPlayCost47(b,hand))[0];
+   if(block&&ddzPlayCost47(block,hand)<42)return block.cards}
+  return null}
+ const beating=plays.filter(x=>ddzBeats47(x.combo,target))
+  .sort((a,b)=>ddzPlayCost47(a,hand)-ddzPlayCost47(b,hand));
+ if(!beating.length)return null;
+ const cheap=beating.find(x=>x.combo.type!=='bomb'&&x.combo.type!=='rocket');
+ const myTurns=ddzTurns47(hand);
+ if(cheap){
+  // 上家大牌且对方牌还多、自己手牌又散时,留力不硬顶
+  if(target.main>=15&&g.hands[g.lastPlay.player].length>6&&myTurns>4&&
+   ddzPlayCost47(cheap,hand)>34)return null;
+  return cheap.cards}
+ // 只剩炸弹/火箭能打:对方快走完或自己快走完才炸
+ if(oppLow<=(teammate>=0?5:4)||myTurns<=2||target.type==='bomb')return beating[0].cards;
+ return null}
+function ddzSimulate47(seed,maxSteps=600){ // AI三家全模拟(测试用)
+ let g=ddzNewGame47(seed),steps=0,redeals=0;
+ while(steps++<maxSteps){
+  if(g.phase==='redeal'){redeals++;g=ddzNewGame47(seed+redeals*7919);continue}
+  if(g.phase==='over')return{g,steps,redeals};
+  if(g.phase==='bidding'){
+   const r=ddzApplyBid47(g,g.bidTurn,ddzAiBid47(g,g.bidTurn));
+   if(!r.ok)return{g,steps,error:r.why};continue}
+  const cards=ddzAiPlay47(g,g.turn);
+  const r=ddzApplyPlay47(g,g.turn,cards);
+  if(!r.ok)return{g,steps,error:r.why+' turn='+g.turn}}
+ return{g,steps,error:'超过步数上限'}}
+// --- 斗地主场景 UI(单机/联机共用:ctrl提供状态与提交回调) ---
+function ddzRr47(x,y,w,h,r,fill,stroke){
+ ink.beginPath();
+ if(ink.roundRect)ink.roundRect(x,y,w,h,r);else ink.rect(x,y,w,h);
+ if(fill){ink.fillStyle=fill;ink.fill()}
+ if(stroke){ink.strokeStyle=stroke;ink.lineWidth=1.4;ink.stroke()}}
+function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){
+ ink.save();
+ ink.shadowColor='rgba(0,0,0,.35)';ink.shadowBlur=3;ink.shadowOffsetY=1.5;
+ ddzRr47(x,y,w,h,3,faceUp?(sel?'#fff3c4':'#fffdf4'):'#b84169',sel?'#ffb020':'#8a7a5f');
+ ink.shadowBlur=0;ink.shadowOffsetY=0;
+ if(!faceUp){ddzRr47(x+2.5,y+2.5,w-5,h-5,2,null,'#ffd9e2');
+  txt('🍅',x+w/2,y+h/2,Math.min(13,w*.62),cream);ink.restore();return}
+ const rank=ddzRank47(id),suit=ddzSuit47(id);
+ const red=rank===17||suit===1||suit===3,col=red?'#d63a4a':'#26324a';
+ if(rank>=16){txt(rank===17?'大':'小',x+w/2,y+h*.30,Math.min(12,w*.52),col);
+  txt('王',x+w/2,y+h*.58,Math.min(12,w*.52),col);
+  txt('★',x+w/2,y+h*.84,Math.min(9,w*.4),'#ffb020')}
+ else{txt(DDZ_RANKS47[rank],x+w*.30,y+h*.20,rank===10?Math.min(9,w*.42):Math.min(11,w*.5),col);
+  txt(DDZ_SUITS47[suit],x+w*.30,y+h*.42,Math.min(9,w*.42),col);
+  txt(DDZ_SUITS47[suit],x+w*.68,y+h*.72,Math.min(13,w*.58),col)}
+ ink.restore()}
+function ddzHandGeom47(n){
+ const w=27,step=n>1?Math.min(17,(344-w)/(n-1)):0,total=w+step*(n-1);
+ return{x0:(384-total)/2,y:148,w,h:40,step}}
+function ddzScene47(ctrl){
+ let selected=new Set(),hintIdx=-1,hintList=[],auto=false,msg='',msgT=0;
+ let aiT=0,animT=1,shake=0,dealT=0,rewarded=false,overChimed=false;
+ let lastKey='',dragMode=null,dragSeen=new Set();
+ const my=()=>ctrl.mySeat;
+ function setMsg(s){msg=s;msgT=2.4}
+ function humanTurn(g){
+  return (g.phase==='bidding'&&g.bidTurn===my())||
+   (g.phase==='playing'&&g.turn===my())}
+ function doBid(call){const r=ctrl.submitBid(call);
+  if(r&&!r.ok)setMsg(r.why);selected.clear();hintIdx=-1;aiT=0}
+ function doPlay(cards){
+  const g=ctrl.g;
+  if(cards&&cards.length){
+   const combo=ddzAnalyze47(cards);
+   if(!combo){setMsg('这组牌不是合法牌型,再选选');shake=Math.max(shake,.18);
+    softTone14(220);return}
+   const target=ddzTarget47(g);
+   if(target&&!ddzBeats47(combo,target)){
+    setMsg('打不过上家的'+DDZ_TYPE_NAME47[target.type]);shake=Math.max(shake,.18);
+    softTone14(220);return}}
+  const r=ctrl.submitPlay(cards);
+  if(r&&!r.ok){setMsg(r.why);shake=Math.max(shake,.18);return}
+  selected.clear();hintIdx=-1;aiT=0;
+  if(cards&&cards.length)chime(523,659)}
+ function hint(){
+  const g=ctrl.g,target=ddzTarget47(g);
+  hintList=ddzGenPlays47(g.hands[my()])
+   .filter(x=>!target||ddzBeats47(x.combo,target))
+   .sort((a,b)=>ddzPlayCost47(a,g.hands[my()])-ddzPlayCost47(b,g.hands[my()]));
+  if(!hintList.length){setMsg('要不起,过牌吧');selected.clear();return}
+  hintIdx=(hintIdx+1)%hintList.length;
+  selected=new Set(hintList[hintIdx].cards);
+  setMsg('提示:'+DDZ_TYPE_NAME47[hintList[hintIdx].combo.type]+
+   (hintList.length>1?' (再点提示换一手)':''));
+  softTone14(880)}
+ function aiStep(g){
+  const seat=g.phase==='bidding'?g.bidTurn:g.turn;
+  if(g.phase==='bidding')ctrl.submitBid(ddzAiBid47(g,seat),seat);
+  else ctrl.submitPlay(ddzAiPlay47(g,seat),seat);
+  aiT=0}
+ function paint(dt){
+  const g=ctrl.g;if(!g)return;
+  msgT-=dt;dealT+=dt;animT=Math.min(1,animT+dt*3.2);
+  shake=Math.max(0,shake-dt);
+  const key=g.phase+'/'+g.landlord+'/'+g.turn+'/'+g.bidTurn+'/'+
+   (g.lastPlay?g.lastPlay.player+':'+g.lastPlay.cards.join(','):'-')+'/'+
+   g.hands.map(h=>h.length).join(',');
+  if(key!==lastKey){ // 状态变化:动画/音效/清选牌
+   if(lastKey&&g.lastPlay&&g.lastPlay.combo&&
+    (g.lastPlay.combo.type==='bomb'||g.lastPlay.combo.type==='rocket')){
+    shake=.4;chime(196,147,98)}
+   lastKey=key;animT=0;
+   if(!humanTurn(g))selected.clear();
+   hintIdx=-1}
+  // AI/托管行动(联机客人端无AI座位,ctrl.aiSeats为空)
+  const actSeat=g.phase==='bidding'?g.bidTurn:g.phase==='playing'?g.turn:-1;
+  if(actSeat>=0&&dealT>.55&&(ctrl.aiSeats.has(actSeat)||(auto&&actSeat===my()))){
+   aiT+=dt;if(aiT>.78)aiStep(g)}else aiT=0;
+  if(g.phase==='redeal'&&ctrl.onRedeal){aiT+=dt;
+   if(aiT>1.1){aiT=0;ctrl.onRedeal();dealT=0;setMsg('没人叫地主,重新发牌')}}
+  if(g.phase==='over'&&!rewarded){rewarded=true;
+   const s=ddzSettle47(g,my());
+   if(ctrl.reward!==false){const gold=arcadeGold32(s.gold);
+    const st=G.ddz47||(G.ddz47={games:0,wins:0});
+    st.games++;if(s.win)st.wins++;save();
+    ctrl.rewardGold=gold}
+   if(!overChimed){overChimed=true;
+    if(s.win)chime(523,659,784,1047);else chime(392,330,262)}}
+  if(g.phase!=='over'){rewarded=false;overChimed=false}
+  // ---- 绘制 ----
+  ink.save();
+  if(shake>0)ink.translate((Math.random()-.5)*shake*14,(Math.random()-.5)*shake*8);
+  const grad=ink.createLinearGradient?ink.createLinearGradient(0,0,0,192):null;
+  if(grad&&grad.addColorStop){grad.addColorStop(0,'#2e6b4f');grad.addColorStop(1,'#1d4a38');
+   ink.fillStyle=grad;ink.fillRect(0,0,384,192)}
+  else rect(0,0,384,192,'#245c42');
+  disk(192,96,120,'rgba(255,255,255,.045)',58);
+  disk(192,96,86,'rgba(0,0,0,.07)',42);
+  // 顶栏
+  ddzRr47(0,0,384,24,0,'rgba(20,32,28,.88)',null);
+  txt('🃏 斗地主',34,12,11,'#ffe580','center',64);
+  txt('倍数 ×'+(g.phase==='over'?g.finalMult:g.mult),92,12,10,sun);
+  // 底牌
+  txt('底牌',140,12,9,'#cfe8d8');
+  g.bottom.forEach((id,i)=>ddzDrawCard47(158+i*17,3,15,18,id,g.landlord>=0));
+  if(ctrl.status)txt(ctrl.status(),268,12,8.5,mint,'center',110);
+  if(ctrl.canRestart)keycap(316,3,30,18,'重开',()=>{
+   ctrl.onRestart();selected.clear();dealT=0;setMsg('重新发牌')},'#ffcda2');
+  keycap(352,3,28,18,'✕',()=>{if(ctrl.onExit)ctrl.onExit();
+   homeCtx=null;exitScene();ddzMenu47()},cream); // ✕返回一级:回斗地主菜单,不弹回屋里
+  const leftSeat=(my()+2)%3,rightSeat=(my()+1)%3;
+  const drawOpp=(seat,cx,alignRight)=>{
+   const isTurn=(g.phase==='playing'&&g.turn===seat)||
+    (g.phase==='bidding'&&g.bidTurn===seat);
+   if(isTurn)disk(cx,48,21,'rgba(255,224,128,.35)');
+   disk(cx,48,17,seat===g.landlord?'#b84169':'#3a5a8c');
+   txt(ctrl.names[seat].slice(0,1),cx,48,13,cream);
+   txt(ctrl.names[seat]+(seat===g.landlord?' 👑地主':g.landlord>=0?' 农民':''),
+    cx,72,9,seat===g.landlord?'#ffb3c0':cream,'center',76);
+   const n=g.hands[seat].length;
+   ddzDrawCard47(cx-8,80,16,21,-1,false);
+   txt('×'+n,cx+16,91,11,n<=2?'#ff8fa3':cream);
+   if(n<=2&&g.phase==='playing')txt('报'+(n===1?'单':'双')+'!',cx,108,9,'#ff8fa3');
+   if(ctrl.hostedSeats&&ctrl.hostedSeats.has(seat))
+    txt('托管中',cx,118,8,'#ffcda2');
+   // 最近出牌/动作
+   const cards=g.lastCards[seat]||[];
+   if(cards.length){
+    const w=17,step=Math.min(11,(alignRight?118:118)/Math.max(1,cards.length));
+    const total=w+step*(cards.length-1);
+    let x=alignRight?cx-34-total:cx+34;
+    cards.forEach((id,i)=>ddzDrawCard47(x+i*step,40+(1-animT)*5,w,24,id,true));
+   }else if(g.lastAction[seat]){ // 气泡在头像靠桌心一侧,不盖头像
+    const bx=alignRight?cx-74:cx+26;
+    ddzRr47(bx,38,48,17,8,'rgba(255,253,244,.94)',null);
+    txt(g.lastAction[seat],bx+24,47,9.5,'#4a3520','center',46)}
+  };
+  drawOpp(leftSeat,36,false);drawOpp(rightSeat,348,true);
+  // 中央信息
+  if(g.phase==='bidding'){
+   txt(g.bidCandidate>=0?'等待抢地主…':'叫地主阶段',192,44,12,sun);
+   if(g.bidCandidate>=0)txt(ctrl.names[g.bidCandidate]+' 已叫地主',192,60,10,cream);
+  }else if(g.phase==='playing'){
+   const target=ddzTarget47(g);
+   txt(g.turn===my()?(target?'轮到你跟牌':'轮到你领出'):
+    '等 '+ctrl.names[g.turn]+' 出牌',192,40,11,g.turn===my()?sun:'#cfe8d8');
+   if(g.lastPlay)txt(ctrl.names[g.lastPlay.player]+' 出了 '+
+    DDZ_TYPE_NAME47[g.lastPlay.combo.type],192,54,9.5,'#cfe8d8');
+  }
+  // 自己最近出牌
+  const myCards=g.lastCards[my()]||[];
+  if(myCards.length&&g.phase!=='bidding'){
+   const w=19,step=Math.min(12.5,190/Math.max(1,myCards.length));
+   const total=w+step*(myCards.length-1);
+   myCards.forEach((id,i)=>ddzDrawCard47(192-total/2+i*step,88+(1-animT)*6,w,27,id,true));
+  }else if(g.lastAction[my()]&&g.phase!=='bidding'){
+   ddzRr47(168,94,48,17,8,'rgba(255,253,244,.94)',null);
+   txt(g.lastAction[my()],192,103,9.5,'#4a3520')}
+  if(msgT>0&&msg){ddzRr47(112,62,160,20,10,'rgba(90,44,72,.92)',sun);
+   txt(msg,192,72,10,sun,'center',152)}
+  // 按钮区
+  const by=122;
+  if(g.phase==='bidding'&&g.bidTurn===my()&&!auto){
+   const rob=g.bidCandidate>=0;
+   keycap(118,by,72,20,rob?'抢地主':'叫地主',()=>doBid(true),sun);
+   keycap(196,by,72,20,rob?'不抢':'不叫',()=>doBid(false),'#ffcda2');
+  }else if(g.phase==='playing'&&g.turn===my()&&!auto){
+   const target=ddzTarget47(g);
+   keycap(84,by,58,20,'出牌',()=>{
+    if(!selected.size){setMsg('先点选要出的牌');return}
+    doPlay([...selected])},sun);
+   keycap(146,by,52,20,'过牌',target?()=>doPlay(null):null,'#ffcda2');
+   keycap(202,by,52,20,'提示',hint,mint);
+   keycap(258,by,58,20,'托管',()=>{auto=true;aiT=0;setMsg('已托管,AI替你打')},'#ff9ecb');
+  }else if(auto&&(g.phase==='playing'||g.phase==='bidding')){
+   keycap(150,by,84,20,'取消托管',()=>{auto=false;setMsg('已取消托管')},'#ff9ecb');
+   txt('🤖 托管中…',192,by-12,10,'#ffcda2');
+  }
+  if(ctrl.deadline&&g.phase!=='over'){
+   const left=Math.max(0,Math.ceil((ctrl.deadline()-Date.now())/1000));
+   if(left<=30)txt('⏱ '+left,192,by-12,10,left<=5?'#ff8fa3':cream)}
+  if(g.phase==='over'){
+   rect(0,24,384,168,'rgba(21,15,41,.55)');
+   const s=ddzSettle47(g,my());
+   txt(s.win?'🏆 赢啦!':'💪 输了',192,58,22,sun);
+   txt((g.winner===g.landlord?'地主':'农民')+'获胜 · '+
+    ctrl.names[g.winner]+' 先出完',192,80,11,cream);
+   txt('倍数 ×'+s.mult+(s.spring?' · 春天!':'')+(s.antiSpring?' · 反春!':'')+
+    (ctrl.rewardGold!=null?' · +'+ctrl.rewardGold+'金':''),192,96,11,mint);
+   keycap(104,110,84,24,ctrl.rematchLabel?ctrl.rematchLabel():'再来一局',
+    ctrl.onRematch?()=>{ctrl.onRematch();selected.clear();dealT=0}:null,mint);
+   keycap(196,110,84,24,'返回',()=>{if(ctrl.onExit)ctrl.onExit();
+    homeCtx=null;exitScene();ddzMenu47()},'#ffa788');
+  }
+  // 自己信息+手牌
+  txt(ctrl.names[my()]+(my()===g.landlord?' 👑地主':g.landlord>=0?' 农民':'')+
+   ' · '+g.hands[my()].length+'张',52,138,9.5,
+   my()===g.landlord?'#ffb3c0':cream,'center',100);
+  const hand=g.hands[my()],geo=ddzHandGeom47(hand.length);
+  const showN=dealT<.55?Math.ceil(hand.length*dealT/.55):hand.length;
+  hand.forEach((id,i)=>{if(i>=showN)return;
+   const sel=selected.has(id);
+   ddzDrawCard47(geo.x0+i*geo.step,geo.y-(sel?9:0),geo.w,geo.h,id,true,sel)});
+  ink.restore();
+ }
+ function cardAt(x,y){
+  const hand=ctrl.g.hands[my()],geo=ddzHandGeom47(hand.length);
+  if(y<geo.y-12||y>geo.y+geo.h+4)return -1;
+  for(let i=hand.length-1;i>=0;i--){
+   const cx=geo.x0+i*geo.step;
+   if(x>=cx&&x<cx+(i===hand.length-1?geo.w:geo.step))return hand[i]}
+  return -1}
+ wake();enterScene(paint,()=>{},false);
+ document.body.classList.add('arcadeOpen');
+ const cv=scene.cv;
+ const toLocal=e=>{const r=cv.getBoundingClientRect();
+  return[(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
+ cv.onpointerdown=e=>{
+  if(e.isPrimary===false)return;wake();
+  const [x,y]=toLocal(e),id=cardAt(x,y);
+  if(id>=0&&humanTurn(ctrl.g)&&!auto&&ctrl.g.phase==='playing'){
+   dragMode=!selected.has(id);dragSeen=new Set([id]);
+   if(dragMode)selected.add(id);else selected.delete(id);
+   hintIdx=-1;softTone14(660);e.preventDefault();paintScene(0);
+  }else pressAt(x,y)};
+ cv.onpointermove=e=>{
+  if(dragMode===null)return;
+  const [x,y]=toLocal(e),id=cardAt(x,y);
+  if(id>=0&&!dragSeen.has(id)){dragSeen.add(id);
+   if(dragMode)selected.add(id);else selected.delete(id);paintScene(0)}
+  e.preventDefault()};
+ cv.onpointerup=cv.onpointercancel=()=>{dragMode=null;dragSeen.clear()};
+ save();
+ return{setMsg,refresh:()=>paintScene(0)}}
+function ddzMenu47(){
+ panel('🃏 斗地主<br>三人斗地主:叫地主拿底牌,地主先出,两位农民合作。炸弹/火箭/春天翻倍,赢了有金币(封顶+街机当日减半)。',
+  [['🤖 单机对战(AI阿梅/老周)',ddzSolo47],
+   ...(typeof ddzOnlineMenu48==='function'?
+    [['🌐 三人PK联机(房间码)',ddzOnlineMenu48]]:[]),
+   ['📖 规则说明',ddzRules47],
+   ['↩ 返回菜单',menu]])}
+function ddzRules47(){
+ panel('📖 斗地主规则<br>54张牌,每人17张+3张底牌。叫/抢地主,抢一次倍数×2,地主拿底牌共20张先出,农民合作。<br>'+
+  '牌型:单张/对子/三张/三带一/三带二/顺子(5+)/连对(3对+)/飞机(连续三条,可带单/带对)/四带二/四带两对/炸弹/火箭。<br>'+
+  '跟牌须同牌型同长度且更大;炸弹压一切(火箭除外),火箭最大。炸弹/火箭倍数×2;春天(农民一张没出)/反春(地主只出一手)再×2,倍数封顶64。<br>'+
+  '点选手牌上抬,滑动可连选;提示会轮换可出的牌;托管让AI替打。没人叫地主自动重发。',
+  [['↩ 返回斗地主',ddzMenu47]])}
+function ddzSolo47(){
+ const ctrl={mySeat:0,names:['你','阿梅','老周'],aiSeats:new Set([1,2]),
+  canRestart:true,g:ddzNewGame47(1+Math.floor(Math.random()*2147483646))};
+ ctrl.submitBid=(call,seat=0)=>ddzApplyBid47(ctrl.g,seat,call);
+ ctrl.submitPlay=(cards,seat=0)=>ddzApplyPlay47(ctrl.g,seat,cards);
+ ctrl.onRedeal=()=>{ctrl.g=ddzNewGame47(1+Math.floor(Math.random()*2147483646))};
+ ctrl.onRestart=ctrl.onRedeal;
+ ctrl.onRematch=ctrl.onRedeal;
+ ddzScene47(ctrl)}
+globalThis.__PF47={ddzRank47,ddzSuit47,ddzLabel47,ddzDeal47,ddzAnalyze47,ddzBeats47,
+ ddzGenPlays47,ddzTurns47,ddzEval47,ddzNewGame47,ddzApplyBid47,ddzApplyPlay47,
+ ddzSettle47,ddzAiBid47,ddzAiPlay47,ddzSimulate47,ddzMenu47,ddzHandGeom47};
 
 globalThis.__PF41={dishCat41,canCook41,missing41,cook41,KITCHEN_CATS41};
 globalThis.__PF42={head42};

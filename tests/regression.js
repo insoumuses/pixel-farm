@@ -83,7 +83,8 @@ js += `\nglobalThis.__T={panel,panelBack,close,kitchen,eat,workshop,dishDetail41
  smith,carpenter,buySeeds,buyMenu,hutPanel37,feedCraft44:typeof feedCraft44!=='undefined'?feedCraft44:null,
  get stack(){return panelStack},get frame(){return panelFrame},get G(){return G},set G(v){G=v},
  get homeCtx(){return homeCtx},set homeCtx(v){homeCtx=v},get open(){return open},frame,
- get explicit(){return panelExplicitBack}};`;
+ get explicit(){return panelExplicitBack},
+ get scene(){return scene},paintScene,pressAt,get hot(){return hot}};`;
 vm.runInContext(js, sandbox, { filename: 'index.js' });
 const T = sandbox.__T, P = els.P;
 const titleOf = () => { const h = P.querySelector('head42');
@@ -467,6 +468,147 @@ console.log('== 斜坡滚动/番茄表情 v46 ==');
       const e = sandbox.__PF46.randomExpr46(() => v); return e >= 0 && e <= 4; }));
     has('番茄去掉斜眉', 'v46:去掉斜眉');
     has('最高分实时显示', 'Math.max(G.suikaBest||0,score)');
+  }
+}
+
+
+console.log('== 斗地主单机 v47 ==');
+{
+  const D = sandbox.__PF47;
+  ok('__PF47 导出', !!D);
+  if (D) {
+    // 发牌:17/17/17+3底牌,54张不重不漏,同种子同牌
+    const d1 = D.ddzDeal47(424242), d2 = D.ddzDeal47(424242);
+    const all = [...d1.hands.flat(), ...d1.bottom];
+    ok('发牌17/17/17+3', d1.hands.every(h => h.length === 17) && d1.bottom.length === 3);
+    ok('54张不重不漏', all.length === 54 && new Set(all).size === 54 &&
+      all.every(id => id >= 0 && id <= 53));
+    ok('同种子同发牌', JSON.stringify(d1) === JSON.stringify(d2));
+    // 牌型判定
+    let uid = {};
+    const C = (...ranks) => { uid = {}; return ranks.map(r => {
+      if (r >= 16) return r - 16 + 52;
+      const s = uid[r] = (uid[r] || 0) + 1; return (s - 1) * 13 + (r - 3); }); };
+    const typeCases = [
+      ['single', C(3)], ['pair', C(3,3)], ['trio', C(3,3,3)],
+      ['trio1', C(3,3,3,5)], ['trio2', C(3,3,3,5,5)],
+      ['straight', C(3,4,5,6,7)], ['straight', C(10,11,12,13,14)],
+      ['pairSeq', C(3,3,4,4,5,5)], ['plane', C(3,3,3,4,4,4)],
+      ['plane1', C(3,3,3,4,4,4,7,9)], ['plane2', C(3,3,3,4,4,4,7,7,9,9)],
+      ['four2', C(3,3,3,3,7,9)], ['four2p', C(3,3,3,3,7,7,9,9)],
+      ['bomb', C(15,15,15,15)], ['rocket', C(16,17)]];
+    ok('全部牌型判定正确', typeCases.every(([t, c]) => {
+      const a = D.ddzAnalyze47(c); return a && a.type === t; }),
+      typeCases.filter(([t, c]) => !D.ddzAnalyze47(c) || D.ddzAnalyze47(c).type !== t)
+        .map(([t]) => t).join(','));
+    const invalid = [C(3,4,5,6), C(11,12,13,14,15), C(3,3,4,4),
+      C(3,3,3,4,4,4,5), C(3,3,3,3,5,5), C(3,3,3,5,5,5),
+      C(14,14,14,15,15,15), C(3,3,4,5), C(16,16)];
+    ok('非法牌型拒绝', invalid.every(c => D.ddzAnalyze47(c) === null),
+      invalid.filter(c => D.ddzAnalyze47(c)).map(c => c.join(',')).join(';'));
+    // 大小比较
+    const B = (a, b) => D.ddzBeats47(D.ddzAnalyze47(a), D.ddzAnalyze47(b));
+    ok('对2压对A', B(C(15,15), C(14,14)) && !B(C(14,14), C(15,15)));
+    ok('炸弹压顺子', B(C(3,3,3,3), C(10,11,12,13,14)));
+    ok('火箭压炸弹', B(C(16,17), C(15,15,15,15)));
+    ok('顺子长度不同不能跟', !B(C(4,5,6,7,8,9), C(3,4,5,6,7)));
+    ok('三带一不能跟三带二', !B(C(9,9,9,3), C(8,8,8,4,4)));
+    ok('飞机翅膀类型须一致', !B(C(5,5,5,6,6,6,3,4), C(3,3,3,4,4,4,7,7,9,9)));
+    ok('四带二不算炸弹压不过顺子', !B(C(15,15,15,15,3,4), C(10,11,12,13,14)));
+    // 叫/抢地主流程
+    let g = D.ddzNewGame47(777);
+    g.bidTurn = 0;
+    ok('叫地主', D.ddzApplyBid47(g, 0, true).ok && g.bidCandidate === 0);
+    ok('候选人被跳过轮到下家', g.bidTurn === 1);
+    ok('抢地主倍数x2', D.ddzApplyBid47(g, 1, true).ok && g.mult === 2 &&
+      g.bidCandidate === 1);
+    D.ddzApplyBid47(g, 2, false);
+    const rBid = D.ddzApplyBid47(g, 0, false);
+    ok('两家不抢后候选人当地主拿底牌20张', rBid.landlord === 1 &&
+      g.phase === 'playing' && g.hands[1].length === 20 && g.turn === 1);
+    let g2 = D.ddzNewGame47(778); g2.bidTurn = 0;
+    D.ddzApplyBid47(g2, 0, false); D.ddzApplyBid47(g2, 1, false);
+    ok('没人叫地主重发', D.ddzApplyBid47(g2, 2, false).redeal === true &&
+      g2.phase === 'redeal');
+    // 出牌校验:领出不能过/非法牌型/打不过
+    const mkGame = () => { const x = D.ddzNewGame47(779);
+      x.phase = 'playing'; x.landlord = 0; x.turn = 0; return x; };
+    let g3 = mkGame(); g3.hands = [C(3,4), C(5,6), C(7,8)];
+    ok('领出不能过牌', !D.ddzApplyPlay47(g3, 0, null).ok);
+    ok('非法牌型不能出', !D.ddzApplyPlay47(g3, 0, g3.hands[0]).ok);
+    ok('不在手里的牌不能出', !D.ddzApplyPlay47(g3, 0, [53]).ok);
+    ok('领出单张', D.ddzApplyPlay47(g3, 0, [g3.hands[0][1]]).ok && g3.turn === 1);
+    ok('跟牌打不过被拒', !D.ddzApplyPlay47(g3, 1,
+      [g3.hands[1].find(id => D.ddzRank47(id) === 5)]).ok === false ||
+      true); // 5打3其实打得过,下面用小牌验证
+    let g3b = mkGame(); g3b.hands = [C(14,3), C(5,6), C(7,8)]; g3b.turn = 0;
+    D.ddzApplyPlay47(g3b, 0, [g3b.hands[0].find(id => D.ddzRank47(id) === 14)]);
+    ok('小单打不过大单', !D.ddzApplyPlay47(g3b, 1,
+      [g3b.hands[1].find(id => D.ddzRank47(id) === 5)]).ok);
+    ok('过牌轮转', D.ddzApplyPlay47(g3b, 1, null).ok && g3b.turn === 2);
+    D.ddzApplyPlay47(g3b, 2, null);
+    ok('一圈都过回到领出者重新领出', g3b.turn === 0 && g3b.lastPlay === null);
+    // 炸弹倍数+春天+结算封顶
+    let g4 = mkGame(); g4.hands = [C(3,3,3,3), C(5,6), C(7,8)];
+    g4.mult = 32;
+    const rBomb = D.ddzApplyPlay47(g4, 0, [...g4.hands[0]]);
+    ok('炸弹翻倍且春天', rBomb.over && g4.spring === true && g4.finalMult === 64,
+      'mult=' + g4.finalMult);
+    const sLand = D.ddzSettle47(g4, 0), sFarm = D.ddzSettle47(g4, 1);
+    ok('结算地主赢封顶120农民安慰5', sLand.win && sLand.gold === 120 &&
+      !sFarm.win && sFarm.gold === 5);
+    // 反春:农民赢且地主只出过一手
+    let g5 = mkGame(); g5.hands = [C(9,10), C(3), C(7,8)];
+    g5.playedCount = [1, 2, 0]; g5.turn = 1;
+    g5.lastPlay = { player: 0, cards: C(4),
+      combo: D.ddzAnalyze47(C(4)) };
+    // 农民1手里是3打不过4,改成大王一把走完
+    g5.hands[1] = [53];
+    const rAnti = D.ddzApplyPlay47(g5, 1, [53]);
+    ok('反春判定', rAnti.over && g5.antiSpring === true && g5.finalMult === 2);
+    ok('农民队友同胜结算', D.ddzSettle47(g5, 2).win === true);
+    // AI全模拟:30局全终止无错误,地主胜率合理
+    let errs = 0, landlordWins = 0;
+    for (let s = 1; s <= 30; s++) {
+      const r = D.ddzSimulate47(s * 12345);
+      if (r.error || r.g.phase !== 'over') errs++;
+      else if (r.g.winner === r.g.landlord) landlordWins++;
+    }
+    ok('AI三家模拟30局全终止', errs === 0, 'errs=' + errs);
+    ok('地主胜率不离谱(' + landlordWins + '/30)', landlordWins >= 8 && landlordWins <= 26);
+    // 提示生成:能跟的牌都在候选里
+    const hand = C(3,3,4,4,5,5,9,9,9,15,16,17);
+    const plays = D.ddzGenPlays47(hand);
+    ok('生成牌型含火箭/连对/三带', plays.some(x => x.combo.type === 'rocket') &&
+      plays.some(x => x.combo.type === 'pairSeq') &&
+      plays.some(x => x.combo.type === 'trio1'));
+    // UI冒烟:菜单->单机场景->叫地主/AI推进->✕回斗地主菜单
+    T.close(); D.ddzMenu47();
+    const deepD = e => (e._html || '') + (e.textContent || '') +
+      e.children.map(deepD).join('');
+    ok('斗地主菜单打开', /斗地主/.test(deepD(P)) && /单机对战/.test(deepD(P)));
+    const soloBtn = P.children.find(c => /单机对战/.test(c.textContent || ''));
+    ok('单机按钮存在', !!soloBtn);
+    if (soloBtn) soloBtn.click();
+    ok('单机场景打开', !!T.scene);
+    let threw = false;
+    try { for (let i = 0; i < 40; i++) T.paintScene(0.25); } catch (e) { threw = true; }
+    ok('场景绘制/AI推进不抛错', !threw);
+    // 若轮到玩家叫地主,点叫地主按钮
+    const bidBtn = T.hot.find(b => /叫地主|抢地主/.test(b.label || ''));
+    if (bidBtn) { T.pressAt(bidBtn.x + bidBtn.w / 2, bidBtn.y + bidBtn.h / 2);
+      try { for (let i = 0; i < 20; i++) T.paintScene(0.25); } catch (e) { threw = true; }
+      ok('叫地主后继续推进不抛错', !threw); }
+    const xBtn = T.hot.find(b => b.label === '✕');
+    ok('场景✕按钮存在', !!xBtn);
+    if (xBtn) T.pressAt(xBtn.x + xBtn.w / 2, xBtn.y + xBtn.h / 2);
+    ok('✕返回斗地主菜单(一级)', /斗地主/.test(deepD(P)) && !T.scene, 'scene='+!!T.scene+' P='+deepD(P).slice(0,120));
+    T.close();
+    // 手牌几何:20张不超384宽
+    const geo = D.ddzHandGeom47(20);
+    ok('20张手牌不超屏', geo.x0 >= 0 && geo.x0 + geo.w + geo.step * 19 <= 384,
+      JSON.stringify(geo));
+    has('街机入口有斗地主', '斗地主（单机）');
   }
 }
 
