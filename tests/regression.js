@@ -794,7 +794,7 @@ console.log('== 斗地主打磨+BGM v50 ==');
   has('非法出牌手牌抖动', 'handShake50=.35');
   has('AI思考拟人+快进', 'AI思考拟人化');
   has('倍数药丸跳字', '倍数药丸+跳字');
-  has('结算面板金币行', '🪙 +');
+  has('结算面板金币行', '金币金色自绘');
   // 布局:20张手牌不超屏,按钮逻辑高>=20(真机>=44px)
   const D = sandbox.__PF47, geo = D.ddzHandGeom47(20);
   ok('20张手牌不超屏(v50)', geo.x0 >= 44 && geo.x0 + geo.w + geo.step * 19 <= 384,
@@ -955,6 +955,49 @@ console.log('== 斗地主过牌动画 v54 ==');
       JSON.stringify(got));
   has('v54过牌不重播','v54:过牌只出气泡,桌牌不重播');
   ok('无全局animT重置',!src.includes('lastKey=key;animT=0'));
+}
+
+console.log('== 斗地主结算层级+村民AI v55 ==');
+{
+  const F=sandbox.__PF55;
+  ok('__PF55导出',!!F);
+  if(F){
+    const g=F.DDZ_SETTLE55;
+    ok('结算按钮完整在面板内',g.btnY+g.btnH<=g.y+g.h&&g.btn1X>=g.x&&g.btn2X+g.btnW<=g.x+g.w,JSON.stringify(g));
+    ok('结算面板不压顶栏',g.y>=26,JSON.stringify(g));
+    const pool=F.DDZ_VILLAGERS55;
+    ok('AI对手池含全体村民',pool.length===6&&['阿梅','老周','铁柱','小雪','小妍','村长'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
+    const seen=new Set();let distinct=true;
+    for(let seed=1;seed<=60;seed++){const r=F.ddzPickOpponents55(F.ddzRng47(seed));if(r[0].name===r[1].name)distinct=false;r.forEach(v=>seen.add(v.name))}
+    ok('随机对手两人不重复',distinct);
+    ok('随机轮换覆盖全体村民',seen.size===6,[...seen].join(','));
+    ok('村民性格有差异',new Set(pool.map(v=>v.bid)).size>=4&&new Set(pool.map(v=>v.aggro)).size>=4);
+  }
+  const handDraw=src.indexOf("hand.forEach((id,i)=>{");
+  const settleDraw=src.indexOf("v55:结算面板画在手牌之上");
+  ok('结算绘制在手牌之后',settleDraw>handDraw&&handDraw>0);
+  has('v55金币金色自绘','v55:金币金色自绘');
+  has('v55村民头像映射','v55:村民头像映射');
+  has('单机村民随机陪打','村民随机陪打');
+  if(F)ok('BGM节奏放慢不急促',F.ddzBgmStep50('playing',false)>=.27&&F.ddzBgmStep50('bidding',false)>=.34);
+  ok('BGM无急促鸡叫高音',!src.includes("toneSoft(1180,900,.045,.009"));
+  has('BGM轻敲点缀','v55:轻敲点缀');
+  has('领出清桌','v55:一圈都过,清桌重新领出');
+  has('领出必打按钮','领出必打');
+  has('清桌淡出','v55:清桌淡出');
+  has('牌型特效','v55:牌型特效');
+  has('大牌冲击','v55:大牌冲击');
+  {const D=sandbox.__PF47;const g=D.ddzNewGame47(7);
+   g.phase='playing';g.landlord=0;g.turn=0;g.bidCandidate=-1;
+   g.hands=[[0,13,26],[1,14],[2,15]];g.bottom=[];g.lastPlay=null;
+   g.lastCards=[[],[],[]];g.lastAction=['','',''];
+   let r=D.ddzApplyPlay47(g,0,[0]);ok('领出出牌成功',r.ok,JSON.stringify(r));
+   r=D.ddzApplyPlay47(g,1,null);ok('下家过牌',r.ok&&g.turn===2);
+   r=D.ddzApplyPlay47(g,2,null);
+   ok('两家过后回领出者',r.ok&&g.turn===0&&g.lastPlay===null);
+   ok('领出时桌牌气泡已清',g.lastCards.every(c=>!c.length)&&g.lastAction.every(a=>!a),JSON.stringify(g.lastCards));
+   ok('领出无跟牌目标',D.ddzTarget47(g)===null);
+   r=D.ddzApplyPlay47(g,0,null);ok('领出不能过牌',!r.ok);}
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
