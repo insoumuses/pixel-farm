@@ -2364,5 +2364,29 @@ console.log('== 大小王大番茄1号 v88 ==');
  }else ok('大小王绘制入口导出',false);
 }
 
+console.log('== 菠萝贴住合成 v89 ==');
+{
+ const {SUIKA,SUIKA_GEOM,suikaStep}=sandbox.__suikaTest;
+ const mk89=(tier,x,y,extra={})=>({tier,x,y,r:SUIKA[tier][1],vx:0,vy:0,px:x,py:y,ang:0,av:0,sleep:false,still:0,age:1,over:0,dead:false,...extra});
+ const floor89=SUIKA_GEOM.FLOOR;
+ // 菠萝 r30 直径60:中心距60正贴住,且 x=137/197 在旧46格网格里隔两格(配对漏检)
+ const bodies89=[mk89(7,137,floor89-30,{sleep:true}),mk89(7,197,floor89-30,{sleep:true})];
+ const ev89=[];for(let i=0;i<60;i++)suikaStep(bodies89,1/60,ev89);
+ ok('两菠萝贴住(睡着)合成哈密瓜',bodies89.length===1&&bodies89[0].tier===8&&ev89.some(e=>e.type==='merge'&&e.tier===8),
+   JSON.stringify(bodies89.map(b=>[b.tier,Math.round(b.x),Math.round(b.y)])));
+ // 间隙4px睡着:吸附拉拢合成
+ const bodies89b=[mk89(7,137,floor89-30,{sleep:true}),mk89(7,201,floor89-30,{sleep:true})];
+ const ev89b=[];for(let i=0;i<60*3;i++)suikaStep(bodies89b,1/60,ev89b);
+ ok('两菠萝间隙4px吸附合成',bodies89b.length===1&&bodies89b[0].tier===8,
+   JSON.stringify(bodies89b.map(b=>[b.tier,Math.round(b.x),Math.round(b.y)])));
+ // 大果全档贴住合成(哈密瓜/南瓜/西瓜直径都>46旧格)
+ for(const tier89 of[8,9,10]){
+  const r89=SUIKA[tier89][1];
+  const bb=[mk89(tier89,137,floor89-r89,{sleep:true}),mk89(tier89,137+r89*2,floor89-r89,{sleep:true})];
+  const ee=[];for(let i=0;i<60;i++)suikaStep(bb,1/60,ee);
+  ok(SUIKA[tier89][0]+'贴住合成',ee.some(e=>e.type==='merge'),JSON.stringify(bb.map(b=>b.tier)));
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
