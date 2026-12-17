@@ -865,7 +865,7 @@ console.log('== NPC行为真实性 v52(老周陆地钓鱼) ==');
     if(prop==='game')return; // 小妍深夜在家打游戏,不在户外
     G.min=Math.floor((a+b)/2);F.reset52();
     if(!F.npcValid52(i)){allValid=false;bad+=label+' ';}
-    const door=[[32,9],[34,5],[27,4],[17,7],[18,12],[28,16],[8,45],[19,45],[40,61]][i];
+    const door=[[32,9],[34,5],[27,4],[17,7],[18,12],[28,16],[8,45],[19,45],[40,61],[13,45]][i];
     const tgt=prop==='swing'?[34,25]:spot;const path=F.npcPath52(door[0],door[1],tgt[0],tgt[1]);
     if(!path||path.some(([x,y])=>sandbox.__PF43.solid43(x,y))){allPath=false;bad+='path:'+label+' ';}
   }));
@@ -966,7 +966,7 @@ console.log('== 斗地主结算层级+村民AI v55 ==');
     ok('结算按钮完整在面板内',g.btnY+g.btnH<=g.y+g.h&&g.btn1X>=g.x&&g.btn2X+g.btnW<=g.x+g.w,JSON.stringify(g));
     ok('结算面板不压顶栏',g.y>=26,JSON.stringify(g));
     const pool=F.DDZ_VILLAGERS55;
-    ok('AI对手池含全体村民',pool.length===9&&['阿梅','老周','铁柱','小雪','小妍','村长','小枫','林医生','阿弦'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
+    ok('AI对手池含全体村民',pool.length===10&&['阿梅','老周','铁柱','小雪','小妍','村长','小枫','林医生','阿弦','小李'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
     const seen=new Set();let distinct=true;
     for(let seed=1;seed<=60;seed++){const r=F.ddzPickOpponents55(F.ddzRng47(seed));if(r[0].name===r[1].name)distinct=false;r.forEach(v=>seen.add(v.name))}
     ok('随机对手两人不重复',distinct);
@@ -1366,7 +1366,7 @@ console.log('== 公园扩图 v66 ==');
  const F=sandbox.__PF67;const G=T.G;
  ok('v67居民接口',!!F);
  if(F){
-  ok('共9位村民',F.NPC.length===9,F.NPC.length);
+  ok('共10位村民',F.NPC.length===10,F.NPC.length);
   for(let i=6;i<9;i++){
    ok('新村民有名字'+i,!!F.who(i),F.who(i));
    ok('新村民日程'+i,!!F.npcActivity(i).label);
@@ -1382,9 +1382,9 @@ console.log('== 公园扩图 v66 ==');
   ok('烘焙师代烤蛋糕',F.bake67()===true&&(G.bag['蜂蜜蛋糕']||0)===cake0+1);
   G.sta=40;G.musicDay67=null;const love0=F.npc(8).love;
   ok('音乐家演奏回体力好感',F.music67()===true&&G.sta>40&&F.npc(8).love>love0,G.sta);
-  ok('斗地主池9人',F.ddzPool67()===9,F.ddzPool67());
+  ok('斗地主池10人',F.ddzPool67()===10,F.ddzPool67());
   G.npc=(G.npc||[]).slice(0,6); // 模拟旧存档只有6人记录
-  ok('旧档兼容新村民',F.npc(6).love===0&&F.NPC.length===9);
+  ok('旧档兼容新村民',F.npc(6).love===0&&F.NPC.length===10);
   ok('委托池含新村民',F.questPool67()===true);
  }
  has('v67新居民标记','v67:新居民');
@@ -1398,8 +1398,8 @@ console.log('== 公园扩图 v66 ==');
  ok('v68房子接口',!!F);
  if(F){
   const styles=Object.values(F.HOUSE_STYLE68);
-  ok('9栋居民房造型齐全',styles.length===9,styles.length);
-  ok('造型互不相同',new Set(styles).size===9,styles.join(','));
+  ok('10栋居民房造型齐全',styles.length===10,styles.length);
+  ok('造型互不相同',new Set(styles).size===10,styles.join(','));
   ok('每栋有职业标志',Object.values(F.HOUSE_SIGN68).every(v=>v&&v.length>1));
  }
  has('v68房子标记','v68:房子各自造型');
@@ -1903,6 +1903,60 @@ console.log('== 公园扩图 v66 ==');
  }
  has('v79船钓拉扯展示标记','v79:船钓拉扯');
 }
+
+
+// v80 新居民小李:男性寸头爱钓鱼,住小枫家隔壁;10人数组审计防越界/乱码
+{
+ console.log('== 新居民小李 v80 ==');
+ const G=T.G,F80=sandbox.__PF80,F67=sandbox.__PF67,F69=sandbox.__PF69,F72=sandbox.__PF72;
+ ok('__PF80导出',!!F80);
+ if(F80){
+  ok('居民扩到10人且第10位是小李',F80.npcLen()===10&&F80.who(9)==='小李',
+   F80.npcLen()+'/'+F80.who(9));
+  ok('小李名牌男性无乱码',F69.nameTag69(9)==='小李♂',F69.nameTag69(9));
+  const lens=F80.arrayLens80();
+  ok('10人数组齐全(性别/故事/台词/地板/作息/愿望/委托)',
+   Object.values(lens).every(n=>n>=10),JSON.stringify(lens));
+  ok('小李家在小枫隔壁',JSON.stringify(F67.HOUSE67[9])==='[12,42]'&&
+   Math.abs(F67.HOUSE67[9][0]-F67.HOUSE67[6][0])<=5,
+   JSON.stringify(F67.HOUSE67[9]));
+  ok('小李家是实体房子且门口可走',F67.at(13,44)==='house'&&F67.solid(13,44)&&
+   !F67.solid(13,45),F67.at(13,44)+'/'+F67.at(13,45));
+  // 作息钓鱼:上午河边/下午湖边,站岸边面朝水浮漂入水
+  const keepMin=G.min,keepW=G.w;G.w=0;
+  G.min=600;let a80=F80.activity80();
+  ok('小李上午河边钓鱼且地点合法',a80.prop==='fish'&&F80.valid80(),
+   JSON.stringify(a80));
+  G.min=900;a80=F80.activity80();
+  ok('小李下午湖边钓鱼且地点合法',a80.prop==='fish'&&F80.valid80(),
+   JSON.stringify(a80));
+  G.min=keepMin;G.w=keepW;
+  // 功能:每日鱼饵心得,真加鱼饵且防重复
+  const bait0=G.bait||0;delete G.baitDay80;
+  ok('小李送鱼饵真生效',F80.bait80()===true&&(G.bait||0)===bait0+3,
+   bait0+'→'+G.bait);
+  ok('小李鱼饵每日一次防刷',F80.bait80()===false&&(G.bait||0)===bait0+3);
+  ok('小李委托可生成',!!F80.wish80());
+  ok('斗地主池含小李共10人',F80.ddzLen80()===10&&F80.ddzHas80());
+  // 室内:进屋不抛错,有鱼竿架/鱼获桶,主人清晨在家
+  T.close();if(T.scene)T.exitScene();G.w=0;G.min=390;
+  let err80='';try{sandbox.room(9);T.paintScene(.016)}catch(e){err80=e.message}
+  ok('进小李家绘制不抛错',!err80,err80);
+  ok('小李室内有钓鱼布置',!!(F72&&F72.INTERIOR72[9]&&
+   /鱼竿|鱼获/.test(JSON.stringify(F72.INTERIOR72[9]))),
+   JSON.stringify(F72&&F72.INTERIOR72[9]));
+  ok('小李清晨在家在场',!!(F72&&F72.last&&F72.last.host===9&&F72.last.present),
+   JSON.stringify(F72&&F72.last));
+  if(T.scene)T.exitScene();
+  // 旧存档:只有9人记录时小李默认好感0不覆盖旧人
+  const keepNpc=G.npc;G.npc=keepNpc.slice(0,9);
+  ok('旧存档小李默认好感0',F80.love80()===0&&G.npc.length>=10);
+  G.npc=keepNpc;
+ }
+ has('v80小李寸头标记','v80:小李寸头');
+ has('v80小李钓鱼标记','v80:小李爱钓鱼');
+}
+
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
