@@ -3689,5 +3689,58 @@ ok('v114 开场叙事选择函数',typeof F114.openingChoice114==='function'&&ty
 ok('v114 开场三种来意各有真实后果',(()=>{const o=F114.OPENING114;return o&&o.farm&&o.fish&&o.friends&&o.farm.gift!==o.fish.gift})());
 ok('v114 开场不再是说明书页',src.includes('村长的信')&&src.includes('你为什么来到这个村子')&&!src.includes("['欢迎来到像素小田园'"));
 ok('v114 开场选择只发一次奖',src.includes('G.opening114')&&src.includes('openingGranted114'));
+
+// ===== 工具全套重设计 v115 =====
+console.log('== 工具重设计 v115 ==');
+{
+ const F=sandbox.__PF115||{};
+ ok('v115工具艺术表六件齐全',F.TOOL_ART115&&Object.keys(F.TOOL_ART115).length===6&&
+  ['锄头','水壶','种子','斧头','镐子','鱼竿'].every(n=>F.TOOL_ART115[n]&&F.TOOL_ART115[n].shape&&F.TOOL_ART115[n].materials.length===3),
+  JSON.stringify(F.TOOL_ART115&&Object.keys(F.TOOL_ART115)));
+ ok('v115工具真实比例各异',F.TOOL_ART115&&new Set(Object.values(F.TOOL_ART115).map(v=>v.ratio)).size===6);
+ ok('v115升级材质三档',F.toolTier115&&F.toolTier115('锄头',0).name.includes('铁')&&
+  F.toolTier115('锄头',1).name.includes('铜')&&F.toolTier115('锄头',2).name.includes('星砂'));
+ ok('v115工具图标函数',typeof F.toolIcon115==='function'&&typeof F.drawTool115==='function');
+ if(F.toolIcon115){
+  let drew=true,tags=[];
+  try{for(const n of ['锄头','水壶','种子','斧头','镐子','鱼竿'])for(let l=0;l<3;l++){
+   const cv=F.toolIcon115(n,l,52);tags.push(cv.dataset.tool+'/'+cv.dataset.level+'/'+cv.dataset.material)}}
+  catch(e){drew=false}
+  ok('v115六工具三档图标绘制不抛错',drew&&tags.length===18,tags.join(','));
+  ok('v115图标带材质标记',tags.some(t=>/星砂/.test(t))&&tags.some(t=>/铜/.test(t)));
+ }
+ if(F.drawTool115){
+  let drew=true;
+  try{for(const n of ['锄头','水壶','种子','斧头','镐子','鱼竿'])for(const d of[-1,1])
+   F.drawTool115(n,2,100,100,1,-.7,d)}
+  catch(e){drew=false}
+  ok('v115世界工具双向绘制不抛错',drew);
+ }
+ has('v115锄头宽刃楔口','v115:锄刃楔口');
+ has('v115水壶长嘴花洒头','v115:花洒头孔眼');
+ has('v115斧头扇刃斧背','v115:扇形斧刃');
+ has('v115镐子双尖弯弧','v115:双尖镐弧');
+ has('v115鱼竿导环线轮','v115:导环线轮');
+ has('v115种子袋束口','v115:束口种子袋');
+ // 背包工具墙:六件图标+等级材质
+ T.close();T.G.tools={'锄头':1,'水壶':1,'种子':1,'斧头':1,'镐子':1,'鱼竿':1};
+ T.G.lv=Object.assign({},T.G.lv,{'锄头':2,'水壶':1});
+ sandbox.bagPanel15();
+ let bagHtml='';const collect115=e=>{bagHtml+=(e._html||e.textContent||'')+'|';(e.children||[]).forEach(collect115)};P.children.forEach(collect115);
+ const bagIcons=[];const walk115=e=>{if(e.dataset&&e.dataset.tool)bagIcons.push(e.dataset.tool);(e.children||[]).forEach(walk115)};
+ P.children.forEach(walk115);
+ ok('v115背包六工具图标墙',new Set(bagIcons).size===6,bagIcons.join(','));
+ ok('v115背包显示材质等级',/星砂/.test(bagHtml)&&/铜/.test(bagHtml),bagHtml.slice(0,240));
+ T.close();
+ // 铁匠详情当前→下一档预览
+ sandbox.smith();const smithIcons=[];const walkS=e=>{if(e.dataset&&e.dataset.tool)smithIcons.push(e.dataset.tool+'/'+e.dataset.level);(e.children||[]).forEach(walkS)};
+ P.children.forEach(walkS);
+ ok('v115铁匠卡片用新工具图标',smithIcons.length>=5,smithIcons.join(','));
+ T.close();
+ has('v115升级前后预览','v115:升级外观预览');
+ has('v115 HUD当前工具图标','v115:HUD工具');
+ has('v115使用动画真工具','v115:真工具动画');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
