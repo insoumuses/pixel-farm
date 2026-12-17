@@ -419,5 +419,56 @@ console.log('== 联机对战 v45(房间码/双客户端回环) ==');
   }
 }
 
+console.log('== 斜坡滚动/番茄表情 v46 ==');
+{
+  const { SUIKA, SUIKA_GEOM, suikaStep } = sandbox.__suikaTest;
+  const R = t => SUIKA[t][1];
+  const mk = (tier, x, y) => ({ tier, x, y, r: R(tier), vx: 0, vy: 0, px: x, py: y,
+    ang: 0, av: 0, sleep: false, still: 0, age: 1, over: 0, dead: false });
+  const FLOOR = SUIKA_GEOM.FLOOR, CX = (SUIKA_GEOM.X0 + SUIKA_GEOM.X1) / 2;
+  function slopeSim(smallTier, bigTier, deg, secs = 3) {
+    const br = R(bigTier), sr = R(smallTier), th = deg * Math.PI / 180;
+    const big = mk(bigTier, CX, FLOOR - br);
+    const small = mk(smallTier, CX + Math.sin(th) * (br + sr),
+      FLOOR - br - Math.cos(th) * (br + sr));
+    big.sleep = true; small.sleep = true; // 截图场景:果子已在斜坡上睡死
+    big.anchorX = big.x; big.anchorY = big.y;
+    small.anchorX = small.x; small.anchorY = small.y;
+    const bodies = [big, small], x0 = small.x, y0 = small.y;
+    for (let i = 0; i < 60 * secs; i++) suikaStep(bodies, 1 / 60, []);
+    return { dx: small.x - x0, dy: small.y - y0, small, bodies };
+  }
+  const s20 = slopeSim(2, 5, 20);
+  ok(`20°睡果基本稳住(dx=${s20.dx.toFixed(1)})`, Math.abs(s20.dx) < 8);
+  const s35 = slopeSim(2, 5, 35);
+  ok(`35°柠檬滚下梨坡(dx=${s35.dx.toFixed(1)} dy=${s35.dy.toFixed(1)})`,
+    s35.dx > 10 && s35.dy > 4);
+  const s50 = slopeSim(4, 5, 50);
+  ok(`50°番茄滚下梨坡(dx=${s50.dx.toFixed(1)} dy=${s50.dy.toFixed(1)})`,
+    s50.dx > 12 && s50.dy > 6);
+  ok('滚下后不逃逸不弹飞', s50.bodies.every(b =>
+    b.x > SUIKA_GEOM.X0 && b.x < SUIKA_GEOM.X1 && Math.hypot(b.vx, b.vy) < 200));
+  // 平地果堆仍沉睡(沉稳手感不退)
+  const flat = [mk(5, CX - 22, FLOOR - 22), mk(5, CX + 22, FLOOR - 22),
+    mk(2, CX, FLOOR - 22 - Math.sqrt((22 + 13) ** 2 - 22 ** 2))];
+  for (let i = 0; i < 60 * 5; i++) suikaStep(flat, 1 / 60, []);
+  ok('平地凹槽果堆仍沉睡', flat.every(b => b.sleep || Math.hypot(b.vx, b.vy) < 3),
+    flat.map(b => b.sleep ? 'sleep' : Math.hypot(b.vx, b.vy).toFixed(1)).join(','));
+  // 番茄表情变体
+  ok('番茄表情导出', !!sandbox.__PF46 && sandbox.__PF46.TOMATO_EXPR46.length >= 5);
+  if (sandbox.__PF46) {
+    let threw = false;
+    const cv = { width: 256, height: 256, getContext: () => ctxStub };
+    for (let e = 0; e < 8; e++) {
+      try { sandbox.__suikaTest.suikaPaintFruit(ctxStub, 4, e); } catch (err) { threw = true; }
+    }
+    ok('番茄8种表情绘制不抛错(5随机+眨眼/晕/紧张)', !threw);
+    ok('表情随机分配在范围内', [0, .2, .45, .7, .95].every(v => {
+      const e = sandbox.__PF46.randomExpr46(() => v); return e >= 0 && e <= 4; }));
+    has('番茄去掉斜眉', 'v46:去掉斜眉');
+    has('最高分实时显示', 'Math.max(G.suikaBest||0,score)');
+  }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
