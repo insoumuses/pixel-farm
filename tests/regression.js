@@ -2122,17 +2122,17 @@ console.log('== 矿区搬桥边 v83 ==');
   has('v83铁轨引导','v83:铁轨从桥头引导进洞口');
   has('v83矿车矿石堆','矿车83');
   has('v83木撑洞口','木撑洞口83');
-  has('v83快旅到桥边矿井口',"['⛏️ 矿井入口（桥边）',()=>go(44,13,0,-1)]");
+  has('v83快旅到桥边矿井口',"['⛏️ 矿井入口（桥边）',()=>go(44,10,0,-1)]");
   if(F83){
     const M=F83.MINE83;
-    ok('矿井入口紧挨桥东端',M.front[0]>=41&&Math.abs(M.front[1]-12)<=1,'front='+M.front);
-    ok('铁轨从桥头连到洞口且全程可走',M.rails[0][0]===41&&M.rails[0][1]===12&&
+    ok('矿井入口在桥东北边',M.front[0]===44&&M.front[1]===9,'front='+M.front);
+    ok('铁轨从桥头连到洞口且全程可走',M.rails[0][0]===42&&M.rails[0][1]===12&&
       M.rails[M.rails.length-1][0]===M.front[0]&&M.rails[M.rails.length-1][1]===M.front[1]&&
       M.rails.every(([x,y],i)=>!sandbox.__PF43.solid43(x,y)&&
         (i===0||Math.abs(x-M.rails[i-1][0])+Math.abs(y-M.rails[i-1][1])===1)),
       'rails='+JSON.stringify(M.rails));
     ok('矿崖实体/洞口前可站/旧门面区已开放为矿场',
-      sandbox.__PF43.solid43(44,9)&&!sandbox.__PF43.solid43(M.front[0],M.front[1])&&
+      sandbox.__PF43.solid43(44,6)&&!sandbox.__PF43.solid43(M.front[0],M.front[1])&&
       !sandbox.__PF43.solid43(43,20));
     ok('矿区院子有可挖矿石保留',M.yardOre.length>=4&&
       M.yardOre.every(([x,y])=>['rock','ore'].includes(sandbox.__PF67.at(x,y))),
@@ -2140,20 +2140,42 @@ console.log('== 矿区搬桥边 v83 ==');
     T.close();if(sandbox.exitScene)sandbox.exitScene();T.homeCtx=null;
     G.x=M.front[0]*16+8;G.y=M.front[1]*16+8;
     ok('洞口前圆键=进矿井',F83.landmark83()==='进矿井',F83.landmark83());
-    const inter=sandbox.interactAt(44,11);
+    const inter=sandbox.interactAt(44,8);
     ok('点洞口=进矿井',!!inter&&/进矿井/.test(inter[0]),inter&&inter[0]);
-    ok('洞口标签=进矿井',/进矿井/.test(sandbox.tileAction(44,11)),sandbox.tileAction(44,11));
+    ok('洞口标签=进矿井',/进矿井/.test(sandbox.tileAction(44,8)),sandbox.tileAction(44,8));
     if(inter){inter[1]();ok('进矿井功能保留(开矿井场景)',!!T.scene||T.open);
       if(sandbox.exitScene)sandbox.exitScene();T.close();}
     const tz=sandbox.__PF52.LIFE[2][0][3],xx=sandbox.__PF52.LIFE[3][0][3];
-    ok('铁柱在桥边矿区挖矿且地点合法',tz[0]>=41&&tz[1]>=12&&tz[1]<=17&&
+    ok('铁柱在桥边矿区挖矿且地点合法',tz[0]>=41&&tz[1]>=10&&tz[1]<=14&&
       !sandbox.__PF43.solid43(tz[0],tz[1]),'tie='+tz);
     ok('小雪写生点不在矿崖里',!sandbox.__PF43.solid43(xx[0],xx[1]),'xue='+xx);
-    let drawErr83='';G.x=44*16+8;G.y=14*16+8;
+    let drawErr83='';G.x=44*16+8;G.y=11*16+8;
     try{T.frame(performance.now()+1000)}catch(e){drawErr83=e.message}
     ok('矿区整帧绘制不抛错',!drawErr83,drawErr83);
     const packed=T.pack(),back=T.unpack(packed);
     ok('矿区位置存档往返',Math.abs(back.x-G.x)<1&&Math.abs(back.y-G.y)<1);
+  }
+}
+
+
+console.log('== 矿区北移 v85 ==');
+{
+  const F83=sandbox.__PF83,G=T.G;
+  has('v85矿区北移标记','v85:矿区北移');
+  has('v85快旅到北移矿井口',"['⛏️ 矿井入口（桥边）',()=>go(44,10,0,-1)]");
+  if(F83){
+    const M=F83.MINE83;
+    ok('矿口北移3格离开桥出口行',M.front[0]===44&&M.front[1]===9,'front='+M.front);
+    ok('桥出口通畅无矿车矿灯矿石堵路',
+      sandbox.__PF67.at(41,12)==='path'&&!sandbox.__PF43.solid43(41,12)&&
+      !M.carts.concat(M.lamps,M.yardOre).some(([x,y])=>x===41&&y===12),
+      'tile='+sandbox.__PF67.at(41,12));
+    ok('铁轨桥东行再北转入洞',JSON.stringify(M.rails)===
+      JSON.stringify([[42,12],[43,12],[44,12],[44,11],[44,10],[44,9]]),
+      'rails='+JSON.stringify(M.rails));
+    ok('旧矿口位置变通畅铁轨',!sandbox.__PF43.solid43(44,12)&&
+      /铁轨/.test(sandbox.tileAction(44,12)),sandbox.tileAction(44,12));
+    ok('指示牌不在桥出口',/指示牌/.test(sandbox.tileAction(41,11)),sandbox.tileAction(41,11));
   }
 }
 
