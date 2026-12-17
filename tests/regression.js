@@ -3022,7 +3022,7 @@ console.log('== 切水果 v100 ==');
    'score+'+(g.state.score-score0)+' time+'+(g.state.timeLeft-t0));
   const lives1=g.state.lives;
   g.spawnForTest([{x:100,y:212,vx:0,vy:80,tier:1}]);
-  g.update(.1);
+  for(let i=0;i<12;i++)g.update(.05); // v101顿帧慢放后仍漏果扣命
   ok('漏果扣命',g.state.lives===lives1-1,'lives='+g.state.lives);
   ok('实体上限防发热',g.state.fruits.length<=14&&g.state.halves.length<=16);
  }
@@ -3042,6 +3042,144 @@ console.log('== 切水果 v100 ==');
   T.close();
  }
  has('v100切水果标记','v100:切水果');
+}
+
+// ===== 游戏机✕后面是菜单/切水果手感 v101 =====
+console.log('== 游戏机✕/切水果手感 v101 ==');
+{
+ const F=sandbox.__PF100||{};
+ if(F.arcadeMenu100){
+  T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+  F.arcadeMenu100();
+  ok('游戏机菜单✕无主菜单返回目标',!T.explicit,'explicit='+(T.explicit&&T.explicit.name));
+  T.panelBack();
+  ok('游戏机✕直接关回世界不进主菜单',P.style.display==='none'&&!T.open,
+   'display='+P.style.display+' open='+T.open);
+  // 子菜单✕回游戏机一层
+  F.arcadeMenu100();
+  const sb=P.children.find(c=>c.tagName==='BUTTON'&&/合成大西瓜/.test(c.textContent));
+  if(sb)sb.click();
+  T.panelBack();
+  const labels=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  ok('合成子菜单✕回游戏机',labels.some(l=>/切水果/.test(l)),labels.join(','));
+  T.close();
+ }
+ if(F.ninja100){
+  // 慢拖不切:速度阈值
+  const g1=F.ninja100({seed:11});
+  g1.spawnForTest([{x:100,y:100,vx:0,vy:0,tier:1}]);
+  const slow=g1.slice(80,100,120,100,0.5); // 80px/s 慢拖
+  ok('慢拖不切果',slow.sliced===0&&g1.state.fruits.length===1,'sliced='+slow.sliced);
+  const fast=g1.slice(80,100,120,100,0.02); // 2000px/s 快划
+  ok('快划切果',fast.sliced===1&&g1.state.halves.length===2);
+  // 线段碰撞:刀线端点外但线段穿过果心
+  const g2=F.ninja100({seed:12});
+  g2.spawnForTest([{x:192,y:100,vx:0,vy:0,tier:3}]);
+  ok('线段中段命中',g2.slice(120,92,264,108,0.03).sliced===1);
+  const g3=F.ninja100({seed:13});
+  g3.spawnForTest([{x:192,y:100,vx:0,vy:0,tier:3}]);
+  ok('线段旁擦过不误切',g3.slice(120,60,264,60,0.03).sliced===0);
+  // 两半沿刀向垂直分离+带刀向分量
+  const g4=F.ninja100({seed:14});
+  g4.spawnForTest([{x:192,y:100,vx:0,vy:0,tier:5}]);
+  g4.slice(120,100,264,100,0.03); // 水平刀
+  const hs=g4.state.halves;
+  ok('两半上下分离带刀向',hs.length===2&&hs[0].vy*hs[1].vy<0&&hs.every(h=>h.vx>10),
+   hs.map(h=>h.vx.toFixed(0)+','+h.vy.toFixed(0)).join(' '));
+  // 连切触发顿帧 hitstop,update 慢放后恢复
+  const g5=F.ninja100({seed:15});
+  g5.spawnForTest([{x:100,y:100,vx:0,vy:0,tier:1},{x:150,y:100,vx:0,vy:0,tier:3},
+   {x:200,y:100,vx:0,vy:0,tier:5}]);
+  g5.slice(70,100,230,100,0.03);
+  ok('连切顿帧',g5.state.hitstop>0,'hitstop='+g5.state.hitstop);
+  const y0=g5.state.halves[0].y;g5.update(0.016);
+  ok('顿帧期慢放',Math.abs(g5.state.halves[0].y-y0)<2.5,
+   'dy='+(g5.state.halves[0].y-y0).toFixed(2));
+  // 音高随果大小/刀速:大果低沉小果清脆,快刀更亮
+  ok('切果音高函数',typeof F.ninjaPitch101==='function');
+  if(F.ninjaPitch101){
+   ok('大果音低小果音高',F.ninjaPitch101(17,900)<F.ninjaPitch101(11,900),
+    F.ninjaPitch101(17,900)+' vs '+F.ninjaPitch101(11,900));
+   ok('快刀音更亮',F.ninjaPitch101(14,2200)>F.ninjaPitch101(14,500));
+  }
+  ok('实体粒子上限仍防发热',g5.state.particles.length<=90&&g5.state.halves.length<=16);
+ }
+ // 刀具商店:买/装备/存档
+ if(F.knifeShop101){
+  T.close();T.G.gold=1000;delete T.G.ninjaKnife101;
+  F.knifeShop101(()=>{});
+  const kb=P.children.find(c=>c.tagName==='BUTTON'&&/樱花刃/.test(c.textContent));
+  ok('刀具商店有樱花刃500金',!!kb&&/500金/.test(kb.textContent),kb&&kb.textContent);
+  if(kb)kb.click();
+  ok('买刀扣金币并装备',T.G.gold===500&&F.knife101().id==='sakura',
+   'gold='+T.G.gold+' knife='+F.knife101().id);
+  const packed=T.unpack(T.pack());
+  ok('刀具进存档',packed.ninjaKnife101&&packed.ninjaKnife101.equip==='sakura'&&
+   packed.ninjaKnife101.owned.includes('sakura'));
+  T.G.gold=10;F.knifeShop101(()=>{});
+  const tb=P.children.find(c=>c.tagName==='BUTTON'&&/大番茄圣剑/.test(c.textContent));
+  if(tb)tb.click();
+  ok('金币不够买不了圣剑',F.knife101().id==='sakura'&&T.G.gold===10);
+  T.close();
+ }
+ has('v101标记','v101:游戏机✕回世界+切水果手感');
+}
+
+// ===== 单二维码扫码自动加入 v101 =====
+console.log('== 单二维码 v101 ==');
+{
+ const F=sandbox.__PF101||{};
+ ok('单二维码模块存在',!!F.qrLink101&&!!F.parseQr101&&!!F.room101&&!!F.qrHost101);
+ if(F.qrLink101){
+  const link=F.qrLink101(3,'ABC234');
+  ok('邀请链接短且可解析',link.length<80&&F.parseQr101(link).game===3&&
+   F.parseQr101(link).code==='ABC234',link);
+  ok('纯房间码也可解析',F.parseQr101('ABC234',1).code==='ABC234');
+ }
+ if(F.room101){
+  // 假MQTT总线:房主+客人hello/welcome自动握手,数据双向,无回应码
+  const bus={clients:[],pub(from,m){this.clients.forEach(c=>{
+    if(c!==from&&c.onMsg)c.onMsg(JSON.parse(JSON.stringify(m)))})}};
+  const factory=(code,onMsg,onStatus)=>{
+   const c={onMsg,send(m){bus.pub(c,m)},close(){}};
+   bus.clients.push(c);onStatus&&onStatus('已连接');return c};
+  let hostAdapter=null,guestAdapter=null;
+  F.room101({game:3,role:'host',code:'ABC234',guests:1,
+   clientFactory:factory,onReady:a=>hostAdapter=a,onStatus:()=>{}});
+  F.room101({game:3,role:'guest',code:'ABC234',
+   clientFactory:factory,onReady:a=>guestAdapter=a,onStatus:()=>{}});
+  ok('扫码后自动握手加入',!!hostAdapter&&!!guestAdapter);
+  if(hostAdapter&&guestAdapter){
+   let gotHost=null,gotGuest=null;
+   hostAdapter.setHandler(m=>gotHost=m);
+   guestAdapter.setHandler(m=>gotGuest=m);
+   guestAdapter.send({t:'coopPos',x:1});
+   hostAdapter.send({t:'coopPos',x:2});
+   ok('房间数据双向通',gotHost&&gotHost.x===1&&gotGuest&&gotGuest.x===2,
+    JSON.stringify([gotHost,gotGuest]));
+  }
+ }
+ if(F.qrHost101){
+  T.close();if(T.scene)T.exitScene();
+  F.qrHost101({game:3,title:'朋友来村里',guests:1,back:()=>{},
+   onReady:()=>{},clientFactory:(c,m,s)=>({send(){},close(){}})});
+  const texts=[];(function walk(e){texts.push(e.textContent||'');
+   (e.children||[]).forEach(walk)})(P);
+  const all=texts.join('|');
+  ok('房主面板只有一个码无回应码',!/回应/.test(all),all.slice(0,200));
+  ok('局域网直连收进高级选项',/高级/.test(all),all.slice(0,200));
+  T.close();
+ }
+ // 布局守卫:三尺寸横屏二维码左栏定宽不压右栏文字,竖屏上下排
+ for(const [w,h] of [[956,440],[844,390],[667,375]]){
+  const panelW=w*.84,side=Math.min(330,panelW*.46);
+  ok('二维码布局'+w+'x'+h+'左右不重叠',side+16+180<panelW&&side<=330,
+   'panelW='+panelW.toFixed(0)+' side='+side.toFixed(0));
+ }
+ has('二维码左栏定宽CSS','#P .qrSide97{flex:0 0 min(330px,46%)');
+ has('二维码画布不溢出CSS','max-width:330px');
+ has('竖屏二维码上下排','@media (orientation:portrait){#P .qrLayout97{flex-direction:column');
+ has('v101单二维码标记','v101:单二维码MQTT房间');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

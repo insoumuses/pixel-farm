@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v100">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v101">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -289,7 +289,7 @@ function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相�
   ['🛒 杂货商店',()=>shop()],['购买',()=>buyMenu()],['出售',()=>sellMenu()],
   ['🍳 小厨房',()=>kitchen()],['🧺 餐篮',()=>eat()],['🎁 礼物工坊',()=>workshop()],
   ['⚒️ 铁匠铺',()=>smith()],['🔨 木匠',()=>carpenter()],['🌱 种子商店',()=>buySeeds()],
-  ['🌾 饲料制作',()=>feedCraft44()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['🐔 鸡舍',()=>buildingPanel37('coop')],['🐄 畜棚',()=>buildingPanel37('barn')],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
+  ['🌾 饲料制作',()=>feedCraft44()],['🎮 杂货店街机',()=>arcadeMenu100()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['🐔 鸡舍',()=>buildingPanel37('coop')],['🐄 畜棚',()=>buildingPanel37('barn')],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
  for(const [k,fn] of M)if(norm.startsWith(k))return [fn,k];
  if(creator&&creator.name)return [creator,creator.name];
  return [null,null]}
@@ -345,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v100 · 2026-12-17';
+const VERSION='v101 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -17463,7 +17463,8 @@ interactAt=function(x,y){
 globalThis.__PF97={PARK_SIGN97,localHub97,qrSide97,islandCat97,catPet97,catFeed97,
  catTalk97,catFollow97,islandCatPanel97,catPos:()=>islandCatPos29(performance.now()/1000)};
 
-// ===== v100:街机菜单气球钢琴+切水果 =====
+// ===== v101:游戏机✕回世界+切水果手感 =====
+// v100:街机菜单气球钢琴+切水果
 // 气球摊/钢琴进街机菜单,复用公园/音乐屋同一套逻辑,关闭回街机。
 function arcadeMenu100(){
  panel('🎮 杂货店街机 · 选个游戏吧',
@@ -17475,16 +17476,54 @@ function arcadeMenu100(){
    ['🎹 钢琴演奏（点琴键弹奏）',()=>pianoScene96(arcadeMenu100)],
    ['🍉 切水果（滑动切果别切炸弹）',()=>ninjaScene100(arcadeMenu100)],
    ['🐟 鱼塘连连看',arcade],
-   ['↩ 返回菜单',menu]])}
+   ['🔪 刀具商店（切水果刀光）',()=>knifeShop101(arcadeMenu100)]])}
 // v100:切水果——滑动切半/汁液/连击/炸弹/3命/60秒/大番茄特殊果。
 // 性能:实体与粒子全有上限,无shadowBlur/逐帧渐变,背景纯色块。
 const NINJA_TIERS100=[1,2,3,5,6,7,10];
 const NINJA_JUICE100={1:'#ff5f7a',2:'#ffe36b',3:'#ffb340',4:'#e0452f',
  5:'#c9e89a',6:'#ffb3cf',7:'#ffe36b',10:'#ff5f7a'};
+const KNIVES101=[
+ {id:'wood',name:'🪵 木刀',price:0,trail:'rgba(220,245,255,.9)',glow:'rgba(120,200,255,.45)',w:2.6,desc:'朴素刀光'},
+ {id:'qingfeng',name:'🗡️ 青锋刀',price:200,trail:'rgba(140,255,220,.95)',glow:'rgba(60,220,180,.5)',w:3,desc:'青色刀光'},
+ {id:'sakura',name:'🌸 樱花刃',price:500,trail:'rgba(255,183,213,.95)',glow:'rgba(255,120,180,.5)',w:3.2,desc:'粉色刀光带花瓣'},
+ {id:'starsand',name:'✨ 星砂刃',price:900,trail:'rgba(255,233,168,.98)',glow:'rgba(255,200,60,.55)',w:3.4,desc:'金色星砂刀光'},
+ {id:'tomato',name:'🍅 大番茄圣剑',price:1500,trail:'rgba(255,120,90,.98)',glow:'rgba(255,190,60,.6)',w:3.8,desc:'红金圣剑刀光'}];
+function knifeState101(){
+ if(!G.ninjaKnife101||typeof G.ninjaKnife101!=='object')
+  G.ninjaKnife101={owned:['wood'],equip:'wood'};
+ if(!Array.isArray(G.ninjaKnife101.owned))G.ninjaKnife101.owned=['wood'];
+ if(!G.ninjaKnife101.owned.includes('wood'))G.ninjaKnife101.owned.push('wood');
+ return G.ninjaKnife101}
+function knife101(){const st=knifeState101();
+ return KNIVES101.find(k=>k.id===st.equip)||KNIVES101[0]}
+function knifeShop101(back){
+ const st=knifeState101();
+ panel('🔪 刀具商店 · 金币 '+G.gold+'<br>切水果的刀光特效,买了永久拥有,装备后自动保存。',
+  KNIVES101.map(k=>{
+   const owned=st.owned.includes(k.id),eq=st.equip===k.id;
+   return [(eq?'✅ 装备中 ':'')+k.name+' · '+k.desc+
+     (owned?'':' · '+k.price+'金'),()=>{
+     if(eq)return knifeShop101(back);
+     if(!owned){
+      if(G.gold<k.price){say('金币不够,还差 '+(k.price-G.gold)+' 金');return knifeShop101(back)}
+      G.gold-=k.price;st.owned.push(k.id);say(k.name+' 买到啦!')}
+     st.equip=k.id;save();say('装备 '+k.name);knifeShop101(back)}]})
+  .concat([['↩ 返回',back||arcadeMenu100]]))}
+// 切果音高:大果低沉小果清脆,刀速越快越亮(Hz)
+function ninjaPitch101(r,speed){
+ return Math.round(Math.max(240,Math.min(1500,
+  980-(r-10)*38+Math.min(420,Math.max(0,speed-400)*.16))))}
+function ninjaSplat101(r,speed,combo){
+ if(!live())return;
+ const f=ninjaPitch101(r,speed);
+ // 汁液飞溅:短促下滑音+湿润低通感(toneSoft低通),连击音阶上行
+ toneSoft(f*1.6,f*.55,.13,.05,0,'triangle');
+ toneSoft(f*.7,f*.4,.1,.035,.015,'sine');
+ if(combo>=3)toneSoft(f*2,f*2.4,.12,.03,.03,'sine')}
 function ninja100({seed=1}={}){
  const rng=rng45(seed);
  const state={fruits:[],halves:[],particles:[],pops:[],score:0,lives:3,
-  timeLeft:60,combo:0,comboT:0,over:false,spawnT:.4,flash:0,sliced:0};
+  timeLeft:60,combo:0,comboT:0,over:false,spawnT:.4,flash:0,sliced:0,hitstop:0,shake:0};
  let nextId=1;
  function spawnOne(force){
   if(state.fruits.length>=14)return;
@@ -17504,10 +17543,12 @@ function ninja100({seed=1}={}){
    const a=rng()*6.28,sp=30+rng()*90;
    state.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30,
     life:.45+rng()*.3,col,r:1.4+rng()*2})}}
- function slice(x0,y0,x1,y1){
+ function slice(x0,y0,x1,y1,dt){
   if(state.over)return{sliced:0};
   const segLen=Math.hypot(x1-x0,y1-y0);
-  if(segLen<8)return{sliced:0};
+  const speed=segLen/Math.max(.004,Math.min(1,dt||1/60));
+  // 速度阈值:慢拖/按住蹭不切,必须挥刀(逻辑坐标约300px/s起)
+  if(segLen<10||speed<300)return{sliced:0,slow:true,speed};
   let sliced=0;
   for(const f of[...state.fruits]){
    const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;
@@ -17517,7 +17558,7 @@ function ninja100({seed=1}={}){
    state.fruits.splice(state.fruits.indexOf(f),1);
    if(f.bomb){
     state.lives--;state.score=Math.max(0,state.score-30);
-    state.combo=0;state.flash=.35;
+    state.combo=0;state.flash=.35;state.hitstop=Math.max(state.hitstop,.09);state.shake=1;
     juice(f.x,f.y,'#ffb347',22);
     state.pops.push([f.x,f.y-14,'💥 炸弹!命-1','#ff8fa3',.9]);
     if(state.lives<=0)state.over=true;
@@ -17529,21 +17570,27 @@ function ninja100({seed=1}={}){
     state.pops.push([f.x,f.y-18,'🍅 大番茄1号 +50 时间+3','#ffe36b',1])}
    state.score+=pts;
    const ang=Math.atan2(dy,dx);
+   const sep=Math.min(95,42+speed*.028),along=Math.min(70,speed*.045);
+   const ux=dx/segLen,uy=dy/segLen;
    for(const side of[-1,1]){
     if(state.halves.length>=16)state.halves.shift();
-    state.halves.push({x:f.x,y:f.y,
-     vx:f.vx+Math.cos(ang+side*1.57)*55,
-     vy:f.vy*.4+Math.sin(ang+side*1.57)*40-25,
-     tier:f.tier,r:f.r,rot:f.rot,vr:side*(2.4+rng()*2),side,ang})}
+    state.halves.push({x:f.x-uy*side*2,y:f.y+ux*side*2,
+     vx:f.vx*.5+ux*along-uy*side*sep,
+     vy:f.vy*.35+uy*along+ux*side*sep-18,
+     tier:f.tier,r:f.r,rot:f.rot,vr:side*(2.6+rng()*2.2),side,ang})}
    juice(f.x,f.y,NINJA_JUICE100[f.tier]||'#ff5f7a',f.tomato?18:11);
+   ninjaSplat101(f.r,speed,state.combo);
    if(!f.tomato)state.pops.push([f.x,f.y-12,'+10','#fff2cc',.55])}
   if(sliced>=3){
+   state.hitstop=Math.max(state.hitstop,.07);
    const bonus=sliced*5;state.score+=bonus;
    state.pops.push([192,58,'🔥 '+sliced+'连切 +'+bonus,'#ffe36b',.9])}
-  return{sliced}}
+  return{sliced,speed}}
  function update(dt){
   dt=Math.min(.05,dt);
   if(state.over)return;
+  state.shake=Math.max(0,state.shake-dt*6);
+  if(state.hitstop>0){state.hitstop-=dt;dt*=.16} // 顿帧:连切/炸弹瞬间慢放
   state.timeLeft-=dt;
   if(state.timeLeft<=0){state.timeLeft=0;state.over=true;return}
   state.comboT=Math.max(0,state.comboT-dt);
@@ -17574,7 +17621,7 @@ function ninja100({seed=1}={}){
   spawnForTest(list){list.forEach(f=>spawnOne(f))}}}
 function ninjaScene100(back){
  const game=ninja100({seed:1+Math.floor(Math.random()*1e9)});
- let rewarded=false,closed=false,trail=[],lastPt=null,activePtr=null;
+ let rewarded=false,closed=false,trail=[],lastPt=null,activePtr=null,lastT=0;
  function finish(){
   if(rewarded)return;rewarded=true;
   const gold=arcadeGold32(Math.max(0,Math.min(60,Math.round(game.state.score/20))));
@@ -17588,9 +17635,17 @@ function ninjaScene100(back){
   const st=game.state;
   if(!st.over)game.update(dt);
   else finish();
-  rect(0,0,384,192,'#2a1e2e');
-  rect(0,150,384,42,'#3d2b3a');rect(0,150,384,3,'#5a4252');
+  const shx=st.shake?(Math.random()-.5)*5*st.shake:0,
+        shy=st.shake?(Math.random()-.5)*4*st.shake:0;
+  ink.save();ink.translate(shx,shy);
+  rect(-6,-6,396,120,'#241a33');rect(-6,52,396,62,'#2e2138'); // 道场墙面分层
+  for(let i=0;i<6;i++)rect(i*68+14,-6,3,120,'#1c1428'); // 木柱
+  for(let i=0;i<5;i++){const bx=24+i*82; // 竹影剪影(静态矩形,零渐变防发热)
+   rect(bx,18,4,96,'#20382c');rect(bx-7,34,10,3,'#2a4a38');rect(bx+2,58,11,3,'#2a4a38')}
+  disk(330,34,17,'#f3e2b8');disk(324,30,15,'#241a33'); // 窗外月
+  rect(-6,150,396,48,'#3d2b3a');rect(-6,150,396,3,'#5a4252');
   for(let i=0;i<8;i++)rect(i*52+8,164,30,2,'#00000033');
+  for(let i=0;i<4;i++)rect(-6,158+i*10,396,1,'#00000026'); // 地板木纹
   if(st.flash>0)rect(0,0,384,192,'rgba(255,90,60,'+(st.flash*.9)+')');
   for(const h of st.halves){
    ink.save();ink.translate(h.x,h.y);ink.rotate(h.rot);
@@ -17612,17 +17667,29 @@ function ninjaScene100(back){
    if(f.tomato)txt('★',f.x,f.y-f.r-7,10,'#ffe36b')}
   for(const p of st.particles)disk(p.x,p.y,p.r,p.col,p.r);
   if(trail.length>1){
-   ink.strokeStyle='rgba(220,245,255,.9)';ink.lineWidth=2.6;
-   ink.lineCap='round';ink.beginPath();
-   trail.forEach(([x,y],i)=>i?ink.lineTo(x,y):ink.moveTo(x,y));ink.stroke();
-   ink.strokeStyle='rgba(120,200,255,.45)';ink.lineWidth=5;ink.stroke()}
+   const kf=knife101();
+   ink.lineCap='round';ink.lineJoin='round';
+   for(let pass=0;pass<2;pass++){
+    ink.strokeStyle=pass?kf.trail:kf.glow;
+    for(let i=1;i<trail.length;i++){
+     ink.lineWidth=(pass?kf.w:kf.w+2.6)*(i/trail.length); // 刀光向刀尖渐细
+     ink.beginPath();ink.moveTo(trail[i-1][0],trail[i-1][1]);
+     ink.lineTo(trail[i][0],trail[i][1]);ink.stroke()}}
+   if(kf.id==='sakura'||kf.id==='starsand'||kf.id==='tomato')
+    for(let i=2;i<trail.length;i+=3)
+     txt(kf.id==='sakura'?'🌸':kf.id==='starsand'?'✦':'🍅',
+      trail[i][0],trail[i][1]-4,7,'#fff')}
   for(const p of st.pops)txt(p[2],p[0],p[1],11,p[3]);
+  ink.restore();
   txt('🍉 切水果 · 滑动切果,别切炸弹!',118,15,11,sun);
   txt('⏱ '+Math.ceil(st.timeLeft)+'秒',330,15,12,cream);
   txt('分 '+st.score,330,32,12,sun);
   txt('命 '+'❤️'.repeat(Math.max(0,st.lives))+'🖤'.repeat(Math.max(0,3-st.lives)),52,32,11,cream);
-  if(st.combo>=3)txt('🔥 连击 x'+st.combo,192,44,13,'#ffe36b');
+  if(st.combo>=2)txt('🔥 连击 x'+st.combo,192,46,st.combo>=5?17:14,'#ffe36b');
   keycap(352,40,26,24,'✕',closeNinja,cream);
+  keycap(6,160,86,24,knife101().name,()=>{closed=true;homeCtx=null;
+   document.body.classList.remove('arcadeOpen');exitScene();
+   knifeShop101(()=>ninjaScene100(back))},sun);
   if(st.over){
    rect(0,56,384,92,'rgba(21,15,41,.78)');
    txt('🍉 '+st.score+' 分 · 切了 '+st.sliced+' 个',192,86,17,sun);
@@ -17637,14 +17704,18 @@ function ninjaScene100(back){
  cv.onpointerdown=e=>{
   if(e.isPrimary===false)return;wake();
   const [x,y]=toLocal(e);
-  if(game.state.over||x>=348&&y>=36&&y<=68){pressAt(x,y);return}
-  activePtr=e.pointerId;lastPt=[x,y];trail=[[x,y]];
+  if(game.state.over||x>=348&&y>=36&&y<=68||x<=96&&y>=156){pressAt(x,y);return}
+  activePtr=e.pointerId;lastPt=[x,y];trail=[[x,y]];lastT=performance.now();
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   e.preventDefault()};
  cv.onpointermove=e=>{
   if(e.pointerId!==activePtr||!lastPt)return;
-  const [x,y]=toLocal(e);
-  game.slice(lastPt[0],lastPt[1],x,y);
+  const [x,y]=toLocal(e),now=performance.now();
+  const livesBefore=game.state.lives;
+  const r=game.slice(lastPt[0],lastPt[1],x,y,(now-lastT)/1000);
+  lastT=now;
+  if((game.state.lives<livesBefore||r.sliced>=3)&&navigator.vibrate)
+   try{navigator.vibrate(game.state.lives<livesBefore?60:25)}catch(err){}
   lastPt=[x,y];trail.push([x,y]);
   if(trail.length>14)trail.shift();
   e.preventDefault()};
@@ -17652,13 +17723,165 @@ function ninjaScene100(back){
   if(e.pointerId!==activePtr)return;
   activePtr=null;lastPt=null;trail=[]};
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endSwipe}
-globalThis.__PF100={arcadeMenu100,ninja100,ninjaScene100};
+globalThis.__PF100={arcadeMenu100,ninja100,ninjaScene100,ninjaPitch101,knifeShop101,knife101,KNIVES101};
+
+
+// ===== v101:单二维码MQTT房间 =====
+// 旧流程:朋友扫邀请码→生成回应码→房主再扫回应码,太绕且易重叠。
+// 新流程:房主只出一个二维码(短链接含房间码),朋友扫码打开游戏后
+// 自动进MQTT房间握手加入村庄/对战,不再有回应码。
+// 局域网WebRTC直连保留为高级选项(没网时用)。
+function qrLink101(game,code){
+ return inviteBase99()+'#PF101.'+game+'.'+code}
+function parseQr101(text,gameHint){
+ const m=String(text||'').match(/#PF101\.([123])\.([A-Z0-9]{6})/i);
+ if(m)return{game:+m[1],code:m[2].toUpperCase()};
+ const c=String(text||'').trim().toUpperCase().match(/^[A-Z0-9]{6}$/);
+ if(c)return{game:gameHint||3,code:c[0]};
+ return null}
+// MQTT房间适配器:接口与peer95一致(send/close/setHandler/connected/role95)
+function room101({game,role,code,guests=1,onReady,onStatus,clientFactory}){
+ const myId=role+'-'+Math.random().toString(36).slice(2,8);
+ const factory=clientFactory||((c,onMsg,st)=>mqttClient45(c,onMsg,st));
+ let handler=null,ready=false,closed=false;
+ const guestIds=new Map(); // host: guestId -> adapter
+ const mkAdapter=(peerId)=>{
+  const a={connected:true,role95:role,
+   setHandler(fn){handler=fn},
+   send(obj){client.send({pf101:1,from:myId,to:peerId||'*',
+     kind:'data',payload:obj})},
+   close(){closed=true;try{client.send({pf101:1,from:myId,
+     kind:'bye'})}catch(e){}client.close()}};
+  return a};
+ const client=factory('QR'+game+code,m=>{
+  if(closed||!m||m.pf101!==1||m.from===myId)return;
+  if(role==='host'){
+   if(m.kind==='hello'&&!guestIds.has(m.from)){
+    guestIds.set(m.from,mkAdapter(m.from));
+    client.send({pf101:1,from:myId,to:m.from,kind:'welcome'});
+    onStatus&&onStatus('朋友进来了('+guestIds.size+'/'+guests+')');
+    if(!ready&&guestIds.size>=guests){ready=true;
+     const list=[...guestIds.values()];
+     onReady(guests>1?hub95(list):list[0])}}
+   else if(m.kind==='hello'){
+    client.send({pf101:1,from:myId,to:m.from,kind:'welcome'})}
+   else if(m.kind==='data'&&handler)handler(m.payload);
+   else if(m.kind==='bye')onStatus&&onStatus('朋友离开了房间');
+  }else{
+   if(m.kind==='welcome'&&!ready){ready=true;
+    clearInterval(helloT);
+    onStatus&&onStatus('已加入朋友的房间');
+    onReady(mkAdapter(m.from))}
+   else if(m.kind==='data'&&handler)handler(m.payload);
+   else if(m.kind==='bye')onStatus&&onStatus('房主离开了房间');
+  }
+ },st=>onStatus&&onStatus(st));
+ let helloT=null;
+ if(role==='guest'){
+  const hello=()=>{if(!ready&&!closed)
+   client.send({pf101:1,from:myId,kind:'hello'})};
+  hello();helloT=setInterval(hello,1500);
+  setTimeout(()=>{if(!ready)onStatus&&onStatus(
+   '还没连上:确认房主页面还开着、两边都有网,或让房主重新生成二维码')},20000);
+ }
+ return{close(){closed=true;clearInterval(helloT);client.close()},
+  get ready(){return ready}}}
+function qrPanel101(title,code,link,statusText,buttons){
+ // 固定左右分栏:左二维码定宽,右状态+按钮,文字不进左栏不重叠
+ panel('📷 '+title,[]);
+ const layout=document.createElement('div');layout.className='qrLayout97';
+ const side=document.createElement('div');side.className='qrSide97';
+ if(link){try{side.appendChild(qrCanvas95(link,300))}catch(e){}
+  const cap=document.createElement('div');cap.className='qrCap97';
+  cap.textContent='朋友用手机相机扫这个码,就自动加入';
+  side.appendChild(cap)}
+ const main=document.createElement('div');main.className='qrMain97';
+ const st=document.createElement('div');
+ st.style.cssText='margin:4px 0 10px;line-height:1.6';
+ st.textContent=statusText;main.appendChild(st);
+ for(const [label,fn] of buttons){
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=fn;main.appendChild(b)}
+ layout.appendChild(side);layout.appendChild(main);P.appendChild(layout);
+ return{setStatus:t=>{st.textContent=t},main}}
+function qrHost101({game,title,guests=1,back,onReady,clientFactory}){
+ const code=makeCode45(),link=qrLink101(game,code);
+ let ui=null;
+ const room=room101({game,role:'host',code,guests,clientFactory,
+  onStatus:s=>ui&&ui.setStatus('房间码 '+code+' · '+s+
+   '\n朋友扫码后会自动进来,不用再扫回来。'),
+  onReady:a=>{a.role95='host';onReady(a)}});
+ ui=qrPanel101(title+' · 扫码加入',code,link,
+  '房间码 '+code+' · 等朋友扫码…\n朋友扫码后会自动进来,不用再扫回来。',
+  [['📋 复制邀请链接',()=>copyText95(link,'邀请链接已复制,发给朋友点开自动加入')],
+   ['⚙️ 高级:局域网直连(没网时)',()=>{room.close();
+     localHost95({game,title,guests,back,onReady})}],
+   ['↩ 返回',()=>{room.close();back()}]])}
+function qrGuest101({game,title,back,onReady,code:joinCode,clientFactory}){
+ const join=code=>{
+  let ui=null;
+  const room=room101({game,role:'guest',code,clientFactory,
+   onStatus:s=>ui&&ui.setStatus('房间码 '+code+' · '+s),
+   onReady:a=>{a.role95='guest';onReady(a)}});
+  ui=qrPanel101(title+' · 加入中',code,null,
+   '房间码 '+code+' · 正在加入朋友的房间…',
+   [['↩ 返回',()=>{room.close();back()}]])}; 
+ if(joinCode)return join(joinCode);
+ panel('📷 '+title+' · 加入朋友<br>用手机相机扫房主的二维码会自动加入;也可以粘贴邀请链接或输入6位房间码。',
+  [['⚙️ 高级:局域网直连(没网时)',()=>
+     localGuest95({game,title,back,onReady})],
+   ['↩ 返回',back]]);
+ codeInput95('粘贴邀请链接或6位房间码',v=>{
+  const p=parseQr101(v,game);
+  if(!p)return say('链接或房间码不对,再核对一下');
+  join(p.code)})}
+// 入口统一走单二维码;旧localHost95/localGuest95只作高级兜底
+localMenu95=function(game,title,back,onReady,guests=1){
+ panel('📷 '+title+' · 扫码联机<br>一人出二维码,朋友扫码就自动加入,不用扫回来。异地也能玩,两边有网就行。',
+  [['🏠 我当房主:出二维码让朋友扫',()=>qrHost101({game,title,guests,back,onReady})],
+   ['🙋 我加入:扫朋友的二维码',()=>qrGuest101({game,title,back,onReady})],
+   ['↩ 返回',back]])};
+coopMenu95=function(){
+ panel('🏡 朋友来村里<br>朋友扫一个二维码就进你的村子,一起逛公园玩秋千跷跷板气球摊。朋友是参观模式,不能动你的存档和金币。',
+  [['🏠 我当房主:出二维码让朋友扫',()=>qrHost101({game:3,title:'朋友来村里',
+     back:coopMenu95,onReady:a=>coopStart95('host',a)})],
+   ['🙋 我加入:扫朋友的二维码',()=>qrGuest101({game:3,title:'去朋友村里',
+     back:coopMenu95,onReady:a=>coopStart95('guest',a)})],
+   ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');close()}]]:[]),
+   ['↩ 返回菜单',menu]])};
+localHub97=function(){
+ panel('📷 扫码联机 · 朋友来村里<br>出一个二维码,朋友用手机相机扫码就自动进你的村子,不用扫回来。异地也能玩。',
+  [['🏠 我当房主:朋友来我村里(出二维码)',()=>qrHost101({game:3,title:'朋友来村里',
+     back:localHub97,onReady:a=>coopStart95('host',a)})],
+   ['🙋 我加入:去朋友村里(扫房主二维码)',()=>qrGuest101({game:3,title:'去朋友村里',
+     back:localHub97,onReady:a=>coopStart95('guest',a)})],
+   ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');close()}]]:[]),
+   ['🍉 合成大西瓜扫码对战',()=>localMenu95(1,'合成大西瓜',localHub97,
+     adapter=>suikaBattle45(adapter.role95||'host','线下',adapter))],
+   ['🃏 斗地主扫码PK',()=>localMenu95(2,'斗地主三人PK',localHub97,
+     adapter=>{
+      if(adapter.role95==='host')ddzHostLobby48('线下',adapter);
+      else ddzGuestLobby48('线下',adapter)},2)],
+   ['↩ 返回菜单',menu]])};
+globalThis.__PF101={qrLink101,parseQr101,room101,qrHost101,qrGuest101};
 
 // ===== v99:扫码邀请链接自动加入+回应码回传 =====
 // 朋友用系统相机扫邀请二维码→打开游戏链接#PF99O.…→自动以客人身份加入,
 // 生成回应二维码;房主扫回应码打开的新页面把回应码写进localStorage,
 // 房主原页面轮询收回完成直连(见localHost95的checkRelay99)。
 function autoJoin99(){
+ const q101=parseQr101(location.hash||'');
+ if(q101){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  setTimeout(()=>{
+   if(q101.game===1)qrGuest101({game:1,title:'合成大西瓜',back:suikaMenu45,
+    code:q101.code,onReady:a=>suikaBattle45('guest','扫码',a)});
+   else if(q101.game===2)qrGuest101({game:2,title:'斗地主三人PK',back:ddzMenu47,
+    code:q101.code,onReady:a=>ddzGuestLobby48('扫码',a)});
+   else qrGuest101({game:3,title:'去朋友村里',back:localHub97,
+    code:q101.code,onReady:a=>coopStart95('guest',a)});
+  },700);
+  return}
  let inv=null;
  try{inv=parseInvite99(location.hash||'')}catch(e){}
  if(!inv)return;
@@ -17683,7 +17906,7 @@ function autoJoin99(){
  },700)}
 try{addEventListener('hashchange',()=>{
  const inv=parseInvite99(location.hash||'');
- if(inv&&inv.kind==='o')autoJoin99()})}catch(e){}
+ if(parseQr101(location.hash||'')||(inv&&inv.kind==='o'))autoJoin99()})}catch(e){}
 autoJoin99();
 globalThis.__PF99={parseInvite99,b64urlEnc99,b64urlDec99,inviteBase99,autoJoin99};
 
