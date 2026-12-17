@@ -1391,5 +1391,19 @@ console.log('== 公园扩图 v66 ==');
  has('v67服务标记','v67:居民服务');
 }
 
+
+// v68 NPC房子各自造型
+{
+ const F=sandbox.__PF68;
+ ok('v68房子接口',!!F);
+ if(F){
+  const styles=Object.values(F.HOUSE_STYLE68);
+  ok('9栋居民房造型齐全',styles.length===9,styles.length);
+  ok('造型互不相同',new Set(styles).size===9,styles.join(','));
+  ok('每栋有职业标志',Object.values(F.HOUSE_SIGN68).every(v=>v&&v.length>1));
+ }
+ has('v68房子标记','v68:房子各自造型');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
