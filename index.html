@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v29">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v30">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -118,7 +118,7 @@ const map=[];
 for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let t='g';
  if(!x||!y||x==W-1||y==H-1)t='tree';
  else if((y==12||x==22)&&!(x>=38&&x<=40))t='path';
- else if(x>=38&&x<=40)t=(y==12)?'path':'water';
+ else if(x>=38&&x<=40)t=(y==12)?'bridge':'water'; // v30:东西小路过河是木桥,不再土路铺水面
  else if(x>=3&&x<=18&&y>=14&&y<=27)t='field';
  else if(x>40&&y<16&&(x*7+y*13)%5==0)t='tree';
  else if(x>40&&y>17&&x%3==0&&y%2==0)t=(x+y)%4?'rock':'ore';
@@ -277,7 +277,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
  if(document.fullscreenEnabled){const b=document.createElement('button');b.textContent=document.fullscreenElement?'退出全屏':'全屏游玩';b.onclick=async()=>{close();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){say('当前浏览器未打开全屏')}};P.insertBefore(b,m)}
  
  P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　右:河、森林、矿洞　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)')}
-const COL={sand:'#e6cf96',dock:'#9a6a3c',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
+const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
 const VERSION='v28 · 2026-12-17';
@@ -5835,11 +5835,12 @@ function tileAction(x,y){
  if(t==='ranch')return '🐄 养殖场草场';
  if(t==='sand')return '🏖 沙滩';
  if(t==='dock')return '⚓ 码头';
+ if(t==='bridge')return '🌉 小桥';
  if(t==='path')return '🛤 小路';
  return '🌿 草地'
 }
 const FARM_FAST=['⛏️ 开垦','🌱 播种','💧 浇水','🪓 砍树','⚒️ 挖矿'];
-const PLAIN_TILE=['🌿 草地','🛤 小路','⛲ 广场石板','🐄 养殖场草场','🏖 沙滩'];
+const PLAIN_TILE=['🌿 草地','🛤 小路','⛲ 广场石板','🐄 养殖场草场','🏖 沙滩','🌉 小桥'];
 function faceTile(x,y){
  const dx=x*16+8-G.x,dy=y*16+8-G.y;
  face=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx)||1,0]:[0,Math.sign(dy)||1]
@@ -7671,12 +7672,12 @@ function drawGround14(cx,cy,s,grass,t0){
   for(let y=oy;y<oy+th;y++)for(let x=ox;x<ox+tw;x++){
    const t=at(x,y),px=(x-ox)*16,py=(y-oy)*16,h=((x*37+y*91)%23+23)%23,
     obj=['tree','rock','ore'].includes(t),cave=obj&&x>40&&y>17,
-    base=obj?(cave?COL.cave:grass):t=='plaza'?['#a79d8d','#a29a86','#aba08a','#bcc3c6'][s]:COL[t]||grass;
+    base=obj?(cave?COL.cave:grass):t=='plaza'?['#a79d8d','#a29a86','#aba08a','#bcc3c6'][s]:t=='bridge'?COL.water:COL[t]||grass;
    const kind=base==grass||t=='ranch'?'g':t=='path'||t=='plaza'||t=='cave'||t=='field'||t=='sand'||t=='dock'?'path'
     :t=='wall'||t=='home'||t=='shop'||t=='house'?'g':0;
    if(kind)blit(ground(kind,s,h%4,kind=='g'?grass:base),px,py,16.5,16.5);else R2(base,px,py,16.5,16.5);
    if(base==grass&&h==3&&s<2){oval(s?'#ffe36b':'#ffb3cf',px+8,py+8,2,2);R2('#fff',px+7.5,py+7.5,1,1)}
-   if(t=='water'){
+   if(t=='water'||t=='bridge'){
     if(s===3){R2('#a9dfff75',px,py,16,16);if(at(x-1,y)!=='water')R2('#efffff',px,py,5,16);if(at(x+1,y)!=='water')R2('#efffff',px+12,py,4,16)}
     if(at(x-1,y)!='water')R2('#d8c48a',px,py,2,16.5);if(at(x+1,y)!='water')R2('#d8c48a',px+14,py,2,16.5);
     R2('#ffffff2e',px,py,16.5,1)}
@@ -7698,7 +7699,7 @@ function drawGround14(cx,cy,s,grass,t0){
  // 动态层:水面波光/土壤作物/风吹草动/雪面闪光(只遍历可见格,便宜)
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
   const t=at(x,y),px=x*16-cx,py=y*16-cy,h=((x*37+y*91)%23+23)%23;
-  if(t=='water'&&s!==3){const w=(t0/90+h*3)%20;
+  if((t=='water'||t=='bridge')&&s!==3){const w=(t0/90+h*3)%20;
    R2('#ffffff55',px+w-4,py+5+h%5,5,.5);R2('#2f6da855',px+16-w,py+12,4,1);
    if(h%4===0)R2('#ffffffaa',px+3+((t0/140+h)%9),py+3+h%9,1.6,.6)} // 水面碎光
   else if(t=='g'&&s<3&&h%4===1&&fx>.5){const sw=Math.sin(t0/520+x*1.7+y)*1.1; // 风吹草动
@@ -7791,6 +7792,8 @@ function plainInteract14(x,y){
  if(t=='sand'){burst(x*16+8,y*16+10,'#f0dcab');softTone14(587);
   if(once14('sand'+k)&&Math.random()<.5){add('贝壳',1);say('沙滩里翻到一枚贝壳，收下啦')}
   else say('沙滩软软的，湖水一下一下拍着岸');save();return true}
+ if(t=='bridge'){burst(x*16+8,y*16+10,'#c99a5a');softTone14(440);
+  say('🌉 河上小桥：站在桥上朝河面按圆键能钓鱼，船能从桥洞下划过');return true}
  if(t=='water'){say('水清清的，靠近按右下圆键钓鱼；南边湖边码头有小船可以划');return true}
  const inter=interactAt(x,y);
  if(inter){inter[1]();return true}
@@ -7887,10 +7890,11 @@ function autoPlan14(){
  if(t=='ranch')return['草场',0];
  if(t=='sand')return['沙滩',0];
  if(t=='dock')return['上船',0];
+ if(t=='bridge')return['小桥',0];
  if(t=='cave')return['矿洞',0];
  return['使用',0];
 }
-const PLAIN_ACT14=new Set(['草丛','小路','广场','草场','矿洞','树荫','树桩','碎石','生长中','缺种子','沙滩']);
+const PLAIN_ACT14=new Set(['草丛','小路','广场','草场','矿洞','树荫','树桩','碎石','生长中','缺种子','沙滩','小桥']);
 let hudSig14='',hudAt14=0;
 const act14=act;
 act=function(){
@@ -8442,12 +8446,12 @@ function ensureBoat28(){
  if(!G.boat||!isFinite(G.boat.x)||!isFinite(G.boat.y))
   G.boat={x:BOAT_HOME29[0],y:BOAT_HOME29[1],riding:false};
  const bt=at(Math.floor(G.boat.x/16),Math.floor(G.boat.y/16));
- if(bt!=='water'){G.boat.x=BOAT_HOME29[0];G.boat.y=BOAT_HOME29[1];G.boat.riding=false}
+ if(bt!=='water'&&bt!=='bridge'){G.boat.x=BOAT_HOME29[0];G.boat.y=BOAT_HOME29[1];G.boat.riding=false} // v30:桥洞下也是合法船位
  return G.boat;
 }
 function boatRiding28(){return !!(G.boat&&G.boat.riding)}
 function boatTilePass29(x,y){ // 水面,或河上石桥下(y12,x38-40)可穿桥而过
- return at(x,y)==='water'||(y===12&&x>=38&&x<=40&&at(x,y)==='path')}
+ return at(x,y)==='water'||at(x,y)==='bridge'} // v30:船从桥洞下穿过
 function boatWaterFree28(px,py){
  return [[-5,-1],[5,-1],[-5,4],[5,4]].every(([a,b])=>
   boatTilePass29(Math.floor((px+a)/16),Math.floor((py+b)/16)));
@@ -8881,6 +8885,100 @@ globalThis.__PF29={ensureBoat28,boatRiding28,boardBoat28,disembark28,boatStep28,
  boatWaterFree28,nearestLand28,islandChest28,waterPath29,sailTo29,sailToLand29,
  fishBoat29,ISLAND29,DOCK29,MOOR29};
 globalThis.__PF28=globalThis.__PF29;
+
+
+// ===== v30:河上小桥 =====
+// 用户截图:东西小路(y12)过河(x38-40)没有桥,土路直接铺在水面上,人像站在水上。
+// 改法:过河三格改 bridge 地砖(桥下仍是水,船可穿桥洞),微拱木桥面+双侧栏杆+
+// 桥墩+石桥台,小路两端无缝接桥头;栏杆挡住不掉河(桥南北皆水面实心);
+// 站桥上朝河面按圆键钓鱼(不被船边上船判定抢走)。全图审计:只有这一处路过水面,
+// 南边小路止于沙岸/码头、岛上小路止于岛南码头,均无此问题。
+const BRIDGE30={x0:602,x1:662,y:192}; // 桥面像素范围(盖住两端小路各6px接缝)
+const onBridge30=()=>!boatRiding28()&&at(Math.floor(G.x/16),Math.floor(G.y/16))==='bridge';
+function fishBridge30(){
+ if(open||scene)return;
+ if(!owned('鱼竿'))return say('桥上钓鱼要先有鱼竿（找老周学）');
+ const cost=Math.ceil(8*(1-.25*lv('鱼竿')));
+ if(G.sta<cost)return say('体力不够钓鱼了，桥头歇会儿吧');
+ G.sta-=cost;advanceTime15(staminaMinutes15(cost));
+ fishing('河湾·小桥');
+}
+const act30base=act;
+act=function(){
+ if(!open&&!scene&&bm===null&&!buildPlace&&onBridge30()){
+  const [x,y]=target();
+  if(at(x,y)==='water')return fishBridge30(); // 桥上朝河=钓鱼,不误上船
+ }
+ act30base()};
+const autoPlan30base=autoPlan14;
+autoPlan14=function(){
+ if(onBridge30()){
+  const [x,y]=target();
+  if(at(x,y)==='water')return['钓鱼',6];
+  if(at(x,y)==='bridge')return['小桥',0];
+ }
+ return autoPlan30base()};
+function drawBridge30(cx,cy,t,front){
+ const {x0,x1}=BRIDGE30,w=x1-x0;
+ const lift=u=>3.2*Math.sin(Math.PI*Math.max(0,Math.min(1,u)));
+ const X=x=>x-cx,Y=y=>y-cy;
+ if(front){ // 南侧栏杆:单独一层,压住桥上玩家的脚/船头,显出桥的纵深
+  for(let x=x0+2;x<x1;x+=10){const u=(x-x0)/w,top=202-lift(u);
+   R2('#5a3a1a',X(x),Y(top),2.6,10);R2('#8a5a30',X(x),Y(top),1.2,10)}
+  for(let x=x0;x<x1;x+=4){const u=(x-x0)/w;
+   R2('#6b4423',X(x),Y(201-lift(u)),4.4,2.2);R2('#a8763f',X(x),Y(201-lift(u)),4.4,.9);
+   R2('#7a4a26',X(x),Y(206-lift(u)),4.4,1.6)}
+  for(const x of [x0+1,x1-4]){const u=(x-x0)/w; // 桥头立柱+圆头
+   R2('#4a2f1c',X(x),Y(198-lift(u)),3.6,14);oval('#c99a5a',X(x+1.8),Y(197.4-lift(u)),2.4,1.8)}
+  return;
+ }
+ // 水面桥影
+ for(let x=x0;x<x1;x+=4){const u=(x-x0)/w;
+  R2('rgba(10,40,70,.20)',X(x),Y(209-lift(u)),4.4,7)}
+ // 桥墩(靠两岸,中间留船道)+水纹
+ for(const px of [610,646]){
+  R2('#4a2f1c',X(px),Y(204),5,17);R2('#6b4423',X(px),Y(204),2,17);
+  R2('#5a3a1a',X(px-2),Y(210),9,2.4);
+  oval('rgba(255,255,255,.35)',X(px+2.5),Y(221+Math.sin(t*2+px)*.6),6,1.6)}
+ // 石桥台(两端接小路)
+ for(const ax of [596,656]){
+  R2('#8d8478',X(ax),Y(190),10,22);R2('#a79d8d',X(ax),Y(190),10,3);
+  R2('#00000030',X(ax),Y(197),10,1.2);R2('#00000030',X(ax),Y(204),10,1.2);
+  R2('#5a8a4a',X(ax+1),Y(191),3,1.6);R2('#5a8a4a',X(ax+6),Y(209),3,1.6)}
+ // 微拱桥面:竖排木板+缝+木纹,中心抬高3px
+ for(let x=x0;x<x1;x+=4){const u=(x-x0)/w,top=193-lift(u),i=((x-x0)/4)|0;
+  R2(i%2?'#9a6a3c':'#a8763f',X(x),Y(top),4,15);
+  R2('#c99a5a',X(x),Y(top),4,1.2);
+  R2('#00000038',X(x+3.4),Y(top),.8,15);
+  R2('#00000022',X(x+1+(i%3)),Y(top+4+(i%4)*2),1.6,.7);
+  R2('#5a3a1a',X(x),Y(top+13.4),4,1.8)} // 南侧边梁
+ // 北侧栏杆(桥面后方)
+ for(let x=x0+2;x<x1;x+=10){const u=(x-x0)/w,top=193-lift(u);
+  R2('#5a3a1a',X(x),Y(top-8),2.6,9);R2('#8a5a30',X(x),Y(top-8),1.2,9)}
+ for(let x=x0;x<x1;x+=4){const u=(x-x0)/w,top=193-lift(u);
+  R2('#6b4423',X(x),Y(top-8.6),4.4,2.2);R2('#a8763f',X(x),Y(top-8.6),4.4,.9);
+  R2('#7a4a26',X(x),Y(top-4),4.4,1.6)}
+ for(const x of [x0+1,x1-4]){const u=(x-x0)/w,top=193-lift(u);
+  R2('#4a2f1c',X(x),Y(top-11),3.6,12);oval('#c99a5a',X(x+1.8),Y(top-11.6),2.4,1.8)}
+ if(season()===3)for(let x=x0;x<x1;x+=6){const u=(x-x0)/w; // 冬桥面薄雪
+  R2('rgba(240,248,255,.75)',X(x),Y(193-lift(u)),5,1.6)}
+}
+const draw30base=draw;
+draw=function(){
+ draw30base();
+ const [cx,cy]=cam(),t=performance.now()/1000,b=ensureBoat28();
+ if(BRIDGE30.x1-cx<-20||BRIDGE30.x0-cx>VW+20||212-cy<-30||180-cy>VH+30)return;
+ const boatUnder=b.riding&&G.x>596&&G.x<668&&G.y>172&&G.y<228;
+ const deckSort=boatUnder?230:onBridge30()?186:207;
+ yjob(deckSort,()=>drawBridge30(cx,cy,t,false));
+ yjob(boatUnder?232:215,()=>drawBridge30(cx,cy,t,true));
+ if(Math.hypot(632-G.x,200-G.y)<110)
+  yjob(228,()=>{ctx.globalAlpha=.95;const text='🌉 河上小桥',w=text.length*9+12;
+   R2('#3a2414cc',632-cx-w/2,176-cy,w,12);R2('#a8763f',632-cx-w/2,176-cy,w,1.8);
+   ctx.font='600 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+   ctx.fillText(text,632-cx,185-cy,w-4);ctx.globalAlpha=1});
+};
+globalThis.__PF30={onBridge30,fishBridge30,drawBridge30,BRIDGE30};
 
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
