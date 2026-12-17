@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v90">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v91">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -230,6 +230,7 @@ function daylight(m=clockMin(),s=season()){
  const val15={dark,dawn,dusk,lamp:dark>.25,rise,set,phase};daylightCache15={key:key15,val:val15};return val15
 }
 function nextDay(){G.day++;G.min=360;G.sta=maxSta();G.gone={};const s=season(),r=Math.random();
+ try{for(let i=0;i<10;i++)if(G.npc&&G.npc[i])rollOutfit91(i);clearAvatarCache90()}catch(e){} // v91:新一天NPC随机穿搭
  G.w=s==3?(r<.5?4:r<.8?1:0):r<.6?0:r<.75?1:r<.93?2:3;
  for(const k in G.soil){const c=G.soil[k];if(c.c!=null){if(!CROPS[c.c][4].includes(s)){delete c.c;delete c.g}else if(c.wet)c.g++}c.wet=G.w==2||G.w==3}
  save()}
@@ -332,7 +333,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v90 · 2026-12-17';
+const VERSION='v91 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -3972,10 +3973,30 @@ const couture=['玫瑰围裙','潮声水手服','星铁工装','暮色画衫','�
 // 服装层盖住原衣服但保留头发/胡子/眼镜/职业道具;存档记在 npc.outfit,送新款换掉旧款,
 // 送礼界面可请TA换回日常装。旧存档无outfit字段=日常装。
 const OUTFIT90=couture.slice();
-function outfitOf90(i){const o=G.npc&&G.npc[i]&&G.npc[i].outfit;return OUTFIT90.includes(o)?o:null}
+// v91:NPC每天随机穿自己的日常装或玩家赠送的服装。送过的进衣柜收藏(npc.outfits),
+// 每天从[日常装+衣柜]等概率随机一件,当天稳定(npc.outfitPick91存档),送新衣当天立刻穿,
+// 请换回日常装只管今天、衣柜不丢,明天照样随机。旧存档只有outfit字段自动迁移进衣柜。
+function wardrobe91(i){const n=G.npc&&G.npc[i];if(!n)return[];
+ let w=Array.isArray(n.outfits)?n.outfits.filter(o=>OUTFIT90.includes(o)):[];
+ if(OUTFIT90.includes(n.outfit)&&!w.includes(n.outfit))w.push(n.outfit); // v90旧存档迁移
+ n.outfits=[...new Set(w)];return n.outfits}
+function ownsOutfit91(i,name){return wardrobe91(i).includes(name)}
+function rollOutfit91(i){const n=npc(i),w=wardrobe91(i);
+ if(!w.length){n.outfitPick91={day:G.day,name:null};delete n.outfit;return null}
+ let h=(Math.imul(G.day,2654435761)^Math.imul(i+1,40503)^Math.imul(w.length,97))>>>0;
+ h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h=(h^(h>>>16))>>>0; // 种子随机:同一天重读存档结果一致
+ const name=[null,...w][h%(w.length+1)]; // 日常装与每件赠送装等概率
+ n.outfitPick91={day:G.day,name};if(name)n.outfit=name;else delete n.outfit;return name}
+function outfitOf90(i){const n=G.npc&&G.npc[i];if(!n)return null;const w=wardrobe91(i);if(!w.length)return null;
+ const pk=n.outfitPick91;
+ if(pk&&pk.day===G.day&&(!pk.name||w.includes(pk.name)))return pk.name||null;
+ if(!pk&&n.outfitDay===G.day&&OUTFIT90.includes(n.outfit)){n.outfitPick91={day:G.day,name:n.outfit};return n.outfit} // v90当天刚送的别被重随掉
+ return rollOutfit91(i)}
 function clearAvatarCache90(){try{if(typeof spriteCache88!=='undefined')for(const k of[...spriteCache88.keys()])if(k.startsWith('ava|'))spriteCache88.delete(k)}catch(e){}}
-function wear90(i,name){if(!OUTFIT90.includes(name))return false;npc(i).outfit=name;npc(i).outfitDay=G.day;clearAvatarCache90();return true}
-function clear90(i){if(G.npc&&G.npc[i])delete G.npc[i].outfit;clearAvatarCache90()}
+function wear90(i,name){if(!OUTFIT90.includes(name))return false;const n=npc(i);
+ if(!Array.isArray(n.outfits))n.outfits=[];if(!n.outfits.includes(name))n.outfits.push(name); // 进衣柜收藏
+ n.outfit=name;n.outfitDay=G.day;n.outfitPick91={day:G.day,name};clearAvatarCache90();return true}
+function clear90(i){const n=G.npc&&G.npc[i];if(n){delete n.outfit;n.outfitPick91={day:G.day,name:null}}clearAvatarCache90()} // 只换今天,衣柜保留
 const OUTFIT_REACT90={
  '玫瑰围裙':'「哇，玫瑰围裙！我现在就换上——怎么样，口袋上还有朵小玫瑰呢。」',
  '潮声水手服':'「潮声水手服！领结系好啦，像要去海边远航一样。」',
@@ -4363,7 +4384,7 @@ function villagers(){
  const p=partner();
  panel('村民与委托 · '+(p<0?'60 好感开启心意剧情，每份存档只能交往一人':'恋人是 '+who(p))+'<br>点击名字去找对方。',NPC.map((_,i)=>{
   const n=npc(i),q=n.quest;
-  return [who(i)+(outfitOf90(i)?' 👗'+outfitOf90(i):'')+' · '+PROF[i].name+' · '+bond(i)+' '+n.love+' · '+schedText(i)+' · 现在'+npcStateText(i)+' · 委托 '+(n.jobs||0)+' 次'+(q?'　'+q.item+' ×'+q.qty:'')+(n.introDone?'':'　🎓专业委托待完成'),()=>visit(i)]
+  return [who(i)+(outfitOf90(i)?' 👗'+outfitOf90(i):wardrobe91(i).length?' 👗衣柜'+wardrobe91(i).length+'件':'')+' · '+PROF[i].name+' · '+bond(i)+' '+n.love+' · '+schedText(i)+' · 现在'+npcStateText(i)+' · 委托 '+(n.jobs||0)+' 次'+(q?'　'+q.item+' ×'+q.qty:'')+(n.introDone?'':'　🎓专业委托待完成'),()=>visit(i)]
  }).concat([['修改名字',names],['返回菜单',menu]]))
 }
 function visit(i){
@@ -8124,6 +8145,8 @@ lifePanel=function(){
 // 搭话：当天第一次搭话时把愿望说清楚（之后恢复日常活动台词，送礼界面也有🎯标记）
 const talk12=talk;
 talk=function(i,line){
+ if(!line&&npc(i).chat!==G.day&&outfitOf90(i)&&npc(i).outfitTalk91!==G.day){npc(i).outfitTalk91=G.day;
+  line='「今天穿的是你送的「'+outfitOf90(i)+'」，早上从衣柜里挑的，好看吗？」'} // v91:穿赠送装时搭话提一句
  if(!line&&npc(i).chat!==G.day){const w=todaysWish(i);
   if(w&&!w.done)line='（头顶'+w.icon+'是我的愿望）'+w.text
    +(w.item?' 你背包里有 '+(G.bag[w.item]||0)+' 个。'+itemSource(w.item)+'。拿到后点我头顶气泡，或在送礼界面点标🎯的'+w.item+'就能给我。'
@@ -8140,18 +8163,18 @@ give=function(i){
   .sort((a,b)=>rank(a)-rank(b)||(G.bag[b]-G.bag[a])||a.localeCompare(b));
  const head='🎁 送给'+who(i)+' · 每天一次<br>💗 最爱（好感+14）：'+fav.join('、')
   +'<br>✨ 喜欢（成品/料理/装饰，好感+10）· 普通物品好感+5，回礼会放进背包。'
-  +(outfitOf90(i)?'<br>👗 '+who(i)+'现在穿着「'+outfitOf90(i)+'」，送新服装会换掉，送同款不重复消耗。':'<br>👗 送服装的话，'+who(i)+'会立刻换上。')
+  +(wardrobe91(i).length?'<br>👗 '+who(i)+'衣柜收藏：'+wardrobe91(i).join('、')+'。每天随机穿日常装或其中一件'+(outfitOf90(i)?'，今天穿「'+outfitOf90(i)+'」':'，今天穿日常装')+'；送新服装立刻换上并收藏，已收藏同款不用再送。':'<br>👗 送服装的话，'+who(i)+'会立刻换上并收进衣柜，之后每天随机穿。')
   +(wishItem?'<br>'+w.icon+' 今日愿望：想要 <b>'+wishItem+' ×1</b>（背包 '+(G.bag[wishItem]||0)+'/1）——'
     +(G.bag[wishItem]>0?'已排在最前并高亮，点它直接满足愿望。':'背包里还没有，'+itemSource(wishItem)+'。'):'')
   +(keys.length?'':'<br>还没有可送的物品：去草地上捡野花/蘑菇，或按上面的方法先拿到愿望物品。');
  const items=keys.map(k=>{
   const isWish=k===wishItem,isFav=fav.includes(k),isSp=special(k);
   return {icon:k,cls:isWish?'wishBtn':isFav?'favBtn':'',
-   label:(couture.includes(k)?(outfitOf90(i)===k?'👗 已穿着同款 · 不用再送 · ':'👗 送服装 · TA会立刻换上 · ')
+   label:(couture.includes(k)?(ownsOutfit91(i,k)?'👗 衣柜已收藏同款 · 不用再送 · ':'👗 送服装 · TA会立刻换上并收藏 · ')
     :isWish?'🎯 愿望所需 · 点它满足愿望 · ':isFav?'💗 最爱 · 好感+14 · ':isSp?'✨ 喜欢 · 好感+10 · ':'好感+5 · ')
     +k+' ×'+G.bag[k],
    fn:()=>{
-    if(couture.includes(k)&&outfitOf90(i)===k)return say(who(i)+'已经穿着「'+k+'」啦，不用重复送');
+    if(couture.includes(k)&&ownsOutfit91(i,k))return say(who(i)+'衣柜里已经收藏「'+k+'」啦，不用重复送');
     if(n.gift===G.day||!G.bag[k])return say(n.gift===G.day?'今天已经送过礼啦，明天再来':'背包里没有'+k);
     G.bag[k]--;n.gift=G.day;
     if(couture.includes(k))wear90(i,k); // v90:送服装真换上
@@ -8166,7 +8189,7 @@ give=function(i){
     talk(i,(couture.includes(k)?OUTFIT_REACT90[k]+' ':'「'+(v===14?'是我最喜欢的'+k+'！':'谢谢你送的'+k+'。'))+'这份'+result+'送给你。」 好感 +'+v+(couture.includes(result)?' · 已解锁同款':''));
    }}});
  if(outfitOf90(i))items.push({label:'↩ 请'+who(i)+'换回日常装（当前穿「'+outfitOf90(i)+'」）',fn:()=>{
-   clear90(i);save();chime(523,659);talk(i,'「好，换回日常装啦。'+'那件我收好，想看我穿再送我一件新的吧。」')}});
+   clear90(i);save();chime(523,659);talk(i,'「好，今天换回日常装啦。'+'衣柜里的我都收着，明天说不定又穿上啦。」')}});
  items.push({label:'返回聊天',fn:()=>talk(i)});
  panelItems(head,items);
 };
@@ -16195,7 +16218,7 @@ function aquarium90(mode='tank',sel=-1){
    14,182,7.5,cream,'left',358);
  });
 }
-globalThis.__PF90={OUTFIT90,outfitOf90,wear90,clear90,roomLampOn90,toggleRoomLamp90,
+globalThis.__PF90={OUTFIT90,outfitOf90,wear90,clear90,wardrobe91,ownsOutfit91,rollOutfit91,roomLampOn90,toggleRoomLamp90,
  aquarium90,aquariumData90,aquariumRare90};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);

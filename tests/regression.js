@@ -2426,7 +2426,7 @@ console.log('== NPC送服装真换上 v90 ==');
   ok('送新服装换掉旧的',F.outfitOf90(0)==='潮声水手服',String(F.outfitOf90(0)));
   if(T.scene)T.exitScene();T.close();
   // 换回日常装:送礼界面有入口,不占每日送礼
-  G.day=93;n0.gift=0;
+  G.day=93;n0.gift=0;F.wear90(0,'潮声水手服'); // v91:当日随机可能穿日常装,先确保今天穿着
   sandbox.give(0);
   const btns90d=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns90d.push(c);walk(c)})})(P);
   const backBtn=btns90d.find(b=>/换回日常装/.test(b.textContent||''));
@@ -2515,6 +2515,54 @@ console.log('== 水族馆收藏图鉴 v90 ==');
  }
  has('图鉴与休闲有水族馆入口','🐠 水族馆');
  has('鱼类图鉴可进水族馆','水族馆90');
+ T.close();if(T.scene)T.exitScene();
+}
+
+console.log('== NPC每日随机换装 v91 ==');
+{
+ const F=sandbox.__PF90,G=T.G;
+ ok('v91衣柜API导出',!!F&&typeof F.wardrobe91==='function'&&typeof F.rollOutfit91==='function');
+ if(F&&F.wardrobe91){
+  T.close();if(T.scene)T.exitScene();
+  // 阿梅衣柜:送两件都收藏,送当天立刻穿新款
+  G.npc[0]={love:0};const n0=G.npc[0];G.day=100;G.min=600;
+  F.wear90(0,'玫瑰围裙');F.wear90(0,'星铁工装');
+  ok('衣柜收藏送过的服装',F.wardrobe91(0).length===2&&F.wardrobe91(0).includes('玫瑰围裙')&&F.wardrobe91(0).includes('星铁工装'),F.wardrobe91(0).join(','));
+  ok('送当天立刻穿新款',F.outfitOf90(0)==='星铁工装',String(F.outfitOf90(0)));
+  // 当天稳定:反复查询/重进不重随
+  const today=F.outfitOf90(0);let stable=true;for(let k=0;k<20;k++)if(F.outfitOf90(0)!==today)stable=false;
+  ok('当天穿搭稳定不重随',stable);
+  // 多日随机:日常装与两件赠送装都会出现,且只从衣柜+日常里选
+  const seen=new Set();let valid=true;
+  for(let d=101;d<=220;d++){G.day=d;const o=F.outfitOf90(0);seen.add(o||'日常装');if(o&&!F.wardrobe91(0).includes(o))valid=false;
+   if(F.outfitOf90(0)!==o)valid=false}
+  ok('多日随机覆盖日常与赠送装',seen.has('日常装')&&seen.has('玫瑰围裙')&&seen.has('星铁工装'),[...seen].join(','));
+  ok('每日只从衣柜或日常装选且当天稳定',valid);
+  // 存档往返:衣柜+当日选择保留
+  G.day=130;const pick130=F.outfitOf90(0);
+  const keep=T.unpack(T.pack());
+  ok('衣柜与当日穿搭存档保留',keep.npc[0].outfits&&keep.npc[0].outfits.length===2&&keep.npc[0].outfitPick91&&keep.npc[0].outfitPick91.day===130&&keep.npc[0].outfitPick91.name===pick130,JSON.stringify(keep.npc[0].outfitPick91));
+  // 已收藏同款不重复消耗(哪怕今天没穿它)
+  G.day=131;G.bag['玫瑰围裙']=1;n0.gift=0;F.clear90(0);
+  ok('换回日常装后衣柜仍收藏',!F.outfitOf90(0)&&F.wardrobe91(0).length===2);
+  sandbox.give(0);
+  const btns91=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns91.push(c);walk(c)})})(P);
+  const same91=btns91.find(b=>/玫瑰围裙/.test(b.textContent||''));
+  ok('已收藏同款标明不用再送',!!same91&&/收藏|不用再送/.test(same91.textContent),same91&&same91.textContent);
+  if(same91)same91.click();
+  ok('已收藏同款不消耗不占送礼',G.bag['玫瑰围裙']===1&&n0.gift!==131,`${G.bag['玫瑰围裙']}/${n0.gift}`);
+  T.close();if(T.scene)T.exitScene();
+  // 无衣柜NPC永远日常装;旧存档只有outfit字段迁移进衣柜
+  G.npc[2]={love:0};G.day=140;let bare=true;for(let d=140;d<160;d++){G.day=d;if(F.outfitOf90(2))bare=false}
+  ok('没收过服装的NPC穿日常装',bare);
+  G.npc[3]={love:0,outfit:'月光针织衫',outfitDay:200};G.day=200;
+  ok('旧存档outfit迁移衣柜且当天仍穿',F.wardrobe91(3).includes('月光针织衫')&&F.outfitOf90(3)==='月光针织衫',F.wardrobe91(3).join(',')+'/'+F.outfitOf90(3));
+  // nextDay触发重随不崩且选择属于新一天
+  G.day=201;sandbox.nextDay();
+  ok('新一天穿搭已重随',G.day===202&&n0.outfitPick91&&n0.outfitPick91.day===202,JSON.stringify(n0.outfitPick91));
+  T.close();if(T.scene)T.exitScene();
+ }
+ has('v91每日随机换装标记','v91:NPC每天随机穿');
  T.close();if(T.scene)T.exitScene();
 }
 
