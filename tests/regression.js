@@ -792,7 +792,7 @@ console.log('== 斗地主打磨+BGM v50 ==');
   has('发牌飞入动画', '发牌:从桌心牌堆飞入手牌位');
   has('出牌飞向桌心', '最近出牌:从头像飞向桌心');
   has('非法出牌手牌抖动', 'handShake50=.35');
-  has('AI思考拟人+快进', 'AI思考拟人化');
+  ok('AI思考拟人+快进',src.includes('ddzBidWait59(fast50')&&src.includes('fast50?2.6:1'));
   has('倍数药丸跳字', '倍数药丸+跳字');
   has('结算面板金币行', '金币金色自绘');
   // 布局:20张手牌不超屏,按钮逻辑高>=20(真机>=44px)
@@ -1088,6 +1088,34 @@ console.log('== 长按搬家 v58 ==');
     Object.assign(G,save58);
   }
   has('v58长按进度环','v58:长按进度环');
+}
+
+console.log('== 斗地主叫抢流程 v59 ==');
+{
+  const F=sandbox.__PF59,D=sandbox.__PF47;
+  ok('__PF59导出',!!F);
+  if(F){
+    const names=['你','阿梅','老周'];
+    let g=D.ddzNewGame47(999);g.bidTurn=0;
+    let v=F.ddzBidView59(g,names,0);
+    ok('开局轮到我叫地主',v.active===0&&/轮到你叫地主/.test(v.center)&&v.bubbleSeat===-1);
+    D.ddzApplyBid47(g,0,true);
+    v=F.ddzBidView59(g,names,0);
+    ok('叫后轮到下家且气泡只显叫家',v.active===1&&v.bubbleSeat===0&&v.candidate===0);
+    D.ddzApplyBid47(g,1,false);
+    v=F.ddzBidView59(g,names,0);
+    ok('不抢后气泡换最新一家不叠显',v.active===2&&v.bubbleSeat===1);
+    ok('叫抢AI节奏舒缓',F.ddzBidWait59(false,0)>=.9&&F.ddzBidWait59(false,1)<=1.7&&F.ddzBidWait59(true,0)<.5);
+    // 顺序审计:候选人跳过/两家不抢定地主/倍数
+    let g2=D.ddzNewGame47(1000);g2.bidTurn=2;
+    D.ddzApplyBid47(g2,2,true);ok('顺序2叫后轮0',g2.bidTurn===0);
+    D.ddzApplyBid47(g2,0,true);ok('顺序0抢后轮1倍数x2',g2.bidTurn===1&&g2.mult===2);
+    D.ddzApplyBid47(g2,1,false);ok('顺序1不抢后轮2',g2.bidTurn===2);
+    const r=D.ddzApplyBid47(g2,2,false);
+    ok('两家不抢0当地主',r.landlord===0&&g2.hands[0].length===20);
+  }
+  has('v59叫抢气泡逐个','v59:叫抢气泡逐个');
+  has('v59王冠飞向地主','v59:王冠飞向地主');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
