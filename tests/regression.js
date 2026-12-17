@@ -344,7 +344,7 @@ console.log('== 制作卡片 v44(铁匠/木匠/种子/饲料) ==');
     ok('饲料详情✕回饲料列表', /饲料/.test(titleOf()) && T.stack.length === 0, titleOf());
     T.panelBack();
     const deep2 = e => (e._html || '') + e.children.map(deep2).join('');
-    ok('饲料✕回牧场小屋', /牧场小屋/.test(deep2(P)), deep2(P).slice(0, 80));
+    ok('饲料✕回养殖一面板', /养殖场/.test(deep2(P)), deep2(P).slice(0, 80)); // v120:一面板
   }
   T.close();
 }
@@ -2581,7 +2581,7 @@ console.log('== 自动喂食机补充引导 v92 ==');
  const txt=panelText92(),labels=btns92().map(b=>b.textContent||'');
  ok('喂食机面板说明饲料0与7只等开饭',/饲料[^0-9]*0/.test(txt)&&/7\s*只/.test(txt),txt.slice(0,160));
  ok('面板说明怎么补充(胡萝卜做/金币买)',/胡萝卜/.test(txt)&&/40金|买/.test(txt),txt.slice(0,200));
- ok('面板说明怎么使用(每天自动喂)',/每天|清晨/.test(txt)&&/自动/.test(txt),txt.slice(0,200));
+ ok('面板说明怎么使用(有饲料自动喂)',/有饲料就会自动喂/.test(txt),txt.slice(0,200)); // v120:真自动
  const refill=btns92().find(b=>/补充饲料|制作.*购买|饲料制作/.test(b.textContent||''));
  ok('有补充饲料直达按钮',!!refill,labels.join(','));
  if(refill)refill.click();
@@ -2595,15 +2595,13 @@ console.log('== 自动喂食机补充引导 v92 ==');
  const html92=e=>{let t=(e.innerHTML||'')+' '+(e.textContent||'');(e.children||[]).forEach(c=>t+=html92(c));return t};
  const cardEl=all92.find(e=>e.onclick&&/胡萝卜做饲料/.test(html92(e)));
  if(cardEl){cardEl.click();const doBtn=btns92().find(b=>/做 1 批/.test(b.textContent||''));if(doBtn){doBtn.click();made=G.feed>=6}}
- ok('从喂食机引导真做出饲料',made,'feed='+G.feed);
+ ok('从喂食机引导真做出饲料(可能已被自动喂掉)',made||G.animals.some(a=>a.fed),'feed='+G.feed+' fed='+G.animals.filter(a=>a.fed).length);
  T.close();if(T.scene)T.exitScene();
  // 有饲料时面板可现在喂饱
  G.feed=10;G.animals.forEach(a=>a.fed=false);
  sandbox.interactAt(12,8)[1]();
- const feedNow=btns92().find(b=>/现在喂|喂饱大家|一键喂/.test(b.textContent||''));
- ok('有现在喂饱按钮',!!feedNow,btns92().map(b=>b.textContent).join(','));
- if(feedNow)feedNow.click();
- ok('现在喂饱真生效扣饲料',G.animals.every(a=>a.fed)&&G.feed===3,'feed='+G.feed);
+ // v120:有饲料开面板即自动喂饱,不再需要点现在喂饱
+ ok('v120开喂食机面板自动喂饱扣饲料',G.animals.every(a=>a.fed)&&G.feed===3,'feed='+G.feed);
  T.close();if(T.scene)T.exitScene();
  has('v92喂食机引导标记','v92:自动喂食机补充引导');
 }
@@ -4012,6 +4010,83 @@ console.log('== 滚雪球大战 v116 ==');
   has('v119洒水器幽灵覆盖预览','v119:洒水覆盖预览');
   has('v119幽灵真造型','v119:幽灵真造型');
   has('v119家居按钮图片图标','v119:家居图标按钮');
+}
+
+{
+ // v120 牧场截图:横幅压名牌/饲料提示雪地看不清/白动物融雪/种子栏挤 + 自动喂食真自动
+ const F=sandbox.__PF120||{};
+ ok('v120牧场修复模块存在',typeof F.autoFeed120==='function'&&typeof F.bubbleAvoid120==='function'&&typeof F.animalSnow120==='function');
+ if(F.bubbleAvoid120){
+  // 食槽气泡(目标格4,8上方)与养殖场名牌(9,7)同屏:避让后矩形不重叠
+  const sign={x:9*16+8-23,y:7*16+8-14,w:46,h:10};
+  const gy=F.bubbleAvoid120(120,7*16+8-11,170,8*16,sign,190);
+  const bub={x:120-85,y:gy-8,w:170,h:14};
+  const overlap=bub.x<sign.x+sign.w&&sign.x<bub.x+bub.w&&bub.y<sign.y+sign.h&&sign.y<bub.y+bub.h;
+  ok('v120食槽气泡不压养殖场名牌',!overlap,'gy='+gy+' bub='+JSON.stringify(bub));
+  ok('v120无冲突时气泡不动',F.bubbleAvoid120(60,50,100,80,{x:300,y:10,w:40,h:10},190)===50);
+ }
+ has('v120提示条深底金边','v120:提示条可读');
+ has('v120种子栏图标不固定定位','#HB canvas{position:static');
+ has('v120种子栏单行','v120:种子栏单行');
+ if(F.animalSnow120){
+  for(let t=0;t<8;t++){const a=F.animalSnow120(t);
+   ok('v120雪地动物描边深影 t'+t,a&&a.outline&&a.shadowAlpha>=.35&&a.ring>=1,JSON.stringify(a));}
+ }
+ has('v120牧场雪地地面对比','v120:牧场雪地对比');
+ // 自动喂食:有饲料存量就真自动喂,不用点食槽/喂食机
+ if(F.autoFeed120){
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  G.ranchLv=1;G.feed=5;
+  G.animals=[{t:0,age:5,love:50,cd:0,fed:false},{t:2,age:9,love:50,cd:0,fed:false},{t:5,age:9,love:50,cd:0,fed:false}];
+  const r=F.autoFeed120('test');
+  ok('v120有饲料自动喂饱鸡牛',G.animals[0].fed&&G.animals[1].fed&&r.n===2,JSON.stringify(r));
+  ok('v120自动喂食真扣饲料宠物不吃',G.feed===2&&!G.animals[2].fed,'feed='+G.feed);
+  // 饲料不够:能喂几只喂几只,剩下的等补充后自动续喂
+  G.feed=0;G.animals.forEach(a=>a.fed=false);
+  ok('v120没饲料不乱喂',F.autoFeed120('test').n===0&&!G.animals[0].fed);
+  G.feed=1;const r2=F.autoFeed120('test');
+  ok('v120补充饲料后自动续喂',r2.n===1&&G.animals[0].fed&&r2.left>=1,JSON.stringify(r2));
+  // 没升级养殖场:不自动(食槽手动仍可)
+  G.ranchLv=0;G.feed=9;G.animals.forEach(a=>a.fed=false);
+  ok('v120未升级不自动喂',F.autoFeed120('test').n===0&&!G.animals[0].fed);
+  G.ranchLv=1;
+  // hud刷新即触发:补饲料后不用点任何东西,下一次hud就喂上
+  G.feed=9;G.animals.forEach(a=>a.fed=false);
+  sandbox.hud();
+  ok('v120hud刷新自动喂食',G.animals[0].fed&&G.animals[1].fed,'feed='+G.feed);
+ }
+ has('v120食槽可选好感','v120:食槽可选好感');
+ has('v120喂食机文案真自动','有饲料就会自动喂');
+ // 牧场向左扩:专属围栏草场更大,西墙x1南墙y12,内场14x4
+ ok('v120牧场扩建模块',typeof F.ranchArea120==='function');
+ if(F.ranchArea120){const r=F.ranchArea120();
+  ok('v120牧场内场扩大',r.x0===2&&r.x1===15&&r.y0===8&&r.y1===11&&r.area>=56,JSON.stringify(r));}
+ ok('v120西边新草场',sandbox.__PF106.at(2,9)==='ranch'&&sandbox.__PF106.at(2,11)==='ranch');
+ ok('v120南边新草场',sandbox.__PF106.at(15,11)==='ranch'&&sandbox.__PF106.at(5,11)==='ranch');
+ ok('v120新围栏与南门',sandbox.__PF106.at(1,9)==='fence'&&sandbox.__PF106.at(5,12)==='fence'&&
+  sandbox.__PF106.at(7,12)==='ranch'&&sandbox.__PF106.at(8,12)==='ranch');
+ has('v120牧场扩建标记','v120:牧场向左扩建');
+ // 养殖一个面板:自动喂状态/一键收全部/买动物/升级/补饲料都在一页,最少步骤
+ ok('v120养殖一面板模块',typeof F.ranchOne120==='function'&&typeof F.collectAll120==='function');
+ if(F.ranchOne120){
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  G.ranchLv=1;G.coop=1;G.barn=1;G.feed=10;G.gold=5000;
+  G.animals=[{t:0,age:5,love:50,cd:0,fed:false,ready:true,q:0},{t:2,age:9,love:50,cd:0,fed:false,ready:true,q:0}];
+  F.ranchOne120();
+  const btns=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)btns.push(c.textContent||'');walk(c)})})(P);
+  const all=btns.join('|');
+  ok('v120一面板含一键收全部',/一键收/.test(all),all.slice(0,300));
+  ok('v120一面板含买动物',/买鸡/.test(all)&&/买牛/.test(all),all.slice(0,300));
+  ok('v120一面板含升级',/升级/.test(all),all.slice(0,300));
+  ok('v120一面板含补饲料',/饲料/.test(all),all.slice(0,300));
+  ok('v120一面板打开自动喂',G.animals.every(a=>a.fed),'feed='+G.feed);
+  const eggs=G.bag['鸡蛋']||0,milk=G.bag['牛奶']||0;
+  const r=F.collectAll120();
+  ok('v120一键收全部产物',r.n===2&&(G.bag['鸡蛋']||0)>eggs&&(G.bag['牛奶']||0)>milk,JSON.stringify(r));
+  T.close();
+ }
+ has('v120养殖一面板标记','v120:养殖一个面板');
+
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
