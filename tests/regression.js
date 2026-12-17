@@ -1024,5 +1024,32 @@ console.log('== 软碰撞+斗地主顶栏 v56 ==');
   ok('底栏无托管提示按钮',!src.includes("ddzBtn50(264,by,56,22,'🤖托管'")&&!src.includes("ddzBtn50(204,by,56,22,'💡提示'"));
 }
 
+console.log('== 多人PK互动道具 v57 ==');
+{
+  const F=sandbox.__PF57;
+  ok('__PF57导出',!!F);
+  if(F){
+    ok('道具五种',F.PROPS57.length===5&&['tomato','egg','flower','tea','bomb'].every(id=>F.PROPS57.some(p=>p.id===id)));
+    // 斗地主PK:客人扔番茄→房主收到并广播,冷却防刷,非法道具拒绝
+    const sent=[];const host=F.ddzHost48({hostId:'h',send:m=>sent.push(m),now:()=>100000});
+    host.onMessage({t:'ddzJoin',from:'g1',name:'玩家2'});
+    host.onMessage({t:'ddzJoin',from:'g2',name:'玩家3'});
+    const r1=host.prop(1,'tomato',0);
+    ok('客人扔番茄房主接受',r1.ok&&host.state.propEvents.length===1,JSON.stringify(r1));
+    ok('道具广播给其他客人',sent.some(m=>m.t==='ddzPropFx'&&m.prop==='tomato'&&m.fromSeat===1));
+    const r2=host.prop(1,'egg',0);
+    ok('道具冷却防刷',!r2.ok);
+    const r3=host.prop(2,'rock',0);
+    ok('非法道具拒绝',!r3.ok);
+    // 合成PK:道具消息进队列只一次
+    const s1=F.session45({role:'host',id:'a',send:()=>{}});
+    s1.onMessage({t:'prop',from:'b',prop:'egg',id:'p1'});
+    s1.onMessage({t:'prop',from:'b',prop:'egg',id:'p1'});
+    ok('合成道具同步去重',s1.state.propEvents.length===1,JSON.stringify(s1.state.propEvents));
+  }
+  has('v57道具抛物线','v57:道具抛物线');
+  has('v57点头像选目标','v57:点头像选目标');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
