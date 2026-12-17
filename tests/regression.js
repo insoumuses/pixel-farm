@@ -3822,5 +3822,29 @@ console.log('== 滚雪球大战 v116 ==');
   if(T.scene)T.exitScene();T.close();}
 }
 
+{
+ // v117 NPC产出筐:固定工作点存放,不随NPC位置拖着走
+ const F=sandbox.__PF117||{};
+ ok('v117产出存放模块存在',typeof F.workStorage117==='function'&&typeof F.workCrate117==='function');
+ if(F.workStorage117){
+  const spots=sandbox.__PF67.NPC.map((_,i)=>F.workStorage117(i));
+  ok('v117十人各有固定存放点',spots.length===10&&spots.every(a=>Array.isArray(a)&&a.length===2),JSON.stringify(spots));
+  ok('v117存放点互不重叠',new Set(spots.map(a=>a.join(','))).size===10,JSON.stringify(spots));
+  ok('v117存放点不在水里',spots.every(([x,y])=>sandbox.__PF106.at(x,y)!=='water'),
+   JSON.stringify(spots.map(([x,y])=>sandbox.__PF106.at(x,y))));
+  const G=T.G;G.day=41;G.min=1140;G.npcWork107=null;sandbox.__PF107.npcWorkTick107();
+  const before=F.workCrate117(0);
+  // 把阿梅挪远:存放筐坐标不应跟着她走
+  const pos=sandbox.__PF52.pos;if(pos&&pos[0]){pos[0].x+=320;pos[0].y+=160}
+  const after=F.workCrate117(0);
+  ok('v117产出筐不随NPC移动',!!before&&!!after&&before.x===after.x&&before.y===after.y&&before.count>0,
+   JSON.stringify({before,after}));
+  G.min=300;G.npcWork107=null;sandbox.__PF107.npcWorkTick107();
+  ok('v117没产出时不画空筐',F.workCrate117(0)===null,JSON.stringify(F.workCrate117(0)));
+ }
+ has('v117产出筐绘制走固定存放点','workCrate117(i)');
+ ok('v117旧拖筐绘制已移除',!src.includes('各职业产出堆:跟在干活的人旁边'));
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
