@@ -3994,8 +3994,8 @@ console.log('== 滚雪球大战 v116 ==');
   left='';F.interactFixture119('fridge',ctx);
   ok('v119冰箱开餐篮',left==='eat',left);
  }
- has('v119厨房卫浴分区绘制','v119:厨房卫浴分区');
- has('v119隔墙门洞','v119:隔墙');
+ has('v119厨房卫浴分区绘制','v128:只画当前房间');
+ has('v119隔墙门洞','v128:真独立房间场景');
  ok('v119壁炉不再冒充厨房',!src.includes("return '红砖壁炉 · 做饭'"));
 
   // 洒水器搬移幽灵:田里作物格可放,覆盖范围预览,无效原因明确
@@ -4404,6 +4404,26 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v127道具只留四种',src.includes("['hammer','🔨',-3,'锤子敲一格'],['shuffle'")&&!src.includes("['magnet'"));
  }
 }
+
+{
+ // v128 客厅只看客厅:别的房间不露地砖/设施,床在卧室时客厅圆键不误报睡觉,门完整在视图内
+ const F=sandbox.__PF128||{};
+ ok('v128当前房间可见性模块',typeof F.visible128==='function'&&typeof F.contextCells128==='function');
+ has('v128只画当前房间','v128:只画当前房间');
+ has('v128跨房间不抢交互','v128:跨房间不抢交互');
+ if(F.visible128){
+  ok('v128客厅不见厨房卫浴卧室格',[8,11,44,58,0,12].every(i=>!F.visible128('living',i)));
+  ok('v128客厅见客厅格',[25,40,53].every(i=>F.visible128('living',i)));
+  ok('v128卧室只见卧室',[0,12].every(i=>F.visible128('bedroom',i))&&!F.visible128('bedroom',40));
+  const cells=F.contextCells128({12:2,40:1,8:7},'living');
+  ok('v128客厅上下文不含卧室床',cells.includes(40)&&!cells.includes(12)&&!cells.includes(8),cells.join(','));
+  const R=sandbox.__PF126;
+  for(const d of F.DOORS128.filter(d=>d.from==='living'))
+   ok('v128客厅门完整在全屏内 '+d.to,d.x-15>=3&&d.x+15<=299&&d.y-24>=3&&d.y+28<=165,JSON.stringify(d));
+  ok('v128每间房全屏',Object.values(F.GRID128).every(g=>g.ox+g.cols*g.cw>=296&&g.oy+g.rows*g.ch>=162));
+ }
+}
+
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
