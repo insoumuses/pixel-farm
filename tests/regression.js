@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v136版本字符串',(sandbox.__PF14.VERSION||'').includes('v136'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v137'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4663,6 +4663,82 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v136右地标贴右墙内缘:'+d.sign,l.x+l.w===263&&t.x+t.w===263&&l.y+l.h/2===96,JSON.stringify(r));
   if(d.side==='north')ok('v136正前方地标贴墙湾下缘:'+d.sign,l.y===64&&t.y===64&&l.x+l.w/2===150,JSON.stringify(r));}
 }
+
+{
+ // v137 P0操作:智能上下文一致/菜单锁/长按同动作+进度/单指防误触/布局不重叠
+ has('v137智能上下文快照标记','v137:智能上下文快照');
+ has('v137菜单锁移动标记','v137:菜单锁移动');
+ has('v137长按进度环标记','v137:长按进度环');
+ has('v137圆键单指占用标记','v137:圆键单指占用');
+ const F=sandbox.__PF137||{};
+ ok('v137操作审计导出',typeof F.snapshot137==='function'&&typeof F.lock137==='function'&&typeof F.holdState137==='function');
+ if(F.snapshot137){
+  T.close(); if(T.scene)T.exitScene(); F.debugReset137();
+  T.G.x=128;T.G.y=104;sandbox.__PF121.setFace121(0,-1); // 家门口:显示与快照必须一致
+  sandbox.hudSig14=''; sandbox.hud();
+  const snap=F.snapshot137();
+  ok('v137圆键显示与上下文快照一致',snap.label===els.A.textContent,JSON.stringify(snap)+' A='+els.A.textContent);
+  ok('v137家门口智能目标进屋',snap.action==='进屋'&&snap.repeatable===false,JSON.stringify(snap));
+  ok('v137农活可长按连做',F.repeatable137('收获')&&F.repeatable137('浇水')&&F.repeatable137('砍树'));
+  ok('v137聊天进屋不可长按连做',!F.repeatable137('聊天')&&!F.repeatable137('进屋')&&!F.repeatable137('商店'));
+  // 长按:同动作才继续,收获->播种必须停,防误播
+  F.beginHold137('收获',1,1000);
+  ok('v137长按同动作可连做',F.shouldRepeat137('收获')===true);
+  ok('v137长按动作变化停止连做',F.shouldRepeat137('播种')===false);
+  ok('v137长按进度环状态',F.holdState137().label==='收获'&&F.holdProgress137(1000)===0&&F.holdProgress137(1240)>=1&&els.A.classList.contains('hold137'));
+  F.endHold137(1);
+  ok('v137松手清长按进度',F.holdState137().label===null&&!els.A.classList.contains('hold137'));
+  // 菜单锁:残留摇杆/键盘/自动行走在开面板时全清,关闭后不复活
+  F.debugSetInput137({jx:.8,jy:.2,joyTX:.8,joyTY:.2,keys:['right'],autoWalk:{label:'聊天'}});
+  T.panel('v137锁测试',[['关闭',T.close]]);
+  const locked=F.debugInput137();
+  ok('v137菜单打开锁移动清输入',F.lock137()===true&&locked.jx===0&&locked.jy===0&&locked.joyTX===0&&locked.joyTY===0&&locked.keys===0&&locked.autoWalk===null,JSON.stringify(locked));
+  ok('v137菜单打开摇杆圆键不可点',els.J.style.pointerEvents==='none'&&els.A.style.pointerEvents==='none'&&els.J.style.visibility==='hidden'&&els.A.style.visibility==='hidden');
+  ok('v137菜单中方向键被锁',F.keyGuard137('ArrowRight')===true&&F.debugInput137().keys===0);
+  T.close();
+  ok('v137关菜单不复活残留移动',F.debugInput137().joyTX===0&&F.debugInput137().keys===0);
+  // 圆键单指占用:第二根手指不能重复触发/抢占长按
+  F.debugReset137();T.G.x=24*16+8;T.G.y=30*16+8;sandbox.__PF121.setFace121(0,1); sandbox.hudSig14=''; sandbox.hud();
+  const before=F.pressCount137();
+  els.A.onpointerdown({pointerId:1371,isPrimary:true,preventDefault(){}});
+  els.A.onpointerdown({pointerId:1372,isPrimary:false,preventDefault(){}});
+  ok('v137第二指不重复触发圆键',F.pressCount137()===before+1&&F.holdState137().pointerId===1371,
+   'before='+before+' now='+F.pressCount137()+' hold='+JSON.stringify(F.holdState137()));
+  els.A.onpointerup({pointerId:1372});
+  ok('v137第二指松开不打断长按',F.holdState137().pointerId===1371);
+  els.A.onpointerup({pointerId:1371});
+  ok('v137占用指松开清长按',F.holdState137().pointerId===null);
+  ok('v137智能候选只执行显示目标',F.candidateMatches137({label:'💬 聊天'},'聊天')&&!F.candidateMatches137({label:'💬 聊天'},'进屋'));
+  // 真场景:游戏机旁面朝雪地,圆键显示游戏机/聊天,按下必须打开对应面板而非摸雪地
+  T.close(); if(T.scene)T.exitScene(); F.debugReset137();
+  T.G.seasonChoice=3;T.G.x=456;T.G.y=184;sandbox.__PF121.setFace121(0,1);
+  sandbox.hudSig14='';sandbox.hud();
+  const snap2=F.snapshot137();
+  ok('v137雪地智能目标不是平地',/游戏机|聊天/.test(snap2.action),JSON.stringify(snap2));
+  F.act137();
+  ok('v137按下执行显示的智能目标',T.open===true||!!T.scene,'action='+snap2.action+' open='+T.open+' scene='+!!T.scene);
+  T.close(); if(T.scene)T.exitScene(); T.G.seasonChoice=-1;
+  // 愿望结果:紧凑高度,只留✕,无重复关闭/村庄生活按钮
+  has('v137愿望结果紧凑标记','v137:愿望结果紧凑');
+  ok('v137愿望结果函数',typeof F.wishResult137==='function');
+  if(F.wishResult137){
+   F.wishResult137('💗 阿梅的愿望满足啦！<br>她笑着收下。<br>幸福度 +1 · 好感 +4 · 温暖值 +10 · 谢礼 50金');
+   const btns=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+   ok('v137愿望结果无重复按钮',btns.length===1&&btns[0]==='✕',btns.join('|'));
+   ok('v137愿望结果紧凑高度',P.classList.contains('wishResult137')&&P.style.height==='auto'&&/62/.test(P.style.maxHeight||''),
+    P.style.height+' '+P.style.maxHeight);
+   T.close();
+   ok('v137关愿望结果清紧凑样式',!P.classList.contains('wishResult137'));
+  }
+ }
+ for(const [w,h] of [[956,440],[844,390],[667,375]]){
+  const b=sandbox.hudLayout(w,h),overlap=(a,c)=>a[0]<c[0]+c[2]&&c[0]<a[0]+a[2]&&a[1]<c[1]+c[3]&&c[1]<a[1]+a[3];
+  ok(`v137 ${w}x${h}摇杆工具条圆键不重叠`,!overlap(b.J,b.HB)&&!overlap(b.A,b.HB)&&!overlap(b.J,b.A),
+   JSON.stringify({J:b.J,HB:b.HB,A:b.A}));
+  ok(`v137 ${w}x${h}双手触摸目标>=64`,b.J[2]>=64&&b.A[2]>=64,JSON.stringify({J:b.J,A:b.A}));
+ }
+}
+
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

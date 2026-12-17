@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v136">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v137">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -148,6 +148,11 @@ canvas{width:100dvw;height:100dvh}
 #msg{font-size:.9em;padding:5px 11px;border-width:1.5px;border-radius:999px;max-width:min(86vw,340px);line-height:1.35}
 #HB button:first-child{flex:.95 1 0}#HB button:last-child{flex:1.5 1 0}
 #HB button:last-child span{font-size:.94em}
+/* v137:长按进度环——圆键外圈按住填充,松手/开面板立刻清 */
+#A{--hold137:0}
+#A.hold137{background:conic-gradient(#ffe36b calc(var(--hold137)*1turn),#0000 0),radial-gradient(circle at 35% 30%,#e59a55,#a5522d 68%,#7e3a1e);transform:scale(.96);box-shadow:0 0 0 3px #ffe36b88,0 4px 0 #0007,0 6px 14px #0006}
+body.inputLocked137 #J,body.inputLocked137 #A{pointer-events:none!important}
+#P.wishResult137{height:auto!important;max-height:62dvh;padding:12px 16px;line-height:1.5}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -398,7 +403,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v136 · 2026-12-18';
+const VERSION='v137 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -466,7 +471,10 @@ function fitHUD(){
  place(bar,boxes.Q[0],boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(Math.max(boxes.Q[2],210),w-20),44); // v32:建造条44高不裁字
  place(msg,w/2,Math.max(76,h-(w>h?118:176)),msgWidth121(msg.textContent||'',w),0); // v121:提示条小msg.style.height='auto'; // v15:提示条靠下,不盖住角色
  const px=Math.min(150,w*.055),py=short?4:h*.055;
- if(P.classList&&P.classList.contains('hudPop')){ // v24:紧凑弹窗锚在顶栏下方,不占满屏
+ if(P.classList&&P.classList.contains('wishResult137')){ // v137:愿望结果紧凑居中,高度随内容
+  const pw=Math.min(560,w-24);place(P,(w-pw)/2,h/2,pw,0);
+  P.style.height='auto';P.style.maxHeight='62dvh';P.style.transform='translateY(-50%)';
+ }else if(P.classList&&P.classList.contains('hudPop')){ // v24:紧凑弹窗锚在顶栏下方,不占满屏
   const pw=Math.min(560,w-20),ph=Math.min(h-(short?58:66),430);
   const ax=P.dataset.anchor==='quest'?Math.max(10,Math.min(w-pw-10,boxes.Q[0]+boxes.Q[2]/2-pw/2)):Math.max(10,Math.min(w-pw-10,boxes.L[0]));
   place(P,ax,(short?54:60),pw,ph);
@@ -8447,10 +8455,8 @@ function completeWish(i,how){
  const n=npc(i);n.happy=(n.happy||0)+1;like(n,4);
  const gold=30+Math.floor(Math.random()*50);G.gold+=gold;
  chime(659,784,1047);save();
- panel(WISH_TYPES[todaysWish(i).type][0]+' '+who(i)+'的愿望满足啦！<br>'+how+'<br>'+wishStory93(i,todaysWish(i)).close+
-  '<br>幸福度 +1（累计 '+(n.happy||0)+'）· 好感 +4 · 温暖值 +10（现有 '+G.warmth+'）· 谢礼 '+gold+'金'+
-  '<br>温暖值可以去广场许愿喷泉换奖励。',
-  [['💗 村庄生活',lifePanel],['关闭',close]]);
+ wishResult137(WISH_TYPES[todaysWish(i).type][0]+' '+who(i)+'的愿望满足啦！<br>'+how+'<br>'+wishStory93(i,todaysWish(i)).close+
+  '<br>幸福度 +1（累计 '+(n.happy||0)+'）· 好感 +4 · 温暖值 +10（现有 '+G.warmth+'）· 谢礼 '+gold+'金');
 }
 function wishPanel(i){
  const w=todaysWish(i);
@@ -21268,7 +21274,191 @@ talk=function(i,line){
 globalThis.__PF123={PERSON123,DIFF123,config123,reward123,rpsPick123,fishCatch123,miniStats123,miniMenu123,play123};
 
 
+
+// ===== v137:P0操作审计——智能上下文一致/菜单锁/长按同动作/防误触 =====
+// GPT评审P0落地(小范围,不改存档):①圆键显示与执行用同一快照,附近NPC/游戏机
+// 显示聊天/游戏机时按下就执行它,不再摸平地;②菜单/小游戏场景锁移动并清
+// 摇杆/键盘/自动行走/长按残留,关菜单不复活;③长按只连做同一种农活,
+// 收获后变播种立刻停,防误播,圆键有进度环;④圆键单指占用,第二根手指
+// 不重复触发也不打断,摇杆活跃手指不被第二指抢走(失联超时才接管)。
+const REPEAT137=new Set(['开垦','播种','浇水','收获','施肥','砍树','挖矿','钓鱼','荡高一点']);
+const norm137=label=>String(label||'使用').replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/,'').trim()||'使用';
+const repeatable137=label=>REPEAT137.has(norm137(label));
+function lock137(){return !!open||(!!scene&&!isRoomScene())} // v137:菜单锁移动
+let hold137={label:null,pointerId:null,start:0,count:0},press137=0,holdRaf137=0;
+function holdProgress137(now=performance.now()){
+ if(!hold137.label)return 0;
+ return Math.max(0,Math.min(1,(now-hold137.start)/FEEL114.holdFirstMs));
+}
+function paintHold137(){
+ if(!hold137.label)return;
+ if(A.style&&A.style.setProperty)A.style.setProperty('--hold137',holdProgress137().toFixed(3));
+ if(typeof requestAnimationFrame==='function')holdRaf137=requestAnimationFrame(paintHold137);
+}
+function beginHold137(label,pointerId=null,now=performance.now()){
+ hold137={label:norm137(label),pointerId,start:now,count:0};
+ if(A.classList)A.classList.add('hold137');
+ if(A.style&&A.style.setProperty)A.style.setProperty('--hold137','0');
+ if(typeof cancelAnimationFrame==='function'&&holdRaf137)cancelAnimationFrame(holdRaf137);
+ paintHold137();
+ return hold137;
+}
+function endHold137(pointerId){
+ if(pointerId!=null&&hold137.pointerId!==null&&pointerId!==hold137.pointerId)return false;
+ hold137={label:null,pointerId:null,start:0,count:0};
+ if(A.classList)A.classList.remove('hold137');
+ if(A.style&&A.style.setProperty)A.style.setProperty('--hold137','0');
+ if(typeof cancelAnimationFrame==='function'&&holdRaf137)cancelAnimationFrame(holdRaf137);
+ holdRaf137=0;release();
+ return true;
+}
+const shouldRepeat137=label=>!!hold137.label&&repeatable137(hold137.label)&&norm137(label)===hold137.label;
+function candidate137(){
+ if(open||scene||bm!==null||buildPlace||swingRide||parkRide66||autoWalk||tapSel)return null;
+ if(typeof guest110==='function'&&guest110())return null; // 客人走guestContext110原链
+ try{return context121()||context118()||null}catch(e){return null}
+}
+const candidateMatches137=(c,action)=>!!c&&norm137(c.label)===norm137(action);
+function snapshot137(refresh=false){ // v137:智能上下文快照
+ if(refresh&&!open&&(!scene||isRoomScene())){hudSig14='';hud()}
+ const label=A.textContent||'使用',action=norm137(label);
+ let tile=null;try{tile=target()}catch(e){}
+ return {label,action,repeatable:repeatable137(action),locked:lock137(),tile,
+  candidate:candidate137()};
+}
+function clearInput137(){
+ stop();keys15.clear();autoWalk=null;hintSel=null;
+ endHold137();aId22=null;
+ if(document.body&&document.body.classList)
+  document.body.classList.toggle('inputLocked137',lock137());
+}
+const panel137base=panel;
+panel=function(title,list){
+ if(P.classList)P.classList.remove('wishResult137');P.style.transform='';
+ clearInput137();panel137base(title,list);clearInput137();
+ J.style.pointerEvents='none';A.style.pointerEvents='none';
+ J.style.visibility='hidden';A.style.visibility='hidden';
+};
+const close137base=close;
+close=function(){
+ clearInput137();close137base();clearInput137();
+ if(P.classList)P.classList.remove('wishResult137');P.style.transform='';
+ if(document.body&&document.body.classList)document.body.classList.remove('inputLocked137');
+ hudSig14='';if(!open&&!scene)hud();
+};
+const enterScene137base=enterScene;
+enterScene=function(paint,tap,autoClose){
+ clearInput137();enterScene137base(paint,tap,autoClose);clearInput137();
+ if(lock137()){J.style.pointerEvents='none';A.style.pointerEvents='none'}
+};
+const exitScene137base=exitScene;
+exitScene=function(){
+ clearInput137();exitScene137base();clearInput137();
+ if(document.body&&document.body.classList)document.body.classList.remove('inputLocked137');
+ hudSig14='';if(!open&&!scene)hud();
+};
+const hud137base=hud;
+hud=function(){
+ hud137base();
+ if(open){J.style.pointerEvents='none';A.style.pointerEvents='none';
+  J.style.visibility='hidden';A.style.visibility='hidden';return}
+ if(scene&&!isRoomScene()){J.style.pointerEvents='none';A.style.pointerEvents='none';return}
+ const snap=snapshot137(false);
+ if(A.dataset){A.dataset.action137=snap.action;A.dataset.repeatable137=snap.repeatable?'1':'0'}
+ A.setAttribute&&A.setAttribute('aria-label',snap.label+(snap.repeatable?'（可长按连做）':''));
+};
+const act137base=act;
+act=function(){
+ if(open)return;
+ if(scene&&!isRoomScene())return act137base();
+ const snap=snapshot137(true); // 按下瞬间刷新,显示什么就执行什么
+ if(candidateMatches137(snap.candidate,snap.action))return snap.candidate.fn();
+ return act137base();
+};
+// 圆键单指占用:摇杆手指按住时另一指点圆键可以,但圆键已被一指占用时
+// 第二指不再重复触发/抢长按;占用指松开才清。
+function scheduleRepeat137(){
+ release();
+ holdT=setTimeout(()=>{
+  if(!hold137.label||lock137()||isRoomScene())return endHold137();
+  const snap=snapshot137(true);
+  if(!shouldRepeat137(snap.action))return endHold137(); // 动作变了就停,不误做下一种
+  hold137.count++;hold137.start=performance.now();
+  if(swingRide)pumpSwing();else act137base();
+  hud();scheduleRepeat137();
+ },hold137.count?FEEL114.holdRepeatMs:FEEL114.holdFirstMs);
+}
+A.onpointerdown=e=>{ // v137:圆键单指占用
+ const pid=e&&e.pointerId!=null?e.pointerId:'mouse';
+ if(hold137.pointerId!==null&&hold137.pointerId!==pid)return;
+ if(lock137())return;
+ if(e&&e.preventDefault)e.preventDefault();
+ try{if(e&&e.pointerId!=null)A.setPointerCapture(e.pointerId)}catch(_){}
+ aId22=pid;press137++;
+ autoWalk=null;hintSel=null;
+ const snap=snapshot137(true);
+ beginHold137(snap.action,pid);
+ if(isRoomScene()){if(roomInteract)roomInteract()}
+ else if(swingRide)pumpSwing();
+ else act();
+ hud();
+ if(repeatable137(snap.action)&&!open&&!isRoomScene())scheduleRepeat137();
+ else if(!hold137.label||open)endHold137(pid);
+};
+A.onpointerup=A.onpointercancel=e=>{
+ const pid=e&&e.pointerId!=null?e.pointerId:'mouse';
+ if(hold137.pointerId!==null&&pid!==hold137.pointerId)return;
+ aId22=null;endHold137(pid);
+};
+A.onlostpointercapture=A.onpointercancel;
+// 摇杆:菜单/场景锁定时不响应;活跃手指不被第二指抢,失联>900ms才接管
+const joyDown137=J.onpointerdown;
+J.onpointerdown=e=>{
+ if(lock137())return;
+ const pid=e&&e.pointerId!=null?e.pointerId:'mouse';
+ if(joyId!==null&&pid!==joyId&&performance.now()-joyLast22<900)return;
+ if(joyId!==null&&pid!==joyId)stop();
+ return joyDown137&&joyDown137(e);
+};
+// 键盘:菜单/场景中方向键与互动键全锁,残留按键清掉,Esc仍可返回
+function keyGuard137(code){
+ const dir=KEYMAP15[code];
+ if(lock137()&&(dir||code==='Space'||code==='KeyE'||code==='Enter')){
+  keys15.clear();if(joyId===null)joyTX=joyTY=0;return true;
+ }
+ if(open&&(code==='Space'||code==='KeyE'||code==='Enter'))return true;
+ return false;
+}
+try{addEventListener('keydown',e=>{
+ const t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
+ if(typing)return;
+ if(keyGuard137(e.code)){e.preventDefault();e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation()}
+},true)}catch(e){}
+for(const ev137 of ['pointerup','pointercancel']){
+ try{addEventListener(ev137,e=>{
+  const pid=e&&e.pointerId!=null?e.pointerId:'mouse';
+  if(hold137.pointerId!==null&&pid===hold137.pointerId){aId22=null;endHold137(pid)}
+ },true)}catch(e){}
+}
+try{addEventListener('blur',()=>clearInput137())}catch(e){}
+try{addEventListener('pagehide',()=>clearInput137())}catch(e){}
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput137()})}catch(e){}
+function wishResult137(title){ // v137:愿望结果紧凑——只留✕,无村庄生活/关闭重复按钮
+ panel(title,[]);
+ if(P.classList)P.classList.add('wishResult137');
+ fitHUD();
+ P.style.height='auto';P.style.maxHeight='62dvh';
+}
+globalThis.__PF137={snapshot137,lock137,repeatable137,beginHold137,endHold137,wishResult137,
+ shouldRepeat137,holdProgress137,candidate137,candidateMatches137,keyGuard137,
+ holdState137:()=>({...hold137}),pressCount137:()=>press137,act137:()=>act(),
+ debugSetInput137:o=>{jx=o.jx||0;jy=o.jy||0;joyTX=o.joyTX||0;joyTY=o.joyTY||0;
+  keys15.clear();(o.keys||[]).forEach(k=>keys15.add(k));autoWalk=o.autoWalk||null},
+ debugInput137:()=>({jx,jy,joyTX,joyTY,keys:keys15.size,autoWalk}),
+ debugReset137:()=>{bm=null;buildPlace=null;tapSel=null;hintSel=null;autoWalk=null;swingRide=null;parkRide66=null;cart118=null;clearInput137()}};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf131r')){sessionStorage.setItem('pf131r','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v136').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.register('sw.js?v=v137').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
