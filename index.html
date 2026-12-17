@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v36">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v37">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -304,7 +304,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v36 · 2026-12-17';
+const VERSION='v37 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4679,7 +4679,7 @@ function tutorial(){
   ['种田的循环','开垦 → 播种 → 浇水 → 等几天收获。','作物只在合适的季节生长，雨天自动浇水。','收获卖给商店，或交付村民委托。'],
   ['委托与专业','每位村民都有专业：委托做得越多，','奖励越好——鱼饵、工具升级、稀有线索……','点村民「委托与回忆」查看进度。'],
   ['累了就睡觉','时间主要随劳动推进：干活花体力，时钟才走；','站着、看菜单、聊天几乎不走时。','体力用完或天黑了，回小屋点床睡觉。'],
-  ['四季与大湖','点顶部时间框可以切换四季，点任务条看提示。','牧场门口的牧场小屋办养殖的事。','往南走有草甸和大湖：码头上船划到湖心岛，','河上小桥也能钓鱼。']];
+  ['四季与大湖','点顶部时间框可以切换四季，点任务条看提示。','牧场小屋管饲料总览，鸡舍管禽兔、畜棚管牛羊猪，点建筑办各自的事，建筑都能搬迁。','往南走有草甸和大湖：码头上船划到湖心岛，','河上小桥也能钓鱼。']];
  function finish(){
   G.tutorial=1;save();exitScene();
   say(owned('锄头')?'开始种田吧！':'先去广场北边的村长办公室报到吧')
@@ -5108,7 +5108,7 @@ setTimeout(syncBuildSigns,0);
 
 // ===== 第二批：菜单收纳、自由四季、广场基础设施、通宵结算 =====
 function notesBackup(){
- panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动；睡觉时点床/点她可窥探梦境、不要打扰、轻轻叫醒（迷糊约2游戏小时，每天每人最多2次），好感满夜里还可留宿（村民列表可看状态）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、买动物/喂食/收取/繁殖/升级都在牧场门口的「牧场小屋」里办，鸡舍/畜棚可放进草场。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 地图南边新开了草甸果园和大湖：湖边码头点小船上船，摇杆划船（只能在水上），点岛/岸边会自动划过去上岸，靠岸按圆键只上岸、钓鱼点船边独立的钓鱼小按钮（湖心稀有鱼更多），河与湖连通可划船溯河，湖心岛有宝箱、野花、星露草和岛猫。· 果园消消乐有闯关/无尽/限时三种模式：无尽是肉鸽构筑+阶段任务+Fever双倍分，限时90秒3连消加时冲三星；商店门口游戏机里还有合成大西瓜。<br>· 操作：底部只有「✨自动」——靠近田地/作物/树/矿/水边/NPC/动物/设施会自动选对工具，右下圆键随目标变字（开垦/播种/浇水/收获/砍树/挖矿/钓鱼/聊天等），按住可连续作业；种子点自动旁的小种子袋选。点目标直接执行，远处点会自动走过去。栅栏门走近自动打开。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
+ panel('📋 注意事项与数据备份<br>· 存档保存在当前浏览器，换设备/清缓存前请先导出备份。<br>· 过午夜可以通宵，体力消耗变快，吃东西或睡觉恢复；日期在睡觉时推进。<br>· 自由选择四季会立刻改变作物季节，锁错季节作物可能枯萎。<br>· NPC 有作息：夜猫子深夜还在活动；睡觉时点床/点她可窥探梦境、不要打扰、轻轻叫醒（迷糊约2游戏小时，每天每人最多2次），好感满夜里还可留宿（村民列表可看状态）。<br>· 养殖场在家南边围栏草场：食槽喂食、水槽清洁、牧场小屋管总览和饲料，鸡舍管禽兔收蛋孵化、畜棚管牛羊猪收奶繁殖，三个建筑都能在建造里搬迁放置。围栏的双扇栅栏门走近会自动打开（点门也能开），自己钉的栅栏可在建造里加「栅栏门」。<br>· 地图南边新开了草甸果园和大湖：湖边码头点小船上船，摇杆划船（只能在水上），点岛/岸边会自动划过去上岸，靠岸按圆键只上岸、钓鱼点船边独立的钓鱼小按钮（湖心稀有鱼更多），河与湖连通可划船溯河，湖心岛有宝箱、野花、星露草和岛猫。· 果园消消乐有闯关/无尽/限时三种模式：无尽是肉鸽构筑+阶段任务+Fever双倍分，限时90秒3连消加时冲三星；商店门口游戏机里还有合成大西瓜。<br>· 操作：底部只有「✨自动」——靠近田地/作物/树/矿/水边/NPC/动物/设施会自动选对工具，右下圆键随目标变字（开垦/播种/浇水/收获/砍树/挖矿/钓鱼/聊天等），按住可连续作业；种子点自动旁的小种子袋选。点目标直接执行，远处点会自动走过去。栅栏门走近自动打开。长椅/秋千/树荫恢复体力每天递减，不能无限刷。',[
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
   ['📤 导出存档（备份）',()=>{panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
@@ -7335,8 +7335,8 @@ function itemSource(name){
   石头:'用镐子敲东边矿区的石头，或去杂货店买（10金）',
   铜矿:'用镐子敲东边带橙色斑点的矿石，或去杂货店买（40金）',
   蜂蜜:'建造蜂箱等3天产蜜，或满足愿望/委托时也可能得到',
-  鸡蛋:'在牧场小屋建鸡舍养鸡，喂食后收集鸡蛋',鸭蛋:'在牧场小屋建鸡舍养鸭，喂食后收集鸭蛋',
-  牛奶:'在牧场小屋建畜棚养牛，喂食后收集牛奶',羊毛:'在牧场小屋建畜棚养羊收集羊毛',松露:'在牧场小屋建畜棚养猪收集松露',
+  鸡蛋:'建鸡舍养鸡，在鸡舍喂食后收集鸡蛋',鸭蛋:'建鸡舍养鸭，在鸡舍喂食后收集鸭蛋',
+  牛奶:'建畜棚养牛，在畜棚喂食后收集牛奶',羊毛:'建畜棚养羊，在畜棚收集羊毛',松露:'建畜棚养猪，在畜棚收集松露',
   肥料:'背包里「制作肥料（木3石2）」，或牧场堆肥、阿梅帮忙时送（肥料不可出售）',
   鱼饵:'完成老周的钓鱼委托/帮忙，或钓鱼连钓奖励；背包里有就直接给',
   水草:'钓鱼时有机会顺带捞起水草',
@@ -7822,7 +7822,7 @@ function plainInteract14(x,y){
   if(once14('plaza'+k)&&Math.random()<.3){const g=3+Math.floor(Math.random()*8);G.gold+=g;say('广场石板缝里捡到 '+g+' 金')}
   else say(daylight().lamp?'夜里的广场有路灯和许愿池陪你':'广场石板晒得暖暖的，村里人来人往');
   save();return true}
- if(t=='ranch'){say('🐄 牧场草场：小动物在栏里散步。买动物/喂食/繁殖/升级去牧场门口的牧场小屋');return true} // v27:草场不再开面板,功能在牧场小屋
+ if(t=='ranch'){say('🐄 牧场草场：小动物在栏里散步。鸡舍管禽兔、畜棚管牛羊猪、小屋管饲料总览，点建筑办各自的事');return true} // v27:草场不再开面板,功能在牧场小屋
  if(t=='cave'){
   burst(x*16+8,y*16+10,'#9a8ab0');softTone14(330);
   if(once14('cave'+k)&&Math.random()<.4){add('石头',1);say('矿洞地面敲下一块石头 +1，星砂矿井在北边')}
@@ -8111,7 +8111,7 @@ A.onpointerup=A.onpointercancel=release;A.onpointerleave=null;
 for(const el15 of [J,A,c])el15.addEventListener('contextmenu',e=>e.preventDefault()); // 长按不弹系统菜单
 // v15 商店只管买卖:种子/材料/饲料是商品可买,鸡蛋牛奶等产物可卖;
 // 买动物/建鸡舍畜棚/繁殖/升级养殖场都在牧场小屋(牧场北门西侧小房子)。
-shop=function(){panel('🛒 杂货商店'+gold()+'<br>只管买卖。养动物、建鸡舍、升级养殖场请去牧场门口的牧场小屋。',
+shop=function(){panel('🛒 杂货商店'+gold()+'<br>只管买卖。养动物去鸡舍/畜棚，饲料和总览去牧场小屋。',
  [['🛒 我要买',buyMenu],['💰 我要卖',sellMenu]])};
 buyMenu=function(){panel('购买'+gold(),[
  ['🌱 植物种子',buySeeds],
@@ -8299,8 +8299,8 @@ const GOAL_HINT24=[
  ['作物成熟后靠近收获',()=>(G.harvest||0)+'/1 次',null],
  ['卖作物、做委托、玩游戏机攒钱',()=>G.gold+'/500 金',null],
  ['在委托与村民里找人接委托，或直接找村民聊天',()=>(G.npc||[]).filter(n=>n&&(n.quest||n.done)).length+'/1 个','quest'],
- ['去牧场小屋建鸡舍（500金+木材20）',()=>G.coop?'已建成':'未建成','ranch'],
- ['建好鸡舍/畜棚后在牧场小屋买动物',()=>animals().length+'/1 只','ranch'],
+ ['建鸡舍（建造里选位置，500金+木材20）',()=>G.coop?'已建成':'未建成','ranch'],
+ ['建好鸡舍/畜棚后去对应建筑买动物',()=>animals().length+'/1 只','ranch'],
  ['去工坊找铁匠升级任意工具',()=>Object.values(G.lv||{}).filter(v=>v).length+'/1 件','workshop'],
  ['去工坊找木匠升级房屋（2000金+木材50）',()=>'Lv'+(G.home||0)+' · 金币'+G.gold+'/2000 · 木材'+(G.bag['木材']||0)+'/50','workshop'],
  ['去工坊找木匠扩建东侧农田（1500金）',()=>G.farm?'已扩建':'金币'+G.gold+'/1500','workshop'],
@@ -9893,6 +9893,263 @@ const draw36base=draw;
 draw=function(){yjob(1e5,()=>ghost36());draw36base()}; // 先入队,本帧冲刷
 globalThis.__PF36={fenceArt36,isFence36,buildMenu36,pickB36,decoValid36,place36,DECO_META36,
  get moving(){return moving36}};
+
+
+// ===== v37:牧场建筑分工 + 各自移动放置 =====
+// 用户反馈:牧场小屋/畜棚/鸡舍应除了喂食有各自功能,而不是全集中在牧场小屋,
+// 包括各自的移动放置。分工:鸡舍=禽兔(买/收蛋毛/孵化/繁殖/升级/搬迁),
+// 畜棚=牛羊猪(买/收奶毛松露/繁殖/升级/搬迁),牧场小屋=总览/饲料/牧场等级/
+// 宠物登记/搬迁小屋。喂食保留在食槽与各建筑面板。
+let returnTo37=null;
+function hutPos37(){return (G.hutPos&&G.hutPos.length===2)?G.hutPos:[4,5]}
+function syncHut37(){
+ const [x,y]=hutPos37();FARMHOUSE27.x=x;FARMHOUSE27.y=y;
+ FARMHOUSE_FRONT27.length=0;
+ FARMHOUSE_FRONT27.push([x,y+2],[x+1,y+2],[x+2,y+1],[x-1,y+1],[x+2,y]);
+}
+const load37base=load;
+load=function(){load37base();try{
+ if(!G.hutPos||buildValid37('hut',G.hutPos[0],G.hutPos[1],true))G.hutPos=[4,5];
+ syncHut37();syncBuildSigns();
+}catch(e){}};
+const cap37=h=>4+ranchLv()*2+(G[h+'Lv']||0)*2;
+const housed37=h=>animals().filter(a=>AN[a.t][2]===h);
+function collectAll37(h){
+ let n=0;const got={};
+ for(const a of housed37(h)){if(!a.ready||!AN[a.t][4])continue;
+  const prod=AN[a.t][4],q=a.q||0;let item=prod,num=1;
+  if(prod==='鸡蛋'&&q===1)item='优质鸡蛋';if(prod==='鸡蛋'&&q>=2)item='金鸡蛋';
+  if(prod==='牛奶'&&q===1)item='优质牛奶';if(prod==='牛奶'&&q>=2)item='金牛奶';
+  if(q===0&&(a.love||0)>=60)num=2;
+  add(item,num);got[item]=(got[item]||0)+num;a.ready=false;a.cd=0;a.q=0;n++}
+ save();
+ say(n?('收取 '+Object.entries(got).map(([k,v])=>k+'×'+v).join(' ')):'还没有可收取的产物,喂饱后等几天');
+ buildingPanel37(h);
+}
+function feedAll37(h){
+ let n=0,left=0;
+ for(const a of housed37(h))if(!a.fed)feed(a)?n++:left++;
+ save();say(n?('喂饱了 '+n+' 只'+(left?'，还有'+left+'只缺饲料（去牧场小屋买）':'')):(left?'饲料不够，去牧场小屋买饲料':'大家都吃饱啦'));
+ buildingPanel37(h);
+}
+function upgradeBuilding37(h){
+ const lv=G[h+'Lv']||0,name=BUILD[h][0];
+ if(lv>=2)return say(name+'已经满级啦');
+ const cost=lv===0?(h==='coop'?[600,{木材:25,石头:10}]:[1000,{木材:40,石头:20}])
+                 :(h==='coop'?[1400,{木材:45,石头:25}]:[2200,{木材:60,石头:40}]);
+ if(!pay(cost[0],cost[1]))return say('金币或材料不够：'+cost[0]+'金 '+Object.entries(cost[1]).map(x=>x.join('×')).join(' '));
+ G[h+'Lv']=lv+1;save();chime(523,659,784,1047);
+ panel('🎉 '+name+'升到 Lv'+G[h+'Lv']+'！<br>容量 +2（现在能住 '+cap37(h)+' 只）'+
+  (h==='coop'?' · 孵化更快（2天）':' · 产物更容易出优质'),
+  [['回'+name,()=>buildingPanel37(h)]]);
+}
+function buildingPanel37(h){
+ migrateAnimals();
+ const name=BUILD[h][0],icon=h==='coop'?'🐔':'🐄',lv=G[h+'Lv']||0,list=[];
+ if(!G[h]){
+  const [n,g,m]=BUILD[h];
+  list.push(['建'+n+' '+g+'金 '+Object.entries(m).map(x=>x.join('×')).join(' ')+'（自己选位置，可放草场）',()=>build(h)]);
+  list.push(['🏡 回牧场小屋',()=>{returnTo37=null;hutPanel37()}]);
+  return panel(icon+' '+name+'<br>还没建。建好后'+(h==='coop'?'鸡鸭兔住这里，收蛋、孵化、繁殖都在鸡舍办':'牛羊猪住这里，收奶、繁殖都在畜棚办')+'。',list);
+ }
+ for(const a of housed37(h))list.push([(a.ready?'🎁 ':'')+animalStatus(a),()=>care(a)]);
+ if(!housed37(h).length)list.push(['还没有住户，在下面买一只吧',()=>{}]);
+ const ready=housed37(h).filter(a=>a.ready).length;
+ list.push(['🎁 一键收取产物'+(ready?'（'+ready+'只可收）':'（暂无可收）'),()=>collectAll37(h)]);
+ list.push(['🍽 喂食全部（饲料有'+(G.feed||0)+'）',()=>feedAll37(h)]);
+ AN.forEach((a,i)=>{if(a[2]===h)list.push(['买'+a[0]+' '+a[1]+'金（产'+a[4]+'）',
+   ()=>{returnTo37=()=>buildingPanel37(h);buy(i)}])});
+ const species=[...new Set(housed37(h).map(a=>a.t))];
+ for(const i of species)if(animals().filter(a=>a.t===i&&a.age>=AN[i][3]).length>=2)
+  list.push(['💕 繁殖'+AN[i][0]+'（3饲料，生宝宝）',()=>{returnTo37=()=>buildingPanel37(h);breed(i)}]);
+ if(h==='coop'){
+  list.push(['🥚 孵鸡蛋（'+(lv>=1?2:3)+'天孵小鸡，有'+(G.bag['鸡蛋']||0)+'）',()=>{returnTo37=()=>buildingPanel37(h);incubate('鸡蛋',0)}]);
+  list.push(['🥚 孵鸭蛋（'+(lv>=1?2:3)+'天孵小鸭，有'+(G.bag['鸭蛋']||0)+'）',()=>{returnTo37=()=>buildingPanel37(h);incubate('鸭蛋',1)}]);
+  if(G.hatch)list.push(['孵蛋器：'+AN[G.hatch.t][0]+'蛋还需'+G.hatch.days+'天',()=>{}]);
+ }
+ list.push([lv>=2?name+' Lv2 满级（容量'+cap37(h)+'只）':
+  '⬆ 升级'+name+' Lv'+lv+'→'+(lv+1)+'（容量+2'+(h==='coop'?'，孵化2天':'，品质↑')+'）',()=>upgradeBuilding37(h)]);
+ list.push(['📦 搬迁'+name+'（重新选位置，免费）',()=>startBuildPlace(h,true)]);
+ list.push(['🏡 回牧场小屋',()=>{returnTo37=null;hutPanel37()}]);
+ panel(icon+' '+name+' Lv'+lv+' · 住户 '+housed37(h).length+'/'+cap37(h)+' · 金币 '+G.gold+
+  '<br>'+(h==='coop'?'鸡鸭兔的家：买禽兔、收鸡蛋鸭蛋兔毛、孵化繁殖都在这里':'牛羊猪的家：买牲畜、收牛奶羊毛松露、繁殖都在这里')+
+  ' · 喂食也可以去食槽',list);
+}
+function hutPanel37(){
+ migrateAnimals();syncHut37();
+ const lv=ranchLv(),list=[];
+ const sum=h=>G[h]?(BUILD[h][0]+' Lv'+(G[h+'Lv']||0)+' '+housed37(h).length+'/'+cap37(h)+'只'+(housed37(h).some(a=>a.ready)?' 🎁可收':''))
+                   :(BUILD[h][0]+'未建');
+ list.push(['🐔 去鸡舍（'+sum('coop')+'）',()=>buildingPanel37('coop')]);
+ list.push(['🐄 去畜棚（'+sum('barn')+'）',()=>buildingPanel37('barn')]);
+ list.push(['买饲料×5 40金（有'+(G.feed||0)+'）',()=>{if(G.gold<40)return say('金币不够');G.gold-=40;G.feed=(G.feed||0)+5;save();hutPanel37()}]);
+ list.push(['买高级饲料×3 90金（有'+(G.feed2||0)+'，提好感品质）',()=>{if(G.gold<90)return say('金币不够');G.gold-=90;G.feed2=(G.feed2||0)+3;save();hutPanel37()}]);
+ list.push(['胡萝卜做饲料×6（用1胡萝卜）',()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}hutPanel37()}]);
+ AN.forEach((a,i)=>{if(a[2]==='pet')list.push(['买'+a[0]+' '+a[1]+'金（陪伴宠物）',
+   ()=>{returnTo37=hutPanel37;buy(i)}])});
+ list.push([lv>=2?'养殖场 Lv2 满级（自动喂食 · 保温灯）':
+  '⬆ 升级养殖场 Lv'+lv+'→'+(lv+1)+'（'+(lv===0?'800金 木材×30 石头×10：扩容+自动喂食':'1800金 木材×50 石头×30：再扩容+保温灯')+'）',
+  ()=>{returnTo37=hutPanel37;ranchUpgrade()}]);
+ list.push(['📦 搬迁牧场小屋（重新选位置，免费）',()=>startHutMove37()]);
+ list.push(['📍 去养殖场草场',()=>{close();G.x=8*16+8;G.y=12*16+8;face=[0,-1];camX=null;hud();say('鸡舍管禽兔、畜棚管牛羊猪，点建筑办各自的事')}]);
+ panel('🏡 牧场小屋 · 养殖场 Lv'+lv+'（共'+animals().length+'只动物）· 金币 '+G.gold+
+  '<br>小屋管总览、饲料和牧场等级；鸡舍管禽兔收蛋孵化，畜棚管牛羊猪收奶繁殖。'+
+  (G.hatch?'<br>孵蛋器在鸡舍：还需'+G.hatch.days+'天':''),list);
+}
+// 旧调用 ranchPanel() 按 returnTo 回到对应建筑面板,否则回小屋总览
+ranchPanel=function(){const f=returnTo37;returnTo37=null;if(f)f();else hutPanel37()};
+ranch=ranchPanel;
+// 容量含建筑等级:重写买/繁殖/孵化(原版只认 ranchCap)
+buy=function(i){
+ const [n,p,h]=AN[i],L2=animals();
+ if(h=='pet'){if(L2.some(a=>a.t==i))return say('已经有一只'+n+'了')}
+ else{if(!G[h])return say('先建'+BUILD[h][0]+'（在建造里选位置，可放进养殖场草场）');
+  if(housed37(h).length>=cap37(h))return say(BUILD[h][0]+'住满了（'+cap37(h)+'只），升级'+BUILD[h][0]+'或养殖场扩容')}
+ if(G.gold<p)return say('金币不够');
+ G.gold-=p;const a={t:i,age:0,love:0,cd:0,clean:90};L2.push(a);animalName(a);save();
+ say(n+' '+a.name+' 到家了！在养殖场草场活动');ranchPanel();
+};
+breed=function(i){
+ const adults=animals().filter(a=>a.t===i&&a.age>=AN[i][3]),h=AN[i][2];
+ if(adults.length<2)return say('需要两只成年'+AN[i][0]+'才能繁殖');
+ if(housed37(h).length>=cap37(h))return say(BUILD[h][0]+'住满了，先升级'+BUILD[h][0]);
+ if((G.feed||0)<3)return say('繁殖需要 3 份饲料做营养餐');
+ if(G.breedDay===G.day)return say('今天已经配过啦，让它们休息一天');
+ G.feed-=3;G.breedDay=G.day;
+ const baby={t:i,age:0,love:20,cd:0,clean:95};animals().push(baby);animalName(baby);
+ adults.forEach(a=>a.love=Math.min(100,(a.love||0)+3));
+ save();chime(659,784,1047);say('🎉 '+AN[i][0]+'宝宝 '+baby.name+' 出生啦！');ranchPanel();
+};
+incubate=function(item,t){
+ if((G.bag[item]||0)<1)return say('没有'+item);
+ if(G.hatch)return say('孵蛋器里已经有蛋了（还需'+G.hatch.days+'天）');
+ if(housed37('coop').length>=cap37('coop'))return say('鸡舍住满了，先升级鸡舍');
+ G.bag[item]--;G.hatch={t,days:(G.coopLv||0)>=1?2:3};save();
+ say(item+'放进鸡舍孵蛋器，'+G.hatch.days+'天后孵化');ranchPanel();
+};
+// 照顾面板的返回键回到所属建筑
+const care37base=care;
+care=function(a){const h=AN[a.t][2];
+ returnTo37=h==='pet'?hutPanel37:()=>buildingPanel37(h);care37base(a)};
+// --- 建筑直接交互:点/圆键开各自面板,不再只是喂食 ---
+const interactAt37base=interactAt;
+interactAt=function(x,y){
+ const b=built(x,y);
+ if(b)return [(b==='coop'?'🐔 鸡舍':'🐄 畜棚'),()=>buildingPanel37(b)];
+ return interactAt37base(x,y)};
+const act37base=act;
+act=function(){
+ if(!open&&!scene&&bm===null&&!buildPlace){
+  const [x,y]=target(),b=built(x,y);
+  if(b)return buildingPanel37(b);
+ }
+ act37base()};
+const hud37base=hud;
+hud=function(){hud37base();
+ if(open||scene||bm!==null||buildPlace)return;
+ const [x,y]=target(),b=built(x,y);
+ if(b)A.textContent=b==='coop'?'鸡舍':'畜棚';
+};
+// 圆键就近设施:小屋/鸡舍/畜棚按实际位置(可搬迁后跟随)
+ctxAction34=function(){
+ if(open||scene||bm!==null||buildPlace||swingRide||boatRiding28()||autoWalk)return null;
+ const base=autoPlan14()[0];
+ const plain=['草丛','小路','广场','草场','使用','沙滩','树荫','树桩','碎石'].includes(base);
+ const [tx,ty]=target(),[hx,hy]=hutPos37();
+ const cands=[['牧场小屋',(hx+1)*16,(hy+1)*16,38,()=>hutPanel37()],
+  ['进屋',120,100,30,()=>room()],
+  ['栅栏门',128,120,G.y>=110?30:0,()=>{try{gateHold5['ranch-n']=performance.now()+6000}catch(e){}
+    if(live())toneSoft(240,180,.16,.02);say('推开栅栏门，吱呀——小动物在里面安心活动')}]];
+ for(const h of ['coop','barn'])if(G[h]){const [bx,by]=buildPosOf(h);
+  cands.push([BUILD[h][0],(bx+1)*16,(by+1)*16,38,()=>buildingPanel37(h)])}
+ let best=null;
+ for(const c of cands){const d=Math.hypot(c[1]-G.x,c[2]-G.y);
+  if(d<=c[3]&&(!best||d<best[0]))best=[d,c]}
+ if(best&&(plain||best[0]<18))return best[1];
+ if(at(tx,ty)==='fence'&&plain)return ['养殖场围栏',0,0,0,
+  ()=>say('围栏结结实实，小动物只在里面活动，栅栏门走近会自动打开')];
+ return null;
+};
+signNearest34=function(){
+ const [hx,hy]=hutPos37();
+ const pts=[['home',128,72],['hut',(hx+1)*16,(hy+1)*16],['ranch',152,120]];
+ for(const h of ['coop','barn'])if(G[h]){const [bx,by]=buildPosOf(h);
+  pts.push([h,(bx+1)*16,(by+1)*16])}
+ let best=null,bd=1e9;
+ for(const [k,x,y] of pts){const d=Math.hypot(x-G.x,y-G.y);
+  if(d<bd){bd=d;best=k}}
+ return bd<=170?best:null;
+};
+gotoRanchHouse27=function(){close();syncHut37();
+ const [hx,hy]=hutPos37();G.x=(hx+2)*16+8;G.y=(hy+1)*16+8;face=[-1,0];
+ camX=null;homeCtx=null;stop();hud();save();
+ say('🏡 牧场小屋到了，点小屋办饲料和总览，鸡舍畜棚各管各的动物')};
+// --- 小屋搬迁:复用 buildPlace 幽灵预览流程 ---
+function buildValid37(h,x,y,ignoreSelf){
+ if(x<1||y<1||x+1>=W-1||y+1>=H-1)return '太靠边了';
+ for(let tx=x;tx<x+2;tx++)for(let ty=y;ty<y+2;ty++){
+  const k=tx+','+ty;
+  if(at(tx,ty)!=='g'&&at(tx,ty)!=='ranch')return '只能放在草地/养殖场草场上';
+  if(RANCH_FAC[k])return '这里有养殖场设施（食槽/水槽等）';
+  if(G.soil&&G.soil[k])return '这里种着作物';
+  if(deco()[k])return '这里有你布置的装饰';
+  if(built(tx,ty))return '这里已经有鸡舍/畜棚了';
+  if(!ignoreSelf&&farmhouseAt27(tx,ty))return '小屋已经在这里了';
+  if(Math.floor(G.x/16)===tx&&Math.floor(G.y/16)===ty)return '你正站在这里，退开一点';
+  if(animals().some(a=>a.x&&Math.floor(a.x/16)===tx&&Math.floor(a.y/16)===ty))return '有小动物在这里';
+ }
+ return '';
+}
+function startHutMove37(){
+ buildPlace={h:'hut',move:true};bm=null;close();Q.style.visibility='hidden';
+ bar.textContent='放置牧场小屋：点空地选中，按右下圆键放这里 ✕';
+ bar.style.display='block';hud();
+ say('找一块 2×2 的草地放牧场小屋，绿色预览就是可以放');
+}
+const buildValid37base=buildValid;
+buildValid=function(h,x,y){return h==='hut'?buildValid37(h,x,y):buildValid37base(h,x,y)};
+const confirm37base=confirmBuildPlace;
+confirmBuildPlace=function(){
+ if(buildPlace&&buildPlace.h==='hut'){
+  const [x,y]=target(),err=buildValid37('hut',x,y);
+  if(err)return say(err);
+  G.hutPos=[x,y];syncHut37();buildPlace=null;
+  bar.style.display='none';Q.style.visibility='visible';
+  save();chime(523,659,784);say('牧场小屋搬到这里啦！');
+  return hutPanel37();
+ }
+ confirm37base();
+ // 鸡舍/畜棚搬迁后动物拉回栏内,确认面板回对应建筑
+};
+const drawPreview37base=drawBuildPreview;
+drawBuildPreview=function(){
+ if(buildPlace&&buildPlace.h==='hut'&&!scene){
+  const [x,y]=target(),[cx,cy]=cam(),err=buildValid37('hut',x,y);
+  ctx.globalAlpha=.6;blit(farmhouseArt27(),x*16-cx-8,y*16-cy-18,48,52);ctx.globalAlpha=1;
+  oval(err?'#ff576b33':'#72f2ca33',x*16-cx+16,y*16-cy+27,17,5);
+  R2(err?'#ff576b22':'#72f2ca22',x*16-cx+1,y*16-cy+1,30,30);
+  ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
+  ctx.fillStyle=err?'#ff9495':'#72f2ca';
+  ctx.fillText(err||'可以放这里 · 按右下圆键',x*16-cx+16,y*16-cy-14);
+  return;
+ }
+ drawPreview37base();
+};
+// 建造目录加牧场建筑(建/搬鸡舍畜棚小屋)
+const buildMenu37base=buildMenu;
+buildMenu=function(){
+ buildMenu37base();
+ if(buildTab36!=='全部'&&buildTab36!=='管理')return;
+ const addBtn=(label,fn)=>{const b=document.createElement('button');
+  b.textContent=label;b.onclick=fn;P.appendChild(b)};
+ for(const h of ['coop','barn']){
+  const [n,g,m]=BUILD[h];
+  if(!G[h])addBtn('🏗 建'+n+' 2×2｜'+g+'金 '+Object.entries(m).map(([k,v])=>k+'×'+v+'(有'+(G.bag[k]||0)+')').join(' ')+'｜'+(h==='coop'?'禽兔收蛋孵化':'牛羊猪收奶繁殖'),()=>build(h));
+  else addBtn('📦 搬迁'+n+' 2×2（免费）',()=>startBuildPlace(h,true));
+ }
+ addBtn('📦 搬迁牧场小屋 2×2（免费）',()=>startHutMove37());
+};
+globalThis.__PF37={buildingPanel37,hutPanel37,cap37,syncHut37,startHutMove37,buildValid37};
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
