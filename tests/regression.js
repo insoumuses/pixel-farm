@@ -1970,5 +1970,149 @@ console.log('== 公园扩图 v66 ==');
  has('v81清树标记','v81:房子周围不贴树');
 }
 
+
+console.log('== NPC互堵/卡水 v82 ==');
+{
+  const F=sandbox.__PF52,F82=sandbox.__PF82,G=T.G;
+  ok('__PF82导出',!!F82);
+  T.homeCtx=null;T.close();if(sandbox.exitScene)sandbox.exitScene();T.homeCtx=null;T.close();
+  const saveMin=G.min,saveW=G.w,saveX=G.x,saveY=G.y,saveDeco=G.deco;
+  G.w=0;G.deco={};G.buildPos=null;G.x=8*16+8;G.y=28*16+8;
+  // 全部活动/巡逻/门口格审计:不再跳过game类,水格活动点必须被拦住
+  let bad82='';
+  F.LIFE.forEach((acts,i)=>acts.forEach(([a,b,label,spot,prop],k)=>{
+    const t=sandbox.__PF67.at(spot[0],spot[1]);
+    const swingSpot=prop==='swing'&&spot[0]===35&&spot[1]===25;
+    if(t==='water'||(!swingSpot&&sandbox.__PF43.solid43(spot[0],spot[1])))bad82+=label+'@'+spot+'='+t+' ';
+    const patrol=(F.ACT52[i]&&F.ACT52[i][k]&&F.ACT52[i][k].patrol)||[];
+    patrol.forEach(([x,y])=>{const pt=sandbox.__PF67.at(x,y);
+      if(pt==='water'||sandbox.__PF43.solid43(x,y))bad82+='patrol'+i+'@'+x+','+y+'='+pt+' ';});
+  }));
+  sandbox.__PF67.NPC_DOOR_FRONT.forEach(([x,y],i)=>{
+    const t=sandbox.__PF67.at(x,y);
+    if(t==='water'||sandbox.__PF43.solid43(x,y))bad82+='door'+i+'@'+x+','+y+'='+t+' ';});
+  ok('全部NPC活动/巡逻/门口格不在水上/固体里',!bad82,bad82);
+  G.min=1000;F.reset52();
+  const axSpot=F.npcAnchor52(8),liSpot=F.npcAnchor52(9);
+  ok('阿弦湖边活动点在陆地且不与小李钓鱼点互堵',
+    sandbox.__PF67.at(axSpot[0],axSpot[1])!=='water'&&
+    Math.hypot(axSpot[0]-liSpot[0],axSpot[1]-liSpot[1])>=2,
+    'ax='+axSpot+' li='+liSpot+' at='+sandbox.__PF67.at(axSpot[0],axSpot[1]));
+  ok('阿弦湖边活动合法',F.npcValid52(8)===true);
+  const holdOthers82=keep=>{if(F82&&F82.hold82)F.pos.forEach((_,i)=>F82.hold82(i,!keep.includes(i)));};
+  const sim82=(ids,maxSteps,until)=>{
+    let steps=0,maxJump=0,wet=false;const prev=ids.map(i=>[F.pos[i].x,F.pos[i].y]);
+    while(steps<maxSteps&&!until()){
+      F.npcStep52(1/30);steps++;
+      ids.forEach((i,j)=>{const p=F.pos[i];
+        maxJump=Math.max(maxJump,Math.hypot(p.x-prev[j][0],p.y-prev[j][1]));
+        prev[j]=[p.x,p.y];
+        if(sandbox.__PF67.at(Math.floor(p.x/16),Math.floor(p.y/16))==='water')wet=true;});
+    }
+    return {steps,maxJump,wet,done:until()};
+  };
+  if(F82){
+    // 水上脱困:复现截图[27,39],必须一步步走回陆地/活动点,不能瞬移
+    G.min=1000;F.reset52();holdOthers82([8]);
+    let p=F.pos[8];p.x=27*16+8;p.y=39*16+8;p.out52=true;p.path52=null;p.pathKey52='';
+    let r=sim82([8],30*20,()=>F.npcArrived52(8));
+    ok('NPC卡水上步行脱困到活动点(无瞬移)',r.done&&r.maxJump<2,
+      'steps='+r.steps+' jump='+r.maxJump.toFixed(2)+' pos='+(p.x/16).toFixed(1)+','+(p.y/16).toFixed(1));
+    // 窄桥迎面:一人退到宽处让行,双方都到达,全程不踩水
+    G.min=720;F.reset52();holdOthers82([3,5]);G.x=8*16+8;G.y=28*16+8;
+    F82.setTarget82(3,[41,12]);F82.setTarget82(5,[37,12]);
+    Object.assign(F.pos[3],{x:37*16+8,y:12*16+8,out52:true,path52:null,pathKey52:''});
+    Object.assign(F.pos[5],{x:41*16+8,y:12*16+8,out52:true,path52:null,pathKey52:''});
+    r=sim82([3,5],30*25,()=>Math.hypot(F.pos[3].x-(41*16+8),F.pos[3].y-(12*16+8))<2&&
+      Math.hypot(F.pos[5].x-(37*16+8),F.pos[5].y-(12*16+8))<2);
+    ok('窄桥迎面互让双方到达且不踩水/不瞬移',r.done&&!r.wet&&r.maxJump<2,
+      'steps='+r.steps+' wet='+r.wet+' jump='+r.maxJump.toFixed(2)+
+      ' p3='+(F.pos[3].x/16).toFixed(1)+','+(F.pos[3].y/16).toFixed(1)+
+      ' p5='+(F.pos[5].x/16).toFixed(1)+','+(F.pos[5].y/16).toFixed(1));
+    F82.setTarget82(3,null);F82.setTarget82(5,null);
+    // 静止NPC挡窄桥:挡路者临时让开,过后回原位
+    G.min=720;F.reset52();holdOthers82([3,5]);
+    F82.setTarget82(3,[41,12]);F82.setTarget82(5,[39,12]);
+    Object.assign(F.pos[3],{x:37*16+8,y:12*16+8,out52:true,path52:null,pathKey52:''});
+    Object.assign(F.pos[5],{x:39*16+8,y:12*16+8,out52:true,path52:null,pathKey52:''});
+    r=sim82([3,5],30*30,()=>Math.hypot(F.pos[3].x-(41*16+8),F.pos[3].y-(12*16+8))<2&&
+      Math.hypot(F.pos[5].x-(39*16+8),F.pos[5].y-(12*16+8))<2);
+    ok('静止NPC挡窄路会让开且事后回位',r.done&&!r.wet&&r.maxJump<2,
+      'steps='+r.steps+' wet='+r.wet+' p3='+(F.pos[3].x/16).toFixed(1)+','+(F.pos[3].y/16).toFixed(1)+
+      ' p5='+(F.pos[5].x/16).toFixed(1)+','+(F.pos[5].y/16).toFixed(1)+' state='+JSON.stringify([F82.state82(3),F82.state82(5)]));
+    F82.setTarget82(3,null);F82.setTarget82(5,null);
+    // 目标被占:改站附近合法位并算到达,不贴着人死等
+    G.min=800;F.reset52();holdOthers82([3,5]);G.x=8*16+8;G.y=28*16+8;
+    F82.setTarget82(3,[29,20]);F82.hold82(3,true);
+    Object.assign(F.pos[3],{x:29*16+8,y:20*16+8,out52:true,path52:null,pathKey52:''});
+    Object.assign(F.pos[5],{x:27*16+8,y:20*16+8,out52:true,path52:null,pathKey52:'',patrolIdx52:0});
+    r=sim82([5],30*15,()=>F.npcArrived52(5));
+    ok('活动目标被占改站附近合法位并算到达',r.done&&
+      Math.hypot(F.pos[5].x-F.pos[3].x,F.pos[5].y-F.pos[3].y)>=10,
+      'steps='+r.steps+' pos='+(F.pos[5].x/16).toFixed(1)+','+(F.pos[5].y/16).toFixed(1));
+    F82.setTarget82(3,null);
+    // 玩家挡窄桥:NPC不穿人,玩家让开后到达
+    G.min=720;F.reset52();holdOthers82([3]);
+    F82.setTarget82(3,[41,12]);
+    Object.assign(F.pos[3],{x:37*16+8,y:12*16+8,out52:true,path52:null,pathKey52:''});
+    G.x=39*16+8;G.y=12*16+8;
+    let minPlayerDist=1e9;
+    for(let k=0;k<90;k++){F.npcStep52(1/30);
+      minPlayerDist=Math.min(minPlayerDist,Math.hypot(F.pos[3].x-G.x,F.pos[3].y-G.y));}
+    G.x=8*16+8;G.y=28*16+8;
+    r=sim82([3],30*15,()=>Math.hypot(F.pos[3].x-(41*16+8),F.pos[3].y-(12*16+8))<2);
+    ok('玩家挡窄路NPC不穿人且让开后到达',minPlayerDist>=10&&r.done&&!r.wet,
+      'minDist='+minPlayerDist.toFixed(1)+' steps='+r.steps);
+    F82.setTarget82(3,null);holdOthers82([]);
+  }
+    // 回家门口被占:站门边进屋,不死等
+    G.min=1200;F.reset52();holdOthers82([3,5]);G.x=8*16+8;G.y=28*16+8;
+    F82.hold82(3,true);
+    Object.assign(F.pos[3],{x:28*16+8,y:16*16+8,out52:true,path52:null,pathKey52:''});
+    Object.assign(F.pos[5],{x:26*16+8,y:16*16+8,out52:true,path52:null,pathKey52:''});
+    r=sim82([5],30*15,()=>!F.pos[5].out52);
+    ok('回家门口被占站门边进屋不死等',r.done&&!r.wet,'steps='+r.steps);
+    // 截图场景:小李在[26,39]钓鱼,阿弦从公园去湖边,玩家站在码头边
+    G.min=1000;F.reset52();holdOthers82([8,9]);G.x=25*16+8;G.y=39*16+8;
+    Object.assign(F.pos[9],{x:26*16+8,y:39*16+8,out52:true,path52:null,pathKey52:''});
+    Object.assign(F.pos[8],{x:30*16+8,y:57*16+8,out52:true,path52:null,pathKey52:''});
+    r=sim82([8,9],30*90,()=>F.npcArrived52(8));
+    ok('截图场景阿弦到湖边且不踩水/不堵小李钓鱼',r.done&&!r.wet&&r.maxJump<2&&
+      Math.hypot(F.pos[9].x-(26*16+8),F.pos[9].y-(39*16+8))<2,
+      'steps='+r.steps+' wet='+r.wet+' ax='+(F.pos[8].x/16).toFixed(1)+','+(F.pos[8].y/16).toFixed(1));
+    // 非法目标自动修正到附近陆地
+    G.min=720;F.reset52();holdOthers82([8]);G.x=8*16+8;G.y=28*16+8;
+    F82.setTarget82(8,[27,39]);
+    Object.assign(F.pos[8],{x:24*16+8,y:39*16+8,out52:true,path52:null,pathKey52:''});
+    const safeGoal82=F82.goal82(8);
+    r=sim82([8],30*20,()=>Math.hypot(F.pos[8].x-(safeGoal82[0]*16+8),F.pos[8].y-(safeGoal82[1]*16+8))<2);
+    ok('水上目标自动修正到陆地并到达',sandbox.__PF67.at(safeGoal82[0],safeGoal82[1])!=='water'&&r.done&&!r.wet,
+      'goal='+safeGoal82+' steps='+r.steps);
+    F82.setTarget82(8,null);
+    // 全员多时段压力:无人踩水/固体,长时间后都到达/在家/巡逻中
+    let stressBad82='';
+    for(const min82 of [600,900,1000,1200]){
+      G.min=min82;F.reset52();holdOthers82([0,1,2,3,4,5,6,7,8,9]);
+      G.x=8*16+8;G.y=28*16+8;
+      for(let k=0;k<30*50;k++){
+        F.npcStep52(1/30);
+        F.pos.forEach((pp,i)=>{
+          if(!pp.out52||i===4&&min82>=1140)return; // 小妍秋千本体是固体
+          const t=sandbox.__PF67.at(Math.floor(pp.x/16),Math.floor(pp.y/16));
+          if(t==='water')stressBad82+='wet'+i+'@'+min82+' ';
+        });
+      }
+      F.pos.forEach((pp,i)=>{
+        if(!pp.out52)return;
+        const goal=F82.goal82(i);
+        const d=Math.hypot(pp.x-(goal[0]*16+8),pp.y-(goal[1]*16+8));
+        if(d>20&&!pp.yield82&&!pp.recover82)stressBad82+='far'+i+'@'+min82+'d'+d.toFixed(0)+' ';
+      });
+    }
+    ok('全员多时段模拟不踩水且不长期卡住',!stressBad82,stressBad82);
+    holdOthers82([]);
+  G.min=saveMin;G.w=saveW;G.x=saveX;G.y=saveY;G.deco=saveDeco;F.reset52();
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

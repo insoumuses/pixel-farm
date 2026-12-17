@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v81">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v82">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v81 · 2026-12-17';
+const VERSION='v82 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -15096,5 +15096,462 @@ for(const [hx,hy] of HOUSES81)
  for(let y=hy-1;y<=hy+3;y++)for(let x=hx-1;x<=hx+4;x++)
   if(map[y]&&map[y][x]==='tree')map[y][x]='g';
 globalThis.__PF81={HOUSES81,treesNearHouses81};
+
+// ===== v82:NPC互堵/卡水修复 =====
+// 根源:阿弦湖边活动点[27,39]本身是水格,旧回归跳过game类没拦住;
+// 小李在[26,39]钓鱼时两人相邻互堵。窄路迎面/静止挡路时旧逻辑只会
+// 侧步+按同一条路重寻,目标被占时永远差12.5px不到达。
+// 修:活动点改到陆地[26,41];全部活动点运行时校验/就近修正;动态寻路
+// 绕开人;迎面一人退到宽处让行;静止挡路者临时让开后回位;目标被占
+// 改站附近合法位;卡水/固体时沿路径一步步走回陆地,不瞬移。
+LIFE[8][1][3]=[26,41]; // v82:阿弦湖边拉琴站沙岸,不站水里/码头口
+const npcAnchorOld82=npcAnchor52,npcTargetOld82=npcTarget52,
+ npcArrivedOld82=npcArrived52,npcPathOld82=npcPath52;
+const key82=(x,y)=>x+','+y;
+const tile82=(x,y)=>[Math.floor(x/16),Math.floor(y/16)];
+function footFree82(x,y){
+ for(const [a,b] of [[-5,0],[5,0],[-5,6],[5,6]])
+  if(solid(Math.floor((x+a)/16),Math.floor((y+b)/16)))return false;
+ return true;
+}
+function posValid82(p){
+ return footFree82(p.x,p.y)&&at(Math.floor(p.x/16),Math.floor(p.y/16))!=='water';
+}
+function spotOk82(i,spot,prop,face){
+ if(!spot)return false;
+ const [x,y]=spot;
+ if(prop==='swing')return x===35&&y===25;
+ if(x<1||y<1||x>=W-1||y>=H-1||solid(x,y)||at(x,y)==='water')return false;
+ if(!footFree82(x*16+8,y*16+8))return false;
+ const [fx,fy]=face||[0,1];
+ if(prop==='fish')return at(x+fx,y+fy)==='water';
+ if(prop==='water'||prop==='seed')return at(x,y)==='field';
+ if(prop==='pick')return ['cave','rock','ore'].includes(at(x+fx,y+fy));
+ return true;
+}
+const anchorCache82=new Map();
+function sanitizeSpot82(i,spot,prop,face){
+ if(spotOk82(i,spot,prop,face))return spot;
+ const ck=i+'|'+prop+'|'+spot+'|'+face,cached=anchorCache82.get(ck);
+ if(cached&&spotOk82(i,cached,prop,face))return cached;
+ let best=null,bs=1e18;
+ for(let r=1;r<=6&&!best;r++)
+  for(let y=spot[1]-r;y<=spot[1]+r;y++)for(let x=spot[0]-r;x<=spot[0]+r;x++){
+   if(Math.max(Math.abs(x-spot[0]),Math.abs(y-spot[1]))!==r)continue;
+   if(!spotOk82(i,[x,y],prop,face))continue;
+   const s=Math.hypot(x-spot[0],y-spot[1]);
+   if(s<bs){bs=s;best=[x,y]}
+  }
+ const out=best||NPC_DOOR_FRONT[i];
+ anchorCache82.set(ck,out);return out;
+}
+npcAnchor52=function(i){
+ const a=npcActivity(i);
+ if(a.prop==='swing')return [35,25];
+ const raw=a.spot||NPC[i][4][1];
+ return sanitizeSpot82(i,raw,a.prop,a.face||[0,1]);
+};
+function peopleTiles82(self){
+ const avoid=new Set();
+ const [px,py]=tile82(G.x,G.y);avoid.add(key82(px,py));
+ NPC.forEach((_,j)=>{if(j===self||!npcPosState[j]||!npcPosState[j].out52)return;
+  const [x,y]=tile82(npcPosState[j].x,npcPosState[j].y);avoid.add(key82(x,y));});
+ return avoid;
+}
+function path82(sx,sy,tx,ty,avoid){
+ if(solid(tx,ty)||at(tx,ty)==='water')return null;
+ const prev=new Map([[key82(sx,sy),null]]),q=[[sx,sy]];
+ for(let qi=0;qi<q.length;qi++){
+  const [x,y]=q[qi];
+  if(x===tx&&y===ty){
+   const path=[];let k=key82(x,y);
+   while(k!=null){path.push(k.split(',').map(Number));k=prev.get(k)}
+   return path.reverse();
+  }
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=x+dx,ny=y+dy,k=key82(nx,ny);
+   if(nx<0||ny<0||nx>=W||ny>=H||prev.has(k)||solid(nx,ny)||at(nx,ny)==='water')continue;
+   if(avoid&&avoid.has(k)&&!(nx===tx&&ny===ty))continue;
+   prev.set(k,key82(x,y));q.push([nx,ny]);
+  }
+ }
+ return null;
+}
+npcPath52=function(sx,sy,tx,ty,avoid){return path82(sx,sy,tx,ty,avoid)};
+function reasonablePath82(sx,sy,tx,ty,self){
+ // 动态绕人若要绕大半张地图(窄桥被堵),视为暂不可通:等待/让行,不长途跋涉
+ const dyn=path82(sx,sy,tx,ty,peopleTiles82(self));
+ if(!dyn)return null;
+ const stat=path82(sx,sy,tx,ty);
+ return !stat||dyn.length<=stat.length+10?dyn:null;
+}
+npcTileFree=function(x,y,self,fromX,fromY){
+ if(!footFree82(x,y))return false;
+ const away=(ox,oy,r)=>Math.hypot(x-ox,y-oy)>=r||
+  (fromX!=null&&Math.hypot(x-ox,y-oy)>Math.hypot(fromX-ox,fromY-oy));
+ if(!away(G.x,G.y,13))return false;
+ return !NPC.some((_,j)=>{
+  if(j===self||!npcPosState[j]||!npcPosState[j].out52)return false;
+  const q=npcPosState[j],r=q.yield82&&q.yield82.for===self?10.5:12.5;
+  return !away(q.x,q.y,r);
+ });
+};
+function rawGoal82(i){
+ const p=npcPosState[i];
+ if(p.override82)return sanitizeSpot82(i,p.override82,'walk',[0,1]);
+ if(npcHome(i))return NPC_DOOR_FRONT[i];
+ const a=npcActivity(i);
+ if(a.prop==='swing')return [34,25];
+ if(a.patrol&&a.patrol.length)
+  return sanitizeSpot82(i,a.patrol[p.patrolIdx52%a.patrol.length],a.prop,a.face||[0,1]);
+ return npcAnchor52(i);
+}
+function goal82(i){
+ const p=npcPosState[i];
+ if(p.recover82&&p.recover82.path.length)return p.recover82.path[p.recover82.path.length-1];
+ if(p.yield82)return [p.yield82.x,p.yield82.y];
+ const raw=rawGoal82(i),rk=key82(raw[0],raw[1]);
+ if(p.alt82&&p.alt82.key===rk)return [p.alt82.x,p.alt82.y];
+ return raw;
+}
+npcTarget52=goal82;
+npcArrived52=function(i){
+ ensureNpcPos();const p=npcPosState[i];
+ if(p.alt82&&p.out52&&!moving[i]&&!npcHome(i)&&
+    Math.hypot(p.x-(p.alt82.x*16+8),p.y-(p.alt82.y*16+8))<=1.5&&npcValid52(i))return true;
+ return npcArrivedOld82(i);
+};
+function occupant82(i,gx,gy,r=11){
+ if(Math.hypot(G.x-gx,G.y-gy)<r)return -1;
+ for(let j=0;j<NPC.length;j++){
+  if(j===i||!npcPosState[j]||!npcPosState[j].out52)continue;
+  if(Math.hypot(npcPosState[j].x-gx,npcPosState[j].y-gy)<r)return j;
+ }
+ return null;
+}
+function nearestBlocker82(i,wx,wy){
+ const p=npcPosState[i];let best=null,bd=1e18;
+ const consider=(j,x,y)=>{
+  const d=Math.hypot(x-p.x,y-p.y);
+  if(d>19)return;
+  const vx=wx-p.x,vy=wy-p.y,vl=Math.hypot(vx,vy)||1;
+  const ahead=((x-p.x)*vx+(y-p.y)*vy)/vl;
+  if(ahead<-2)return;
+  if(d<bd){bd=d;best={j,x,y,d}}
+ };
+ consider(-1,G.x,G.y);
+ NPC.forEach((_,j)=>{if(j!==i&&npcPosState[j]&&npcPosState[j].out52)
+  consider(j,npcPosState[j].x,npcPosState[j].y)});
+ return best;
+}
+function blockingPerson82(i,goal){
+ const p=npcPosState[i],[sx,sy]=tile82(p.x,p.y);
+ const stat=path82(sx,sy,goal[0],goal[1]);
+ if(!stat)return null;
+ const onPath=new Set(stat.map(([x,y])=>key82(x,y)));
+ const [px,py]=tile82(G.x,G.y);
+ if(onPath.has(key82(px,py))&&!(px===goal[0]&&py===goal[1]))return -1;
+ for(let j=0;j<NPC.length;j++){
+  if(j===i||!npcPosState[j]||!npcPosState[j].out52)continue;
+  const [x,y]=tile82(npcPosState[j].x,npcPosState[j].y);
+  if(onPath.has(key82(x,y))&&!(x===goal[0]&&y===goal[1]))return j;
+ }
+ return null;
+}
+function altGoal82(i,raw){
+ const p=npcPosState[i],a=npcActivity(i),cands=[];
+ for(let r=1;r<=3;r++)
+  for(let y=raw[1]-r;y<=raw[1]+r;y++)for(let x=raw[0]-r;x<=raw[0]+r;x++){
+   if(Math.max(Math.abs(x-raw[0]),Math.abs(y-raw[1]))!==r)continue;
+   const prop=p.override82?'walk':a.prop;
+   if(!spotOk82(i,[x,y],prop,a.face||[0,1]))continue;
+   if(occupant82(i,x*16+8,y*16+8,14)!=null)continue;
+   cands.push([Math.hypot(x-raw[0],y-raw[1])*10+Math.hypot(x*16+8-p.x,y*16+8-p.y)/16,x,y]);
+  }
+ cands.sort((m,n)=>m[0]-n[0]);
+ const [sx,sy]=tile82(p.x,p.y);
+ for(const [,x,y] of cands)
+  if(reasonablePath82(sx,sy,x,y,i))return [x,y];
+ return null;
+}
+function pocket82(yielder,priority){
+ const yp=npcPosState[yielder],pp=npcPosState[priority];
+ const [pgx,pgy]=rawGoal82(priority),[psx,psy]=tile82(pp.x,pp.y);
+ const pPath=path82(psx,psy,pgx,pgy)||[];
+ const onPath=new Set(pPath.map(([x,y])=>key82(x,y)));
+ const [sx,sy]=tile82(yp.x,yp.y),prev=new Map([[key82(sx,sy),0]]),q=[[sx,sy]];
+ let best=null,bs=1e18;
+ for(let qi=0;qi<q.length;qi++){
+  const [x,y]=q[qi],d=prev.get(key82(x,y));
+  if(d>14)continue;
+  const cx=x*16+8,cy=y*16+8;
+  if(!onPath.has(key82(x,y))&&spotOk82(yielder,[x,y],'walk',[0,1])&&
+     occupant82(yielder,cx,cy,14)==null&&Math.hypot(cx-pp.x,cy-pp.y)>=24){
+   let open=0;
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])
+    if(!solid(x+dx,y+dy)&&at(x+dx,y+dy)!=='water')open++;
+   const s=d*10-open*2+Math.hypot(cx-(pgx*16+8),cy-(pgy*16+8))/32;
+   if(s<bs){bs=s;best=[x,y]}
+  }
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=x+dx,ny=y+dy,k=key82(nx,ny);
+   if(nx<0||ny<0||nx>=W||ny>=H||prev.has(k)||solid(nx,ny)||at(nx,ny)==='water')continue;
+   if(nx===psx&&ny===psy)continue; // 退避不穿优先者所在格
+   prev.set(k,d+1);q.push([nx,ny]);
+  }
+ }
+ return best;
+}
+function assignYield82(yielder,priority,now){
+ const yp=npcPosState[yielder],pp=npcPosState[priority];
+ if(!yp||!pp||yp.hold82||yp.yield82||yp.recover82||pp.yield82)return false;
+ const pocket=pocket82(yielder,priority);
+ if(!pocket)return false;
+ yp.yield82={x:pocket[0],y:pocket[1],for:priority,until:now+15000};
+ yp.path52=null;yp.pathKey52='';yp.prog82=null;yp.stuck52=0;
+ pp.wait82={for:yielder,until:now+15000};
+ pp.path52=null;pp.pathKey52='';pp.prog82=null;
+ return true;
+}
+function recoveryPath82(i){
+ const p=npcPosState[i],[sx,sy]=tile82(p.x,p.y);
+ const dist=new Map([[key82(sx,sy),0]]),prev=new Map([[key82(sx,sy),null]]),q=[[0,sx,sy]];
+ let goal=null;
+ while(q.length){
+  q.sort((a,b)=>a[0]-b[0]);
+  const [d,x,y]=q.shift();
+  if(d!==dist.get(key82(x,y)))continue;
+  if(spotOk82(i,[x,y],'walk',[0,1])&&occupant82(i,x*16+8,y*16+8,13)==null){goal=[x,y];break}
+  if(d>80)continue;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=x+dx,ny=y+dy,k=key82(nx,ny);
+   if(nx<0||ny<0||nx>=W||ny>=H)continue;
+   const nd=d+1+((solid(nx,ny)||at(nx,ny)==='water')?5:0);
+   if(nd>=(dist.get(k)??1e18))continue;
+   dist.set(k,nd);prev.set(k,key82(x,y));q.push([nd,nx,ny]);
+  }
+ }
+ if(!goal)return null;
+ const path=[];let k=key82(goal[0],goal[1]);
+ while(k!=null){path.push(k.split(',').map(Number));k=prev.get(k)}
+ return path.reverse();
+}
+function clearTransient82(p){
+ p.path52=null;p.pathKey52='';p.prog82=null;p.stuck52=0;
+}
+function npcStep82(dt){
+ ensureNpcPos();
+ if(open||scene||document.hidden||!(dt>0))return;
+ const now=performance.now();
+ // 迎面检测:两人相向且都未到达,后者/高序号退到宽处让行
+ for(let i=0;i<NPC.length;i++)for(let j=i+1;j<NPC.length;j++){
+  const a=npcPosState[i],b=npcPosState[j];
+  if(!a.out52||!b.out52||a.hold82||b.hold82||a.yield82||b.yield82||a.recover82||b.recover82)continue;
+  const d=Math.hypot(b.x-a.x,b.y-a.y);
+  if(d>=36||d<1)continue;
+  const ga=rawGoal82(i),gb=rawGoal82(j);
+  const da=Math.hypot(ga[0]*16+8-a.x,ga[1]*16+8-a.y);
+  const db=Math.hypot(gb[0]*16+8-b.x,gb[1]*16+8-b.y);
+  if(da<=18||db<=18)continue;
+  const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d;
+  const va=((ga[0]*16+8-a.x)*ux+(ga[1]*16+8-a.y)*uy)/(da||1);
+  const vb=((gb[0]*16+8-b.x)*-ux+(gb[1]*16+8-b.y)*-uy)/(db||1);
+  if(va>.55&&vb>.55)assignYield82(j,i,now);
+ }
+ NPC.forEach((_,i)=>{
+  const p=npcPosState[i],home=npcHome(i);
+  if(!p.out52){
+   moving[i]=false;
+   if(!home){
+    const [dx,dy]=NPC_DOOR_FRONT[i];
+    if(occupant82(i,dx*16+8,dy*16+8,12)==null){
+     p.x=dx*16+8;p.y=dy*16+8;p.out52=true;clearTransient82(p);
+    }else{ // 门口被占:从门边合法空位出来,不叠人
+     const alt=altGoal82(i,[dx,dy]);
+     if(alt){p.x=alt[0]*16+8;p.y=alt[1]*16+8;p.out52=true;clearTransient82(p)}
+    }
+   }
+   return;
+  }
+  if(npcSwinging(i)){moving[i]=false;p.face52=[0,1];return}
+  // 卡水/固体:沿最少涉水路径一步步走回陆地
+  if(!posValid82(p)&&!p.recover82){
+   const path=recoveryPath82(i);
+   if(path)p.recover82={path,until:now+20000};
+   clearTransient82(p);
+  }
+  if(p.hold82&&!p.recover82){moving[i]=false;return}
+  if(p.talkUntil52>now&&!p.yield82&&!p.recover82&&Math.hypot(G.x-p.x,G.y-p.y)<40){
+   p.face52=[Math.sign(G.x-p.x)||0,Math.sign(G.y-p.y)||0];
+   if(p.face52[0]&&p.face52[1])p.face52[Math.abs(G.x-p.x)>Math.abs(G.y-p.y)?1:0]=0;
+   moving[i]=false;return;
+  }
+  const raw=rawGoal82(i),rawKey=key82(raw[0],raw[1]);
+  if(p.alt82&&p.alt82.key!==rawKey)p.alt82=null;
+  let goal=goal82(i),gx=goal[0]*16+8,gy=goal[1]*16+8;
+  let distGoal=Math.hypot(gx-p.x,gy-p.y);
+  // 目标被占:改站附近合法位(活动仍算到达),不贴人死等
+  if(!p.yield82&&!p.recover82&&distGoal<40&&distGoal>2&&
+     occupant82(i,gx,gy,11)!=null&&!(p.alt82&&p.alt82.key===rawKey)){
+   const alt=altGoal82(i,raw);
+   if(alt){p.alt82={x:alt[0],y:alt[1],key:rawKey};clearTransient82(p);
+    goal=alt;gx=goal[0]*16+8;gy=goal[1]*16+8;distGoal=Math.hypot(gx-p.x,gy-p.y);}
+  }
+  // 让行完成/超时:优先者已到达、已远离或超时,回原目标
+  if(p.yield82&&distGoal<=1.5){
+   const pr=p.yield82.for,pp=npcPosState[pr];
+   const pg=rawGoal82(pr);
+   const prDone=!pp||!pp.out52||Math.hypot(pg[0]*16+8-pp.x,pg[1]*16+8-pp.y)<=2||
+    now>p.yield82.until;
+   moving[i]=false;p.face52=[0,1];
+   if(prDone){p.yield82=null;clearTransient82(p)}
+   return;
+  }
+  if(p.yield82&&now>p.yield82.until){p.yield82=null;clearTransient82(p);
+   goal=goal82(i);gx=goal[0]*16+8;gy=goal[1]*16+8;distGoal=Math.hypot(gx-p.x,gy-p.y);}
+  // 优先者等让行者退到宽处,不跟进窄路把人堵死
+  if(p.wait82&&!p.yield82&&!p.recover82){
+   const yp=npcPosState[p.wait82.for];
+   const yDone=!yp||!yp.yield82||now>p.wait82.until||
+    Math.hypot(yp.yield82.x*16+8-yp.x,yp.yield82.y*16+8-yp.y)<=1.5;
+   if(!yDone){moving[i]=false;p.prog82=null;return}
+   p.wait82=null;clearTransient82(p);
+  }
+  if(home&&!p.override82&&!p.yield82&&!p.recover82&&
+     (distGoal<=4||(p.alt82&&distGoal<=1.5))){
+   // 门口被占时站到门边合法位即可进屋,不在门口死等
+   p.out52=false;moving[i]=false;p.path52=null;p.alt82=null;return;
+  }
+  const a=npcActivity(i);
+  if((!home||p.override82)&&!p.yield82&&!p.recover82&&distGoal<=1.2){
+   p.x=gx;p.y=gy;moving[i]=false;p.face52=a.face||[0,1];p.prog82=null;
+   if(!p.override82){
+    const prevAct52=p.actT52;p.actT52+=dt;
+    if(a.prop==='fish'&&Math.floor((prevAct52+i*2.7-9.95)/11)<Math.floor((p.actT52+i*2.7-9.95)/11))p.catch52++;
+    if(a.patrol&&a.patrol.length>1){
+     if(!p.patrolPause52)p.patrolPause52=now+3500+Math.random()*3500;
+     else if(now>=p.patrolPause52){
+      p.patrolPause52=0;p.patrolIdx52=(p.patrolIdx52+1)%a.patrol.length;
+      p.alt82=null;clearTransient82(p);
+     }
+    }
+   }
+   return;
+  }
+  p.patrolPause52=0;
+  // 进度型卡住检测:小步挪动重置旧stuck的问题不再漏检
+  if(distGoal>3&&!p.yield82&&!p.recover82){
+   if(!p.prog82||p.prog82.key!==rawKey+goal)
+    p.prog82={key:rawKey+goal,best:distGoal,at:now,stage:0};
+   else if(distGoal<p.prog82.best-3){p.prog82.best=distGoal;p.prog82.at=now;p.prog82.stage=0}
+   else if(now-p.prog82.at>2400){
+    p.prog82.at=now;p.prog82.best=distGoal;p.prog82.stage++;
+    const nearB=nearestBlocker82(i,gx,gy);
+    const pathB=blockingPerson82(i,goal);
+    const blocker=pathB==null?nearB:{j:pathB}; // 路径占路者优先,别被旁边钓鱼的人误判
+    let handled=false;
+    if(occupant82(i,gx,gy,11)!=null){
+     const alt=altGoal82(i,raw);
+     if(alt){p.alt82={x:alt[0],y:alt[1],key:rawKey};handled=true}
+    }
+    if(!handled&&blocker&&blocker.j>=0){
+     const bp=npcPosState[blocker.j],bg=rawGoal82(blocker.j);
+     const bDist=Math.hypot(bg[0]*16+8-bp.x,bg[1]*16+8-bp.y);
+     // 静止/已到达的挡路者临时让开;相向移动则高序号让行
+     handled=bDist<=18||bp.hold82?assignYield82(blocker.j,i,now):
+      assignYield82(Math.max(i,blocker.j),Math.min(i,blocker.j),now);
+    }
+    clearTransient82(p);
+    if(handled)return;
+   }
+  }else p.prog82=null;
+  // 路径:动态绕开人;脱困路径允许涉水走出
+  const mode=p.recover82?'recover':p.yield82?'yield':'goal';
+  const pathKey=mode+':'+goal[0]+','+goal[1];
+  if(p.retry82>0&&p.pathKey52===pathKey&&!p.path52){
+   p.retry82-=dt;moving[i]=false;
+   if(p.retry82>0)return;
+   p.pathKey52='';
+  }
+  if(p.pathKey52!==pathKey||!p.path52||!p.path52.length){
+   if(p.recover82)p.path52=p.recover82.path.slice();
+   else{
+    const [sx,sy]=tile82(p.x,p.y);
+    p.path52=reasonablePath82(sx,sy,goal[0],goal[1],i);
+    if(!p.path52&&mode==='goal'){
+     // 窄路被人堵死:请挡路NPC让行;玩家挡路则原地等并定期重试
+     const nearB=nearestBlocker82(i,gx,gy);
+     const pathB=blockingPerson82(i,goal);
+     const blocker=pathB==null?nearB:{j:pathB}; // 路径占路者优先,别被旁边钓鱼的人误判
+     if(blocker&&blocker.j>=0&&assignYield82(blocker.j,i,now)){moving[i]=false;return}
+     p.pathKey52=pathKey;p.retry82=.6;moving[i]=false;return;
+    }
+   }
+   p.pathKey52=pathKey;p.wait52=0;
+   if(p.path52&&p.path52.length>1){
+    const [fx,fy]=p.path52[0];
+    if(Math.hypot(fx*16+8-p.x,fy*16+8-p.y)<=7)p.path52.shift();
+   }
+  }
+  if(!p.path52||!p.path52.length){
+   if(p.recover82&&posValid82(p)){p.recover82=null;clearTransient82(p)}
+   moving[i]=false;return;
+  }
+  let [wx,wy]=p.path52[0];wx=wx*16+8;wy=wy*16+8;
+  if(Math.hypot(wx-p.x,wy-p.y)<=1){
+   p.path52.shift();
+   if(p.recover82&&posValid82(p)&&Math.hypot(gx-p.x,gy-p.y)<=1.5){
+    p.recover82=null;clearTransient82(p);
+   }
+   return;
+  }
+  const dx=wx-p.x,dy=wy-p.y,d=Math.hypot(dx,dy)||1;
+  const speed=distGoal>160?36:27;
+  const step=Math.min(d,speed*dt);
+  const nx=p.x+dx/d*step,ny=p.y+dy/d*step;
+  let moved=0;
+  if(p.recover82){
+   // 脱困中允许沿路径涉水/出固体,但每帧只走一步,不瞬移
+   moved=Math.hypot(nx-p.x,ny-p.y);p.x=nx;p.y=ny;
+   if(posValid82(p)&&Math.hypot(gx-p.x,gy-p.y)<=1.5){
+    p.recover82=null;clearTransient82(p);
+   }
+  }else{
+   if(npcTileFree(nx,p.y,i,p.x,p.y)){moved+=Math.abs(nx-p.x);p.x=nx}
+   if(npcTileFree(p.x,ny,i,p.x,p.y)){moved+=Math.abs(ny-p.y);p.y=ny}
+   if(!moved){
+    p.stuck52+=dt;moving[i]=false;
+    if(p.stuck52>.45){
+     for(const sgn of [1,-1]){
+      const px2=p.x+(-dy/d)*sgn*speed*dt,py2=p.y+(dx/d)*sgn*speed*dt;
+      if(npcTileFree(px2,py2,i,p.x,p.y)){
+       p.x=px2;p.y=py2;p.step+=speed*dt*.52;moving[i]=true;break}
+     }
+    }
+    if(p.stuck52>1.2){p.path52=null;p.pathKey52='';p.stuck52=0}
+    return;
+   }
+  }
+  p.stuck52=0;p.step+=moved*.52;moving[i]=true;
+  p.face52=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
+ });
+}
+npcStep52=npcStep82;
+if(globalThis.__PF52){
+ __PF52.npcStep52=npcStep52;__PF52.npcPath52=npcPath52;
+ __PF52.npcAnchor52=npcAnchor52;__PF52.npcArrived52=npcArrived52;
+}
+globalThis.__PF82={
+ setTarget82(i,target){ensureNpcPos();const p=npcPosState[i];
+  p.override82=target;p.alt82=null;p.yield82=null;p.wait82=null;clearTransient82(p)},
+ hold82(i,hold){ensureNpcPos();npcPosState[i].hold82=!!hold;
+  if(!hold)clearTransient82(npcPosState[i])},
+ goal82,sanitizeSpot82,posValid82,pocket82,blockingPerson82,assignYield82,
+ state82(i){ensureNpcPos();const p=npcPosState[i];
+  return {x:p.x,y:p.y,out:p.out52,yield:p.yield82||null,alt:p.alt82||null,
+   recover:!!p.recover82,goal:goal82(i),hold:!!p.hold82,wait:p.wait82||null,
+   path:p.path52,pathKey:p.pathKey52,retry:p.retry82||0,prog:p.prog82||null,stuck:p.stuck52||0}}
+};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
