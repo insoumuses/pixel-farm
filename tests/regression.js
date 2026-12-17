@@ -843,7 +843,7 @@ console.log('== 整体音量 v51 ==');
   has('压缩限幅防削波', 'createDynamicsCompressor');
   has('音乐/音效总线分离', 'sfxBus51');
   has('主BGM旋律增益抬升', "night?.10:.17");
-  has('toneSoft低通打开不发闷', 'fl.frequency.value=3400');
+  has('toneSoft低通打开不发闷', 'lp51=3400');has('toneSoft低通可单独压', 'fl.frequency.value=lp51');
   has('消消乐BGM走音乐总线', "fever?.038:.028,wait,'square','music'");
   has('合成BGM走音乐总线', ".2,.024,wait,'triangle','music'");
   has('斗地主BGM走音乐总线', "tense?.034:.027,wait,'triangle','music'");
@@ -3640,5 +3640,54 @@ console.log('== 气球摊飞镖 v113 ==');
  if(T.scene)T.exitScene();T.close();
 }
 
+// ===== 栅栏雪颤/动物重绘 v114 =====
+console.log('== 栅栏雪/动物 v114 ==');
+{
+ const F=sandbox.__PF114||{};
+ ok('雪盖吸附函数',typeof F.fenceSnow114==='function');
+ if(F.fenceSnow114){
+  for(const ry of [10.1,10.6,11.1,11.6]){
+   const cap=F.fenceSnow114(ry);
+   ok('雪盖厚且半像素吸附'+ry,cap.h>=1.5&&Math.abs(cap.y*2-Math.round(cap.y*2))<1e-9,
+    JSON.stringify(cap));}}
+ ok('动物绘制函数',typeof F.drawAnimal114==='function'&&
+  typeof F.drawLakeBird114==='function');
+ ok('八种动物特征表',F.ANIMAL_ART114&&F.ANIMAL_ART114.length===8&&
+  F.ANIMAL_ART114.every(v=>v.length>=4),JSON.stringify(F.ANIMAL_ART114));
+ if(F.drawAnimal114){
+  let drew=true;
+  try{for(let t=0;t<8;t++)for(const dir of[-1,1])
+   F.drawAnimal114({t,age:9,moving:true,step:1.2,seed:t},80,80,0,dir)}
+  catch(e){drew=false}
+  ok('八种牧场动物双向绘制不抛错',drew);}
+ if(F.drawLakeBird114){
+  let drew=true;
+  try{for(const kind of['duck','goose'])for(const dir of[-1,1])
+   F.drawLakeBird114(kind,80,80,dir,1,0)}
+  catch(e){drew=false}
+  ok('湖面鸭鹅双向绘制不抛错',drew);}
+ has('栅栏雪分段雪丘','v114:分段雪丘');
+ has('动物物种特征','v114:鸡冠尾羽');
+ has('湖鸭鹅翅膀尾羽','v114:翅膀尾羽');
+ has('刀风柔和低通','v114:刀风低通');
+ ok('刀风参数柔和',F.ninjaWhoosh114&&F.ninjaWhoosh114(1800).type==='triangle'&&
+  F.ninjaWhoosh114(1800).lowpass<=1700&&F.ninjaWhoosh114(1800).vol<=.024&&
+  F.ninjaWhoosh114(1800).to<=1600,JSON.stringify(F.ninjaWhoosh114&&F.ninjaWhoosh114(1800)));
+}
+
+const F114=sandbox.__PF114||{};
+// ---- v114 整体手感:摇杆/移动/相机/交互/动画 ----
+ok('v114 手感参数表存在',typeof F114.FEEL114==='object'&&F114.FEEL114.speed>=82&&F114.FEEL114.camTauMs<=65&&F114.FEEL114.camLookX>=8,'speed='+(F114.FEEL114&&F114.FEEL114.speed));
+ok('v114 摇杆死区更小且中段响应更快',F114.joyResponse114&&F114.joyResponse114(.08)===0&&F114.joyResponse114(.5)>.42&&F114.joyResponse114(1)===1,F114.joyResponse114&&F114.joyResponse114(.5));
+{const a=F114.joyStep114?F114.joyStep114(0,0,1,0,1/60):[0],b=F114.joyStep114?F114.joyStep114(1,0,0,0,1/60):[0],c=F114.joyStep114?F114.joyStep114(1,0,-1,0,1/60):[9];
+ok('v114 起步快/松手短滑行/反向转身更快',a[0]>.26&&b[0]>.68&&b[0]<.8&&c[0]<.25,JSON.stringify([a,b,c]))}
+ok('v114 相机前瞻+浮动摇杆原点+合并事件',src.includes('jx*FEEL114.camLookX')&&src.includes('joyOrigin114')&&src.includes('getCoalescedEvents'));
+ok('v114 松手不瞬间停死(保留速度衰减)',src.includes('releaseJoy114')&&!src.includes('const joyEnd=e=>{if(pidOf(e)===joyId)stop()}'));
+ok('v114 长按连做加速且动画按距离',src.includes('FEEL114.holdRepeatMs')&&F114.FEEL114&&F114.FEEL114.holdRepeatMs<=185&&src.includes('walk+moved*FEEL114.walkPhase'));
+// ---- v114 开场主线重写 ----
+ok('v114 开场叙事选择函数',typeof F114.openingChoice114==='function'&&typeof F114.OPENING114==='object');
+ok('v114 开场三种来意各有真实后果',(()=>{const o=F114.OPENING114;return o&&o.farm&&o.fish&&o.friends&&o.farm.gift!==o.fish.gift})());
+ok('v114 开场不再是说明书页',src.includes('村长的信')&&src.includes('你为什么来到这个村子')&&!src.includes("['欢迎来到像素小田园'"));
+ok('v114 开场选择只发一次奖',src.includes('G.opening114')&&src.includes('openingGranted114'));
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
