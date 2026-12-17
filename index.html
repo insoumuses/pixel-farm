@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v98">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v99">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -113,14 +113,14 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 
 /* v98:二维码左右分栏——左码右文,横屏文字/按钮/输入框不与二维码重叠 */
 #P .qrLayout97{display:flex;gap:16px;align-items:flex-start}
-#P .qrSide97{flex:0 0 min(280px,40%);text-align:center}
-#P .qrSide97 canvas{display:block;width:100%!important;height:auto!important;max-width:280px;margin:0 auto;background:#fff;border-radius:8px}
+#P .qrSide97{flex:0 0 min(330px,46%);text-align:center}
+#P .qrSide97 canvas{display:block;width:100%!important;height:auto!important;max-width:330px;margin:0 auto;background:#fff;border-radius:8px;image-rendering:pixelated}
 #P .qrSide97 .qrCap97{margin-top:6px;font-size:.92em;color:#ffe9b8}
 #P .qrMain97{flex:1 1 auto;min-width:0}
 #P .qrMain97 button{display:block;width:100%;margin:6px 0;text-align:left}
 #P .qrMain97 textarea{width:100%!important;box-sizing:border-box}
 @media (orientation:portrait){#P .qrLayout97{flex-direction:column;align-items:center}
- #P .qrSide97{flex:none;width:min(70vw,260px)}#P .qrMain97{width:100%}}
+ #P .qrSide97{flex:none;width:min(82vw,330px)}#P .qrMain97{width:100%}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -345,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v98 · 2026-12-17';
+const VERSION='v99 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -14469,7 +14469,7 @@ interactAt=function(x,y){
    [['🌈 去玩秋千',()=>parkGo96(8,54,'秋千')],
     ['⚖️ 去玩跷跷板',()=>parkGo96(14,54,'跷跷板')],
     ['🛝 去玩滑梯',()=>parkGo96(20,54,'滑梯')],
-    ['🎈 去玩气球摊',()=>parkGo96(25,54,'气球摊')],
+    ['🎈 去玩气球摊',()=>parkGo96(25,53,'气球摊')],
     ['🎡 去玩旋转转盘',()=>parkGo96(30,54,'旋转转盘')],
     ['🐴 去玩摇摇马',()=>parkGo96(37,54,'摇摇马')],
     ['关闭',close]])];
@@ -14544,7 +14544,7 @@ draw=function(){
   oval('#e8d5a8',22*16+8-cx,54*16+7-cy,23,8.6);
   // 设施橡胶垫面:设施坐在垫子上,不直接贴草地
   for(const [k,kind] of Object.entries(FAC66)){
-   if(!['swing','seesaw','slide','roundabout','spring'].includes(kind))continue;
+   if(!['swing','seesaw','slide','roundabout','spring','balloon'].includes(kind))continue;
    const [tx,ty]=k.split(',').map(Number),[x,y]=P2(tx,ty);
    R2('#00000022',x-19,y+7,40,5);
    R2(kind==='slide'?'#7a9a5e':'#8a7a5e',x-20,y-8,40,17);
@@ -14691,6 +14691,33 @@ draw=function(){
     ctx.lineTo(x,y-21.6);ctx.lineTo(x-16,y-15);ctx.closePath();ctx.fill();
     oval('#ffe36b',x,y-24.6,2.6,2.6);
     for(let j=0;j<7;j++)oval(['#ff6f91','#ffe36b','#72f2ca'][j%3],x-15+j*5,y-13.8,1.6,1.6);
+   });
+  }else if(kind==='balloon'){
+   yjob(ty*16+15,()=>{
+    shadow(x,y+11,22,3.6);
+    // v99:气球摊——条纹棚顶+气球墙+柜台+招牌(旧版只进了设施表没绘制,摊位隐形)
+    R2('#6b4423',x-19,y-16,38,24);R2('#8a5a30',x-17.6,y-14.6,35.2,21.2); // 背板
+    const cols99=['#e0452f','#f2b83c','#57a89b','#5b8dd9','#c58cff','#ff8fb8'];
+    for(let r=0;r<3;r++)for(let c=0;c<6;c++){
+     const bx=x-13.5+c*5.4,by=y-10.5+r*5.6+Math.sin(t*2.2+c+r*2)*.5;
+     oval(cols99[(c+r*2)%6],bx,by,2.5,3);
+     oval('#ffffff88',bx-.8,by-1.1,.8,1.1);
+     R2('#5a3a22',bx-.4,by+3,.8,1.4)}
+    for(const d of[-1,1]){R2('#5a3a22',x+d*19-1.6,y-17,3.2,27);
+     R2('#8a5a30',x+d*19-1.6,y-17,1.2,27)} // 立柱
+    for(let j=0;j<6;j++){ // 红白条纹棚顶+扇贝边
+     ctx.fillStyle=j%2?'#fff4dc':'#c0392b';ctx.beginPath();
+     ctx.moveTo(x-22+j*7.4,y-16);ctx.lineTo(x-18.6+j*7.4,y-23);
+     ctx.lineTo(x-11.2+j*7.4,y-23);ctx.lineTo(x-14.6+j*7.4,y-16);
+     ctx.closePath();ctx.fill();
+     oval(j%2?'#fff4dc':'#c0392b',x-18.3+j*7.4,y-15.4,3.4,1.9)}
+    R2('#a8763f',x-20,y+3,40,8);R2('#c99a5a',x-20,y+3,40,2.2); // 柜台
+    R2('#6b4423',x-20,y+9.4,40,1.6);
+    for(let j=0;j<5;j++)R2('#8a5a30',x-16+j*8,y+5.6,1.2,3.4);
+    oval('#ffe36b',x-13,y+1.4,2.6,3.2);oval('#57a89b',x+13,y+1.4,2.6,3.2); // 柜台气球
+    ctx.font='700 8.5px '+FONT_STACK;ctx.textAlign='center';
+    R2('#5a3a22',x-13,y-31.5,26,9);R2('#8a5a30',x-12,y-30.5,24,7);
+    ctx.fillStyle='#fff2cc';ctx.fillText('🎈 气球摊',x,y-24.6);
    });
   }else if(kind==='spring'){
    yjob(ty*16+14,()=>{
@@ -16375,9 +16402,15 @@ function base45Dec95(s){const out=[];s=String(s).replace(/\s+$/,'');
   else throw new Error('bad code')}
  return new Uint8Array(out)}
 // --- QR编码器(字母数字模式,纠错M,版本1-7,自写无依赖) ---
-const QR95={total:[26,44,70,100,134,172,196],ec:[10,16,26,18,24,16,18],
- blocks:[1,1,1,2,2,4,4],align:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38]],
- rem:[0,7,7,7,7,7,0]};
+const QR95={total:[26,44,70,100,134,172,196,242,292,346,404,466],
+ align:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],
+  [6,26,46],[6,28,50],[6,30,54],[6,32,58]],
+ rem:[0,7,7,7,7,7,0,0,0,0,0,0],
+ M:{ec:[10,16,26,18,24,16,18,22,22,26,30,22],
+    blocks:[1,1,1,2,2,4,4,4,5,5,5,8],ind:0},
+ L:{ec:[7,10,15,20,26,18,20,24,30,18,20,24],
+    blocks:[1,1,1,1,1,2,2,2,2,4,4,4],ind:1}};
+const qrDataCw95=(ver,ec)=>QR95.total[ver-1]-QR95[ec].ec[ver-1]*QR95[ec].blocks[ver-1];
 const GF95=(()=>{const exp=new Uint8Array(512),log=new Uint8Array(256);let x=1;
  for(let i=0;i<255;i++){exp[i]=x;log[x]=i;x<<=1;if(x&256)x^=0x11d}
  for(let i=255;i<512;i++)exp[i]=exp[i-255];return{exp,log,
@@ -16388,14 +16421,20 @@ function rsDivisor95(deg){const res=new Array(deg).fill(0);res[deg-1]=1;let root
 function rsRemainder95(data,div){const res=new Array(div.length).fill(0);
  for(const b of data){const f=b^res.shift();res.push(0);
   div.forEach((c,i)=>res[i]^=GF95.mul(c,f))}return res}
-function qrDataCodewords95(text,ver){
- const dataCw=QR95.total[ver-1]-QR95.ec[ver-1]*QR95.blocks[ver-1];
+function qrDataCodewords95(text,ver,mode='alnum',ec='M'){
+ const dataCw=qrDataCw95(ver,ec);
  const bits=[];const push=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
- push(2,4);push(text.length,9);
- for(let i=0;i<text.length;i+=2){
-  const a=B45_95.indexOf(text[i]);
-  if(a<0)throw new Error('qr charset');
-  if(i+1<text.length)push(a*45+B45_95.indexOf(text[i+1]),11);else push(a,6)}
+ if(mode==='byte'){ // v99:完整https邀请链接含小写/#,走字节模式
+  const bytes=new TextEncoder().encode(text);
+  push(4,4);push(bytes.length,ver<=9?8:16);
+  for(const b of bytes)push(b,8);
+ }else{
+  push(2,4);push(text.length,9);
+  for(let i=0;i<text.length;i+=2){
+   const a=B45_95.indexOf(text[i]);
+   if(a<0)throw new Error('qr charset');
+   if(i+1<text.length)push(a*45+B45_95.indexOf(text[i+1]),11);else push(a,6)}
+ }
  const cap=dataCw*8;
  if(bits.length>cap)throw new Error('qr too long');
  push(0,Math.min(4,cap-bits.length));
@@ -16404,9 +16443,9 @@ function qrDataCodewords95(text,ver){
   out.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
  for(let pad=0xec;out.length<dataCw;pad^=0xec^0x11)out.push(pad);
  return out}
-function qrInterleave95(text,ver){
- const data=qrDataCodewords95(text,ver),ecLen=QR95.ec[ver-1],
-  nb=QR95.blocks[ver-1],total=QR95.total[ver-1];
+function qrInterleave95(text,ver,mode='alnum',ec='M'){
+ const data=qrDataCodewords95(text,ver,mode,ec),ecLen=QR95[ec].ec[ver-1],
+  nb=QR95[ec].blocks[ver-1],total=QR95.total[ver-1];
  const shortLen=Math.floor(total/nb),numShort=nb-(total%nb);
  const div=rsDivisor95(ecLen),blocks=[];let k=0;
  for(let i=0;i<nb;i++){const dc=shortLen-ecLen+(i<numShort?0:1);
@@ -16418,13 +16457,19 @@ function qrInterleave95(text,ver){
  for(let i=0;i<ecLen;i++)for(const b of blocks)out.push(b.ec[i]);
  return out}
 function qrMatrix95(text){
- text=String(text).toUpperCase();
+ text=String(text);
+ // 纯大写字母数字集走字母数字模式(M纠错);含小写/#的URL走字节模式
+ // (L纠错换低版本:模块更大,手机相机扫屏幕更易识别)
+ const alnum=/^[0-9A-Z $%*+\-./:]+$/.test(text);
+ const mode=alnum?'alnum':'byte',ec=alnum?'M':'L';
+ const byteLen=new TextEncoder().encode(text).length;
  let ver=0;
- for(let v=1;v<=7;v++){const dataCw=QR95.total[v-1]-QR95.ec[v-1]*QR95.blocks[v-1];
-  const need=4+9+Math.floor(text.length/2)*11+(text.length%2)*6;
+ for(let v=1;v<=12;v++){const dataCw=qrDataCw95(v,ec);
+  const need=alnum?4+9+Math.floor(text.length/2)*11+(text.length%2)*6
+   :4+(v<=9?8:16)+byteLen*8;
   if(need<=dataCw*8){ver=v;break}}
  if(!ver)throw new Error('qr too long');
- const size=17+4*ver,codewords=qrInterleave95(text,ver);
+ const size=17+4*ver,codewords=qrInterleave95(text,ver,mode,ec);
  let best=null,bestPen=1e18;
  for(let mask=0;mask<8;mask++){
   const m=Array.from({length:size},()=>new Array(size).fill(null));
@@ -16467,7 +16512,7 @@ function qrMatrix95(text){
      if(maskFn(x,y))bit^=1;
      m[y][x]=!!bit}}}
   // 格式信息:M=00
-  const fdata=(0<<3)|mask;let rem=fdata;
+  const fdata=(QR95[ec].ind<<3)|mask;let rem=fdata;
   for(let i=0;i<10;i++)rem=(rem<<1)^(((rem>>>9)&1)*0x537);
   const fbits=((fdata<<10)|(rem&0x3ff))^0x5412;
   const gb=i=>(fbits>>>i)&1;
@@ -16502,7 +16547,7 @@ function qrDecode95(m){ // 回归用反读:格式位→掩码→码字→载荷
  for(let i=0;i<=5;i++)setBit(i,m[i][8]);
  setBit(6,m[7][8]);setBit(7,m[8][8]);setBit(8,m[8][7]);
  for(let i=9;i<15;i++)setBit(i,m[8][14-i]);
- const raw=fbits^0x5412,mask=(raw>>>10)&7;
+ const raw=fbits^0x5412,mask=(raw>>>10)&7,ecLevel=((raw>>>13)&3)===1?'L':'M';
  // 功能模块图(与编码同规则重建)
  const fn=Array.from({length:size},()=>new Array(size).fill(false));
  const mark=(x,y)=>{if(x>=0&&x<size&&y>=0&&y<size)fn[y][x]=true};
@@ -16530,7 +16575,7 @@ function qrDecode95(m){ // 回归用反读:格式位→掩码→码字→载荷
  const cw=[];for(let i=0;i+8<=bits.length;i+=8)
   cw.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
  // 去交织
- const ecLen=QR95.ec[ver-1],nb=QR95.blocks[ver-1],total=QR95.total[ver-1];
+ const ecLen=QR95[ecLevel].ec[ver-1],nb=QR95[ecLevel].blocks[ver-1],total=QR95.total[ver-1];
  const shortLen=Math.floor(total/nb),numShort=nb-(total%nb);
  const blocks=Array.from({length:nb},(_,i)=>({data:[],ec:[],
   dc:shortLen-ecLen+(i<numShort?0:1)}));
@@ -16545,23 +16590,52 @@ function qrDecode95(m){ // 回归用反读:格式位→掩码→码字→载荷
  const data=blocks.flatMap(b=>b.data);
  const db=[];for(const b of data)for(let i=7;i>=0;i--)db.push((b>>>i)&1);
  let p=0;const take=n=>{let v=0;for(let i=0;i<n;i++)v=v*2+db[p++];return v};
- if(take(4)!==2)return null;
+ const modeBits=take(4);
+ if(modeBits===4){const len=take(ver<=9?8:16),bytes=[];
+  for(let i=0;i<len;i++)bytes.push(take(8));
+  return new TextDecoder().decode(new Uint8Array(bytes))}
+ if(modeBits!==2)return null;
  const len=take(9);let out='';
  while(out.length<len){
   if(len-out.length>=2){const v=take(11);out+=B45_95[Math.floor(v/45)]+B45_95[v%45]}
   else out+=B45_95[take(6)]}
  return out}
-function qrCanvas95(text,px=252){
+function qrCanvas95(text,px=330){
  const m=qrMatrix95(text),n=m.length,cv=document.createElement('canvas');
  const cell=Math.max(2,Math.floor(px/(n+8)));
  cv.width=cv.height=cell*(n+8);
  cv.style.cssText='display:block;margin:8px auto;width:'+cv.width+'px;height:'+
-  cv.height+'px;background:#fff;border-radius:8px';
+  cv.height+'px;background:#fff;border-radius:8px;image-rendering:pixelated';
  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
  g.fillStyle='#111';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)
   if(m[y][x])g.fillRect((x+4)*cell,(y+4)*cell,cell,cell);
  return cv}
+// --- v99:扫码邀请链接——二维码编码完整https链接#PF99片段,
+// iPhone系统相机扫了直接打开游戏自动加入(纯文本联机码相机说没数据)。
+// 短码用base64url(比base45短一截,二维码版本更低模块更大) ---
+const B64_99='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function b64urlEnc99(bytes){let out='';
+ for(let i=0;i<bytes.length;i+=3){
+  const a=bytes[i],b=i+1<bytes.length?bytes[i+1]:0,c=i+2<bytes.length?bytes[i+2]:0;
+  out+=B64_99[a>>2]+B64_99[((a&3)<<4)|(b>>4)];
+  if(i+1<bytes.length)out+=B64_99[((b&15)<<2)|(c>>6)];
+  if(i+2<bytes.length)out+=B64_99[c&63]}
+ return out}
+function b64urlDec99(str){const out=[];let acc=0,bits=0;
+ for(const ch of String(str)){const v=B64_99.indexOf(ch);
+  if(v<0)throw new Error('bad code');
+  acc=(acc<<6)|v;bits+=6;
+  if(bits>=8){bits-=8;out.push((acc>>bits)&255)}}
+ return new Uint8Array(out)}
+function inviteBase99(){
+ try{if(/^https?:$/.test(location.protocol)&&location.origin)
+  return location.origin+location.pathname}catch(e){}
+ return 'https://insoumuses.github.io/pixel-farm/'}
+function parseInvite99(text){
+ const m=String(text||'').match(/#PF99([OA])\.([A-Za-z0-9_-]+)/)||
+  String(text||'').trim().match(/^PF99([OA])\.([A-Za-z0-9_-]+)$/);
+ return m?{kind:m[1].toLowerCase(),payload:m[2]}:null}
 // --- SDP压缩:只留ufrag/pwd/指纹/候选,重建最小SDP ---
 function sdpPack95(sdp,kind,game){
  const get=re=>(sdp.match(re)||[])[1]||'';
@@ -16572,18 +16646,30 @@ function sdpPack95(sdp,kind,game){
  for(const line of sdp.split(/\r?\n/)){
   const mm=line.match(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/);
   if(mm)cands.push([mm[1],+mm[2],mm[3]==='host'?0:1])}
+ // 候选挑选:局域网host与异地srflx都留(不在同一网络也能连),最多3个控码长
+ const picked=[];
+ for(const want of [0,1]){const c=cands.find(c=>c[2]===want&&!picked.includes(c));
+  if(c)picked.push(c)}
+ for(const c of cands){if(picked.length>=3)break;
+  if(!picked.includes(c))picked.push(c)}
  const enc=new TextEncoder(),bytes=[1,game||0];
  const putStr=s=>{const b=enc.encode(s);bytes.push(b.length,...b)};
  putStr(ufrag);putStr(pwd);bytes.push(...fp.slice(0,32));
- bytes.push(Math.min(4,cands.length));
- for(const [addr,port,typ] of cands.slice(0,4)){
+ bytes.push(picked.length);
+ for(const [addr,port,typ] of picked){
   bytes.push(typ);putStr(addr);bytes.push(port>>8,port&255)}
- return 'PF95'+(kind==='o'?'O':'A')+':'+base45Enc95(new Uint8Array(bytes))}
+ return inviteBase99()+'#PF99'+(kind==='o'?'O':'A')+'.'+b64urlEnc99(new Uint8Array(bytes))}
 function sdpUnpack95(code){
- code=String(code).trim().toUpperCase();
- const mm=code.match(/PF95([OA]):([0-9A-Z $%*+\-.\/:]+)/);
- if(!mm)throw new Error('不是联机码');
- const bytes=base45Dec95(mm[2].replace(/\s+$/,''));
+ // v99邀请链接与旧版PF95纯文本码都能解析(粘贴/扫码/链接打开)
+ const inv=parseInvite99(code);
+ let kindChar,bytes;
+ if(inv){kindChar=inv.kind;bytes=b64urlDec99(inv.payload)}
+ else{
+  const mm=String(code).trim().toUpperCase()
+   .match(/PF95([OA]):([0-9A-Z $%*+\-.\/:]+)/);
+  if(!mm)throw new Error('不是联机码');
+  kindChar=mm[1].toLowerCase();
+  bytes=base45Dec95(mm[2].replace(/\s+$/,''))}
  let p=0;const ver=bytes[p++],game=bytes[p++];
  if(ver!==1)throw new Error('联机码版本不对');
  const dec=new TextDecoder();
@@ -16595,7 +16681,7 @@ function sdpUnpack95(code){
   port=(bytes[p]<<8)|bytes[p+1];p+=2;
   cands.push('a=candidate:'+(i+1)+' 1 udp '+(typ?1686052607:2122260223)+
    ' '+addr+' '+port+' typ '+(typ?'srflx':'host')+' generation 0')}
- const kind=mm[1]==='O'?'o':'a';
+ const kind=kindChar;
  const sdp=['v=0','o=- '+Math.floor(Math.random()*1e15)+' 2 IN IP4 127.0.0.1',
   's=-','t=0 0','a=group:BUNDLE 0','a=msid-semantic: WMS',
   'm=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0',
@@ -16618,9 +16704,9 @@ function peer95({game=0,onStatus=()=>{}}={}){
    onStatus('已直连');for(const s of queue)try{ch.send(s)}catch(e){}queue=[]};
   ch.onmessage=e=>{try{handler&&handler(JSON.parse(e.data))}catch(err){}};
   ch.onclose=()=>{api.connected=false;if(!closed)onStatus('直连断开了')}}
- function makePc(){pc=new RTCPeerConnection({iceServers:[]});
+ function makePc(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); // v99:STUN拿异地候选,同WiFi走局域网直连
   pc.onconnectionstatechange=()=>{
-   if(pc.connectionState==='failed')onStatus('直连失败:确认同一WiFi/热点,再重试');
+   if(pc.connectionState==='failed')onStatus('直连失败:同一WiFi最稳,或确认两边都有网,再重试');
    if(pc.connectionState==='connected')onStatus('已直连')};
   return pc}
  function waitIce(){return new Promise(res=>{
@@ -16660,7 +16746,7 @@ function copyText95(text,okMsg){
  else prompt('复制联机码',text)}
 function scanQr95(onCode,onFail){ // 安卓Chrome网页内扫码;iOS无BarcodeDetector走系统相机复制
  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  onFail('这台手机浏览器不支持网页内扫码:用系统相机扫对方二维码,复制文字后粘贴回来');return}
+  onFail('这台手机浏览器不支持网页内扫码:用系统相机扫对方二维码,点开链接自动加入');return}
  const det=new BarcodeDetector({formats:['qr_code']});
  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
   panel('📷 对准朋友的二维码…',[['↩ 取消扫码',()=>{stop95();localBack95&&localBack95()}]]);
@@ -16691,7 +16777,7 @@ function codeInput95(placeholder,onSubmit,parent){
   msg=>say(msg));
  wrap.appendChild(input);wrap.appendChild(btn);wrap.appendChild(scan);
  (parent||P).appendChild(wrap);return input}
-const LOCAL_GUIDE95='两台手机连同一WiFi,或一台开热点另一台连上。页面打开后不用服务器,数据手机之间直传,只传游戏状态。';
+const LOCAL_GUIDE95='两台手机连同一WiFi最稳,一台开热点也行;不在同一网络也能试,走互联网直连。二维码是邀请链接,用手机相机扫就会打开游戏自动加入,只传游戏状态。';
 
 // v98:二维码侧栏布局——把面板已有文字/按钮挪到右栏,二维码独占左栏,互不重叠
 function qrSide97(code,caption){
@@ -16706,57 +16792,84 @@ function qrSide97(code,caption){
  return main}
 // 房主:生成邀请码→等朋友回应码→直连。guests=需要连的客人个数(斗地主2,其余1)
 function localHost95({game,title,guests=1,back,onReady}){
- localBack95=back;const peers=[];let step=0,status='准备中…';
+ localBack95=back;const peers=[];let step=0,status='准备中…',curCode='';
+ let alive99=true,busy99=false;const hostStart99=Date.now();
+ const finish99=a=>{alive99=false;clearInterval(relayTimer99);a.role95='host';onReady(a)};
+ const submitAnswer99=async code=>{
+  if(!alive99||busy99||!peers[step])return;busy99=true;
+  try{status='正在直连…';render();
+   await peers[step].acceptAnswer(code);
+   status='等直连打通…';render();
+   const t0=Date.now();
+   while(!peers[step].connected&&Date.now()-t0<12000)
+    await new Promise(r=>setTimeout(r,200));
+   if(!peers[step].connected){status='没连上:同一WiFi最稳,或确认两边都有网,回应码别过期,重试';busy99=false;render();return}
+   step++;busy99=false;
+   if(step>=guests)finish99(guests>1?hub95(peers):peers[0]);
+   else startStep();
+  }catch(e){busy99=false;status='回应码不对,再核对一下';render()}};
+ // v99:房主用系统相机扫回应码会打开新页面,新页面把回应码写进
+ // localStorage,这里轮询+storage事件收回原页面完成直连;
+ // 若相机复用本页只改hash,hashchange同样接住。
+ const checkRelay99=()=>{
+  if(!alive99||busy99)return;
+  try{const inv=parseInvite99(location.hash||'');
+   if(inv&&inv.kind==='a'){
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    submitAnswer99('#PF99A.'+inv.payload);return}
+   const raw=localStorage.getItem('pf99-answer');
+   if(!raw)return;
+   const msg=JSON.parse(raw);
+   if(msg&&msg.at>hostStart99-2000&&msg.code){
+    localStorage.removeItem('pf99-answer');
+    submitAnswer99(msg.code)}
+  }catch(e){}};
+ const relayTimer99=setInterval(checkRelay99,600);
+ try{addEventListener('storage',checkRelay99);
+  addEventListener('hashchange',checkRelay99)}catch(e){}
  const render=()=>{
+  if(!alive99)return;
   panel('📷 '+title+' · 线下联机<br>'+LOCAL_GUIDE95+'<br>'+
    (guests>1?'第 '+(step+1)+' 位朋友(共'+guests+'位):':'')+
-   '让朋友扫这个码,或复制联机码发给他;朋友会给你一个回应码,扫回来或粘贴到下面。<br>状态:'+status,
-   [['📋 复制邀请码',()=>copyText95(curCode,'邀请码已复制')],
+   '让朋友用手机相机扫这个码(会打开游戏自动加入),或复制邀请链接发给他;朋友会给你一个回应码,你扫回来后回到这个页面,或粘贴到下面。<br>状态:'+status,
+   [['📋 复制邀请链接',()=>copyText95(curCode,'邀请链接已复制,发给朋友点开就能加入')],
     ...(step>=1?[['▶️ 就这样开始(AI补空位)',()=>{
-      const a=hub95(peers.slice(0,step));a.role95='host';onReady(a)}]]:[]),
-    ['↩ 返回',()=>{peers.forEach(p=>p.close());back()}]]);
+      finish99(hub95(peers.slice(0,step)))}]]:[]),
+    ['↩ 返回',()=>{alive99=false;clearInterval(relayTimer99);
+      peers.forEach(p=>p.close());back()}]]);
   const main97=curCode?qrSide97(curCode,'让朋友扫这个邀请码'):P;
-  codeInput95('粘贴朋友的回应码',async code=>{
-   try{status='正在直连…';render();
-    await peers[step].acceptAnswer(code);
-    status='等直连打通…';render();
-    const t0=Date.now();
-    while(!peers[step].connected&&Date.now()-t0<12000)
-     await new Promise(r=>setTimeout(r,200));
-    if(!peers[step].connected){status='没连上:确认同一WiFi/热点,回应码别过期,重试';render();return}
-    step++;
-    if(step>=guests){const a=guests>1?hub95(peers):peers[0];a.role95='host';onReady(a)}
-    else startStep();
-   }catch(e){status='回应码不对,再核对一下';render()}},main97)};
- let curCode='';
+  codeInput95('粘贴朋友的回应链接/回应码',submitAnswer99,main97)};
  const startStep=async()=>{
   const peer=peer95({game,onStatus:s=>{status=s}});
-  peers[step]=peer;status='生成邀请码…';curCode='';
+  peers[step]=peer;status='生成邀请码…';curCode='';render();
   try{curCode=await peer.createOffer();status='等朋友扫码';render()}
   catch(e){status='生成失败,重试';render()}};
  startStep()}
 // 客人:扫房主邀请码→生成回应码给房主扫→等直连
-function localGuest95({game,title,back,onReady}){
- localBack95=back;let status='扫房主的邀请码,或粘贴邀请码';
+function localGuest95({game,title,back,onReady,initialCode}){
+ localBack95=back;let status='用手机相机扫房主的二维码自动加入,或粘贴邀请链接';
  const peer=peer95({game,onStatus:s=>{status=s;render()}});
- let answerCode='';
+ let answerCode='',done99=false;
+ const submitOffer99=async code=>{
+  if(done99)return;done99=true;
+  try{status='生成回应码…';render();
+   answerCode=await peer.acceptOffer(code);
+   status='让房主用相机扫这个回应码(扫完回到他原来的游戏页面),或复制链接发给他';render();
+   const t0=Date.now();
+   while(!peer.connected&&Date.now()-t0<60000)
+    await new Promise(r=>setTimeout(r,300));
+   if(peer.connected){peer.role95='guest';onReady(peer)}
+   else{done99=false;status='还没连上:让房主扫回应码并回到原页面,同一WiFi最稳';render()}
+  }catch(e){done99=false;status='邀请码不对,再核对一下';render()}};
  const render=()=>{
   if(peer.connected){peer.role95='guest';onReady(peer);return}
   panel('📷 '+title+' · 线下联机<br>'+LOCAL_GUIDE95+'<br>'+status,
-   [...(answerCode?[['📋 复制回应码',()=>copyText95(answerCode,'回应码已复制')]]:[]),
+   [...(answerCode?[['📋 复制回应链接',()=>copyText95(answerCode,'回应链接已复制')]]:[]),
     ['↩ 返回',()=>{peer.close();back()}]]);
   if(answerCode)qrSide97(answerCode,'让房主扫这个回应码');
-  else codeInput95('粘贴房主的邀请码',async code=>{
-   try{status='生成回应码…';render();
-    answerCode=await peer.acceptOffer(code);
-    status='让房主扫这个回应码,或复制发给他;扫完自动直连';render();
-    const t0=Date.now();
-    while(!peer.connected&&Date.now()-t0<60000)
-     await new Promise(r=>setTimeout(r,300));
-    if(peer.connected){peer.role95='guest';onReady(peer)}
-    else{status='还没连上:确认同一WiFi/热点,让房主扫回应码';render()}
-   }catch(e){status='邀请码不对,再核对一下';render()}})};
- render()}
+  else codeInput95('粘贴房主的邀请链接/邀请码',submitOffer99)};
+ render();
+ if(initialCode)submitOffer99(initialCode)}
 function localMenu95(game,title,back,onReady,guests=1){
  panel('📷 '+title+' · 线下扫码联机<br>'+LOCAL_GUIDE95+
   '<br>一方当房主生成邀请码,另一方扫码后生成回应码,房主扫回应码即直连。',
@@ -16953,7 +17066,9 @@ FAC66['25,52']='balloon';FAC_LABEL66.balloon='🎈 气球摊';
 const interactAt95base=interactAt;
 interactAt=function(x,y){
  const kind=FAC66[x+','+y];
- if(kind==='balloon')return['🎈 气球摊',balloonStall95];
+ // v99:气球摊本体+周围一格都算点中摊位,圆键不再落到草丛
+ if(kind==='balloon'||(!kind&&Math.abs(x-25)<=1&&Math.abs(y-52)<=1))
+  return['🎈 气球摊',balloonStall95];
  if(coopLive95&&coopLive95.role==='guest'&&
   coopGuestBlocked95(kind||at(x,y)))
   return['👀 参观中',()=>say('参观模式:陪朋友逛公园玩设施就好,不能动朋友的存档和经济')];
@@ -17208,7 +17323,7 @@ const PARK_SIGN97=[17,54];
 function localHub97(){
  panel('📷 扫码联机 · 朋友来村里<br>'+LOCAL_GUIDE95+
   '<br><b>怎么连:</b>①一人点「我当房主」生成二维码 ②朋友点「我加入」扫这个码 ③朋友生成回应码,房主再扫回来,就直连啦。'+
-  '<br>iPhone 网页里不能直接扫码:用系统相机扫二维码,复制文字粘贴回游戏;也可以复制联机码发给朋友粘贴。',
+  '<br>iPhone用系统相机扫二维码,点开链接自动加入;房主扫回应码后回到原游戏页面等直连。也可以复制邀请链接发给朋友。',
   [['🏠 我当房主:朋友来我村里(生成二维码)',()=>localHost95({game:3,title:'朋友来村里',
      back:localHub97,onReady:a=>coopStart95('host',a)})],
    ['🙋 我加入:去朋友村里(扫房主二维码)',()=>localGuest95({game:3,title:'去朋友村里',
@@ -17333,6 +17448,39 @@ interactAt=function(x,y){
  return interactAt97base(x,y)};
 globalThis.__PF97={PARK_SIGN97,localHub97,qrSide97,islandCat97,catPet97,catFeed97,
  catTalk97,catFollow97,islandCatPanel97,catPos:()=>islandCatPos29(performance.now()/1000)};
+
+// ===== v99:扫码邀请链接自动加入+回应码回传 =====
+// 朋友用系统相机扫邀请二维码→打开游戏链接#PF99O.…→自动以客人身份加入,
+// 生成回应二维码;房主扫回应码打开的新页面把回应码写进localStorage,
+// 房主原页面轮询收回完成直连(见localHost95的checkRelay99)。
+function autoJoin99(){
+ let inv=null;
+ try{inv=parseInvite99(location.hash||'')}catch(e){}
+ if(!inv)return;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(inv.kind==='a'){
+  try{localStorage.setItem('pf99-answer',JSON.stringify(
+   {code:inviteBase99()+'#PF99A.'+inv.payload,at:Date.now()}))}catch(e){}
+  setTimeout(()=>panel('✅ 回应码已收到<br>回到原来房主的游戏页面,正在直连…这个页面可以关掉。',
+   [['知道了',close]]),700);
+  return}
+ let game=3;
+ try{game=sdpUnpack95('#PF99O.'+inv.payload).game}catch(e){}
+ const code=inviteBase99()+'#PF99O.'+inv.payload;
+ setTimeout(()=>{
+  if(game===1)localGuest95({game:1,title:'合成大西瓜',back:suikaMenu45,
+   initialCode:code,
+   onReady:a=>suikaBattle45(a.role95||'guest','线下',a)});
+  else if(game===2)localGuest95({game:2,title:'斗地主三人PK',back:ddzMenu47,
+   initialCode:code,onReady:a=>ddzGuestLobby48('线下',a)});
+  else localGuest95({game:3,title:'去朋友村里',back:localHub97,
+   initialCode:code,onReady:a=>coopStart95('guest',a)});
+ },700)}
+try{addEventListener('hashchange',()=>{
+ const inv=parseInvite99(location.hash||'');
+ if(inv&&inv.kind==='o')autoJoin99()})}catch(e){}
+autoJoin99();
+globalThis.__PF99={parseInvite99,b64urlEnc99,b64urlDec99,inviteBase99,autoJoin99};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

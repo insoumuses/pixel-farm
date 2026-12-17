@@ -2849,7 +2849,7 @@ console.log('== 二维码侧栏 v98 ==');
 {
  const F=sandbox.__PF97;
  has('二维码左右分栏CSS','.qrLayout97{display:flex');
- has('二维码侧栏定宽','.qrSide97{flex:0 0 min(280px,40%)');
+ has('二维码侧栏定宽','.qrSide97{flex:0 0 min(330px,46%)');
  has('右栏按钮整行不重叠','.qrMain97 button{display:block;width:100%');
  has('竖屏二维码上下排','@media (orientation:portrait){#P .qrLayout97{flex-direction:column');
  if(F&&F.qrSide97){
@@ -2863,6 +2863,68 @@ console.log('== 二维码侧栏 v98 ==');
   ok('按钮挪进右栏',main.children.some(c=>c.tagName==='BUTTON'));
   T.close();
  }
+}
+
+// ===== 扫码没数据 v99:二维码编码完整https邀请链接 =====
+console.log('== 扫码邀请链接 v99 ==');
+{
+ const F=sandbox.__PF95||{},F99=sandbox.__PF99;
+ ok('v99模块存在',!!F99&&!!F99.parseInvite99&&!!F99.b64urlEnc99);
+ if(F.qrMatrix95){
+  // 字节模式:小写/#/-_ 的完整URL必须原样往返(iPhone相机认链接不认纯文本码)
+  const url='https://insoumuses.github.io/pixel-farm/#PF99O.AbC-123_xYz';
+  const m=F.qrMatrix95(url);
+  ok('QR字节模式URL往返',F.qrDecode95(m)===url,JSON.stringify(F.qrDecode95(m)));
+  const longUrl='https://insoumuses.github.io/pixel-farm/#PF99O.'+'Ab3-_xY9'.repeat(24);
+  const m2=F.qrMatrix95(longUrl);
+  ok('QR长URL往返且版本不爆',F.qrDecode95(m2)===longUrl&&m2.length<=57,
+   'len='+longUrl.length+' size='+m2.length);
+ }
+ if(F.sdpPack95){
+  const sdp=['v=0','o=- 1 2 IN IP4 127.0.0.1','s=-','t=0 0',
+   'a=group:BUNDLE 0','m=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0',
+   'a=ice-ufrag:AbC1','a=ice-pwd:abcdefghijklmnopqrstuv',
+   'a=fingerprint:sha-256 AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99',
+   'a=setup:actpass','a=mid:0','a=sctp-port:5000',
+   'a=candidate:1 1 udp 2122260223 192.168.1.23 54321 typ host generation 0',
+   'a=candidate:2 1 udp 1686052607 203.0.113.9 61000 typ srflx raddr 192.168.1.23 rport 54321 generation 0'].join('\r\n');
+  const code=F.sdpPack95(sdp,'o',3);
+  ok('邀请码是完整https链接',/^https:\/\/insoumuses\.github\.io\/pixel-farm\/#PF99O\.[A-Za-z0-9_-]+$/.test(code),code.slice(0,80));
+  ok('邀请链接二维码可反读',F.qrDecode95(F.qrMatrix95(code))===code);
+  const back=F.sdpUnpack95(code);
+  ok('链接往返保留局域网+异地候选',back.kind==='o'&&back.game===3&&
+   back.sdp.includes('192.168.1.23 54321 typ host')&&
+   back.sdp.includes('203.0.113.9 61000 typ srflx'),back.sdp.slice(0,200));
+  // 旧版PF95纯文本码粘贴仍能用
+  const old='PF95A:'+F.base45Enc95(new Uint8Array([1,3,4,65,98,67,49,22,
+   ...'abcdefghijklmnopqrstuv'.split('').map(c=>c.charCodeAt(0)),
+   ...Array.from({length:32},(_,i)=>i),0]));
+  ok('旧PF95码仍可解析',F.sdpUnpack95(old).kind==='a');
+ }
+ if(F99){
+  const bytes=new Uint8Array([0,1,250,251,252,253,254,255,66]);
+  ok('base64url往返',[...F99.b64urlDec99(F99.b64urlEnc99(bytes))].join()=== [...bytes].join());
+  const parsed=F99.parseInvite99('https://insoumuses.github.io/pixel-farm/#PF99A.xyz-123_ABC');
+  ok('解析回应链接',parsed&&parsed.kind==='a'&&parsed.payload==='xyz-123_ABC');
+  ok('非邀请链接不误触发',F99.parseInvite99('https://example.com/#hello')===null);
+ }
+ has('STUN异地兜底','stun:stun.l.google.com:19302');
+ has('二维码放大锐化','.qrSide97{flex:0 0 min(330px,46%)');
+ has('二维码pixelated','image-rendering:pixelated');
+ has('回应码回传原页','pf99-answer');
+ has('扫链接自动加入','autoJoin99');
+ has('v99标记','v99:扫码邀请链接');
+ // 气球摊隐形/圆键草丛:摊位必须有绘制分支,周围一格交互优先于草丛
+ {
+  T.close();if(T.scene)T.exitScene();
+  T.G.x=25*16+8;T.G.y=54*16+8;
+  let err99='';try{T.frame(9000000);T.frame(9000017)}catch(e){err99=e.message}
+  ok('公园气球摊整帧绘制不抛错',!err99,err99);
+ }
+ has('气球摊有绘制分支',"kind==='balloon'");
+ has('气球摊垫面',"'spring','balloon'].includes(kind)");
+ has('气球摊周围一格可交互','Math.abs(x-25)<=1&&Math.abs(y-52)<=1');
+ has('去气球摊落在摊前',"parkGo96(25,53,'气球摊')");
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
