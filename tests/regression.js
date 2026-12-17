@@ -2122,17 +2122,17 @@ console.log('== 矿区搬桥边 v83 ==');
   has('v83铁轨引导','v83:铁轨从桥头引导进洞口');
   has('v83矿车矿石堆','矿车83');
   has('v83木撑洞口','木撑洞口83');
-  has('v83快旅到桥边矿井口',"['⛏️ 矿井入口（桥边）',()=>go(44,10,0,-1)]");
+  has('v118快旅乘矿车去矿区',"['⛏️ 星砂矿井（右上山脚·矿车）',()=>rideCart118('mine')]");
   if(F83){
     const M=F83.MINE83;
-    ok('矿井入口在桥东北边',M.front[0]===44&&M.front[1]===9,'front='+M.front);
+    ok('矿井入口在右上山脚',M.front[0]===57&&M.front[1]===8,'front='+M.front);
     ok('铁轨从桥头连到洞口且全程可走',M.rails[0][0]===42&&M.rails[0][1]===12&&
       M.rails[M.rails.length-1][0]===M.front[0]&&M.rails[M.rails.length-1][1]===M.front[1]&&
       M.rails.every(([x,y],i)=>!sandbox.__PF43.solid43(x,y)&&
         (i===0||Math.abs(x-M.rails[i-1][0])+Math.abs(y-M.rails[i-1][1])===1)),
       'rails='+JSON.stringify(M.rails));
     ok('矿崖实体/洞口前可站/旧门面区已开放为矿场',
-      sandbox.__PF43.solid43(44,6)&&!sandbox.__PF43.solid43(M.front[0],M.front[1])&&
+      sandbox.__PF43.solid43(57,5)&&!sandbox.__PF43.solid43(M.front[0],M.front[1])&&
       !sandbox.__PF43.solid43(43,20));
     ok('矿区院子有可挖矿石保留',M.yardOre.length>=4&&
       M.yardOre.every(([x,y])=>['rock','ore'].includes(sandbox.__PF67.at(x,y))),
@@ -2140,16 +2140,16 @@ console.log('== 矿区搬桥边 v83 ==');
     T.close();if(sandbox.exitScene)sandbox.exitScene();T.homeCtx=null;
     G.x=M.front[0]*16+8;G.y=M.front[1]*16+8;
     ok('洞口前圆键=进矿井',F83.landmark83()==='进矿井',F83.landmark83());
-    const inter=sandbox.interactAt(44,8);
+    const inter=sandbox.interactAt(57,7);
     ok('点洞口=进矿井',!!inter&&/进矿井/.test(inter[0]),inter&&inter[0]);
-    ok('洞口标签=进矿井',/进矿井/.test(sandbox.tileAction(44,8)),sandbox.tileAction(44,8));
+    ok('洞口标签=进矿井',/进矿井/.test(sandbox.tileAction(57,7)),sandbox.tileAction(57,7));
     if(inter){inter[1]();ok('进矿井功能保留(开矿井场景)',!!T.scene||T.open);
       if(sandbox.exitScene)sandbox.exitScene();T.close();}
     const tz=sandbox.__PF52.LIFE[2][0][3],xx=sandbox.__PF52.LIFE[3][0][3];
-    ok('铁柱在桥边矿区挖矿且地点合法',tz[0]>=41&&tz[1]>=10&&tz[1]<=14&&
+    ok('铁柱在右上矿区挖矿且地点合法',tz[0]>=54&&tz[1]>=9&&tz[1]<=13&&
       !sandbox.__PF43.solid43(tz[0],tz[1]),'tie='+tz);
     ok('小雪写生点不在矿崖里',!sandbox.__PF43.solid43(xx[0],xx[1]),'xue='+xx);
-    let drawErr83='';G.x=44*16+8;G.y=11*16+8;
+    let drawErr83='';G.x=57*16+8;G.y=10*16+8;
     try{T.frame(performance.now()+1000)}catch(e){drawErr83=e.message}
     ok('矿区整帧绘制不抛错',!drawErr83,drawErr83);
     const packed=T.pack(),back=T.unpack(packed);
@@ -2162,19 +2162,19 @@ console.log('== 矿区北移 v85 ==');
 {
   const F83=sandbox.__PF83,G=T.G;
   has('v85矿区北移标记','v85:矿区北移');
-  has('v85快旅到北移矿井口',"['⛏️ 矿井入口（桥边）',()=>go(44,10,0,-1)]");
+  has('v118地图快旅乘矿车',"['⛏️ 星砂矿井（右上山脚·矿车）',()=>rideCart118('mine')]");
   if(F83){
     const M=F83.MINE83;
-    ok('矿口北移3格离开桥出口行',M.front[0]===44&&M.front[1]===9,'front='+M.front);
+    ok('矿口迁右上山脚离开桥边',M.front[0]===57&&M.front[1]===8,'front='+M.front);
     ok('桥出口通畅无矿车矿灯矿石堵路',
       sandbox.__PF67.at(41,12)==='path'&&!sandbox.__PF43.solid43(41,12)&&
       !M.carts.concat(M.lamps,M.yardOre).some(([x,y])=>x===41&&y===12),
       'tile='+sandbox.__PF67.at(41,12));
-    ok('铁轨桥东行再北转入洞',JSON.stringify(M.rails)===
-      JSON.stringify([[42,12],[43,12],[44,12],[44,11],[44,10],[44,9]]),
+    ok('铁轨桥东行再北转入洞',M.rails.length===20&&
+      JSON.stringify(M.rails[0])==='[42,12]'&&JSON.stringify(M.rails[15])==='[57,12]'&&
+      JSON.stringify(M.rails[M.rails.length-1])==='[57,8]',
       'rails='+JSON.stringify(M.rails));
-    ok('旧矿口位置变通畅铁轨',!sandbox.__PF43.solid43(44,12)&&
-      /铁轨/.test(sandbox.tileAction(44,12)),sandbox.tileAction(44,12));
+    ok('旧矿口位置恢复通畅',!sandbox.__PF43.solid43(44,12)&&sandbox.__PF67.at(44,6)!=='wall'&&sandbox.__PF67.at(44,10)!=='cave',sandbox.__PF67.at(44,6)+'/'+sandbox.__PF67.at(44,10));
     ok('指示牌不在桥出口',/指示牌/.test(sandbox.tileAction(41,11)),sandbox.tileAction(41,11));
   }
 }
@@ -3844,6 +3844,125 @@ console.log('== 滚雪球大战 v116 ==');
  }
  has('v117产出筐绘制走固定存放点','workCrate117(i)');
  ok('v117旧拖筐绘制已移除',!src.includes('各职业产出堆:跟在干活的人旁边'));
+}
+
+{
+ // v118 截图修复:NPC工具横脸/漂浮emoji/种子袋换行/深夜标签/竖屏布局
+ const F=sandbox.__PF118||{};
+ ok('v118道具锚点模块存在',typeof F.propAnchor118==='function'&&typeof F.phase118==='function');
+ if(F.propAnchor118){
+  for(const prop of ['pick','hammer','cook','clip','tea','water','seed','basket','flower','paint','fish']){
+   for(const face of [[0,1],[0,-1],[1,0],[-1,0]]){
+    const a=F.propAnchor118(prop,face,0);
+    ok('v118道具不漂浮无emoji '+prop+'/'+face.join(','),a&&a.emoji===false&&
+     Math.abs(a.x)<=17&&a.y>=-17&&a.y<=9,JSON.stringify(a));
+   }
+  }
+  // 锤镐挥动采样:工具线段不得进入脸部区域(|x|<6.5 且 -17<y<-4)
+  let faceHit='';
+  for(const prop of ['pick','hammer'])for(const face of [[0,1],[0,-1],[1,0],[-1,0]])
+   for(let k=0;k<24;k++){
+    const a=F.propAnchor118(prop,face,k/24*Math.PI*2);
+    for(let s=0;s<=1;s+=.1){
+     const x=a.x+(a.tipX-a.x)*s,y=a.y+(a.tipY-a.y)*s;
+     if(Math.abs(x)<6.5&&y>-17&&y<-4)faceHit=prop+'/'+face+'/'+k+' '+x.toFixed(1)+','+y.toFixed(1);
+    }
+   }
+  ok('v118锤镐挥动不横过脸',!faceHit,faceHit);
+  ok('v118冬季17:06不是深夜',!/深夜/.test(F.phase118(17*60+6,3,4)),F.phase118(17*60+6,3,4));
+  ok('v118冬季17:06是黄昏傍晚',/黄昏|傍晚/.test(F.phase118(17*60+6,3,4)),F.phase118(17*60+6,3,4));
+  ok('v11823:30才是深夜',/深夜/.test(F.phase118(23*60+30,3,0)),F.phase118(23*60+30,3,0));
+  ok('v118正午不是深夜',!/深夜/.test(F.phase118(12*60,3,4)),F.phase118(12*60,3,4));
+ }
+ const b=sandbox.hudLayout(440,956);
+ ok('v118竖屏工具条够宽种子袋不挤',b.HB[2]>=260,JSON.stringify(b.HB));
+ ok('v118竖屏工具条居中不贴边',b.HB[0]>=8&&b.HB[0]+b.HB[2]<=432,JSON.stringify(b.HB));
+ const ids118=Object.keys(b).filter(id=>id!=='S');let overlap118='';
+ for(let a=0;a<ids118.length;a++)for(let c=a+1;c<ids118.length;c++){
+  const A=b[ids118[a]],B=b[ids118[c]];
+  if(A[0]<B[0]+B[2]&&B[0]<A[0]+A[2]&&A[1]<B[1]+B[3]&&B[1]<A[1]+A[3])overlap118=ids118[a]+'/'+ids118[c];}
+ ok('v118竖屏HUD不重叠',!overlap118,overlap118);
+ has('v118种子文字不换行','whiteSpace=\'nowrap\'');
+ ok('v118无活动emoji漂浮绘制',!src.includes("ctx.fillText(a.label.split(' ')[0],px+13"));
+ has('v118竖屏画布铺满','v118:画布铺满视口');
+ // 矿区右上山脚+矿车快旅:上车/加速/刹车/到站/返程
+ ok('v118矿车模块存在',typeof F.rideCart118==='function'&&typeof F.cartStep118==='function'&&!!F.CART118);
+ if(F.rideCart118){
+  ok('v118矿车站台桥边与矿区',JSON.stringify(F.CART118.station)==='[41,12]'&&
+   JSON.stringify(F.CART118.mine)==='[57,10]',JSON.stringify(F.CART118));
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  G.x=7*16+8;G.y=6*16+8;
+  ok('v118快旅先到桥边上车',F.rideCart118('mine')===true&&F.cartState118().phase==='boarding'&&
+   Math.floor(G.x/16)===41,JSON.stringify(F.cartState118()));
+  let maxSpeed=0,brakeSpeed=null;
+  for(let i=0;i<60*8&&F.cartState118().phase!=='idle';i++){
+   F.cartStep118(1/60);const st=F.cartState118();
+   maxSpeed=Math.max(maxSpeed,st.speed||0);
+   if(st.phase==='braking'&&brakeSpeed===null)brakeSpeed=st.speed;
+  }
+  ok('v118矿车加速行驶',maxSpeed>=110,'max='+maxSpeed);
+  ok('v118到站前刹车减速',brakeSpeed!==null&&brakeSpeed<maxSpeed,'brake='+brakeSpeed+' max='+maxSpeed);
+  ok('v118矿车到矿区站下车',F.cartState118().phase==='idle'&&
+   Math.floor(G.x/16)===57&&Math.floor(G.y/16)===10,
+   Math.floor(G.x/16)+','+Math.floor(G.y/16)+' '+JSON.stringify(F.cartState118()));
+  ok('v118矿区站可乘车返回',F.rideCart118('bridge')===true);
+  for(let i=0;i<60*8&&F.cartState118().phase!=='idle';i++)F.cartStep118(1/60);
+  ok('v118矿车返程到桥边',Math.floor(G.x/16)===41&&Math.floor(G.y/16)===12,
+   Math.floor(G.x/16)+','+Math.floor(G.y/16));
+  // 行驶中手动刹车再继续
+  F.rideCart118('mine');
+  for(let i=0;i<60*2;i++)F.cartStep118(1/60);
+  const spd=F.cartState118().speed;
+  ok('v118行驶中可手动刹车',F.cartBrake118()===true);
+  for(let i=0;i<60;i++)F.cartStep118(1/60);
+  ok('v118手动刹车明显减速',F.cartState118().speed<spd*.6,
+   spd+'->'+F.cartState118().speed);
+  F.cartResume118();
+  for(let i=0;i<60*8&&F.cartState118().phase!=='idle';i++)F.cartStep118(1/60);
+  ok('v118刹车后继续到站',Math.floor(G.x/16)===57);
+ }
+ has('v118矿车铃声刹车音','v118:矿车音效');
+ has('v118矿车到站提示','到站啦');
+ // 雪地广场圆键优先级:面朝雪地时附近NPC/游戏机优先于草丛/使用
+ ok('v118圆键优先级模块',typeof F.context118==='function');
+ if(F.context118){
+  const G=T.G;T.close();if(T.scene)T.exitScene();
+  G.seasonChoice=3;G.x=456;G.y=184; // 游戏机南边雪地,面朝下是平地
+  const c=F.context118();
+  ok('v118雪地广场圆键不落草丛',!!c&&!/草丛|使用|广场$/.test(c.label),c&&c.label);
+  ok('v118雪地广场优先游戏机或聊天',!!c&&/游戏机|聊天/.test(c.label),c&&c.label);
+  G.seasonChoice=-1;
+ }
+ const qb=sandbox.hudLayout(440,956).Q;
+ ok('v118竖屏任务横幅不遮满屏',qb[2]<=300&&qb[3]<=32,JSON.stringify(qb));
+ has('v118名牌深色底衬','v118:名牌底衬');
+ // 6点黎明:标签清晨且环境微亮,不再深夜全黑
+ const dawn6=sandbox.daylight(360,3);
+ ok('v118冬季6点清晨标签',/清晨/.test(dawn6.phase),dawn6.phase);
+ ok('v118冬季6点黎明微亮不全黑',dawn6.dark<.58,'dark='+dawn6.dark);
+ const dusk17=sandbox.daylight(17*60+6,3);
+ ok('v118冬季17:06黄昏且未全黑',/黄昏/.test(dusk17.phase)&&dusk17.dark<.72,
+  dusk17.phase+' dark='+dusk17.dark);
+ ok('v118深夜仍暗',sandbox.daylight(23*60+30,3).dark>.8);
+ ok('v118正午明亮',sandbox.daylight(720,3).dark<.2);
+ // 鸡舍等全部栅栏雪盖:所有雪色矩形坐标/尺寸吸附半像素,相机步进不颤
+ has('v118栅栏雪全吸附标记','v118:栅栏雪全吸附');
+ {
+  const G=T.G;G.seasonChoice=3;
+  const c2=sandbox.document.getElementById('cv').getContext('2d');
+  const oldFR=c2.fillRect,snow=[];
+  c2.fillRect=function(x,y,w,h){if(['#f7fcff','#bcd6ea','#ffffff','#fff'].includes(this.fillStyle))snow.push([x,y,w,h]);return oldFR.call(this,x,y,w,h)};
+  let tiles=0;
+  for(let ty=5;ty<=13;ty++)for(let tx=1;tx<=17;tx++){
+   if(sandbox.__PF67.at(tx,ty)!=='fence')continue;tiles++;
+   sandbox.__PF36.fenceArt36(100.5,80.5,tx,ty);
+   sandbox.__PF36.fenceArt36(101,81,tx,ty);
+  }
+  c2.fillRect=oldFR;G.seasonChoice=-1;
+  const bad=snow.filter(r=>r.some(v=>Math.abs(v*2-Math.round(v*2))>1e-9));
+  ok('v118鸡舍牧场栅栏雪坐标全半像素',tiles>10&&snow.length>50&&bad.length===0,
+   'tiles='+tiles+' snow='+snow.length+' bad='+JSON.stringify(bad.slice(0,4)));
+ }
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

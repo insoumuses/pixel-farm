@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v117">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v118">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -244,6 +244,15 @@ localStorage.setItem(KEY,packed);lastSave15=packed;return true}catch(e){if(!save
 function load(){let found=false;for(const k of [KEY,KEY+'b'])try{const t=localStorage.getItem(k);if(t){found=true;G=unpack(t);return}}catch(e){}
  if(found){canSave=false;say('存档损坏，未覆盖。请在菜单导入或重开')}}
 const season=()=>G.seasonChoice>=0&&G.seasonChoice<=3?G.seasonChoice:Math.floor((G.day-1)/28)%4;
+function phase118(m,s){ // v118:深夜只在22:00-04:00;黄昏贴近日落(冬季16:45日落,17:06仍是黄昏)
+ const [rise,set]=SUN[s];
+ if(m>=1320||m<240)return'🌌深夜';
+ if(m>=330&&m<450)return'🌅清晨'; // v118:6点开局是黎明清晨,冬季也不标夜晚
+ if(m<rise-45)return'🌙夜晚';
+ if(m<rise+75)return'🌅清晨';
+ if(m>=set-75&&m<set+75)return'🌇黄昏';
+ if(m>=set+75)return'🌙夜晚';
+ return m<720?'☀️上午':'🌤下午'}
 const clockMin=()=>((G.min%1440)+1440)%1440;
 const SUN=[[360,1110],[300,1170],[390,1050],[450,1005]]; // 春夏秋冬 日出/日落（夏晚黑、冬早黑）
 let daylightCache15=null;
@@ -251,16 +260,17 @@ function daylight(m=clockMin(),s=season()){
  const key15=(m|0)+'/'+s+'/'+G.w;
  if(daylightCache15&&daylightCache15.key===key15)return daylightCache15.val; // v15:同一分钟内不重算
  const [rise,set]=SUN[s],ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ // v118:黎明/黄昏光照与标签对齐——冬季6点已微亮(dark~.5),17:06黄昏未全黑
+ const riseEff=Math.min(rise,405),setEff=Math.max(set,1035);
  let dark;
- if(m<rise-60||m>set+60)dark=1;
- else if(m<rise+60)dark=1-ss((m-rise+60)/120);       // 清晨渐亮
- else if(m>set-60)dark=ss((m-set+60)/120);           // 黄昏渐暗
- else dark=0;                                        // 上午/正午/下午明亮
- const dawn=Math.max(0,1-Math.abs(m-rise)/90),dusk=Math.max(0,1-Math.abs(m-set)/90);
+ if(m<riseEff-120||m>setEff+60)dark=1;
+ else if(m<riseEff+30)dark=1-ss((m-(riseEff-120))/150);
+ else if(m>setEff-60)dark=ss((m-(setEff-60))/120);
+ else dark=0;
+ const dawn=Math.max(0,1-Math.abs(m-riseEff)/110),dusk=Math.max(0,1-Math.abs(m-setEff)/110);
  const dim=[0,.08,.18,.28,.1][G.w]||0;               // 阴雨天略暗，但绝不黑
  dark=Math.min(1,dark+dim*(1-dark));
- const phase=dark>.75?'🌌深夜':dawn>.35?'🌅清晨':dusk>.35?'🌇黄昏':
-  m<720?'☀️上午':m<1020?'🌤下午':'🌙夜晚';
+ const phase=phase118(m,s); // v118:时段标签按时钟+日出日落,不按天气暗度(冬17:06雪天曾误标深夜)
  const val15={dark,dawn,dusk,lamp:dark>.25,rise,set,phase};daylightCache15={key:key15,val:val15};return val15
 }
 function nextDay(){G.day++;G.min=360;G.sta=maxSta();G.gone={};const s=season(),r=Math.random();
@@ -372,11 +382,11 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
  if(Q.innerHTML)P.insertAdjacentHTML('beforeend','<br>'+Q.innerHTML+'<br>');
  if(document.fullscreenEnabled){const b=document.createElement('button');b.textContent=document.fullscreenElement?'退出全屏':'全屏游玩';b.onclick=async()=>{close();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){say('当前浏览器未打开全屏')}};P.insertBefore(b,m)}
  
- P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　过桥东:星砂矿区(铁轨直达洞口)　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)')}
+ P.insertAdjacentHTML('beforeend','左上:家、牧场和牧场小屋（围栏草场，栅栏门进出）　中上:村庄(商店)　左下:农田　中下:广场　过桥东沿铁轨乘矿车到右上山脚星砂矿区　南:草甸果园、大湖码头、湖心岛(划船去,河与湖连通可划船溯河)')}
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v117 · 2026-12-17';
+const VERSION='v118 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -414,7 +424,7 @@ function hudLayout(w,h){
  put('R',w-pad-energy,pad,energy,top);
  const gap=free-stats-energy,center=pad+menuW+stats+8;
  if(gap>=122){const qw=Math.min(gap-8,330);put('Q',center+(gap-qw)/2,pad+(top-36)/2,qw,36)} // v32:任务条36高且与体力框留间隙
- else{const avail=w-2*pad-menuW-4,qw=Math.min(avail,430);put('Q',pad+menuW+4+(avail-qw)/2,pad+top+4,qw,36)} // v69:窄屏任务条让出地图按钮左列
+ else{const avail=w-2*pad-menuW-4,qw=Math.min(avail,296);put('Q',pad+menuW+4+(avail-qw)/2,pad+top+4,qw,32)} // v118:竖屏任务横幅收窄收矮,不横贯遮建筑
  const toolH=short?44:54; // v32:底部药丸内钮达44px
  const joy=Math.floor(Math.min(wide?120:104,h*.45,wide?w*.16:w*.28)); // v15:竖屏摇杆略收小,仍远大于44px触摸下限
  const act=Math.floor(Math.min(wide?82:72,joy*.85)),seed=Math.min(81,Math.floor(w*.15));
@@ -423,7 +433,7 @@ function hudLayout(w,h){
  put('A',w-pad-act,base-act,act,act);
  put('S',0,0,1,1); // v14:种子入口并入底部小药丸,旧 S 按钮隐藏
  const left=wide?pad+joy+10:pad,right=wide?w-pad-act-10:w-pad;
- const tools=Math.min(right-left,176); // v14:底部只留「自动」+小种子袋,空间还给画面
+ const tools=Math.min(right-left,wide?232:304); // v118:工具条加宽,种子袋图标+文字不再逐字换行(竖屏截图)
  put('HB',left+(right-left-tools)/2,baseline-toolH,tools,toolH);
  return boxes
 }
@@ -467,9 +477,13 @@ function syncRoomControls(){
 }
 let lastRW=0,lastRH=0,lastEff15=0;
 function resize(keep){
-const [w,h]=fitHUD()||[innerWidth,innerHeight],d=devicePixelRatio||1;
+fitHUD();const port=window.visualViewport,d=devicePixelRatio||1;
+const w=Math.round(port?.width||innerWidth),h=Math.round(port?.height||innerHeight);
+c.style.left=(port?.offsetLeft||0)+'px';c.style.top=(port?.offsetTop||0)+'px';
+c.style.width=w+'px';c.style.height=h+'px'; // v118:画布铺满视口,HUD仍在安全区内,竖屏无上下绿边
 const sameSize=w===lastRW&&h===lastRH;lastRW=w;lastRH=h;
-S_=Math.max(w*d/640,h*d/410,Math.min(w*d/180,h*d/(h<245?125:165)));
+S_=h>w?Math.max(w*d/680,h*d/500,Math.min(w*d/215,h*d/430)) // v118:竖屏拉远一点,人物不再过大、HUD不挤画面
+ :Math.max(w*d/640,h*d/410,Math.min(w*d/180,h*d/(h<245?125:165)));
 VW=Math.ceil(w*d/S_);VH=Math.ceil(h*d/S_);
 const eff=hdEff(w,h,d); // 后备像素≈CSS尺寸×有效DPR(画质档/动态降档决定),文字清晰与帧率平衡
 if(sameSize&&Math.abs(eff-lastEff15)<.001&&c.width>2){RS=c.width/VW;RSY=c.height/VH;return} // v15:同尺寸同画质不重分配画布(移动端地址栏抖动)
@@ -792,7 +806,9 @@ const npcDraw=draw;draw=function(){npcDraw();const [cx,cy]=cam();
  NPC.forEach((v,i)=>{if(!npcOut52(i)||npcSwinging(i))return;const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy;if(px<-28||px>VW+28||py<-36||py>VH+28){PERF14.culled++;return}
   yjob(y*16+14,()=>{villager(i,px,py);
   const nd=Math.hypot(x*16+8-G.x,y*16+8-G.y);if(nd<85){ctx.globalAlpha=nd<55?.95:.55;
-  ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';ctx.shadowColor='#0009';ctx.shadowBlur=1.2;ctx.fillStyle='#fff';/*v69:名字乱码修复——性别符号补齐9人,不再拼出undefined*/ctx.fillText(nameTag69(i),px,py-20,44);ctx.shadowBlur=0;ctx.globalAlpha=1}})})};
+  ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';const tag118=nameTag69(i),tw118=Math.min(46,tag118.length*7.4+8);
+  R2('rgba(43,33,24,.72)',px-tw118/2,py-27,tw118,10);R2('rgba(232,199,122,.8)',px-tw118/2,py-27,tw118,1.2); // v118:名牌底衬,雪地白字不再糊
+  ctx.fillStyle='#fff2cc';ctx.fillText(tag118,px,py-20,44);ctx.globalAlpha=1}})})};
 
 // 工具升级
 const UP=['锄头','水壶','斧头','镐子','鱼竿'],COST=[[500,{铜矿:5}],[2000,{铜矿:15,宝石:1}]];
@@ -4397,9 +4413,9 @@ function npcArt(g,i,x,y,s,t){
   face(shade,true,true);p(-1,-7,2,1,'#b85159');
   p(-8,-20,16,4,hair);for(let j=-7;j<=7;j+=2)p(j,-17,2,2,hair);
   p(6,-22,1.6,5,'#ffe36b');p(4.6,-18,3,2.4,'#ffe36b'); // 音符发饰
-  p(5,-9,9,7,'#a86a34');p(6,-10,7,2,'#c98a4a');p(8,-6,3,3,'#7a4a22'); // 琴身
-  p(13,-11,6,1.8,'#5a3a22');p(18,-12,2,2.4,'#3a2414'); // 琴颈琴头
-  for(let j=0;j<7;j++)p(-8+j*2.6,-j*1.5,2.6,1,'#e8e2d4'); // 琴弓斜线
+  p(6,-7,9,7,'#a86a34');p(7,-8,7,2,'#c98a4a');p(9,-4,3,3,'#7a4a22'); // v118:琴身在肩侧不压脸
+  p(14,-9,6,1.8,'#5a3a22');p(19,-10,2,2.4,'#3a2414'); // 琴颈琴头
+  for(let j=0;j<7;j++)p(-7+j*2.4,3-j*1.1,2.4,1,'#e8e2d4'); // v118:琴弓在胸前斜拉不横过脸
   p(-9,1,2,2,'#5a3a22');
  }else if(i===9){ // 小李:男性寸头+钓鱼马甲+鱼竿鱼桶(v80:小李寸头)
   const hair='#2b2119';
@@ -5108,7 +5124,7 @@ function travel(){
  panel('旅行地图 · 到达后点目标直接互动，或靠近按右下圆键。雪灯谷全年开放。',[
  ['我的小屋',room],['雪灯谷',snowValley],...NPC.map((_,i)=>['找'+who(i),()=>visit(i)]),
 ['⚓ 湖边码头（划船）',()=>go(26,40,1,0)],['🌼 南边草甸',()=>go(22,36,0,1)],['河湾钓鱼',()=>go(37,15,1,0)],['上游溪流钓鱼',()=>go(37,6,1,0)],['深潭池塘钓鱼',()=>go(37,24,1,0)],
- ['杂货店街机 · 三消 / 连连看',()=>go(28,10,0,-1)],['⛏️ 矿井入口（桥边）',()=>go(44,10,0,-1)],
+ ['杂货店街机 · 三消 / 连连看',()=>go(28,10,0,-1)],['⛏️ 星砂矿井（右上山脚·矿车）',()=>rideCart118('mine')],
  ['🏡 牧场小屋（牧场门口）',()=>go(6,6,-1,0)],['回农场',()=>go(7,6,0,-1)],['返回菜单',menu]])
 }
 // 商店门前的机台(v83:矿井门面搬到桥边)
@@ -5127,7 +5143,7 @@ function landmarks(){
 const oldSolid=solid;solid=(x,y)=>(x===28&&y===9)||oldSolid(x,y); // v83:旧东南门面实体撤掉,原地变矿场院子
 function landmark(){
  if(Math.hypot(G.x-456,G.y-152)<23)return '游戏机';
- if(Math.abs(G.x-712)<30&&Math.abs(G.y-152)<26)return '进矿井'; // v85:洞口北移,桥出口留空
+ if(Math.abs(G.x-920)<30&&Math.abs(G.y-136)<26)return '进矿井'; // v118:洞口在右上山脚[57,8]
  if(!npcHome(YAN)){const [a,b]=where(YAN);if(Math.hypot(G.x-16*a-8,G.y-16*b-8)<22)return '找村民'}
  return ''
 }
@@ -6950,7 +6966,7 @@ clampSta();
 // 根因：自动围栏的门只有一格、交互系统不识别（点门只显示草地）、鸡舍放进养殖场还会
 // 生成子围栏把人挡在外面、建筑放置不校验围栏/门是否被地形设施堵死。
 const DOOR_FRONTS5=[[7,6],[26,9],[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]];
-const PROTECTED5=new Set([...DOOR_FRONTS5,[8,6],[7,8],[8,8],[7,10],[8,10],[7,12],[8,12],[28,10],[41,12],[42,12],[43,9],[44,9],[45,9],[44,10]].map(a=>a.join(',')));
+const PROTECTED5=new Set([...DOOR_FRONTS5,[8,6],[7,8],[8,8],[7,10],[8,10],[7,12],[8,12],[28,10],[41,12],[42,12],[56,8],[57,8],[58,8],[57,10],[57,12]].map(a=>a.join(',')));
 function tileBad5(x,y,ignoreH){
  if(x<1||y<1||x>=W-1||y>=H-1)return 100;
  let s=0;const t=at(x,y),k=x+','+y,b=built(x,y);
@@ -7269,9 +7285,11 @@ function drawGate5(g,cx,cy){
  const horiz=g.side==='south'||g.side==='north';
  if(horiz){
   for(const px of [x0+1,x1-4]){
-   R2('#6b4423',px,y0+1,3,14);R2('#c99a5a',px,y0+1,3,2);R2('#a8763f',px,y0+1,1.2,14);
+   R2('#6b4423',px,y0+1,3,14);R2('#c99a5a',px,y0+1,3,2);R2('#a8763f',px,y0+1,1,14);
+   if(season()===3&&typeof fenceSnow114==='function'){const cap=fenceSnow114(y0+1); // v118:门柱雪帽
+    R2('#bcd6ea',px-.5,cap.y+cap.h-.5,4,.5);R2('#f7fcff',px-.5,cap.y,4,cap.h)}
   }
-  const w=(x1-x0-6)*(1-open*.88);
+  const w=Math.round((x1-x0-6)*(1-open*.88)*2)/2; // v118:门雪宽量化半像素
   if(w>1){
    R2('#c9a86a',x0+4,y0+4,w,9);R2('#a8763f',x0+4,y0+4,w,2);
    R2('#8a5a30',x0+4,y0+9,w,1.6);
@@ -7285,13 +7303,17 @@ function drawGate5(g,cx,cy){
  }else{
   for(const py of [y0+1,y1-4]){
    R2('#6b4423',x0+1,py,14,3);R2('#c99a5a',x0+1,py,2,3);
+   if(season()===3&&typeof fenceSnow114==='function'){const cap=fenceSnow114(py); // v118:竖门门柱雪帽
+    R2('#bcd6ea',x0+.5,cap.y+cap.h-.5,4,.5);R2('#f7fcff',x0+.5,cap.y,4,cap.h)}
   }
-  const h=(y1-y0-6)*(1-open*.88);
+  const h=Math.round((y1-y0-6)*(1-open*.88)*2)/2;
   if(h>1){
    R2('#c9a86a',x0+4,y0+4,9,h);R2('#a8763f',x0+4,y0+4,2,h);
    R2('#8a5a30',x0+9,y0+4,1.6,h);R2('#5a3a1a',x0+7.5,y0+4+h-3,2,2);
    for(let i=1;i<5;i++)R2('#8a5a3088',x0+4,y0+4+h*i/5,9,1); // v43:竖门横档,不再像一根柱子
-   R2('#e8d29a',x0+4,y0+4,9,.8);
+   R2('#e8d29a',x0+4,y0+4,9,.5);
+   if(season()===3&&typeof fenceSnow114==='function'){const cap=fenceSnow114(y0+4); // v118:竖门雪盖(原缺失)
+    R2('#bcd6ea',x0+3.5,cap.y+cap.h-.5,10,.5);R2('#f7fcff',x0+3.5,cap.y,10,cap.h)}
   }
  }
  const sx=(x0+x1)/2;
@@ -7490,7 +7512,7 @@ const LIFE=[
  [[450,720,'🎣 在河边钓鱼',[36,13],'fish','嘘——鱼刚靠过来。坐我旁边，竿子借你。'],
   [720,1020,'🎣 在河湾钓鱼',[36,11],'fish','河湾的水最养鱼，我在这守了三十年。'],
   [1020,1170,'🐟 整理今天的鱼获',[35,14],'basket','今天手气不错，回去炖汤正好。']],
- [[540,840,'⛏️ 在桥边矿区挖矿',[42,13],'pick','矿里的石头每天都是新的，敲开才知道。'],
+ [[540,840,'⛏️ 在右上矿区挖矿',[55,11],'pick','矿里的石头每天都是新的，敲开才知道。'],
   [840,1080,'🔨 在铁匠铺敲打',[27,10],'hammer','叮叮当当——好工具都是敲出来的。'],
   [1080,1200,'🛠️ 在广场修工具',[29,23],'hammer','谁家锄头钝了？拿来，我顺手就磨了。']],
  [[660,960,'🎨 在森林里写生',[41,7],'paint','别动——你站在光里的样子，正好入画。'],
@@ -7589,7 +7611,6 @@ function drawActivityProps(){
     R2('#ffffff88',px+7.5,py-2-((t*7)%3),1,1.6)}
    // 活动小图标（小而精致，不抢画面）
    ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
-   ctx.fillText(a.label.split(' ')[0],px+13,py-13+Math.sin(t*2+i)*1);
   });
  });
 }
@@ -10643,49 +10664,49 @@ function isFence36(x,y){
  try{if(gateMap5().map.has(x+','+y))return true}catch(e){}
  return false;
 }
-function fenceSnow114(ry){return{y:Math.round((ry-1.2)*2)/2,h:1.7}} // v114:雪盖加厚并吸附半像素网格,相机步进不再明暗颤
-function fenceArt36(x,y,tx,ty){
+function fenceSnow114(ry){return{y:Math.round((ry-1)*2)/2,h:2}} // v118:雪厚2整半像素,底边不颤 // v114:雪盖加厚并吸附半像素网格,相机步进不再明暗颤
+function fenceArt36(x,y,tx,ty){ // v118:栅栏雪全吸附——竖梁/柱头/门雪坐标尺寸全半像素,sag/tilt量化,鸡舍侧边竖栅栏不再颤
  x=Math.round(x*2)/2;y=Math.round(y*2)/2; // v114:栅栏层与相机同半像素网格
  const s=season(),h1=hash36(tx,ty),h2=hash36(ty*3+1,tx*7+2);
  const L=isFence36(tx-1,ty),Rr=isFence36(tx+1,ty),U=isFence36(tx,ty-1),D=isFence36(tx,ty+1);
  const horiz=L||Rr||(!U&&!D),vert=U||D;
  const wood=s===2?['#7a4a26','#96683c','#c99a5a']:s===3?['#6b5540','#8a7358','#b39a7a']:['#6b4423','#8a5a30','#c99a5a'];
  oval('#00000030',x+1,y+7,9,2);
- const railH=(ry)=>{ // 横梁:分段轻微下垂+上亮下暗+木纹
-  for(let i=0;i<4;i++){const sag=Math.sin((i+.5)/4*Math.PI)*.7;
-   R2(wood[1],x-8+i*4,ry+sag,4,2.2);R2(wood[2],x-8+i*4,ry+sag,4,.7);
-   R2(wood[0],x-8+i*4,ry+1.7+sag,4,.5)}
-  if(h1>.4)R2(wood[0],x-5+h1*9,ry+.9,2.2,.5);
-  if(s===3)for(let i=0;i<4;i++){const sag=Math.sin((i+.5)/4*Math.PI)*.7,cap=fenceSnow114(ry+sag);
+ const railH=(ry)=>{ // 横梁:分段轻微下垂+上亮下暗+木纹(v118:sag量化半像素)
+  for(let i=0;i<4;i++){const sag=Math.round(Math.sin((i+.5)/4*Math.PI)*1.4)/2;
+   R2(wood[1],x-8+i*4,ry+sag,4,2);R2(wood[2],x-8+i*4,ry+sag,4,.5);
+   R2(wood[0],x-8+i*4,ry+1.5+sag,4,.5)}
+  if(h1>.4)R2(wood[0],x-5+Math.round(h1*18)/2,ry+1,2,.5);
+  if(s===3)for(let i=0;i<4;i++){const sag=Math.round(Math.sin((i+.5)/4*Math.PI)*1.4)/2,cap=fenceSnow114(ry+sag);
    R2('#bcd6ea',x-8+i*4,cap.y+cap.h-.5,4,.5); // v114:分段雪丘蓝影
    R2('#f7fcff',x-8+i*4,cap.y,4,cap.h);
-   R2('#ffffff',x-7.4+i*4,cap.y-.5,2.6,.5)}
+   R2('#ffffff',x-7.5+i*4,cap.y-.5,2.5,.5)}
  };
- const railV=(rx)=>{ // 竖梁:沿 y 连接,左右明暗
-  R2(wood[1],rx,y-8,2.4,16);R2(wood[2],rx,y-8,.8,16);R2(wood[0],rx+1.9,y-8,.5,16);
-  if(h2>.5)R2(wood[0],rx+.9,y-4+h2*7,.5,2.4);
-  if(s===3){const cap=fenceSnow114(y-6.8);R2('#bcd6ea',rx-.5,cap.y+cap.h-.5,3.4,.5);
-   R2('#f7fcff',rx-.5,cap.y,3.4,cap.h);R2('#fff',rx,cap.y-.5,2,.5)}
+ const railV=(rx)=>{ // 竖梁:沿 y 连接,左右明暗(v118:rx/雪帽宽全半像素,鸡舍侧边不颤)
+  R2(wood[1],rx,y-8,2.5,16);R2(wood[2],rx,y-8,1,16);R2(wood[0],rx+2,y-8,.5,16);
+  if(h2>.5)R2(wood[0],rx+1,y-4+Math.round(h2*14)/2,.5,2.5);
+  if(s===3){const cap=fenceSnow114(y-7);R2('#bcd6ea',rx-.5,cap.y+cap.h-.5,3.5,.5);
+   R2('#f7fcff',rx-.5,cap.y,3.5,cap.h);R2('#fff',rx,cap.y-.5,2,.5)}
  };
- if(horiz){railH(y-3.4);railH(y+2.2)}
- if(vert){railV(x-4.6);railV(x+2.2)}
- const post=(px,baseY,thick)=>{
-  const ph=12.5+hash36(px|0,ty)*3,tilt=(hash36(tx,px|0)-.5)*1.6;
-  for(let i=0;i<ph;i+=2){const off=tilt*(i/ph);
-   R2(wood[1],px+off,baseY-i-2,thick,2.1);R2(wood[2],px+off,baseY-i-2,1,2.1)}
-  if(s===3){const cap=fenceSnow114(baseY-ph+.2);
-   R2('#bcd6ea',px+tilt-.6,cap.y+cap.h-.5,thick+1.2,.5);
-   R2('#f7fcff',px+tilt-.6,cap.y,thick+1.2,cap.h);
+ if(horiz){railH(y-3.5);railH(y+2)}
+ if(vert){railV(x-4.5);railV(x+2)}
+ const post=(px,baseY,thick)=>{ // v118:柱高/倾斜量化半像素,柱头雪帽不带小数
+  const ph=12.5+Math.round(hash36(px|0,ty)*6)/2,tilt=Math.round((hash36(tx,px|0)-.5)*3)/2;
+  for(let i=0;i<ph;i+=2){const off=Math.round(tilt*(i/ph)*2)/2;
+   R2(wood[1],px+off,baseY-i-2,thick,2);R2(wood[2],px+off,baseY-i-2,1,2)}
+  if(s===3){const cap=fenceSnow114(baseY-ph);
+   R2('#bcd6ea',px+tilt-.5,cap.y+cap.h-.5,thick+1,.5);
+   R2('#f7fcff',px+tilt-.5,cap.y,thick+1,cap.h);
    R2('#fff',px+tilt,cap.y-.5,thick,.5)} // v114:柱头厚雪帽
-  else R2(wood[2],px+tilt-.4,baseY-ph-1.4,thick+.8,1.6);
-  R2('#4a2f1c',px+tilt+thick/2-.4,baseY-4.6,.8,.8); // 钉点
+  else R2(wood[2],px+tilt-.5,baseY-ph-1.5,thick+1,1.5);
+  R2('#4a2f1c',Math.round((px+tilt+thick/2-.5)*2)/2,baseY-4.5,1,1); // 钉点
  };
- if(horiz&&vert)post(x-1.8,y+8,3.6); // 转角粗柱
- else if(horiz){post(x-6.4,y+8,3);if(!Rr)post(x+4.6,y+8,3.2)} // 端头收尾柱
- else if(vert){post(x-1.6,y-1,3);if(!D)post(x-1.6,y+8,3.2)}
+ if(horiz&&vert)post(x-2,y+8,3.5); // 转角粗柱
+ else if(horiz){post(x-6.5,y+8,3);if(!Rr)post(x+4.5,y+8,3)} // 端头收尾柱
+ else if(vert){post(x-1.5,y-1,3);if(!D)post(x-1.5,y+8,3)}
  // 柱脚草丛/小花
- const tuft=(gx,gy,c)=>{R2(c,gx,gy,1,2.6);R2(c,gx+1.6,gy+.6,1,2);R2(c,gx-1.6,gy+.8,1,1.8)};
- if(s!==3){tuft(x-6+h1*4,y+5.6,s===2?'#b5a04a':'#4e9c3f');
+ const tuft=(gx,gy,c)=>{gx=Math.round(gx*2)/2;R2(c,gx,gy,1,2.5);R2(c,gx+1.5,gy+.5,1,2);R2(c,gx-1.5,gy+1,1,2)};
+ if(s!==3){tuft(x-6+h1*4,y+5.5,s===2?'#b5a04a':'#4e9c3f');
   if(h2>.45)tuft(x+3+h2*3,y+6,s===2?'#c9a83c':'#5cae4a');
   if(s===0&&h1>.72)oval(['#ffb3cf','#ffe36b','#fff'][(tx+ty)%3],x+5,y+4.6,1.5,1.5)}
 }
@@ -11208,13 +11229,13 @@ interactAt=function(x,y){
  if(x===28&&y===9)return['🎮 游戏机',()=>{
   juicy40(x,y,true);
   arcadeMenu100()}];
- if((x>=42&&x<=46&&y>=6&&y<=8)||(x===44&&y===9))return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}]; // v85:点北移洞口进矿井
+ if((x>=55&&x<=59&&y>=5&&y<=7)||(x===57&&y===8))return['⛏️ 进矿井',()=>{juicy40(x,y,true);cave()}]; // v85:点北移洞口进矿井
  return interactAt40base(x,y)};
 const tileAction40base=tileAction;
 tileAction=function(x,y){
  const k=x+','+y,t=at(x,y);
  if(x===28&&y===9)return'🎮 游戏机';
- if((x>=42&&x<=46&&y>=6&&y<=8)||(x===44&&y===9))return'⛏️ 进矿井';
+ if((x>=55&&x<=59&&y>=5&&y<=7)||(x===57&&y===8))return'⛏️ 进矿井';
  if(t==='tree'&&G.gone[k])return'🪵 树桩';
  if((t==='rock'||t==='ore')&&G.gone[k])return'🪨 碎石堆';
  if(t==='cave')return'⛏️ 矿洞地面';
@@ -13856,7 +13877,7 @@ function ddzGuestLobby48(code,client95){
 // 不穿水/建筑/围栏),赶路时不做活动;回家走回门口才进屋,出门从
 // 门口出来;对话时面朝玩家。
 LIFE[1][0][3]=[37,13];LIFE[1][1][3]=[37,11]; // 老周站河岸,东边就是河
-LIFE[2][0][3]=[42,13]; // v85:铁柱站北移矿区院子,北边是矿石堆
+LIFE[2][0][3]=[55,11]; // v118:铁柱站右上矿区院子,北边是矿石堆
 const ACT52=[ // 与LIFE逐条对齐:face=活动朝向,patrol=活动内巡逻点(走到停下才做)
  [{face:[1,0],patrol:[[10,18],[13,18],[16,18]]},{face:[0,1],patrol:[[12,21],[12,23],[15,23]]},
   {face:[1,0]},{face:[0,1]}],
@@ -14118,7 +14139,6 @@ drawActivityProps=function(){
     R2('#c98a4a',px+ox-2,py+1+oy,4,1);
     R2('#ffffff88',px+ox-.5,py-2+oy-((t*7)%3),1,1.6)}
    ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
-   ctx.fillText(a.label.split(' ')[0],px+13,py-13+Math.sin(t*2+i)*1);
   });
  });
 };
@@ -16174,16 +16194,18 @@ globalThis.__PF82={
 // 院子y10-14),桥出口[41,12]留通畅小路,铁轨桥东行再北转入洞。
 // v83:铁轨从桥头引导进洞口(桥头东行→北转入洞,另有支线南下矿场院子),
 // 院里矿车/矿石堆/矿灯/指示牌,南边旧矿场保留可挖矿石,存档gone不丢。
-const MINE83={front:[44,9],rails:[[42,12],[43,12],[44,12],[44,11],[44,10],[44,9]],
- yardOre:[[43,11],[46,10],[46,13],[43,14]],
- carts:[[46,9],[41,14],[44,13]],lamps:[[42,10],[46,12]]};
-for(let y=3;y<=8;y++)for(let x=42;x<=46;x++)map[y][x]='wall'; // 矿崖实体(北移)
-map[3][41]='tree';map[5][41]='tree';
+const MINE83={front:[57,8],rails:[...Array.from({length:16},(_,i)=>[42+i,12]),
+  [57,11],[57,10],[57,9],[57,8]], // v118:桥边站东行再北转山脚洞口
+ yardOre:[[55,10],[60,9],[60,13],[55,13]],
+ carts:[[60,10],[54,13],[59,13]],lamps:[[55,9],[60,11]]};
+for(let y=2;y<=7;y++)for(let x=54;x<=60;x++)map[y][x]='wall'; // v118:右上山脚矿崖实体
+for(let y=1;y<=8;y++)for(let x=61;x<=62;x++)map[y][x]='tree'; // 山脚松林
 for(const y of [4,6,7,8])map[y][41]='g'; // 崖西林间小径(小雪写生点[41,7])
-for(let y=10;y<=14;y++)for(let x=41;x<=46;x++)map[y][x]='cave'; // 矿场院子碎石地(北移)
-for(let x=41;x<=43;x++)map[12][x]='path'; // 桥出口小路穿院而过,不被碎石/矿车堵
-for(let x=42;x<=45;x++)map[9][x]='g'; // 矿口前空地清随机树
-map[11][43]='ore';map[10][46]='ore';map[13][46]='ore';map[14][43]='rock'; // 院里可挖矿石堆
+for(let y=9;y<=13;y++)for(let x=53;x<=61;x++)map[y][x]='cave'; // 矿场院子碎石地(山脚)
+for(let x=41;x<=57;x++)map[12][x]='path'; // 铁轨沿桥东小路东行
+for(let y=8;y<=12;y++)map[y][57]='path'; // 北转入洞轨廊
+for(let x=55;x<=59;x++)map[8][x]='g'; // 矿口前空地清随机树
+map[10][55]='ore';map[9][60]='ore';map[13][60]='ore';map[13][55]='rock'; // 院里可挖矿石堆
 const solid83base=solid;
 solid=function(x,y){
  if(MINE83.carts.some(([a,b])=>a===x&&b===y))return true; // 矿车83实体
@@ -16192,13 +16214,13 @@ solid=function(x,y){
 const load83base=load;
 load=function(){load83base();
  // 旧存档站在新矿崖里:挪到洞口前,不丢进度不回老家
- if(!(G.boat&&G.boat.riding)&&((G.x>=42*16&&G.x<47*16&&G.y>=3*16&&G.y<9*16)||
+ if(!(G.boat&&G.boat.riding)&&((G.x>=54*16&&G.x<61*16&&G.y>=2*16&&G.y<8*16)||
    MINE83.carts.concat(MINE83.lamps).some(([a,b])=>Math.floor(G.x/16)===a&&Math.floor(G.y/16)===b))){
-  G.x=44*16+8;G.y=10*16+8} // v85:站在新矿崖/矿车矿灯上挪到洞口前
+  G.x=57*16+8;G.y=10*16+8} // v118:站在新矿崖/矿车矿灯上挪到矿区站
  // 旧存档在矿区地块上建的装饰:全额退款撤下,不与矿车/洞口穿模
  if(G.deco)for(const k of Object.keys(G.deco)){
   const [x,y]=k.split(',').map(Number);
-  if(x>=41&&x<=46&&y>=3&&y<=14){const d=DECO[G.deco[k].t];if(d)G.gold+=d[1];delete G.deco[k]}}};
+  if(x>=53&&x<=61&&y>=2&&y<=13){const d=DECO[G.deco[k].t];if(d)G.gold+=d[1];delete G.deco[k]}}};
 function mineGround83(cx,cy,t){
  const X=x=>x-cx,Y=y=>y-48-cy; // v85:矿区地面北移3格
  // 矿场院子:暖色碎石地+边缘石块+车辙,和草地一眼分开
@@ -16343,21 +16365,23 @@ function mineSign83(cx,cy,t){
  R2('#4a2f1c',x-4,y-28,30,13);R2('#8a5a30',x-3,y-27,28,11);
  R2('#5a3a1a',x-3,y-27,28,2);
  ctx.font='700 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
- ctx.fillText('⛏ 矿区 →',x+11,y-19,27);
+ ctx.fillText('🛒 矿车站 →',x+11,y-19,27);
 }
 const draw83base=draw;
 draw=function(){
  const [cx,cy]=cam(),t=performance.now()/1000;
- if(760-cx>-20&&640-cx<VW+20&&252-cy>-20&&22-cy<VH+30){
-  gnd(()=>mineGround83(cx,cy,t)); // 地面层:铁轨/院子永不盖人
-  yjob(148,()=>mineCliff83(cx,cy,t));
-  yjob(190,()=>mineSign83(cx,cy,t));
-  yjob(158,()=>mineCart83(cx,cy,46*16+8,10*16,1,0));
-  yjob(174,()=>mineLamp83(cx,cy,42*16+4,11*16,t));
-  yjob(238,()=>mineCart83(cx,cy,41*16+8,15*16,0,1));
-  yjob(222,()=>mineLamp83(cx,cy,46*16+4,13*16,t));
-  yjob(222,()=>mineCart83(cx,cy,44*16+8,14*16,1,0));
+ if(980-cx>-20&&830-cx<VW+20&&236-cy>-20&&6-cy<VH+30){
+  // v118:旧矿区美术整体平移到右上山脚(+208,-16),地面铁轨由v118长轨绘制
+  gnd(()=>mineGround83(cx-208,cy+16,t));
+  yjob(132,()=>mineCliff83(cx-208,cy+16,t));
+  yjob(206,()=>mineCart83(cx,cy,60*16+8,11*16,1,0));
+  yjob(158,()=>mineLamp83(cx,cy,55*16+4,10*16,t));
+  yjob(222,()=>mineCart83(cx,cy,54*16+8,14*16,0,1));
+  yjob(206,()=>mineLamp83(cx,cy,60*16+4,12*16,t));
+  yjob(222,()=>mineCart83(cx,cy,59*16+8,14*16,1,0));
  }
+ if(700-cx>-20&&640-cx<VW+20&&220-cy>-20&&150-cy<VH+30)
+  yjob(190,()=>mineSign83(cx,cy,t)); // 桥边站指示牌
  draw83base();
 };
 const interact83base=interactAt;
@@ -16370,15 +16394,15 @@ interactAt=function(x,y){
    say('🏮 矿灯烧得正旺，夜里照着铁轨和洞口')}];
  if(x===41&&y===11)
   return['🪧 矿区指示牌',()=>{juicy40(x,y,true);
-   say('🪧 沿铁轨往东走，再北转就是星砂矿井洞口')}];
+   say('🪧 桥边矿车站：按圆键乘矿车，沿铁轨到右上山脚星砂矿井')}];
  return interact83base(x,y)};
 const tileAction83base=tileAction;
 tileAction=function(x,y){
  if(MINE83.carts.some(([a,b])=>a===x&&b===y))return'🛒 矿车';
  if(MINE83.lamps.some(([a,b])=>a===x&&b===y))return'🏮 矿灯';
  if(x===41&&y===11)return'🪧 矿区指示牌';
- if(y===12&&x>=42&&x<=43)return'🛤 矿车铁轨';
- if(x===44&&y>=10&&y<=12)return'🛤 矿车铁轨';
+ if(y===12&&x>=42&&x<=57)return'🛤 矿车铁轨';
+ if(x===57&&y>=8&&y<=12)return'🛤 矿车铁轨';
  return tileAction83base(x,y)};
 globalThis.__PF83={MINE83,landmark83:()=>landmark(),mineGround83,mineCliff83,mineCart83};
 
@@ -18529,7 +18553,7 @@ function drawAqua106(cx,cy,t){
   ctx.font='600 8.5px '+FONT_STACK;ctx.fillStyle='#fff2cc';
   ctx.fillText('🐠 水族馆 · 点建筑进馆',x+32,y+60,58);ctx.globalAlpha=1}}
 // v117:产出存放点——每人工作点旁一个固定木筐(田边/河边/矿院/林边/花园/办公室/面包房/诊所/音乐屋/家门口)
-const WORK_SPOT117=[[7,25],[35,15],[43,15],[42,8],[21,12],[27,17],[11,45],[18,45],[39,62],[14,46]];
+const WORK_SPOT117=[[7,25],[35,15],[56,14],[42,8],[21,12],[27,17],[11,45],[18,45],[39,62],[14,46]];
 function workStorage117(i){return WORK_SPOT117[i]}
 function workCrate117(i){
  const o=npcWorkState107(i);if(o.count<=0)return null;
@@ -18589,7 +18613,7 @@ function mapMarkers109(){
  B(8,4,'🏠 我的家');B(27,7,'🛒 杂货商店');B(32,7,'阿梅家');B(34,3,'老周家');
  B(27,2,'铁柱家');B(17,5,'小雪家');B(18,10,'小妍家');B(28,14,'🏛 村长办公室');
  B(8,43,'🍞 小枫面包房');B(13,43,'🎣 小李家');B(19,43,'🩺 林医生诊所');B(40,59,'🎻 阿弦家');
- B(AQUA106.x+2,AQUA106.y+1,'🐠 水族馆');B(44,9,'⛏️ 星砂矿井');
+ B(AQUA106.x+2,AQUA106.y+1,'🐠 水族馆');B(57,8,'⛏️ 星砂矿井');
  B(22,55,'🎡 田园公园');B(27,40,'⚓ 湖边码头');B(35,40,'🏝 湖心岛');
  ms.push({kind:'bridge',x:39,y:12,label:'🌉 河上小桥'});
  for(const b of BRIDGES108)ms.push({kind:'bridge',x:(b.x0+b.x1)/2,y:b.y,label:'🌉 '+b.label});
@@ -18605,7 +18629,7 @@ mapPanel15=function(){
  panel('🗺 像素小田园地图 · 红点是你<br>建筑/道路/桥/湖岛公园矿区都在图上，点下面按钮快速旅行。',
   [['🐠 水族馆（湖边）',()=>go109(AQUA106.door[0],AQUA106.door[1],'🐠 水族馆')],
    ['🎡 田园公园',goPark66],
-   ['⛏️ 星砂矿井（桥边）',()=>go109(44,10,'⛏️ 星砂矿井')],
+   ['⛏️ 星砂矿井（右上山脚·矿车）',()=>rideCart118('mine')],
    ['⚓ 湖边码头（划船）',()=>go109(26,40,'⚓ 湖边码头')],
    ['🏛 广场',()=>go109(30,23,'🏛 广场')],
    ['🏠 回家（到小屋门口）',()=>go109(7,6,'🏠 家门口')],
@@ -19108,7 +19132,9 @@ function updateToolHud115(){ // v115:HUD工具
    btn.style.display='inline-flex';btn.style.alignItems='center';
    btn.style.justifyContent='center';btn.style.gap='3px';
    if(icon)btn.appendChild(icon);
-   const s=document.createElement('span');s.innerHTML=html;btn.appendChild(s)};
+   const s=document.createElement('span');s.innerHTML=html;
+   s.style.whiteSpace='nowrap';s.style.lineHeight='1.15';s.style.textAlign='center';
+   btn.style.overflow='hidden';btn.appendChild(s)}; // v118:种子袋/自动文字整行显示不逐字换行
   fill(autoBtn14,TOOL_ART115[kind]?toolIcon115(kind,l,24):null,
    kind==='手'?'✨ 自动':'自动·'+kind+'<br><small>Lv'+(l+1)+'</small>');
   fill(seedBtn14,toolIcon115('种子',0,24),
@@ -19711,6 +19737,317 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
  save()}
 globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,
  snowMenu116,snowJoin116,snowLobby116,snowScene116};
+
+
+// ===== v118:截图修复——NPC活动道具锚手边/腰侧/地面,不横脸不漂浮 =====
+// 根源:v52锤镐以身体中心(px,py-4)为轴横扫,柄直接横过脸;活动emoji画在
+// px+13,py-13头边,像蛋糕/镐子漂在空中。改:道具全部有手/托盘/地面锚点,
+// 锤镐在身侧挥动,无漂浮emoji。
+function propAnchor118(prop,face,phase){
+ const side=(face&&face[0])||1,sw=Math.sin(phase||0);
+ const hand=[side*7,1];
+ let x=hand[0],y=hand[1],tipX=x,tipY=y;
+ if(prop==='pick'||prop==='hammer'){
+  const ang=-.95+sw*.55; // 身侧上举→下敲,柄全程在脸外(|x|>=7)
+  tipX=x+side*Math.cos(ang)*11;tipY=y+Math.sin(ang)*11;
+ }else if(prop==='fish'){x=side*6;y=0;tipX=side*14;tipY=-14}
+ else if(prop==='paint'){x=side*11;y=0;tipX=x;tipY=y}
+ else if(prop==='seed'||prop==='basket'||prop==='flower'){x=side*9;y=6;tipX=x;tipY=y}
+ else if(prop==='cook'){x=side*8;y=2;tipX=x;tipY=y}
+ else if(prop==='clip'){x=side*8;y=-1;tipX=x;tipY=y}
+ else if(prop==='water'){x=side*8;y=0;tipX=side*13;tipY=3}
+ return{x,y,tipX,tipY,side,emoji:false};
+}
+drawActivityProps=function(){
+ if(scene||camX==null)return;
+ const [cx,cy]=cam(),t=performance.now()/1000;
+ NPC.forEach((_,i)=>{
+  if(!npcOut52(i)||npcSwinging(i)||!npcArrived52(i))return;
+  const a=npcActivity(i);if(!a.prop||a.prop==='walk')return;
+  const p=npcPosState[i],px=p.x-cx,py=p.y-cy;
+  if(px<-36||px>VW+36||py<-36||py>VH+36)return;
+  const face=a.face||[0,1],phase=t*4.2+i;
+  const an=propAnchor118(a.prop,face,phase),side=an.side;
+  const hx=px+an.x,hy=py+an.y;
+  yjob(p.y+7,()=>{
+   const bob=Math.sin(t*3+i)*.8;
+   if(a.prop==='fish'){
+    const fx=face[0]||side,cyc=(p.actT52+i*2.7)%11;
+    const bx=px+fx*15,by=py+(face[1]||0)*8+5;
+    let tipx=px+fx*13,tipy=py-17;
+    if(cyc<1.2){const q=cyc/1.2;tipx=px+fx*(6+7*q);tipy=py-6-12*Math.sin(q*Math.PI)}
+    else if(cyc>8.6){const q=(cyc-8.6)/1.4;tipx=px+fx*(13-5*q);tipy=py-17-4*q}
+    ctx.strokeStyle='#6b4423';ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.moveTo(px+side*6,py);ctx.lineTo(tipx,tipy);ctx.stroke(); // 竿握在手边
+    R2('#46545e',px+side*6-1.4,py-1.4,2.8,2.8); // 线轮贴手
+    if(cyc>=1.2&&cyc<10){
+     const bite=cyc>7.8&&cyc<=8.6,bobY=by+Math.sin(t*2.6)*1.1+(bite?2.2:0);
+     ctx.strokeStyle='#ffffffbb';ctx.lineWidth=.6;ctx.beginPath();
+     ctx.moveTo(tipx,tipy);ctx.lineTo(bx,bobY);ctx.stroke();
+     oval('#ffffff55',bx,bobY+1.5,4+Math.sin(t*2)*1.2,1.6);
+     R2('#e0452f',bx-1,bobY-1.4,2.4,2.4);R2('#fff',bx-1,bobY-1.4,2.4,.9);
+     if(cyc>8.6){const q=(cyc-8.6)/1.4;
+      const fishx=bx+(px+fx*8-bx)*q,fishy=bobY-13*Math.sin(q*Math.PI);
+      oval('#7ec8e8',fishx,fishy,4.4,2.2);R2('#4a90b8',fishx-fx*5,fishy-2,3,4)}
+    }
+   }else if(a.prop==='pick'||a.prop==='hammer'){
+    const tx=px+an.tipX,ty=py+an.tipY;
+    ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.9;ctx.beginPath();
+    ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke(); // 柄:手→身侧,不进脸部
+    ctx.strokeStyle='#9aa3ad';ctx.lineWidth=2;
+    if(a.prop==='pick'){ // 双尖弯镐头
+     ctx.beginPath();ctx.moveTo(tx-side*4.5,ty+2.6);
+     ctx.quadraticCurveTo(tx,ty-2.2,tx+side*4.5,ty+2.6);ctx.stroke();
+    }else R2('#9aa3ad',tx-2.6,ty-2,5.2,3.6); // 锤头
+    if(Math.sin(phase)>.72)for(let k=0;k<3;k++)
+     R2('#ffe36b',tx+side*(2+k*2),ty+3-k,1.2,1.2);
+   }else if(a.prop==='water'){
+    R2('#5a8ac2',hx-2.6,hy-2.4,5.2,4.6);R2('#3a6a9a',hx-2.6,hy-3.4,5.2,1.2);
+    ctx.strokeStyle='#5a8ac2';ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.moveTo(hx+side*2.4,hy-1);ctx.lineTo(px+an.tipX,py+an.tipY);ctx.stroke();
+    for(let k=0;k<4;k++)R2('#9fe0ff',px+an.tipX+side*k*.8,
+     py+an.tipY+1+((t*20+k*3)%6),1,1.6);
+   }else if(a.prop==='seed'||a.prop==='basket'||a.prop==='flower'){
+    oval('#00000030',hx,py+8.6,5,1.6); // 筐落在脚边地面
+    R2('#a8763f',hx-3.6,hy-1,7.2,5);R2('#c99a5a',hx-3.6,hy-1,7.2,1.6);
+    if(a.prop==='flower')for(let k=0;k<3;k++)
+     oval(['#ff6f91','#ffe36b','#c58cff'][k],hx-2.2+k*2.4,hy-1.6+bob*.3,1.7,1.7);
+    else oval(a.prop==='seed'?'#7ec850':'#e0452f',hx,hy-1.4,3,2);
+   }else if(a.prop==='paint'){
+    oval('#00000030',hx,py+8.6,6,1.6);
+    ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.moveTo(hx-3.4,py+8);ctx.lineTo(hx-2,hy-6);
+    ctx.moveTo(hx+3.4,py+8);ctx.lineTo(hx+2,hy-6);ctx.stroke(); // 画架腿落地
+    R2('#fff8ec',hx-5,hy-11,10,8);oval('#8ec8e8',hx-2,hy-8,2.4,1.8);
+    oval('#7ec850',hx+2,hy-5,2.6,1.4);
+    ctx.strokeStyle='#e0452f';ctx.lineWidth=1.3;ctx.beginPath();
+    ctx.moveTo(px+side*6,py+1);ctx.lineTo(hx-side*3,hy-4+bob);ctx.stroke(); // 画笔在手
+   }else if(a.prop==='cook'){
+    oval('#e8e2d8',hx,hy+1.6,5.4,2.2); // 托盘端在腰侧手边
+    R2('#c9a06a',hx-5,hy+2.4,10,1.1);
+    oval('#f2b8c6',hx,hy-.4,3.4,2);R2('#e0452f',hx-.8,hy-3.2,1.6,1.6);
+    if(Math.sin(t*2+i)>0)R2('#ffffff88',hx,hy-5-((t*9)%4),1,1.6);
+   }else if(a.prop==='clip'){
+    R2('#f5e6b8',hx-3,hy-4,6,8);R2('#8a6a3a',hx-3,hy-4,6,1.6);
+    R2('#5a4a3a',hx-2,hy-1,4,.8);R2('#5a4a3a',hx-2,hy+1,3,.8);
+   }else if(a.prop==='tea'){
+    R2('#fff8ec',hx-2,hy-1,4,3);R2('#c98a4a',hx-2,hy-1,4,1);
+    R2('#ffffff88',hx-.5,hy-4-((t*7)%3),1,1.6);
+   }
+  });
+ });
+};
+// ===== v118:矿区地图重申+矿车快旅+雪地圆键优先级 =====
+// 后续模块的树木散布会覆盖v83处的矿区地块,这里在全部地图修改之后重申。
+for(let y=2;y<=7;y++)for(let x=54;x<=60;x++)map[y][x]='wall'; // 右上山脚矿崖
+for(let y=1;y<=8;y++)for(let x=61;x<=62;x++)map[y][x]='tree'; // 山脚松林
+for(let y=9;y<=13;y++)for(let x=53;x<=61;x++)map[y][x]='cave'; // 矿场院子
+for(let x=41;x<=57;x++)map[12][x]='path'; // 铁轨沿桥东小路东行
+for(let y=8;y<=12;y++)map[y][57]='path'; // 北转入洞轨廊
+for(let x=55;x<=59;x++)map[8][x]='g'; // 矿口前空地
+map[10][55]='ore';map[9][60]='ore';map[13][60]='ore';map[13][55]='rock';
+const CART118={station:[41,12],mine:[57,10],front:[57,8]};
+let cart118=null,cartSuppress118=false;
+const cartPt118=t=>[t[0]*16+8,t[1]*16+8];
+function cartRoute118(dest){
+ const a=cartPt118(CART118.station),b=[57*16+8,12*16+8],c=cartPt118(CART118.mine);
+ return dest==='mine'?[a,b,c]:[c,b,a];
+}
+function cartLen118(r){let L=0;for(let i=1;i<r.length;i++)L+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return L}
+function cartPos118(r,s){
+ for(let i=1;i<r.length;i++){const d=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);
+  if(s<=d||i===r.length-1){const q=d?Math.max(0,Math.min(1,s/d)):0;
+   return[r[i-1][0]+(r[i][0]-r[i-1][0])*q,r[i-1][1]+(r[i][1]-r[i-1][1])*q,
+    Math.sign(r[i][0]-r[i-1][0]),Math.sign(r[i][1]-r[i-1][1])]}
+  s-=d}
+ return[...r[r.length-1],0,-1];
+}
+function cartSound118(kind){ // v118:矿车音效 上车铃/松刹车/轨道咔哒/风声/刹车吱/到站铃
+ try{if(!live())return;
+  if(kind==='bell'){tone(1568,1568,.28,'sine',.16);tone(2093,2093,.34,'sine',.12,.09)}
+  else if(kind==='release'){noise(.14,900,.12);tone(220,140,.16,'square',.05)}
+  else if(kind==='clack'){noise(.05,2400,.10);tone(180,120,.05,'square',.04)}
+  else if(kind==='wind')noise(.3,600,.05);
+  else if(kind==='brake')tone(3200,2400,.4,'sine',.035);
+  else if(kind==='clunk'){noise(.12,500,.16);tone(140,90,.18,'square',.07)}
+ }catch(e){}
+}
+function rideCart118(dest){
+ if(cart118)return false;
+ dest=dest==='bridge'?'bridge':'mine';
+ cartSuppress118=true;try{clearTransient87()}catch(e){}cartSuppress118=false;
+ close();stop();homeCtx=null;bm=null;bar.style.display='none';
+ const route=cartRoute118(dest),dep=route[0];
+ G.x=dep[0];G.y=dep[1]+14;camX=null; // 站台南侧上车
+ cart118={dest,route,len:cartLen118(route),s:0,speed:0,phase:'boarding',
+  t:0,manual:false,clack:0,wind:0,brakeSnd:false,max:150};
+ face=dest==='mine'?[1,0]:[0,1];
+ cartSound118('bell');hud();
+ say(dest==='mine'?'🛒 上车啦！矿车沿铁轨去右上山脚星砂矿井，圆键可刹车'
+  :'🛒 上车啦！矿车沿铁轨回桥边站，圆键可刹车');
+ return true;
+}
+function cartState118(){
+ if(!cart118)return{phase:'idle',speed:0,s:0,manual:false};
+ return{phase:cart118.phase,speed:cart118.speed,s:cart118.s,
+  manual:cart118.manual,dest:cart118.dest,max:cart118.max};
+}
+function cartBrake118(){
+ if(!cart118||cart118.phase==='boarding'||cart118.phase==='arriving')return false;
+ if(!cart118.manual){cart118.manual=true;cartSound118('brake');
+  say('🛑 刹车中…再按圆键继续行驶');hud()}
+ return true;
+}
+function cartResume118(){
+ if(!cart118||!cart118.manual)return false;
+ cart118.manual=false;cartSound118('release');say('▶ 松开刹车，继续行驶');hud();
+ return true;
+}
+function cartStep118(dt){
+ if(!cart118||!(dt>0))return;
+ const c=cart118;c.t+=dt;
+ if(c.phase==='boarding'){
+  const dep=c.route[0],q=Math.min(1,c.t/.55);
+  G.x=dep[0];G.y=dep[1]+14*(1-q)-Math.sin(q*Math.PI)*4; // 跨步跳上车
+  if(q>=1){c.phase='riding';c.t=0;G.y=dep[1];cartSound118('release')}
+  hud();return;
+ }
+ if(c.phase==='arriving'){
+  const end=c.route[c.route.length-1],q=Math.min(1,c.t/.5);
+  G.x=end[0];G.y=end[1]+7*q-Math.sin(q*Math.PI)*3.5; // 跳下站台
+  if(q>=1){const dest=c.dest;cart118=null;
+   face=dest==='mine'?[0,-1]:[0,1];camX=null;save();hud();
+   say(dest==='mine'?'🛒 到站啦！星砂矿井就在北边山脚，洞口在正前方'
+    :'🛒 到站啦！这里是桥边矿车站，过桥就回村里')}
+  return;
+ }
+ const remain=c.len-c.s;
+ if(c.manual){c.speed=Math.max(0,c.speed-130*dt)} // 手动刹车明显减速
+ else if(remain<84){ // 到站前自动刹车减速
+  if(c.phase!=='braking'){c.phase='braking';
+   if(!c.brakeSnd){c.brakeSnd=true;cartSound118('brake')}}
+  const target=Math.max(24,c.max*remain/84);
+  c.speed=c.speed>target?Math.max(target,c.speed-150*dt)
+   :Math.min(target,c.speed+70*dt);
+ }else{c.phase='riding';
+  c.speed=Math.min(c.max,c.speed+95*dt)} // 起步加速
+ c.s+=c.speed*dt;
+ if(c.speed>8&&(c.clack+=c.speed*dt)>=16){c.clack=0;cartSound118('clack')}
+ if(c.speed>90&&(c.wind+=dt)>.45){c.wind=0;cartSound118('wind')}
+ if(c.s>=c.len){c.s=c.len;c.speed=0;c.phase='arriving';c.t=0;
+  const end=c.route[c.route.length-1];G.x=end[0];G.y=end[1];
+  cartSound118('clunk');cartSound118('bell');hud();return}
+ const[x,y,fx,fy]=cartPos118(c.route,c.s);
+ G.x=x;G.y=y;if(fx||fy)face=[fx,fy];
+ if(c.manual||c.phase==='braking')hud();
+}
+const frame118base=frame;let frame118last=0;
+frame=function(now){
+ const dt=frame118last?Math.min(.05,Math.max(0,(now-frame118last)/1000)):0;
+ frame118last=now;
+ if(cart118&&!open&&!scene){jx=jy=joyTX=joyTY=0;cartStep118(dt)}
+ frame118base(now);
+};
+const clear118base=clearTransient87;
+clearTransient87=function(keepBoat){
+ if(cart118&&!cartSuppress118)cart118=null; // 其他快旅/传送取消矿车,不残留
+ clear118base(keepBoat);
+};
+function drawRails118(cx,cy){
+ // 长铁轨:桥边站[41,12]东行→北转矿区站[57,10]→洞口[57,8]
+ const x0=41*16-cx,x1=58*16-cx,y=12*16-cy;
+ if(x1>-20&&x0<VW+20&&y>-24&&y<VH+24){
+  R2('#453c30',x0,y+1,x1-x0,14);R2('#574d3e',x0,y+2,x1-x0,12);
+  for(let x=x0+2;x<x1-3;x+=7){R2('#4a2f1c',x,y+2,4,12);R2('#6b4423',x,y+2,4,2)}
+  for(const ry of[y+4,y+10]){R2('#23232b',x0,ry,x1-x0,2.5);R2('#e8ecf2',x0,ry,x1-x0,1)}
+  // 桥边站台+站牌
+  R2('#8a7a5f',x0-2,y+15,36,5);R2('#a8946f',x0-2,y+15,36,2);
+ }
+ const vx=57*16-cx,vy0=8*16-cy,vy1=13*16-cy;
+ if(vx>-24&&vx<VW+20&&vy1>-20&&vy0<VH+24){
+  R2('#453c30',vx+1,vy0,14,vy1-vy0);R2('#574d3e',vx+2,vy0,12,vy1-vy0);
+  for(let yy=vy0+2;yy<vy1-3;yy+=7){R2('#4a2f1c',vx+2,yy,12,4);R2('#6b4423',vx+2,yy,2,4)}
+  for(const rx of[vx+4,vx+10]){R2('#23232b',rx,vy0,2.5,vy1-vy0);R2('#e8ecf2',rx,vy0,1,vy1-vy0)}
+  R2('#8a7a5f',vx+15,10*16-cy,5,20);R2('#a8946f',vx+15,10*16-cy,2,20); // 矿区站台
+ }
+}
+function drawCart118(cx,cy,t){
+ const parked=cart118?[G.x,G.y]:null;
+ const spots=parked?[parked]:[cartPt118(CART118.station),cartPt118(CART118.mine)];
+ for(const[wx,wy]of spots){
+  const x=wx-cx,y=wy-cy;
+  if(x<-30||x>VW+30||y<-30||y>VH+30)continue;
+  const bob=cart118&&cart118.speed>8?Math.sin(t*22)*Math.min(1.2,cart118.speed/120):0;
+  shadow40(x,y+7,14,3);
+  for(const dx of[-8,6]){oval('#24242c',x+dx,y+5+bob,4.2,4.2);
+   oval('#8d929c',x+dx,y+5+bob,1.7,1.7);
+   if(cart118&&cart118.speed>8)R2('#c8ccd4',x+dx-1,y+3+bob+((t*9+dx)%3),2,1)}
+  R2('#3a2414',x-13,y-6+bob,26,12); // 车斗盖住腿,上身露在车外
+  R2('#6e4a2c',x-12,y-5+bob,24,10);R2('#8a5f38',x-12,y-5+bob,24,3);
+  for(let i=-8;i<12;i+=5)R2('#00000033',x+i,y-4+bob,1.2,9);
+  R2('#2e2e36',x-13,y-7+bob,26,2.4);R2('#565b66',x-13,y-7+bob,26,1);
+  R2('#c0392b',x+9,y-13+bob,2.4,7);oval('#e0452f',x+10.2,y-14+bob,2.2,2.2); // 刹车杆
+  if(cart118&&(cart118.manual||cart118.phase==='braking')&&cart118.speed>20)
+   for(let k=0;k<3;k++)R2('#ffe36b',x-10+k*3,y+8-k*1.4,1.6,1.2); // 刹车火花
+ }
+}
+const draw118base=draw;
+draw=function(){
+ const[cx,cy]=cam(),t=performance.now()/1000;
+ gnd(()=>drawRails118(cx,cy));
+ yjob((cart118?G.y:12*16)+9,()=>drawCart118(cx,cy,t));
+ draw118base();
+};
+// 雪地广场圆键优先级:面朝平地时附近NPC/游戏机/矿车站优先于草丛/使用
+function context118(){
+ if(open||scene||bm!==null||buildPlace||parkRide66||swingRide||autoWalk)return null;
+ if(cart118)return{label:cart118.manual?'▶ 继续行驶':'🛑 刹车',
+  fn:()=>cart118.manual?cartResume118():cartBrake118()};
+ const[tx,ty]=target(),kind=at(tx,ty);
+ const meaningful=interactAt(tx,ty)||deco()[tx+','+ty]||(G.soil&&G.soil[tx+','+ty])||
+  ['field','tree','rock','ore','water','house','shop','home','wall','fence'].includes(kind);
+ if(meaningful)return null; // 面朝真目标不抢
+ const cands=[];
+ const add=(label,x,y,r,fn,boost=0)=>{const d=Math.hypot(x-G.x,y-G.y);
+  if(d<r)cands.push({label,fn,score:d-boost})};
+ NPC.forEach((_,i)=>{if(!npcOut52(i))return;const[nx,ny]=where(i);
+  add('💬 聊天',nx*16+8,ny*16+8,46,()=>talk(i),6)});
+ add('🎮 游戏机',456,152,48,()=>arcadeMenu100(),4);
+ try{add('🐠 水族馆',(AQUA106.x+2)*16,(AQUA106.y+3)*16,46,()=>aquarium90())}catch(e){}
+ add('🛒 乘矿车去矿区',41*16+8,12*16+8,42,()=>rideCart118('mine'),8);
+ add('🛒 乘矿车回桥边',57*16+8,10*16+8,42,()=>rideCart118('bridge'),8);
+ cands.sort((a,b)=>a.score-b.score);
+ if(cands[0])return cands[0];
+ if(season()===3&&['g','plaza','ranch','sand'].includes(kind))
+  return{label:'❄️ 雪地',fn:()=>say('❄️ 雪地踩上去咯吱咯吱的，附近看看有没有人或游戏机')};
+ return null;
+}
+const hud118base=hud;
+hud=function(){
+ hud118base();
+ if(open||scene)return;
+ if(cart118){const c=context118();
+  if(c){A.textContent=shortActLabel(c.label);A.setAttribute&&A.setAttribute('aria-label',c.label)}
+  return}
+ if(typeof guest110==='function'&&guest110())return; // 客人走guestContext110
+ const plain=/^(使用|草丛|小路|广场|草场|沙滩|树荫|树桩|碎石|雪地)$/.test(A.textContent||'');
+ if(!plain)return;
+ const c=context118();
+ if(c){A.textContent=shortActLabel(c.label);A.setAttribute&&A.setAttribute('aria-label',c.label)}
+};
+const act118base=act;
+act=function(){
+ if(cart118&&!open&&!scene)
+  return cart118.manual?cartResume118():cartBrake118();
+ if(!open&&!scene&&!(typeof guest110==='function'&&guest110())){
+  const plain=/^(使用|草丛|小路|广场|草场|沙滩|树荫|树桩|碎石|雪地)$/.test(A.textContent||'');
+  if(plain){const c=context118();if(c)return c.fn()}
+ }
+ return act118base();
+};
+globalThis.__PF118={propAnchor118,phase118,rideCart118,cartStep118,
+ cartState118,cartBrake118,cartResume118,CART118,context118};
+
 
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
