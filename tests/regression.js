@@ -1204,5 +1204,86 @@ console.log('== 广场扩建精致化 v64 ==');
   has('v64旧存档不卡新设施','v64:旧存档站在新长椅');
 }
 
+console.log('== NPC愿望触发完成 v65 ==');
+{
+  const F=sandbox.__PF65;
+  ok('__PF65导出',!!F);
+  const G=T.G;
+  const saved65={day:G.day,min:G.min,w:G.w,bag:{...G.bag},gold:G.gold,warmth:G.warmth,
+    wishDone:G.wishDone,wishTrack:G.wishTrack,seasonChoice:G.seasonChoice,coop:G.coop,
+    helpDay:G.helpDay,x:G.x,y:G.y};
+  const findWish65=(type,i=0)=>{for(let d=1;d<400;d++){G.day=d;G.wishDone={};
+    const w=sandbox.todaysWish(i);if(w&&w.type===type)return d}return -1};
+  const btns65=()=>P.children.filter(c=>c.tagName==='BUTTON');
+  const click65=re=>{const b=btns65().find(b=>re.test(b.textContent));if(b)b.click();return !!b};
+  if(F){
+    G.w=0;G.seasonChoice=0;G.warmth=0;
+    G.min=[600,840,900,1020,1140].find(m=>{G.min=m;return sandbox.npcHome&&!sandbox.npcHome(4)})||600;
+    // 气泡命中:气泡中心在NPC头顶26px,旧身体命中半径15点不中
+    let day65=findWish65(3,4); // 小妍想玩游戏(截图🎮)
+    ok('找到游戏愿望日',day65>0,'day='+day65);
+    G.wishDone={};G.wishTrack=null;
+    const [px65,py65]=F.npcPx65(4);
+    ok('点愿望气泡命中NPC',F.wishAt65(px65,py65-26)===4);
+    ok('点远处不误命中愿望',F.wishAt65(px65+60,py65-26)===-1);
+    // 聊天触发:talk直接进愿望对话,有接下追踪+一起玩+去聊天
+    sandbox.talk(4);
+    ok('聊天触发愿望对话',btns65().some(b=>/接下并追踪/.test(b.textContent))&&btns65().some(b=>/一起玩小游戏/.test(b.textContent)),
+      btns65().map(b=>b.textContent).join('/'));
+    ok('接下追踪按钮可点',click65(/接下并追踪/));
+    ok('追踪已记录',!!(G.wishTrack&&G.wishTrack.i===4&&G.wishTrack.day===G.day),JSON.stringify(G.wishTrack));
+    const qi=F.questInfo65();
+    ok('任务提示显示追踪愿望',qi.lines.some(l=>/愿望/.test(l)&&/小妍/.test(l)),qi.lines.join(' | '));
+    T.hud();
+    ok('任务条显示愿望',/愿望/.test(els.Q.innerHTML),els.Q.innerHTML);
+    // 游戏愿望真完成:玩小游戏(猜拳出石头,平局不玩啦也算一起玩)
+    sandbox.wishPanel(4);
+    ok('一起玩按钮可点',click65(/一起玩小游戏/));
+    click65(/石头|第 1 张|^1$/);
+    click65(/不玩啦/);
+    ok('游戏愿望完成气泡清除',sandbox.todaysWish(4).done===true&&F.wishAt65(px65,py65-26)===-1);
+    ok('完成清追踪',!G.wishTrack);
+    ok('完成给温暖值',G.warmth>=10,'warmth='+G.warmth);
+    const goldAfter65=G.gold;sandbox.completeWish(4,'重复');
+    ok('防重复领奖',G.gold===goldAfter65);
+    T.close();
+    // 物品愿望:有物交付扣物+奖励;聊天类/心事类逐类完成
+    for(const type65 of [0,1,5]){
+      const d65=findWish65(type65,0);G.wishDone={};G.wishTrack=null;
+      const w65=sandbox.todaysWish(0);
+      ok('物品愿望类型'+type65+'有物品',!!(w65&&w65.item),JSON.stringify(w65));
+      if(w65&&w65.item){G.bag[w65.item]=1;const gold0=G.gold;
+        sandbox.talk(0);
+        ok('物品愿望聊天有交付按钮',btns65().some(b=>/交付/.test(b.textContent)),btns65().map(b=>b.textContent).join('/'));
+        click65(/交付/);
+        ok('交付扣物完成奖励',G.bag[w65.item]===0&&sandbox.todaysWish(0).done&&G.gold>gold0);}
+      T.close();
+    }
+    for(const [type65,re65] of [[2,/陪.*聊聊/],[4,/劝：/]]){
+      findWish65(type65,0);G.wishDone={};
+      sandbox.talk(0);
+      ok('愿望类型'+type65+'聊天有完成按钮',btns65().some(b=>re65.test(b.textContent)),btns65().map(b=>b.textContent).join('/'));
+      click65(re65);
+      ok('愿望类型'+type65+'真完成',sandbox.todaysWish(0).done===true);
+      T.close();
+    }
+    // 无死愿望:四季×多日×全NPC,物品愿望必可获得(反季作物/蜂蜜/鸡蛋等自动换)
+    let dead65=[];
+    for(let s65=0;s65<4;s65++){G.seasonChoice=s65;G.bag={};G.coop=0;G.helpDay={};
+      for(let d65=1;d65<=56;d65++){G.day=d65;G.wishDone={};
+        for(let i65=0;i65<6;i65++){const w=sandbox.todaysWish(i65);
+          if(w&&w.item&&!F.wishObtainable65(w.item))dead65.push(s65+'/'+d65+'/'+i65+'/'+w.item)}}}
+    ok('无死愿望(四季全NPC)',dead65.length===0,dead65.slice(0,8).join(','));
+  }
+  Object.assign(G,{day:saved65.day,min:saved65.min,w:saved65.w,bag:saved65.bag,gold:saved65.gold,
+    warmth:saved65.warmth,wishDone:saved65.wishDone,wishTrack:saved65.wishTrack,
+    seasonChoice:saved65.seasonChoice,coop:saved65.coop,helpDay:saved65.helpDay,x:saved65.x,y:saved65.y});
+  T.close();if(T.scene)T.exitScene();
+  has('v65气泡可点','v65:愿望气泡可点');
+  has('v65聊天触发愿望','v65:聊天触发愿望');
+  has('v65追踪任务条','v65:愿望追踪进任务条');
+  has('v65无死愿望','v65:无死愿望');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v64">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v65">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -318,7 +318,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v64 · 2026-12-17';
+const VERSION='v65 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -13499,6 +13499,178 @@ if(document.body){
 }
 globalThis.__PF58={movableAt58,lpDown58,lpUp58,lpFire58,lpSelect58,confirmLp58,cancelLp58,
  lpMode58:()=>lpMode58,moving58:()=>moving36,tapSel58:()=>tapSel};
+
+
+// ===== v65:NPC愿望触发/完成闭环 =====
+// 根因:气泡画在头顶26px处但点选命中只有身体15px半径,点气泡必落空;
+// 聊天场景四个按钮里没有愿望入口,首次搭话提示用过就消失,🎮/💬/💗类愿望在聊天里无路可走;
+// 反季作物/无蜂箱蜂蜜/无鸡舍鸡蛋等愿望当天根本做不了。修复:
+// v65:愿望气泡可点(命中半径14,远处走过去开愿望对话);v65:聊天触发愿望(聊天/圆键直达愿望对话,内含去聊天);
+// 接下并追踪进任务条+任务提示;v65:无死愿望(做不了的物品自动换成当天可获得的);完成清气泡清追踪防重复领奖。
+function wishObtainable65(item){
+ if(!item)return true;
+ if((G.bag&&G.bag[item]>0))return true;
+ const crop=CROPS.find(c=>c[0]===item);
+ if(crop)return crop[4].includes(season());
+ if(item==='野花'||item==='蘑菇')return season()!==3; // 冬季采集只有贝壳
+ if(item==='贝壳'||item==='木材'||item==='石头'||item==='铜矿')return true; // 采集/商店常有
+ if(item==='肥料')return true; // 木3石2可制作,材料商店有
+ if(item==='水草')return true; // 钓鱼可捞
+ if(item==='鱼饵')return !(G.helpDay&&G.helpDay[1]===G.day); // 每天第一次帮老周忙送鱼饵
+ if(item==='鸡蛋')return !!(G.coop&&animals().some(a=>a.t===0));
+ if(item==='蜂蜜')return Object.values(deco()).some(d=>d.t===6&&d.ready);
+ if(item==='草莓酱')return (G.bag&&G.bag['草莓']>0)||season()===0;
+ return true;
+}
+const todaysWish65base=todaysWish;
+todaysWish=function(i){
+ const w=todaysWish65base(i);
+ if(w&&w.item&&!wishObtainable65(w.item)){
+  const alt=(WISH_ITEMS[i]||[]).concat(['贝壳','木材','石头']).find(it=>wishObtainable65(it));
+  if(alt&&alt!==w.item){w.item=alt;
+   w.text=who(i)+WISH_TYPES[w.type][2]+'：想要'+alt+'×1。';}
+ }
+ return w;
+};
+function wishActive65(i){const w=todaysWish(i);return w&&!w.done?w:null}
+function wishTracked65(i){return !!(G.wishTrack&&G.wishTrack.day===G.day&&(i==null||G.wishTrack.i===i)&&wishActive65(G.wishTrack.i))}
+function trackWish65(i){
+ if(!wishActive65(i))return false;
+ G.wishTrack={i,day:G.day};save();hud();
+ say('📌 已接下'+who(i)+'的愿望，任务条上能看到进度');
+ return true;
+}
+let wishSkip65=false;
+function wishChat65(i){wishSkip65=true;talk(i)}
+wishPanel=function(i){
+ if(npcAsleep(i))return sleepPanel(i,'头顶愿望气泡等她醒来再完成，睡着时不会说话。');
+ const w=todaysWish(i);
+ if(!w)return panel(who(i)+'今天没什么烦恼，心情不错。',
+  [['💬 去聊天',()=>wishChat65(i)],['💗 村庄生活',lifePanel],['关闭',close]]);
+ if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。<br>'+wishGuide(i,w),
+  [['💬 去聊天',()=>wishChat65(i)],['💗 村庄生活',lifePanel],['关闭',close]]);
+ const items=[];
+ if(w.item){const have=G.bag[w.item]||0;
+  items.push({icon:w.item,cls:have?'wishBtn':'',label:(have?'🎯 交付 ':'还缺 · ')+w.item+' ×1（背包有 '+have+'）'+(have?'，点这里完成愿望':'，先按上面方法去拿'),
+   fn:()=>{if(!(G.bag[w.item]>0))return say('背包里还没有'+w.item+'：'+itemSource(w.item));
+    G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});}
+ if(w.type===2)items.push({label:'💬 陪'+who(i)+'聊聊（直接完成）',fn:()=>completeWish(i,'聊了好一会儿，'+who(i)+'的眉头舒展开了。')});
+ if(w.type===3)items.push({label:'🎮 一起玩小游戏（玩完即完成）',fn:()=>miniGame(i,true)});
+ if(w.type===4)items.push(
+  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了。')},
+  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了。')},
+  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'蛋糕果然能解决一半烦恼。')});
+ items.push({label:wishTracked65(i)?'📌 已追踪（任务条看进度）':'📌 接下并追踪（任务条显示）',
+   fn:()=>{trackWish65(i);wishPanel(i)}});
+ if(w.item)items.push({icon:w.item,label:'🎁 去送礼界面（'+w.item+'会标🎯排最前）',fn:()=>give(i)});
+ items.push({label:'💬 去聊天（先不完成愿望）',fn:()=>wishChat65(i)},
+  {label:'🚶 去找'+who(i),fn:()=>visit(i)},
+  {label:'💗 村庄生活',fn:lifePanel},{label:'关闭',fn:close});
+ panelItems(w.icon+' '+who(i)+'的愿望<br>'+w.text+'<br>'+wishGuide(i,w),items);
+};
+const completeWish65base=completeWish;
+completeWish=function(i,how){
+ const w=todaysWish(i);
+ if(!w||w.done)return; // 防重复领奖/无愿望误调用
+ if(G.wishTrack&&G.wishTrack.i===i)G.wishTrack=null;
+ completeWish65base(i,how);
+ if(typeof emote==='function'&&npcOut52(i))emote(i,'💗');
+ hud();
+};
+// 聊天直达愿望:有愿望时聊天先开愿望对话(完成/追踪/去聊天都在里面),不再只有一句提示没入口
+const talk65base=talk;
+talk=function(i,line){
+ if(wishSkip65){wishSkip65=false;return talk65base(i,line)}
+ if(!line&&!npcAsleep(i)&&wishActive65(i))return wishPanel(i);
+ return talk65base(i,line);
+};
+// 气泡命中:气泡中心在NPC头顶26px,触摸半径14
+function wishAt65(wx,wy){
+ let best=-1,bd=14;
+ NPC.forEach((_,i)=>{
+  if(npcHome(i)||!wishActive65(i))return; // 与气泡绘制条件一致
+  const [tx,ty]=where(i);
+  const d=Math.hypot(tx*16+8-wx,ty*16+8-26-wy);
+  if(d<bd){bd=d;best=i}
+ });
+ return best;
+}
+const tapWorld65base=tapWorld;
+tapWorld=function(wx,wy){
+ if(!open&&!scene&&bm===null&&!buildPlace&&!swingRide){
+  const i=wishAt65(wx,wy);
+  if(i>=0){
+   const [tx,ty]=where(i),nx=tx*16+8,ny=ty*16+8;
+   if(Math.hypot(nx-G.x,ny-G.y)<27)return wishPanel(i);
+   if(walkToTile(Math.floor(nx/16),Math.floor(ny/16),todaysWish(i).icon+' '+who(i)+'的愿望',{npc:i})){
+    say('走过去看'+who(i)+'的愿望…');hud();return}
+   return wishPanel(i);
+  }
+ }
+ return tapWorld65base(wx,wy);
+};
+// 圆键:靠近有愿望的NPC显示愿望图标,按下直达愿望对话(面对田/树/矿/水/门时不抢自动工具)
+function nearWish65(){
+ const i=NPC.findIndex((_,j)=>!npcHome(j)&&wishActive65(j)&&
+  Math.hypot(where(j)[0]*16+8-G.x,where(j)[1]*16+8-G.y)<22);
+ if(i<0)return -1;
+ const [tx,ty]=target(),tt=at(tx,ty);
+ if(G.soil[tx+','+ty]||['field','tree','rock','ore','water','home','shop','house'].includes(tt))return -1;
+ return i;
+}
+const act65base=act;
+act=function(){
+ if(!open&&!scene&&bm===null&&!buildPlace&&!swingRide){
+  const i=nearWish65();
+  if(i>=0)return wishPanel(i);
+ }
+ return act65base();
+};
+// 任务提示+任务条:v65:愿望追踪进任务条
+const questInfo65base=questInfo24;
+questInfo24=function(){
+ const info=questInfo65base();
+ const actives=NPC.map((_,i)=>wishActive65(i)?i:-1).filter(i=>i>=0);
+ if(wishTracked65()){
+  const i=G.wishTrack.i,w=todaysWish(i);
+  info.lines.push('📌 追踪愿望：'+w.icon+' '+who(i)+' '+w.text
+   +(w.item?'（背包 '+(G.bag[w.item]||0)+'/1'+((G.bag[w.item]||0)>0?' ✅可交付':'')+'）':'（点气泡/聊天即可完成）'));
+  info.acts.unshift([w.icon+' 去完成'+who(i)+'的愿望',()=>wishPanel(i)]);
+ }else if(actives.length){
+  info.lines.push('💗 今日愿望：'+actives.map(i=>todaysWish(i).icon+who(i)).join(' · ')
+   +'（点他们头顶气泡或聊天，接下后在这里追踪）');
+  info.acts.push(['💗 今日愿望',lifePanel]);
+ }
+ return info;
+};
+const hud65base=hud;
+hud=function(){
+ hud65base();
+ if(!scene&&!open){const i=nearWish65();
+  if(i>=0&&A.textContent==='聊天')A.textContent=todaysWish(i).icon+' 愿望';}
+ if(wishTracked65()){
+  const ti=G.wishTrack.i,w=todaysWish(ti);
+  const ready=w.item&&(G.bag[w.item]||0)>0;
+  const seg=' · '+(ready?'✅':'')+w.icon+who(ti)+'愿望'+(ready?'可交付':'');
+  Q.innerHTML=(Q.innerHTML||'').replace(/ · [^<]*愿望[^<]*/,'')+seg;
+  Q.style.display='';
+ }
+};
+// 追踪中的气泡加金环,一眼认出
+const draw65base=draw;
+draw=function(){
+ draw65base();
+ if(scene||camX==null||!wishTracked65())return;
+ const i=G.wishTrack.i;
+ if(npcHome(i))return;
+ const [cx,cy]=cam(),[tx,ty]=where(i);
+ const px=tx*16+8-cx,py=ty*16+8-26-cy;
+ if(px<-20||px>VW+20||py<-20||py>VH+20)return;
+ ctx.save();ctx.strokeStyle='#ffd166';ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.arc(px,py,9.5+Math.sin(performance.now()/280)*1.2,0,Math.PI*2);ctx.stroke();ctx.restore();
+};
+globalThis.__PF65={npcPx65:i=>{const [tx,ty]=where(i);return [tx*16+8,ty*16+8]},wishAt65,wishObtainable65,wishActive65,trackWish65,wishTracked65,
+ questInfo65:()=>questInfo24()};
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
