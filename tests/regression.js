@@ -84,7 +84,7 @@ js += `\nglobalThis.__T={panel,panelBack,close,kitchen,eat,workshop,dishDetail41
  get stack(){return panelStack},get frame(){return panelFrame},get G(){return G},set G(v){G=v},
  get homeCtx(){return homeCtx},set homeCtx(v){homeCtx=v},get open(){return open},frame,
  get explicit(){return panelExplicitBack},
- get scene(){return scene},paintScene,pressAt,exitScene,get hot(){return hot}};`;
+ get scene(){return scene},paintScene,pressAt,exitScene,get hot(){return hot},fishing};`;
 vm.runInContext(js, sandbox, { filename: 'index.js' });
 const T = sandbox.__T, P = els.P;
 const titleOf = () => { const h = P.querySelector('head42');
@@ -1729,6 +1729,38 @@ console.log('== 公园扩图 v66 ==');
   ctx75.fillRect=oldFR75;
  }
  has('v75实体层守卫标记','v75:绘制队列隔离');
+}
+
+
+// v76 船上钓鱼:进的还是岸边木台站姿场景,人不在船里
+{
+ console.log('== 船上钓鱼 v76 ==');
+ const G=T.G;T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+ const ctx76=els.c.getContext(),rec76=[];
+ const oldFR76=ctx76.fillRect;
+ ctx76.fillRect=function(x,y,w,h){rec76.push([this.fillStyle,x,y,w,h])};
+ // 船上(湖心):画船体不画岸边木台,状态标记onBoat,浮漂落船边水面
+ rec76.length=0;T.fishing('深潭池塘·湖心');T.paintScene(.1);
+ const st76=sandbox.__fishState&&sandbox.__fishState();
+ ok('船钓状态标记onBoat',!!st76&&st76.onBoat===true,JSON.stringify(st76));
+ ok('船钓画船体',rec76.some(r=>r[0]==='#8a5a33'&&r[2]>100&&r[2]<140),
+  JSON.stringify(rec76.filter(r=>r[2]>100&&r[2]<140).slice(0,5)));
+ ok('船钓不画岸边木台',!rec76.some(r=>r[0]==='#d8834f'&&r[2]===114));
+ T.pressAt(192,60); // 抛竿
+ const st76b=sandbox.__fishState();
+ ok('船钓浮漂落在船边水面',st76b.castX>160&&st76b.castX<300,'castX='+st76b.castX);
+ ok('船钓收竿按钮回船',T.hot.some(b=>/收竿回船/.test(b.label||''))||
+  src.includes("onBoat76?'收竿回船':'收竿回岸'"));
+ T.exitScene();
+ // 岸边钓鱼不变:木台站姿,onBoat=false
+ rec76.length=0;T.fishing('河湾');T.paintScene(.1);
+ const st76c=sandbox.__fishState();
+ ok('岸钓onBoat=false',!!st76c&&st76c.onBoat===false,JSON.stringify(st76c));
+ ok('岸钓仍画木台',rec76.some(r=>r[0]==='#d8834f'&&r[2]===114));
+ ok('岸钓不画船体',!rec76.some(r=>r[0]==='#8a5a33'&&r[2]>100&&r[2]<140));
+ T.exitScene();
+ has('v76船钓标记','v76:船上钓鱼');
+ ctx76.fillRect=oldFR76;
 }
 
 
