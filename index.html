@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v126">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v127">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -398,7 +398,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v126 · 2026-12-18';
+const VERSION='v127 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1618,12 +1618,12 @@ keycap(276,128,92,17,'🐠 水族馆90',()=>aquarium90(),mint)
 })
 }
 // 果园消消乐。存档只保留每步结算后的棋盘，掉落与消除过程由画面队列回放。
-// 编码：0-5 普通果，6=彩虹果，7=炸弹果，8=横火箭果，9=竖火箭果，10=金种子（掉落救援物，不参与连线/交换）。
+// 编码：0-5 普通果，6=漩涡炸弹，7=炸弹果，8=横火箭果，9=竖火箭果，10=金种子，11=包裹炸弹（掉落救援物，不参与连线/交换）。
 // 障碍独立成层：vine 藤蔓（锁交换、相邻消除解开）、jam 果酱/雪堆（多层、相邻消除减层）、
 // crate 木箱（占格压住果子、相邻消除扣耐久）、belt 传送带行（每步后平移一格）。
 const fruitColors=['#ff576b','#ffac37','#97d348','#bc8afa','#60ceff','#fff08c'];
 const neighbors=(a,b)=>a>=0&&b>=0&&a<49&&b<49&&Math.abs(a%7-b%7)+Math.abs((a/7|0)-(b/7|0))===1;
-const orchardSpecial=v=>v>=6&&v<=9;
+const orchardSpecial=v=>(v>=6&&v<=9)||v===11; // v127:11=包裹炸弹(T/L交叉)
 const orchardLocked=(p,i)=>!!p&&((p.vine&&p.vine[i]>0)||(p.crate&&p.crate[i]>0)||p.board[i]===10);
 function orchardRuns(b,p){
  const runs=[];
@@ -1701,14 +1701,7 @@ function orchardPlace(p,kind,count,opts={}){
  return placed
 }
 // 特殊果主要靠四连/五连/十字自己做出来，关卡只偶尔预置一颗炸弹/火箭当引子
-function orchardSeedSpecials(p){
- orchardEnsure(p);
- if(p.mode==='level'&&p.level<=1)return p;
- const spots=orchardFreeSpots(p);
- if(spots.length)p.board[spots[0]]=7;
- if((p.mode==='endless'||p.level>=9)&&spots.length>1)p.board[spots[1]]=Math.random()<.5?8:9;
- return p
-}
+function orchardSeedSpecials(p){orchardEnsure(p);return p} // v127:开局不白送炸弹/火箭,特殊果靠四连五连做出来
 function orchardLevel(level){
  const k=level<5?5:6,first=(level-1)%k,second=(first+2+Math.floor(level/3)%(k-2))%k;
  const p={mode:'level',level,k,board:orchardBoard(k),steps:16,score:0,chain:0,skill:1,moves:0,
@@ -1756,13 +1749,27 @@ const M3_STARS=[1500,3000,5000];
 function orchardStars(score){return M3_STARS.filter(t=>score>=t).length}
 function orchardTimedReward(score){return Math.min(100,Math.floor(score/400)*10)}
 // v16 无尽阶段任务:每阶段一个小目标,完成给金币/道具,让无尽有明确的下一步
+// v127:无尽节奏——首个阶段600分,之后每阶段650~1400分,任务一两分钟能完成
+const stageGap127=stage=>stage<=1?600:Math.min(1400,650+stage*75);
+const missionTarget127=(kind,stage=1)=>kind==='color'?Math.min(18,8+stage):kind==='elim'?Math.min(45,24+stage*3):
+ kind==='combo'?Math.min(4,1+Math.ceil(stage/2)):kind==='special'?Math.min(3,1+Math.floor(stage/3)):Math.min(10,4+stage);
+const missionProgress127=(kind,colors,combo,spawn,obstacleHits,color)=>kind==='elim'?colors.length:
+ kind==='color'?colors.filter(c=>c===color).length:kind==='combo'?(combo>=3?1:0):kind==='special'?(spawn?1:0):obstacleHits;
+function fallOffsets127(pos,gone){ // v127:新果从棋盘上方成列落下,起始行互不重叠
+ const survivors=pos.filter(i=>!gone.has(i)),topRow=Math.min(...pos.map(i=>i/7|0));
+ return pos.map((dst,idx)=>idx<survivors.length?(dst-survivors[idx])/7:(dst/7|0)-(topRow-1-(idx-survivors.length)))
+}
+function tidyStage127(p){ // v127:升阶段整理棋盘,障碍不无限堆积
+ p.vine.fill(0);p.jam=p.jam.map(v=>Math.max(0,v-1));p.crate=p.crate.map(v=>Math.max(0,v-1));
+ let layers=p.jam.reduce((a,v)=>a+v,0)+p.crate.reduce((a,v)=>a+v,0);
+ for(let i=48;i>=0&&layers>18;i--){layers-=p.jam[i]+p.crate[i];p.jam[i]=0;p.crate[i]=0}
+}
+globalThis.__PF127={stageGap127,missionTarget127,missionProgress127,fallOffsets127,tidyStage127};
 function orchardMission(p){
  const s=p.stage||1,kinds=['color','elim','combo','special','color','obstacle'];
  let kind=kinds[(s-1)%kinds.length];
  if(kind==='obstacle'&&s<2)kind='color';
- const m={kind,have:0,color:Math.floor(Math.random()*Math.min(6,p.k||5)),
-  target:kind==='color'?Math.min(30,12+s*2):kind==='elim'?40+s*5:kind==='combo'?2+Math.floor(s/2):kind==='special'?2+Math.floor(s/3):6+s};
- return m
+ return {kind,have:0,color:Math.floor(Math.random()*Math.min(6,p.k||5)),target:missionTarget127(kind,s)}
 }
 const M3_FRUIT=['草莓','橙子','梨','葡萄','蓝莓','柠檬'];
 function orchardMissionText(p){
@@ -1782,9 +1789,9 @@ globalThis.__orchardTest16={orchardTurn,orchardFree,orchardTimed,orchardLevel,or
  orchardStars,orchardTimedReward,orchardLayout16,orchardMove,orchardShuffleBoard,orchardEnsure,orchardBlast,orchardRuns};
 function orchardEnsure(p){
  const mods={scoreMul:1,specialRate:0,bombR:1,chainBonus:0,goldRate:0,crit:0,skillCap:0,chargeEvery:90,autoBolt:0,revive:0,obstacleMul:1,goalBonus:0,comboCharge:4};
- p.mods={...mods,...(p.mods||{})};
- p.props={hammer:1,shuffle:1,rocket:0,magnet:0,rainbow:0,steps:0,door:0,...(p.props||{})};
- p.augments=p.augments||[];p.stage=p.stage||1;p.elimCount=p.elimCount||0;p.goldEarned=p.goldEarned||0;
+ p.mods=p.mode==='endless'?{...mods}:{...mods,...(p.mods||{})}; // v127:旧增益加成一并清掉
+ p.props={hammer:1,shuffle:1,steps:0,door:0,...(p.props||{})};p.props.hammer+=(p.props.rocket||0)+(p.props.magnet||0)+(p.props.rainbow||0);p.props.rocket=p.props.magnet=p.props.rainbow=0;
+ p.stage=p.stage||1;p.elimCount=p.elimCount||0;p.goldEarned=p.goldEarned||0;
  p.fever=p.fever||0;p.feverT=p.feverT||0;if(p.mode==='endless'&&!p.mission)p.mission=orchardMission(p); // v16:Fever槽+阶段任务,旧存档自动补
  if(p.mode==='timed'&&p.timeLeft==null)p.timeLeft=90;
  p.goals=p.goals||[];p.ice=p.ice||[];p.icy=p.ice.length>0;
@@ -1794,7 +1801,7 @@ function orchardEnsure(p){
  p.belt=p.belt||null;p.jamKind=p.jamKind||'honey';
  p.goalVine=p.goalVine||0;p.goalJam=p.goalJam||0;p.goalCrate=p.goalCrate||0;p.goalSeed=p.goalSeed||0;
  p.goalKinds=p.goalKinds||[];
- if(p.mode==='endless'&&!p.nextAug)p.nextAug=800;
+ if(p.mode==='endless'&&!p.nextAug)p.nextAug=stageGap127(1);
  return p
 }
 // 无尽模式随阶段引入障碍，靠消除解障得分
@@ -1818,39 +1825,7 @@ function orchardStageObstacles(p){
  }
  return notes.join(' ')
 }
-const AUGMENTS=[
- {id:'score1',icon:'🍎',name:'甜度加成',tier:'银',desc:'消除得分 +15%',apply:p=>p.mods.scoreMul*=1.15},
- {id:'chain1',icon:'🔗',name:'连锁果酱',tier:'银',desc:'每段连锁额外 +20% 分',apply:p=>p.mods.chainBonus+=.2},
- {id:'special1',icon:'🚀',name:'火箭天气',tier:'银',desc:'特殊果出现率小幅提升',apply:p=>p.mods.specialRate+=.008},
- {id:'gold1',icon:'🪙',name:'金币果园',tier:'银',desc:'消除果子偶尔掉金币',apply:p=>p.mods.goldRate+=.2},
- {id:'obstacle1',icon:'🌿',name:'解障好手',tier:'银',desc:'解藤蔓/清果酱/砸木箱奖励 +60%',apply:p=>p.mods.obstacleMul+=.6},
- {id:'goal1',icon:'🎯',name:'收集达人',tier:'银',desc:'消除目标色果子每颗额外 +15 分',apply:p=>p.mods.goalBonus+=15},
- {id:'combo1',icon:'⚡',name:'连锁充能',tier:'银',desc:'3 连消即可充一格闪电',can:p=>p.mods.comboCharge>3,apply:p=>p.mods.comboCharge=3},
- {id:'prop1',icon:'🚪',name:'任意门钥匙',tier:'银',desc:'任意门+1 锤子+1（辅助用）',apply:p=>{p.props.door++;p.props.hammer++}},
- {id:'charge1',icon:'🔋',name:'闪电果核',tier:'银',desc:'闪电充能加快，技能上限+1',apply:p=>{p.mods.chargeEvery=Math.max(45,Math.round(p.mods.chargeEvery*.7));p.mods.skillCap++}},
- {id:'crit1',icon:'💥',name:'爆浆果',tier:'金',desc:'12% 概率整段消除双倍分',apply:p=>p.mods.crit+=.12},
- {id:'bomb1',icon:'💣',name:'巨型炸弹果',tier:'金',desc:'炸弹果爆炸范围扩大一圈',can:p=>p.mods.bombR<3,apply:p=>p.mods.bombR++},
- {id:'score2',icon:'🍯',name:'蜜糖瀑布',tier:'金',desc:'消除得分 +35%',apply:p=>p.mods.scoreMul*=1.35},
- {id:'obstacle2',icon:'📦',name:'破箱专家',tier:'金',desc:'解障奖励翻倍，立刻解开所有藤蔓',apply:p=>{p.mods.obstacleMul+=1;p.vine.fill(0)}},
- {id:'bolt1',icon:'🌩',name:'雷暴丰收',tier:'金',desc:'每消除50颗自动充一格闪电',apply:p=>{p.mods.autoBolt=50;p.mods.skillCap++}},
- {id:'fewer',icon:'🎨',name:'纯色果园',tier:'金',desc:'果子种类 -1，连锁更容易',can:p=>p.k>4,apply:p=>p.k--},
- {id:'revive1',icon:'🛡',name:'果园护盾',tier:'金',desc:'进下一阶段时解藤蔓、果酱减层并洗牌（不给分）',can:p=>p.mods.revive<3,apply:p=>p.mods.revive++},
- {id:'seed1',icon:'🌰',name:'金种子袋',tier:'金',desc:'棋盘降下一颗金种子，送到底行大奖',can:p=>p.board.filter(v=>v===10).length<2,apply:p=>orchardPlace(p,'seed',1)},
- {id:'prism1',icon:'💎',name:'棱彩丰收',tier:'棱彩',desc:'得分 +60%，特殊果率小幅提升',apply:p=>{p.mods.scoreMul*=1.6;p.mods.specialRate+=.008}},
- {id:'prism2',icon:'👑',name:'果王加冕',tier:'棱彩',desc:'连锁奖励大增 + 爆浆15% + 解障奖励翻倍',apply:p=>{p.mods.chainBonus+=.45;p.mods.crit+=.15;p.mods.obstacleMul+=1}},
- {id:'prism3',icon:'🌟',name:'星砂果园',tier:'棱彩',desc:'任意门+1 +3步+1 闪电上限+1',apply:p=>{p.props.door++;p.props.steps++;p.mods.skillCap++}},
- {id:'combo2',icon:'🌈',name:'特殊果组合',tier:'棱彩',desc:'棋盘降下炸弹果+火箭果，试试组合交换',apply:p=>{const spots=orchardFreeSpots(p);if(spots[0]!=null)p.board[spots[0]]=7;if(spots[1]!=null)p.board[spots[1]]=8;p.mods.specialRate+=.006}}
-];
-function rollAugments(p){
- const pool=AUGMENTS.filter(a=>!a.can||a.can(p)),out=[];
- while(out.length<3&&pool.length){
-  const r=Math.random(),tier=r<.55?'银':r<.88?'金':'棱彩';
-  let cand=pool.filter(a=>a.tier===tier&&!out.includes(a));
-  if(!cand.length)cand=pool.filter(a=>!out.includes(a));
-  out.push(cand[Math.floor(Math.random()*cand.length)])
- }
- return out
-}
+// v127:无海克斯增益,无尽只做任务/阶段/Fever/道具补给
 // 特殊果被波及时连锁触发；ignore 中的格子不重复触发（如彩虹组合的主体）
 function orchardExpand(b,gone,p,ignore){
  let label='';
@@ -1861,7 +1836,10 @@ function orchardExpand(b,gone,p,ignore){
   if(p&&((p.crate&&p.crate[i]>0)||(p.vine&&p.vine[i]>0)))continue;
   const v=b[i],x=i%7,y=(i/7|0);
   const add=j=>{if(!gone.has(j)){gone.add(j);queue.push(j)}};
-  if(v===7){
+  if(v===11){
+   for(let j=0;j<49;j++)if(Math.abs(j%7-x)<=2&&Math.abs((j/7|0)-y)<=2)add(j);
+   label='包裹炸弹大爆！'
+  }else if(v===7){
    const R=p&&p.mods?p.mods.bombR:1;
    for(let j=0;j<49;j++)if(Math.abs(j%7-x)<=R&&Math.abs((j/7|0)-y)<=R)add(j);
    label=R>1?'巨型炸弹果爆开！':'炸弹果爆开！'
@@ -1873,7 +1851,7 @@ function orchardExpand(b,gone,p,ignore){
    let color=counts.indexOf(Math.max(...counts));
    if(p)for(const g of p.goals)if(g[1]>0&&counts[g[0]]>0){color=g[0];break}
    b.forEach((c,j)=>{if(c===color&&!(p&&orchardLocked(p,j)))add(j)});
-   label='彩虹果吸收同色！'
+   label='漩涡炸弹吸走同色！'
   }
  }
  return label
@@ -1885,11 +1863,10 @@ function orchardBlast(b,runs,p){
   if(axes.has(i))cross.push(i);
   axes.add(i);gone.add(i)
  }
- for(const {ids,d} of runs)if(ids.length===4&&!spawn){
-  spawn={i:ids[1],v:d===1?8:9};label=d===1?'四连！横火箭果':'四连！竖火箭果'
- }
- if(cross.length){spawn={i:cross[0],v:7};label='十字花开！炸弹果'}
- for(const {ids} of runs)if(ids.length>=5){spawn={i:ids[2],v:6};label='五连！彩虹果'}
+ // v127:三连普通消除;四连/十字=炸弹果;五连=漩涡炸弹;无随机特殊果
+ for(const {ids} of runs)if(ids.length===4&&!spawn){spawn={i:ids[1],v:7};label='四连！炸弹果'}
+ if(cross.length){spawn={i:cross[0],v:11};label='T/L交叉！包裹炸弹'} // v127:包裹炸弹5x5,区别于四连炸弹3x3
+ for(const {ids} of runs)if(ids.length>=5){spawn={i:ids[2],v:6};label='五连！漩涡炸弹'}
  if(spawn)gone.delete(spawn.i);
  const special=orchardExpand(b,gone,p);
  return {gone,label:special||label,spawn}
@@ -1905,10 +1882,7 @@ function orchardTurn(p,a,b,c){
   vine:p.vine.slice(),jam:p.jam.slice(),crate:p.crate.slice(),belt:p.belt?{...p.belt}:null,jamKind:p.jamKind,
   goals:p.goals.map(g=>g.slice()),goalVine:p.goalVine,goalJam:p.goalJam,goalCrate:p.goalCrate,goalSeed:p.goalSeed,
   steps:p.steps,score:p.score,skill:p.skill,moves:p.moves||0,...extra});
- const randomFruit=()=>{
-  const r=Math.random(),sr=p.mods.specialRate;
-  return r<.004+sr*.5?6:r<.014+sr?7:r<.022+sr*1.5?(Math.random()<.5?8:9):Math.floor(Math.random()*p.k)
- };
+ const randomFruit=()=>Math.floor(Math.random()*p.k); // v127:掉落只补普通果,不随机砸炸弹/彩虹
  // 一波消除：先结算障碍损伤（相邻消除/波及），再计分、掉落、连锁
  function resolve(initial,label0,spawn0,collectSeed0,scoreFactor){
   let combo=0,gone=initial,label=label0,spawn=spawn0||null,collectSeed=!!collectSeed0;
@@ -1916,36 +1890,30 @@ function orchardTurn(p,a,b,c){
    combo++;
    const adj=new Set();
    for(const i of gone)for(const j of [i-1,i+1,i-7,i+7])if(neighbors(i,j))adj.add(j);
-   let bonus=0;
+   let bonus=0,obstacleHits=0;
    for(let i=0;i<49;i++){
     const hit=gone.has(i),near=adj.has(i);
     if(p.crate[i]>0&&(hit||near)){
-     p.crate[i]--;bonus+=p.crate[i]?25:70;
+     p.crate[i]--;obstacleHits++;bonus+=p.crate[i]?25:70;
      if(!p.crate[i]&&p.goalCrate>0)p.goalCrate--;
      gone.delete(i);continue
     }
     if(p.vine[i]>0&&(hit||near)){
-     p.vine[i]=0;bonus+=35;if(p.goalVine>0)p.goalVine--;
+     p.vine[i]=0;obstacleHits++;bonus+=35;if(p.goalVine>0)p.goalVine--;
      gone.delete(i);continue
     }
     if(p.jam[i]>0&&(hit||near)){
-     p.jam[i]--;bonus+=20;if(p.goalJam>0)p.goalJam--
+     p.jam[i]--;obstacleHits++;bonus+=20;if(p.goalJam>0)p.goalJam--
     }
     if(grid[i]===10&&gone.has(i)&&!collectSeed)gone.delete(i)
    }
    if(collectSeed)for(const i of gone)if(grid[i]===10&&p.goalSeed>0)p.goalSeed--;
    // v16:阶段任务/Fever/限时加时都在结算波次里统一记账
-   if(p.mode==='endless'&&p.mission){
-    const m=p.mission;
-    if(m.kind==='elim')m.have+=gone.size;
-    else if(m.kind==='color')for(const i of gone)if(grid[i]===m.color)m.have++;
-    else if(m.kind==='combo'&&combo>=3)m.have++;
-    else if(m.kind==='special'&&spawn)m.have++;
-    else if(m.kind==='obstacle')m.have+=Math.round(bonus/20);
-   }
+   if(p.mode==='endless'&&p.mission){const m=p.mission;
+    m.have+=missionProgress127(m.kind,[...gone].map(i=>grid[i]),combo,spawn,obstacleHits,m.color)}
    if(p.mode==='endless'&&!(p.feverT>0)){
-    p.fever=Math.min(100,(p.fever||0)+gone.size*1.2+(combo-1)*6);
-    if(p.fever>=100){p.fever=0;p.feverT=15;label='🔥FEVER!15秒双倍分'}
+    p.fever=Math.min(100,(p.fever||0)+gone.size*2+(combo-1)*8);
+    if(p.fever>=100){p.fever=0;p.feverT=12;label='🔥FEVER!12秒双倍分'}
    }
    if(p.mode==='timed'&&combo>=3)p.timeLeft=Math.min(99,(p.timeLeft||0)+1); // 3连消以上每段+1秒
    const crit=Math.random()<p.mods.crit;
@@ -1969,11 +1937,8 @@ function orchardTurn(p,a,b,c){
    for(let x=0;x<7;x++){
     const pos=[];
     for(let y=6;y>=0;y--){const i=y*7+x;if(!p.crate[i]&&!p.vine[i])pos.push(i)}
-    const survivors=pos.filter(i=>!gone.has(i)),fresh=pos.length-survivors.length;
-    pos.forEach((dst,idx)=>{
-     if(idx<survivors.length){grid[dst]=old[survivors[idx]];offsets[dst]=(dst-survivors[idx])/7}
-     else{grid[dst]=randomFruit();offsets[dst]=fresh}
-    })
+    const survivors=pos.filter(i=>!gone.has(i)),off=fallOffsets127(pos,gone);
+    pos.forEach((dst,idx)=>{grid[dst]=idx<survivors.length?old[survivors[idx]]:randomFruit();offsets[dst]=off[idx]})
    }
    snap('fall',.22,{offsets,combo,label,points});
    const seeds=[];
@@ -2066,18 +2031,21 @@ function orchardTurn(p,a,b,c){
    const pair=[va,vb].sort((x,y)=>x-y).join('+'),x=a%7,y=(a/7|0);
    if(pair==='6+6'){
     grid.forEach((v,i)=>{if(v<10)gone.add(i)});
-    label='🌈🌈双彩虹清屏！';scoreFactor=.45
-   }else if(pair==='6+7'||pair==='6+8'||pair==='6+9'){
+    label='🌀🌀双漩涡清屏！';scoreFactor=.45
+   }else if(pair==='6+7'||pair==='6+8'||pair==='6+9'||pair==='6+11'){
     const color=mainColor();let n=0;
     grid.forEach((v,i)=>{if(v===color&&!orchardLocked(p,i)){
-     grid[i]=pair==='6+7'?7:(n++%2?9:8);gone.add(i)}});
-    label=pair==='6+7'?'🌈💣彩虹炸弹雨！':'🌈🚀彩虹火箭雨！'
+     grid[i]=(pair==='6+7'||pair==='6+11')?7:(n++%2?9:8);gone.add(i)}});
+    label=(pair==='6+7'||pair==='6+11')?'🌀💣漩涡炸弹雨！':'🌀🚀漩涡火箭雨！'
    }else if(pair==='7+7'){
     for(let j=0;j<49;j++)if(Math.abs(j%7-x)<=2&&Math.abs((j/7|0)-y)<=2)gone.add(j);
     label='💣💣双炸弹大爆！'
    }else if(va===7||vb===7){ // 炸弹+火箭：三行三列大十字
     for(let j=0;j<49;j++)if(Math.abs(j%7-x)<=1||Math.abs((j/7|0)-y)<=1)gone.add(j);
     label='💣🚀炸弹火箭大十字！'
+   }else if(va===11||vb===11){
+    for(let j=0;j<49;j++)if(Math.abs(j%7-x)<=2&&Math.abs((j/7|0)-y)<=2)gone.add(j);
+    label='包裹炸弹大爆！'
    }else{ // 火箭+火箭：十字
     for(let j=0;j<7;j++){gone.add(y*7+j);gone.add(j*7+x)}
     label='🚀🚀双火箭十字！'
@@ -2089,8 +2057,9 @@ function orchardTurn(p,a,b,c){
    if(sp===6){
     const color=grid[other];
     grid.forEach((v,i)=>{if(v===color&&!orchardLocked(p,i))gone.add(i)});
-    label='彩虹果吸收同色！'
+    label='漩涡炸弹吸走同色！'
    }else if(sp===7)label='炸弹果爆开！';
+   else if(sp===11)label='包裹炸弹大爆！';
    else if(sp===8){for(let j=0;j<7;j++)gone.add((at/7|0)*7+j);label='横火箭果发射！'}
    else{for(let j=0;j<7;j++)gone.add(j*7+at%7);label='竖火箭果发射！'}
    orchardExpand(grid,gone,p,new Set([at]));
@@ -2152,11 +2121,21 @@ function fruitSprite(k){
  p(9,13,2,1,rim);orchardSprites[k]=cv;return cv
 }
 function fruitDraw(k,x,y,size=20){
- if(k===6){ // 彩虹果
-  const cols=['#ff576b','#ffac37','#ffe36b','#97d348','#60ceff','#bc8afa'];
-  cols.forEach((c,j)=>disk(x,y,size*(.5-j*.055),c,size*(.5-j*.055)));
-  glint(x-size*.18,y-size*.2,2,cream);glint(x+size*.22,y+size*.1,1,sun);
-  rect(x-1,y-size*.62,2,size*.22,'#5a8a3a');return
+ if(k===6){ // v127:漩涡炸弹(五连专属)——深紫旋涡+旋转光点
+  disk(x,y,size*.48,'#3a2a6b',size*.46);disk(x,y,size*.38,'#6b4ac8',size*.36);disk(x,y,size*.26,'#9a7aff',size*.24);
+  ink.save();ink.translate(x,y);ink.rotate(clock*3);
+  for(let j=0;j<3;j++){ink.rotate(2.094);rect(size*.12,-1.2,size*.3,2.4,'#e6dcff');glint(size*.42,0,1.8,sun)}
+  ink.restore();disk(x,y,size*.1,'#fff3b4',size*.1);
+  rect(x-1,y-size*.62,2,size*.2,'#8a6a40');glint(x+size*.24,y-size*.66,2,'#ffb347');return
+ }
+ if(k===11){ // v127:包裹炸弹——糖纸包裹+条纹,与普通炸弹一眼区分
+  disk(x,y+size*.05,size*.44,'#ff8fb5',size*.42);
+  ink.save();ink.beginPath();ink.ellipse(x,y+size*.05,size*.44,size*.42,0,0,6.2832);ink.clip();
+  for(let j=-2;j<3;j++)rect(x+j*size*.18-2,y-size*.5,4,size,'#fff0f6');
+  ink.restore();
+  rect(x-size*.62,y-size*.08,size*.2,size*.22,'#ff8fb5');rect(x+size*.42,y-size*.08,size*.2,size*.22,'#ff8fb5');
+  disk(x,y+size*.05,size*.2,'#5a2d4a',size*.18);glint(x-size*.08,y-size*.04,1.6,cream);
+  rect(x-1,y-size*.56,2,size*.18,'#8a6a40');glint(x+size*.2,y-size*.6,2,'#ffb347');return
  }
  if(k===7){ // 炸弹果
   disk(x,y+size*.06,size*.46,'#2b2438',size*.44);
@@ -2257,7 +2236,7 @@ function orchard(){
   return q}; // 特殊果靠四连/五连自己做，不再每次进场白送
  let p=G.orchardMode==='endless'?norm(G.orchardFree||(G.orchardFree=orchardFree())):G.orchardMode==='timed'?norm(G.orchardTimed||(G.orchardTimed=orchardTimed())):norm(G.orchard||(G.orchard=orchardLevel(1)));
  let sel=-1,frames=[],elapsed=0,guide=false,drag=null,hints=[],notice='',until=0,setupTick=0;
- let augChoice=null,pendingAug=false,propSel=null,doorFirst=-1,particles=[],floats=[],shake=0,refreshCost=30;
+ let propSel=null,doorFirst=-1,particles=[],floats=[],shake=0;
  let idleT=0,rings=[],m3Beat=0,m3Next=0,lastTickSec=-1; // v16:闲置提示/冲击波/专属音乐节拍
  // 消消乐音效：柔和低增益、低通，五声音阶随连锁递进，不刺耳
  function m3sfx(kind,combo=1,n=3){
@@ -2294,19 +2273,15 @@ function orchard(){
    case 'tick':toneSoft(1050,1050,.07,.04,0,'square');break;
   }
  }
- const PROPDEF=[['hammer','🔨',-3,'锤子敲一格'],['rocket','🚀',-4,'火箭清一行'],['magnet','🧲',-5,'磁铁吸同色≤6'],['rainbow','🍬',-6,'糖果变炸弹果'],['shuffle','🔀',-7,'洗牌'],['steps','⭐',0,'+3步'],['door','🚪',-8,'任意门换两颗']];
- function applyAugment(a){
-  a.apply(p);p.augments.push(a.icon+a.name);augChoice=null;pendingAug=false;
-  tip('获得增益 '+a.icon+a.name+'！',2.5);m3sfx('augment');save()
- }
- globalThis.__orchard=()=>({p,augChoice,applyAugment,roll:()=>rollAugments(p),useProp});
+ const PROPDEF=[['hammer','🔨',-3,'锤子敲一格'],['shuffle','🔀',-7,'洗牌'],['steps','⭐',0,'+3步'],['door','🚪',-8,'任意门换两颗']]; // v127:对标开心消消乐,道具只留四种
+ globalThis.__orchard=()=>({p,useProp});
  let view,ox=0,oy=0,bx,by,CS=25; // v16:格子边长(横屏25/竖屏24逻辑px)
  function switchMode(mode){
   if(frames.length||p.mode===mode)return;
   G.orchardMode=mode;
   p=mode==='endless'?norm(G.orchardFree||(G.orchardFree=orchardFree())):mode==='timed'?norm(G.orchardTimed||(G.orchardTimed=orchardTimed())):norm(G.orchard||(G.orchard=orchardLevel(1)));
   sel=-1;hints=[];guide=false;idleT=0;save();chime(523,784);
-  tip(mode==='endless'?'无尽肉鸽：不限步！做阶段任务攒Fever，攒分选增益':mode==='timed'?'限时90秒：3连消+1秒，冲星级拿奖励':'闯关模式：在步数内完成目标')
+  tip(mode==='endless'?'无尽模式：不限步！做任务、升阶段、攒Fever':mode==='timed'?'限时90秒：3连消+1秒，冲星级拿奖励':'闯关模式：在步数内完成目标')
  }
  function skillUse(){
   if(frames.length||p.result||guide)return;
@@ -2318,8 +2293,8 @@ function orchard(){
   idleT=0;
   if(p.mode==='timed')G.orchardTimedBest=Math.max(G.orchardTimedBest||0,p.score);
   if(p.mode==='endless'&&p.mission&&p.mission.have>=p.mission.target){
-   const gold=arcadeGold32(Math.min(60,15+p.stage*5));p.goldEarned+=gold;
-   if(p.stage%2===0){const keys=['hammer','shuffle','door','magnet'];p.props[keys[Math.floor(Math.random()*keys.length)]]++}
+   const gold=arcadeGold32(Math.min(80,25+p.stage*5));p.goldEarned+=gold;
+   {const keys=['hammer','shuffle','door','steps'];p.props[keys[Math.floor(Math.random()*keys.length)]]++}
    tip('🎯阶段任务完成！金币 +'+gold,2.8);m3sfx('mission');p.mission=orchardMission(p)
   }
   if(p.pendingGold){const g32=arcadeGold32(p.pendingGold);p.goldEarned+=g32;tip('🪙 金币果园 +'+g32+'金',2);p.pendingGold=0}
@@ -2328,23 +2303,24 @@ function orchard(){
    const due=Math.floor(p.score/1000)-(p.paid||0);
    if(due>0){p.paid=(p.paid||0)+due;const g32=arcadeGold32(due*20);p.goldEarned+=g32;tip('无尽奖励：金币 +'+g32,2.5)}
    if(!p.result&&p.score>=p.nextAug){
-    p.stage++;p.nextAug=p.score+900+p.stage*450;refreshCost=30+p.stage*10;
-    if(p.stage%3===0){const keys=['hammer','shuffle','door','steps'];
-     p.props[keys[Math.floor(Math.random()*keys.length)]]++} // 道具稀有：每3阶段才补一个
-    if(p.stage>=4&&p.k<6)p.k=6; // 难度递增靠果子种类+障碍
+    p.stage++;p.nextAug=p.score+stageGap127(p.stage);
+    if(p.stage%2===0){const keys=['hammer','shuffle','door','steps'];
+     p.props[keys[Math.floor(Math.random()*keys.length)]]++}
+    tidyStage127(p);
+    if(p.stage>=5&&p.k<6){p.k=6;tip('阶段 '+p.stage+'：新增柠檬，果子变6种',2.8)}
     const obs=orchardStageObstacles(p);
     if(obs)tip('阶段 '+p.stage+' 新障碍：'+obs+'，相邻消除解开它',3);
     if(p.mods.revive>0){p.mods.revive--;p.vine.fill(0);
      p.jam=p.jam.map(v=>Math.max(0,v-1));orchardShuffleBoard(p);
      tip('🛡护盾：解开藤蔓、果酱减层并洗牌',2.8)}
-    m3sfx('stage');pendingAug=true
+    const sg=arcadeGold32(Math.min(80,30+p.stage*5));p.goldEarned+=sg;tip('🎉进入阶段 '+p.stage+'！金币 +'+sg,2.8);m3sfx('stage')
    }
   }
  }
  function useProp(key,i){
   const def=PROPDEF.find(d=>d[0]===key);
-  if(!def||frames.length||p.result||augChoice)return;
-  if(!(p.props[key]>0))return tip(def[3]+'没有了，增益或每3阶段补给可获得');
+  if(!def||frames.length||p.result)return;
+  if(!(p.props[key]>0))return tip(def[3]+'没有了，完成任务或升阶段补给可获得');
   if(key==='steps'){p.props.steps--;
    if(p.mode==='endless'){p.skill=Math.min(3+p.mods.skillCap,p.skill+1);tip('⭐ 闪电充能+1')}
    else if(p.mode==='timed'){p.timeLeft=Math.min(99,p.timeLeft+5);tip('⭐ +5 秒！')}
@@ -2398,7 +2374,7 @@ function orchard(){
  }
  function tap(x,y){
   idleT=0;wake();
-  if(guide||frames.length||p.result||augChoice)return;
+  if(guide||frames.length||p.result)return;
   const i=cell(x,y);if(i<0)return;
   if(propSel)return useProp(propSel,i);
   hints=[];until=0;
@@ -2412,8 +2388,16 @@ function orchard(){
  function start(e){
   if(e.isPrimary===false)return; // v22:新主手指接管,残留 drag 不锁死滑动
   const [x,y]=point(e),i=cell(x,y);
-  if(i<0||guide||p.result||frames.length||augChoice){drag=null;pressAt(x,y);return}
+  if(i<0||guide||p.result||frames.length){drag=null;pressAt(x,y);return}
   drag={i,x,y,id:e.pointerId};try{scene.cv.setPointerCapture(e.pointerId)}catch(_){}
+ }
+ function move(e){ // v127:拖动跟手,过半格立刻交换,不等松手
+  if(!drag||e.pointerId!==drag.id)return;
+  const [x,y]=point(e);drag.dx=Math.max(-CS,Math.min(CS,x-drag.x));drag.dy=Math.max(-CS,Math.min(CS,y-drag.y));
+  if(Math.max(Math.abs(drag.dx),Math.abs(drag.dy))>=CS*.45){
+   const a=drag.i,b=a+(Math.abs(drag.dx)>Math.abs(drag.dy)?Math.sign(drag.dx):7*Math.sign(drag.dy));drag=null;
+   if(neighbors(a,b)){play(a,b);paintScene(0)}
+  }
  }
  function finish(e){
   if(!drag||e.pointerId!==drag.id)return;
@@ -2430,7 +2414,7 @@ function orchard(){
  }
  function reset(){
   p=p.mode==='endless'?(G.orchardFree=orchardFree()):p.mode==='timed'?(G.orchardTimed=orchardTimed()):(G.orchard=orchardLevel(p.level+(p.result==='win'?1:0)));
-  sel=-1;guide=false;hints=[];until=0;augChoice=null;pendingAug=false;propSel=null;doorFirst=-1;particles=[];floats=[];save();chime(523,784)
+  sel=-1;guide=false;hints=[];until=0;propSel=null;doorFirst=-1;particles=[];floats=[];save();chime(523,784)
  }
  function hint(){
   hints=orchardMove(p.board,p);sel=-1;tip('交换发光的两颗',3);chime(660)
@@ -2446,7 +2430,7 @@ function orchard(){
    const x=bx+i%7*CS,y=by+Math.floor(i/7)*CS;
    const frozen=ice.has(i),pick=sel===i||drag?.i===i,mark=hintSet.has(i);
    const onBelt=belt&&Math.floor(i/7)===belt.row;
-   rect(x,y,CS-1,CS-1,frozen?'#5bb2d6':onBelt?'#6b4a3a':i%2?'#3b3657':'#4b4168');
+   rect(x,y,CS-1,CS-1,frozen?'#8fd8f2':onBelt?'#c9a06a':(i%7+(i/7|0))%2?'#f7e8d0':'#fff6e6'); // v127:浅色棋盘格,果子更突出
    rect(x,y,CS-1,1,frozen?'#defbff':'#ffffff15');
    if(onBelt){ // 传送带：木纹+方向箭头
     rect(x,y+CS-5,CS-1,3,'#4a3226');rect(x,y+1,CS-1,2,'#8a6a4a');
@@ -2487,7 +2471,7 @@ function orchard(){
    if(f.kind==='fall')y-=CS*f.offsets[i]*(1-t*t);
    if(f.kind==='belt'&&belt&&Math.floor(i/7)===belt.row)x-=belt.dir*CS*(1-t);
    if(f.kind==='mix')s=(CS-4)*t;
-   if(hintSet.has(i)||sel===i){s=CS-3+Math.sin(clock*9);glint(x-8,y-8,1,cream)}
+   if(sel===i)s=CS-2;if(drag&&drag.i===i){x+=drag.dx||0;y+=drag.dy||0;s=CS-2} // v127:拖动跟手
    if(crate[i]>0){ // 木箱盖住果子，耐久越低裂纹越多
     const cx=x-10,cy=y-10;
     rect(cx,cy,20,20,'#8a5a30');rect(cx,cy,20,4,'#b07c42');rect(cx,cy+16,20,4,'#6b4423');
@@ -2507,94 +2491,89 @@ function orchard(){
    }
   }
   ink.restore();
-  if(f.kind==='pop'||f.kind==='fall'||f.kind==='belt'){
-   const bonus=f.label||(f.combo>1?f.combo+' 连消！':'');
-   if(bonus){
-    const y=by+BS*.42-Math.floor((f.kind==='pop'?t:t+1)*6);
-    box(bx+BS/2-56,y,112,20,'#382037e8',sun);txt(bonus+(f.points?'  +'+f.points:''),bx+BS/2,y+10,10,sun,'center',108)
-   }
+  // v127:分数只显示一次(飘字),棋盘横幅只报特殊事件/3连消以上
+  if(f.kind==='pop'&&(f.label||f.combo>=3)){
+   const bonus=f.label||f.combo+' 连消！',y=by+BS*.42-Math.floor(t*6);
+   box(bx+BS/2-56,y,112,20,'#382037e8',sun);txt(bonus,bx+BS/2,y+10,10,sun,'center',108)
   }
  }
  function sidebar(f){
   const wide=view.landscape,x=wide?192:5,y=wide?6:3,w=wide?124:180;
   box(x,y,w,wide?180:75,'#3e2437','#592d36');
-  box(x+2,y+2,w-4,wide?174:70,'#623340','#ffce79');
+  box(x+2,y+2,w-4,wide?174:70,'#fff3dc','#ffce79'); // v127:浅色干净侧栏
   const head=wide?x+58:x+70;
-  txt('果园消消乐',head,y+15,13.5,'#381d33');txt('果园消消乐',head,y+14,13.5,'#ffe580');
+  txt('果园消消乐',head,y+14,13.5,'#7a3a2a');
   button(x+5,y+4,20,22,'?',()=>{guide=true},sun);
   button(x+w-31,y+4,26,22,'退出',exitScene,'#ffae82');
-  const top=y+28;
-  box(x+6,top,w-12,18,'#402136','#a85d48');
-  txt(p.mode==='endless'?'无尽模式':p.mode==='timed'?'限时模式':'第 '+p.level+' 关',x+11,top+9,10,cream,'left');
-  const rightInfo=p.mode==='endless'?'阶段 '+p.stage+' · 还差 '+Math.max(0,p.nextAug-p.score)+' 分'
-   :p.mode==='timed'?'⏱'+Math.ceil(p.timeLeft||0)+'秒 · '+'★'.repeat(orchardStars(p.score))+'☆'.repeat(3-orchardStars(p.score))
-   :'剩 '+f.steps+' 步';
-  txt(rightInfo,x+w-11,top+9,9.5,(p.mode==='level'&&f.steps<=4)||(p.mode==='timed'&&p.timeLeft<=10)?'#ff9495':sun,'right',w-58);
-  const goals=f.goals.slice();if(p.icy)goals.push([-1,f.ice.length]);
-  const kinds=p.goalKinds||[];
-  if(kinds.includes('vine'))goals.push([-3,f.goalVine??p.goalVine]);
-  if(kinds.includes('jam'))goals.push([-4,f.goalJam??p.goalJam]);
-  if(kinds.includes('crate'))goals.push([-5,f.goalCrate??p.goalCrate]);
-  if(kinds.includes('seed'))goals.push([-6,f.goalSeed??p.goalSeed]);
-  if(p.mode==='endless')goals.push([-2,0]);
-  if(p.mode==='timed')goals.push([-7,0]);
-  const dy=wide?y+60:y+58;
-  goals.forEach(([k,left],j)=>{
-   let gx=x+6+(j+.5)*(w-12)/goals.length;
-   if(k>=0)fruitDraw(k,gx-7,dy,17);
-   else if(k===-2){fruitDraw(6,gx-14,dy,16);fruitDraw(7,gx+2,dy,16)}
-   else if(k===-7)txt('⏱',gx,dy,14,cream);
-   else if(k<=-3)txt({'-3':'🌿','-4':'🍯','-5':'📦','-6':'🌰'}[k],gx-8,dy,13,cream);
-   else{box(gx-14,dy-7,14,14,'#60c4e6','#cbfbff');line(gx-12,dy+1,gx-6,dy-5,'#fff',2);rect(gx-11,dy+4,9,1,'#adf4ff')}
-   if(k!==-2&&k!==-7)txt(left?String(left):'好',gx+8,dy,left?10:8,left?cream:mint)
-  });
-  const msg=f.kind==='mix'?(f.label||'无解，自动换盘'):clock<until?notice:f.combo?f.combo+' 连消   +'+f.points
-   :p.feverT>0?'🔥FEVER双倍分 '+Math.ceil(p.feverT)+'秒'
-   :(p.goalSeed>0?'🌰消除金种子下方送它到底行':p.goalVine>0?'🌿相邻消除解藤蔓':p.goalCrate>0?'📦相邻消除砸木箱':p.goalJam>0?'🍯相邻消除清果酱':p.icy?'消除冰格上的水果':null)
-   ||(p.mode==='endless'?orchardMissionText(p)+' · 最高 '+(G.orchardBest||0)
-   :p.mode==='timed'?'3连消+1秒 · 最高 '+(G.orchardTimedBest||0)+' · ★'+M3_STARS.join('/')
-   :'滑动或点两颗交换');
+  const msg=clock<until?notice:p.feverT>0?'🔥FEVER双倍分 '+Math.ceil(p.feverT)+'秒'
+   :propSel?'已选道具，点棋盘使用':sel>=0?'再点相邻果子交换':'滑动果子交换，连3个消除';
+  const propRow=(px,py,pw,ph=20)=>{
+   PROPDEF.forEach(([key,icon],j)=>{
+    button(px+j*pw,py,pw-2,ph,icon+(p.props[key]||0),()=>useProp(key),propSel===key?'#ff9ecb':p.props[key]?'#b5f7ff':'#d8d2e0',9)
+   })
+  };
+  const settle=()=>{if(p.mode==='timed')settleTimed();else{p.result='end';m3sfx('settle');save()}};
   if(wide){
-   box(x+6,y+70,w-12,26,'#45233b','#97524b');
-   txt('得分',x+12,y+83,9,'#ffcda2','left');
-   txt(String(f.score),x+w-12,y+83,17,cream,'right');
-   if(p.mode==='endless'){ // Fever槽
-    box(x+6,y+99,w-12,9,'#2b1a2e','#97524b');
-    rect(x+8,y+101,(w-16)*Math.min(1,(p.feverT>0?p.feverT/15:(p.fever||0)/100)),5,p.feverT>0?'#ffd23c':'#ff7a3c');
-    txt(p.feverT>0?'🔥FEVER':'Fever',x+w/2,y+103.5,7.5,cream)
-   }else if(p.mode==='timed'){ // 时间条
-    box(x+6,y+99,w-12,9,'#2b1a2e','#97524b');
-    rect(x+8,y+101,(w-16)*Math.min(1,(p.timeLeft||0)/90),5,p.timeLeft<=10?'#ff576b':'#72f2ca')
-   }
-   txt(msg,x+w/2,y+114,9,mint,'center',w-8);
-  }else{
-   txt(msg+' · '+f.score+' 分',95,258,9.5,mint,'center',182)
-  }
-  if(!frames.length&&!p.result&&!guide&&!augChoice){
-   const propRow=(px,py,pw)=>{
-    PROPDEF.forEach(([key,icon],j)=>{
-     button(px+j*pw,py,pw-2,20,icon+(p.props[key]||0),()=>useProp(key),propSel===key?'#ff9ecb':p.props[key]?'#b5f7ff':'#8d84a8',wide?8.5:10)
-    })
-   };
-   const settle=()=>{if(p.mode==='timed')settleTimed();else{p.result='end';m3sfx('settle');save()}};
-   if(wide){
-    button(x+6,y+120,36,20,p.mode==='level'?'●闯关':'闯关',()=>switchMode('level'),p.mode==='level'?sun:mint);
-    button(x+44,y+120,36,20,p.mode==='endless'?'●无尽':'无尽',()=>switchMode('endless'),p.mode==='endless'?sun:mint);
-    button(x+82,y+120,36,20,p.mode==='timed'?'●限时':'限时',()=>switchMode('timed'),p.mode==='timed'?sun:mint);
-    button(x+6,y+142,36,20,'⚡×'+(f.skill??p.skill),skillUse,'#ffe36b');
-    button(x+44,y+142,36,20,'提示',hint);
-    if(p.mode==='level')button(x+82,y+142,36,20,'玩法',()=>{guide=true},sun);
-    else button(x+82,y+142,36,20,'🌟结算',settle,'#ff9ecb');
-    propRow(x+6,y+164,16);
+   // v127:无尽目标卡——模式/分数进度/当前任务/操作/道具五层,一眼看懂
+   button(x+6,y+30,36,18,p.mode==='level'?'●闯关':'闯关',()=>switchMode('level'),p.mode==='level'?sun:mint,9.5);
+   button(x+44,y+30,36,18,p.mode==='endless'?'●无尽':'无尽',()=>switchMode('endless'),p.mode==='endless'?sun:mint,9.5);
+   button(x+82,y+30,36,18,p.mode==='timed'?'●限时':'限时',()=>switchMode('timed'),p.mode==='timed'?sun:mint,9.5);
+   box(x+6,y+52,w-12,28,'#ffffff','#e8c9a8');
+   txt('得分',x+12,y+62,8.5,'#a06a4a','left');
+   txt(String(f.score),x+12,y+74,15,'#5a2d20','left');
+   const right=p.mode==='endless'?'阶段 '+p.stage:p.mode==='timed'?'⏱'+Math.ceil(p.timeLeft||0)+'秒':'第'+p.level+'关 · 剩'+f.steps+'步';
+   txt(right,x+w-12,y+62,9.5,(p.mode==='level'&&f.steps<=4)||(p.mode==='timed'&&p.timeLeft<=10)?'#d63a4a':'#7a3a2a','right');
+   const prog=p.mode==='endless'?Math.max(0,Math.min(1,1-(p.nextAug-p.score)/stageGap127(p.stage)))
+    :p.mode==='timed'?Math.min(1,(p.timeLeft||0)/90):Math.min(1,p.score/1500);
+   box(x+58,y+70,54,6,'#eadbc8','#d8b98f');rect(x+59,y+71,52*prog,4,p.feverT>0?'#ff7a3c':'#72c95a');
+   txt(p.mode==='endless'?'距下阶段 '+Math.max(0,p.nextAug-p.score):p.mode==='timed'?'★'.repeat(orchardStars(p.score))+'☆'.repeat(3-orchardStars(p.score)):'最高连消 '+p.chain,x+w-12,y+84,7.5,'#a06a4a','right');
+   box(x+6,y+84,w-12,34,'#fff8ec','#e8c9a8');
+   if(p.mode==='endless'&&p.mission){
+    const m=p.mission;
+    txt('🎯 当前任务',x+12,y+94,8.5,'#a06a4a','left');
+    txt(orchardMissionText(p).replace('🎯',''),x+w/2,y+106,10,'#5a2d20','center',w-16);
+    box(x+12,y+112,w-24,5,'#eadbc8','#d8b98f');
+    rect(x+13,y+113,(w-26)*Math.min(1,m.have/m.target),3,'#ffb347');
+    if(p.feverT>0||p.fever>0){box(x+12,y+119,w-24,4,'#eadbc8','#d8b98f');
+     rect(x+13,y+120,(w-26)*Math.min(1,p.feverT>0?p.feverT/12:(p.fever||0)/100),2.5,'#ff7a3c')}
+   }else if(p.mode==='timed'){
+    txt('⏱ 限时冲分',x+12,y+94,8.5,'#a06a4a','left');
+    txt('3连消 +1秒 · 最高 '+(G.orchardTimedBest||0),x+w/2,y+108,10,'#5a2d20','center',w-16)
    }else{
-    propRow(6,268,25.4);
+    txt('🎯 本关目标',x+12,y+94,8.5,'#a06a4a','left');
+    const goals=f.goals.slice();if(p.icy)goals.push([-1,f.ice.length]);
+    const kinds=p.goalKinds||[];
+    if(kinds.includes('vine'))goals.push([-3,f.goalVine??p.goalVine]);
+    if(kinds.includes('jam'))goals.push([-4,f.goalJam??p.goalJam]);
+    if(kinds.includes('crate'))goals.push([-5,f.goalCrate??p.goalCrate]);
+    if(kinds.includes('seed'))goals.push([-6,f.goalSeed??p.goalSeed]);
+    goals.forEach(([k,left],j)=>{
+     const gx=x+18+j*(w-24)/Math.max(1,goals.length);
+     if(k>=0)fruitDraw(k,gx,y+108,17);
+     else txt({'-1':'🧊','-3':'🌿','-4':'🍯','-5':'📦','-6':'🌰'}[k]||'🎯',gx,y+108,12,'#5a2d20');
+     txt(left?String(left):'好',gx+11,y+108,left?10:8,left?'#5a2d20':'#2e9a4a')
+    })
+   }
+   txt(msg,x+w/2,y+126,8.5,'#7a5a44','center',w-10);
+   if(!frames.length&&!p.result&&!guide){
+    button(x+6,y+132,56,20,'💡 提示',hint);
+    if(p.mode==='level')button(x+66,y+132,52,20,'玩法',()=>{guide=true},sun);
+    else button(x+66,y+132,52,20,'结算',settle,'#ff9ecb');
+    propRow(x+6,y+156,28,20);
+   }
+  }else{
+   txt((p.mode==='endless'?'无尽 · 阶段'+p.stage:p.mode==='timed'?'限时':'第'+p.level+'关')+' · '+f.score+'分',x+w/2,y+38,10,'#5a2d20');
+   txt(p.mode==='endless'?orchardMissionText(p):msg,x+w/2,y+56,9,'#7a5a44','center',w-10);
+   txt(msg+' · '+f.score+' 分',95,258,9.5,'#7a5a44','center',182);
+   if(!frames.length&&!p.result&&!guide){
+    propRow(6,268,45,22);
     button(6,292,42,22,p.mode==='level'?'●闯关':'闯关',()=>switchMode('level'),p.mode==='level'?sun:mint);
     button(50,292,42,22,p.mode==='endless'?'●无尽':'无尽',()=>switchMode('endless'),p.mode==='endless'?sun:mint);
     button(94,292,42,22,p.mode==='timed'?'●限时':'限时',()=>switchMode('timed'),p.mode==='timed'?sun:mint);
-    button(138,292,42,22,'⚡×'+(f.skill??p.skill),skillUse,'#ffe36b');
+    button(138,292,42,22,'💡提示',hint);
     button(6,318,56,22,'提示',hint);
     if(p.mode==='level')button(66,318,56,22,'玩法',()=>{guide=true},sun);
-    else button(66,318,56,22,'🌟结算',settle,'#ff9ecb');
+    else button(66,318,56,22,'结算',settle,'#ff9ecb');
     button(126,318,54,22,'说明',()=>{guide=true},sun)
    }
   }
@@ -2602,50 +2581,19 @@ function orchard(){
  function modal(){
   hot=[];const x=bx+7*CS/2,y=by+7*CS/2;
   rect(-ox,-oy,view.vw,view.vh,'#150f29d9');
-  if(augChoice){
-   const wide=view.landscape;
-   txt('✨ 阶段 '+p.stage+' · 选择一个增益 ✨',wide?161:x,by+16,14,sun);
-   txt('增益可叠加构筑 · 已有 '+p.augments.length+' 个 · 道具靠消除运营',x,by+30,9,cream);
-   const tierCol={'银':'#c9d4e6','金':'#ffd86b','棱彩':'#ff9ecb'};
-   augChoice.forEach((a,j)=>{
-    const cw=wide?96:150,ch=wide?104:52;
-    const cx0=wide?bx-6+j*102:x-cw/2,cy0=wide?by+40:by+38+j*58;
-    box(cx0,cy0,cw,ch,'#2b2140',tierCol[a.tier]);
-    if(wide){
-     txt(a.icon,cx0+cw/2,cy0+22,20,cream);
-     txt(a.name,cx0+cw/2,cy0+44,11,tierCol[a.tier]);
-     txt(a.tier+'色增益',cx0+cw/2,cy0+58,8,tierCol[a.tier]);
-     txt(a.desc,cx0+cw/2,cy0+80,9,cream,'center',cw-10)
-    }else{
-     txt(a.icon,cx0+20,cy0+26,17,cream);
-     txt(a.name+' · '+a.tier+'色',cx0+38,cy0+15,10.5,tierCol[a.tier],'left',cw-44);
-     txt(a.desc,cx0+38,cy0+35,9,cream,'left',cw-44)
-    }
-    hot.push({x:cx0,y:cy0,w:cw,h:ch,label:a.name,fn:()=>applyAugment(a)})
-   });
-   button(x-72,by+(wide?152:216),70,22,'刷新 '+refreshCost+'金',()=>{
-    if(G.gold<refreshCost)return tip('金币不够刷新');
-    G.gold-=refreshCost;refreshCost+=20;augChoice=rollAugments(p);chime(660,880);save()
-   },'#b5f7ff');
-   button(x+4,by+(wide?152:216),70,22,'买锤子90金',()=>{
-    if(p.props.hammer>=3)return tip('锤子最多囤3把');
-    if(G.gold<90)return tip('金币不够');G.gold-=90;p.props.hammer++;tip('🔨锤子+1');save()
-   },sun);
-   return
-  }
   box(x-84,y-79,168,158,'#452539',sun);
   const win=p.result==='win';
   if(guide){
    txt('丰收小诀窍',x,y-68,12,sun);
    ['滑动或点两颗相邻水果交换，连 3 颗消除',
     '闯关：步数内完成全部目标（收集/解障/救援）',
-    '无尽：做阶段任务攒Fever，满槽15秒双倍分',
+    '无尽：做阶段任务攒Fever，满槽12秒双倍分',
     '限时：90秒冲分，3连消以上每段+1秒，冲三星',
     '🌿藤蔓锁交换 🍯果酱多层 📦木箱占格：相邻消除解开',
     '🌰金种子不能换，消除下方送它落到底行',
     '➡传送带每步平移一行，借它凑连锁',
-    '四连=火箭果 十字=炸弹果 五连=彩虹果',
-    '特殊果互相交换有组合技：彩虹+炸弹最强',
+    '四连=炸弹果 T/L交叉=包裹炸弹 五连=漩涡炸弹',
+    '炸弹/漩涡与普通果交换触发，漩涡吸同色',
     '道具只是辅助：🚪任意门 ⭐+3步，靠消除运营'].forEach((s,j)=>txt(s,x,y-58+j*11.5,8.5,cream,'center',164));
    button(x-72,y+56,66,24,'买锤子90金',()=>{if(p.props.hammer>=3)return tip('锤子最多囤3把');if(G.gold<90)return tip('金币不够');G.gold-=90;p.props.hammer++;tip('🔨锤子+1');save()},'#b5f7ff');
    button(x-2,y+56,66,24,'继续玩',()=>{guide=false})
@@ -2661,8 +2609,8 @@ function orchard(){
     txt('🌟 无尽结算',x,y-34,14,sun);
     txt(p.score+' 分 · 阶段 '+p.stage+' · 最高 '+(G.orchardBest||0),x,y-15,10,cream);
     txt('最高 '+p.chain+' 连消 · 消除 '+p.elimCount+' 颗 · 金币 +'+p.goldEarned,x,y+1,8,mint,'center',164);
-    txt('本局构筑：'+(p.augments.join(' ')||'无'),x,y+17,8,cream,'center',164);
-    txt('再来一局，换个构筑试试！',x,y+33,9,sun)
+    txt('完成任务和升阶段都有金币道具补给',x,y+17,8,cream,'center',164);
+    txt('再来一局，冲更高阶段！',x,y+33,9,sun)
    }else{
     txt(win?'丰收啦！':'步数用完了',x,y-31,14,sun);
     txt('第 '+p.level+' 关   '+p.score+' 分',x,y-9,10,cream);
@@ -2701,25 +2649,25 @@ function orchard(){
  function paint(dt){
   if(!view||(++setupTick%24)===0)setup();
   m3Music();
-  if(p.feverT>0&&!guide&&!augChoice)p.feverT=Math.max(0,p.feverT-dt);
-  if(p.mode==='timed'&&!p.result&&!guide&&!augChoice){
+  if(p.feverT>0&&!guide&&!frames.length)p.feverT=Math.max(0,p.feverT-dt); // v127:Fever只在可操作时计时
+  if(p.mode==='timed'&&!p.result&&!guide){
    p.timeLeft=Math.max(0,(p.timeLeft||0)-dt);
    const sec=Math.ceil(p.timeLeft);
    if(sec<=10&&sec>0&&sec!==lastTickSec){lastTickSec=sec;m3sfx('tick')}
    if(p.timeLeft<=0&&!frames.length)settleTimed()
   }
-  if(!frames.length&&!p.result&&!guide&&!augChoice){ // 闲置6秒自动提示
+  if(!frames.length&&!p.result&&!guide){ // 闲置6秒自动提示
    idleT+=dt;
-   if(idleT>6&&!hints.length)hints=orchardMove(p.board,p)||[]
+   if(idleT>8&&!hints.length)hints=orchardMove(p.board,p)||[]
   }else idleT=0;
   elapsed+=dt;
-  if(frames.length&&elapsed>=frames[0].duration){
+  for(let catchUp=0;frames.length&&elapsed>=frames[0].duration&&catchUp<3;catchUp++){
    elapsed-=frames.shift().duration;
    if(frames[0]?.kind==='pop'){
     const fr=frames[0];
     if((fr.label||'').includes('金种子'))m3sfx('seed');
     else if((fr.label||'').includes('火箭'))m3sfx('rocket');
-    else if((fr.label||'').includes('彩虹'))m3sfx('rainbow');
+    else if((fr.label||'').includes('漩涡'))m3sfx('rainbow');
     else if((fr.label||'').includes('炸弹'))m3sfx('bomb');
     else if((fr.label||'').includes('闪电'))m3sfx('bolt');
     else m3sfx('pop',fr.combo,fr.gone.size);
@@ -2741,7 +2689,6 @@ function orchard(){
    if(!frames.length&&p.result&&!paint._sfxDone){paint._sfxDone=true;m3sfx(p.result==='lost'?'lose':p.result==='end'?'settle':p.result==='timeup'?'win':'win')}
   if(!p.result)paint._sfxDone=false
   }
-  if(!frames.length&&pendingAug&&!augChoice&&!p.result)augChoice=rollAugments(p);
   const f=frames[0]||p;
   orchardSky(view.vw,view.vh);
   ink.save();ink.translate(ox,oy);
@@ -2754,11 +2701,11 @@ function orchard(){
    ink.beginPath();ink.ellipse(q[0],q[1],q[2],q[2]*.82,0,0,6.2832);ink.stroke();ink.globalAlpha=1}
   floats=floats.filter(q=>(q[3]-=dt)>0);
   for(const q of floats)txt(q[2],q[0],q[1]-=(dt*22),q[4],q[5]);
-  if(guide||augChoice||(!frames.length&&p.result))modal();
+  if(guide||(!frames.length&&p.result))modal();
   ink.restore()
  }
  wake();enterScene(paint,tap,false);document.body.classList.add('arcadeOpen'); // v25:消消乐隐藏世界顶栏
- const cv=scene.cv;cv.onpointerdown=start;cv.onpointerup=finish;cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
+ const cv=scene.cv;cv.onpointerdown=start;cv.onpointermove=move;cv.onpointerup=finish;cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
  orchardResetView=()=>{view=null};
  if(!orchardResizeBound){orchardResizeBound=true;addEventListener('resize',()=>orchardResetView&&orchardResetView())}
  save()

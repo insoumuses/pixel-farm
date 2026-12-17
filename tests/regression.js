@@ -4368,5 +4368,42 @@ console.log('== 滚雪球大战 v116 ==');
  }
 }
 
+{
+ // v127 消消乐干净化:无尽目标/节奏/奖励清楚,特殊果只靠做出来,掉落不重叠,侧栏不挤
+ const F=sandbox.__PF127||{}, O=sandbox.__orchardTest16||{};
+ ok('v127消消乐模块',typeof F.stageGap127==='function'&&typeof F.missionTarget127==='function'&&typeof F.tidyStage127==='function'&&typeof F.fallOffsets127==='function');
+ has('v127无尽干净侧栏','v127:无尽目标卡');
+ has('v127拖动跟手','v127:拖动跟手');
+ has('v127Fever动画暂停','v127:Fever只在可操作时计时');
+ has('v127不重复横幅','v127:分数只显示一次');
+ if(F.stageGap127){
+  ok('v127首个增益600分',F.stageGap127(1)===600);
+  ok('v127阶段间隔不拖沓',F.stageGap127(2)<=900&&F.stageGap127(10)<=1400&&F.stageGap127(30)<=1400);
+  ok('v127任务目标温和',F.missionTarget127('color',1)<=10&&F.missionTarget127('elim',1)<=30&&F.missionTarget127('combo',1)<=2&&F.missionTarget127('obstacle',3)<=8);
+  ok('v127障碍任务按个数记',F.missionProgress127('obstacle',[],1,false,3)===3);
+  const pos=[42,35,28,21],off=F.fallOffsets127(pos,new Set([35,21]));
+  const startRows=pos.map((v,i)=>(v/7|0)-off[i]);
+  ok('v127新果掉落不重叠',new Set(startRows).size===4&&startRows[2]===2&&startRows[3]===1,JSON.stringify(startRows));
+  const p=O.orchardFree();
+  ok('v127无尽开局不白送特殊果',p.board.every(v=>v<6),p.board.filter(v=>v>=6).join(','));
+  ok('v127无尽首目标清楚',p.nextAug===600&&!!p.mission);
+  p.vine.fill(1);p.jam.fill(2);p.crate.fill(2);p.stage=6;F.tidyStage127(p);
+  const obs=p.vine.filter(Boolean).length+p.jam.filter(Boolean).length+p.crate.filter(Boolean).length;
+  ok('v127升阶段整理障碍不堆满',obs<=18,'obs='+obs);
+  const b4=Array(49).fill(0);const r4=O.orchardBlast(b4,[{ids:[0,1,2,3],d:1}],p);
+  ok('v127四连只出炸弹果',r4.spawn&&r4.spawn.v===7,JSON.stringify(r4.spawn));
+  const r5=O.orchardBlast(b4,[{ids:[0,1,2,3,4],d:1}],p);
+  ok('v127五连只出漩涡炸弹',r5.spawn&&r5.spawn.v===6&&r5.label.includes('漩涡'),JSON.stringify(r5));
+  const r3=O.orchardBlast(b4,[{ids:[0,1,2],d:1}],p);
+  ok('v127三连不出特殊果',!r3.spawn);
+  const rT=O.orchardBlast(b4,[{ids:[7,8,9],d:1},{ids:[1,8,15],d:7}],p);
+  ok('v127T形出包裹炸弹',rT.spawn&&rT.spawn.v===11&&rT.spawn.i===8&&rT.label.includes('包裹'),JSON.stringify(rT.spawn));
+  const rL=O.orchardBlast(b4,[{ids:[14,15,16],d:1},{ids:[14,21,28],d:7}],p);
+  ok('v127L形出包裹炸弹',rL.spawn&&rL.spawn.v===11&&rL.spawn.i===14,JSON.stringify(rL.spawn));
+  ok('v127无海克斯增益',!src.includes('选择一个增益')&&!src.includes('augChoice')&&!src.includes('rollAugments'));
+  ok('v127道具只留四种',src.includes("['hammer','🔨',-3,'锤子敲一格'],['shuffle'")&&!src.includes("['magnet'"));
+ }
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
