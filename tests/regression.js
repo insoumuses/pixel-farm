@@ -1259,7 +1259,7 @@ console.log('== NPC愿望触发完成 v65 ==');
         ok('交付扣物完成奖励',G.bag[w65.item]===0&&sandbox.todaysWish(0).done&&G.gold>gold0);}
       T.close();
     }
-    for(const [type65,re65] of [[2,/陪.*聊聊/],[4,/劝：/]]){
+    for(const [type65,re65] of [[2,/陪.*聊聊/],[4,/挨家挨户|品尝摊|草莓酱/]]){
       findWish65(type65,0);G.wishDone={};
       sandbox.talk(0);click65(/听听.*愿望/);
       ok('愿望类型'+type65+'聊天有完成按钮',btns65().some(b=>re65.test(b.textContent)),btns65().map(b=>b.textContent).join('/'));
@@ -2645,7 +2645,7 @@ console.log('== 愿望前言后语 v93 ==');
   const closes=new Set();
   for(let k=0;k<3;k++){
    find93(4,0);G.wishDone={};sandbox.wishPanel(0);
-   const opts=btns93().filter(b=>/劝：/.test(b.textContent||''));
+   const opts=btns93().filter(b=>!/先这样|关闭/.test(b.textContent||''));
    if(opts[k])opts[k].click();
    closes.add(text93().slice(0,180));T.close();if(T.scene)T.exitScene();
   }
@@ -3199,6 +3199,49 @@ console.log('== 扫码按钮 v102 ==');
   ok('加宽后HUD不重叠 '+w+'x'+h,!overlap,overlap);
  }
  has('v102标记','v102:扫码按钮加宽');
+}
+
+// ===== 心事愿望连贯/恋人关系 v103 =====
+console.log('== 心事愿望 v103 ==');
+{
+ const F=sandbox.__PF103||{},G=T.G;
+ const btns103=()=>{const out=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)out.push(c);walk(c)})})(P);return out};
+ const find103=(type,i)=>{for(let d=1;d<400;d++){G.day=d;G.wishDone={};const w=sandbox.todaysWish(i);if(w&&w.type===type)return d}return -1};
+ ok('v103心事模块存在',!!F.heartStory103);
+ if(F.heartStory103){
+  G.npc.forEach(n=>{if(n)delete n.since});
+  // 全10人心事:具体起因+选项对题+回应各异,无泛泛告白建议
+  let allOk=true;const causes=new Set();
+  for(let i=0;i<10;i++){
+   const st=F.heartStory103(i);
+   causes.add(st.cause);
+   if(!st.cause||st.cause.length<14||!st.options||st.options.length!==3)allOk=false;
+   const labels=st.options.map(o=>o[0]).join('|');
+   if(/先从朋友做起|吃块蛋糕|直接说出来/.test(labels))allOk=false;
+   if(new Set(st.options.map(o=>o[1])).size!==3)allOk=false;
+   if(!(st.lead.includes(st.cause)))allOk=false;
+  }
+  ok('全10人心事起因具体选项对题',allOk&&causes.size===10,'causes='+causes.size);
+  // 小妍:存档卡关起因,选项围绕存档/通关
+  const xy=F.heartStory103(4);
+  ok('小妍心事是存档卡关',/存档|通关/.test(xy.cause)&&/存档|通关|手感/.test(xy.options.map(o=>o[0]).join('|')),xy.cause);
+  // 恋人:关系内对话,不出现没谈恋爱/先做朋友
+  G.npc[4]=G.npc[4]||{love:80};G.npc[4].since=1;
+  const lv=F.heartStory103(4);
+  ok('恋人心事是关系内烦恼',/交往|恋人|陪你|约会|惊喜/.test(lv.cause+lv.lead)&&
+   !/先从朋友|没谈过|喜欢的人/.test(lv.lead+lv.options.map(o=>o[0]).join('|')),lv.cause);
+  // 已有恋人时其他NPC心事不搞暧昧
+  const other=F.heartStory103(0);
+  ok('有恋人时他人心事不暧昧',!/告白|喜欢的人|心动/.test(other.lead+other.cause),other.cause);
+  delete G.npc[4].since;
+  // 面板选项与故事一致
+  find103(4,4);G.wishDone={};sandbox.wishPanel(4);
+  const labels=btns103().map(b=>b.textContent||'');
+  ok('心事面板选项对题',labels.some(l=>/存档|通关|手感/.test(l))&&
+   !labels.some(l=>/蛋糕|朋友做起/.test(l)),labels.join(','));
+  T.close();if(T.scene)T.exitScene();
+ }
+ has('v103标记','v103:心事愿望连贯');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

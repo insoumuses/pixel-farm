@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v102">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v103">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -345,7 +345,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v102 · 2026-12-17';
+const VERSION='v103 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -7665,10 +7665,8 @@ function wishPanel(i){
    G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}]);
  if(w.type===2)opts.push(['陪'+who(i)+'聊聊',()=>completeWish(i,'聊了好一会儿，'+who(i)+'的眉头舒展开了。')]);
  if(w.type===3)opts.push(['🎮 一起玩小游戏',()=>miniGame(i,true)]);
- if(w.type===4)opts.push(
-  ['劝：直接说出来比较好',()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了。')],
-  ['劝：先从朋友做起',()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了。')],
-  ['劝：先吃块蛋糕冷静一下',()=>completeWish(i,'蛋糕果然能解决一半烦恼。')]);
+ if(w.type===4)heartStory103(i).options.forEach(([label,resp])=>
+  opts.push([label,()=>completeWish(i,resp)]));
  opts.push(['🚶 去找'+who(i),()=>visit(i)],['💗 村庄生活',lifePanel],['关闭',close]);
  panel(w.icon+' '+who(i)+'的愿望<br>'+w.text+'<br>（头顶气泡就是这个意思；满足后幸福度与温暖值提升）',opts);
 }
@@ -8195,10 +8193,8 @@ wishPanel=function(i){
   {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
   {label:'💬 陪'+who(i)+'聊聊村里的新鲜事',fn:()=>completeWish(i,'你把村里最近的新鲜事讲给'+who(i)+'听，讲到好笑处，两个人一起笑出声来。')});
  if(w.type===3)items.push({label:'🎮 一起玩小游戏（玩完即完成）',fn:()=>miniGame(i,true)});
- if(w.type===4)items.push(
-  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了，转身就往那个方向走，走到一半还回头冲你比了个加油的手势。')},
-  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了，决定先从每天打招呼、偶尔分享一块点心开始。')},
-  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'你们分了一块蛋糕，'+who(i)+'吃着吃着笑了：「甜的下肚，脑子清醒多了。明天，我就去试试。」')});
+ if(w.type===4)heartStory103(i).options.forEach(([label,resp])=>
+  items.push({label,fn:()=>completeWish(i,resp)}));
  items.push({label:'🚶 去找'+who(i),fn:()=>visit(i)},{label:'💗 村庄生活',fn:lifePanel},{label:'关闭',fn:close});
  const story93=wishStory93(i,w);
  panelItems(w.icon+' '+who(i)+'的愿望<br>'+story93.lead+'<br>'+story93.ask+'<br>'+wishGuide(i,w),items);
@@ -14189,10 +14185,8 @@ wishPanel=function(i){
   {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
   {label:'💬 陪'+who(i)+'聊聊村里的新鲜事',fn:()=>completeWish(i,'你把村里最近的新鲜事讲给'+who(i)+'听，讲到好笑处，两个人一起笑出声来。')});
  if(w.type===3)items.push({label:'🎮 一起玩小游戏（玩完即完成）',fn:()=>miniGame(i,true)});
- if(w.type===4)items.push(
-  {label:'劝：直接说出来比较好',fn:()=>completeWish(i,'「……好，我鼓起勇气试试。」'+who(i)+'脸红了，转身就往那个方向走，走到一半还回头冲你比了个加油的手势。')},
-  {label:'劝：先从朋友做起',fn:()=>completeWish(i,'「嗯，慢慢来，不着急。」'+who(i)+'安心了，决定先从每天打招呼、偶尔分享一块点心开始。')},
-  {label:'劝：先吃块蛋糕冷静一下',fn:()=>completeWish(i,'你们分了一块蛋糕，'+who(i)+'吃着吃着笑了：「甜的下肚，脑子清醒多了。明天，我就去试试。」')});
+ if(w.type===4)heartStory103(i).options.forEach(([label,resp])=>
+  items.push({label,fn:()=>completeWish(i,resp)}));
  items.push({label:'先这样，晚点再说',fn:close}); // v94:愿望框只留故事选择,杂项去聊天框
  const story93=wishStory93(i,w);
  const prog94=w.item?'🎯 想要 '+w.item+' ×1（背包有 '+(G.bag[w.item]||0)+'）'+((G.bag[w.item]||0)?'':'<br>🧭 '+itemSource(w.item)):'';
@@ -17725,6 +17719,107 @@ function ninjaScene100(back){
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endSwipe}
 globalThis.__PF100={arcadeMenu100,ninja100,ninjaScene100,ninjaPitch101,knifeShop101,knife101,KNIVES101};
 
+
+
+// ===== v103:心事愿望连贯 =====
+// 旧心事:开场只说"憋了好几天",选项却是泛泛的告白建议(先做朋友/吃蛋糕),
+// 与起因无关,恋人也会收到。现:每人按年龄职业性格写具体起因(烦恼与喜事都有),
+// 选项逐条对着起因,回应落回起因;恋人换成关系内对话,已有恋人时他人不暧昧。
+const HEART103=[
+ {cause:'今年草莓丰收得冒尖，阿梅想分给全村尝尝，又怕人家觉得她在炫耀收成',
+  ask:'「丰收是好事，可我一开口就怕说错话……你说这草莓，我该怎么分才不招人烦？」',
+  options:[['挨家挨户送，顺带问问今年收成','阿梅眼睛亮了：「对呀，分草莓顺带聊收成，谁会嫌我炫耀。」她当即装了满满一篮子。'],
+   ['在广场摆个免费品尝摊','「品尝摊好！」阿梅拍手，「谁路过谁尝，我也不用一家家敲门紧张了。」'],
+   ['先做成草莓酱再分，耐放','阿梅点头：「酱能放得久，分的时候慢慢来。丰收的喜气，熬进酱里更香。」']],
+  close:'丰收的喜气分出去，反而越分越多。'},
+ {cause:'老周年轻时在河边埋了个铁盒，里面是他和老伴年轻时的合影，最近总梦见，怕挖出来盒子早锈穿了',
+  ask:'「盒子埋了四十多年了……你说，我是去挖，还是让它就留在河边？」',
+  options:[['去挖，锈了也比一直惦记强','老周沉默一会儿，拎起鱼竿：「走，陪我去河边。挖出来什么样，我都认。」'],
+   ['先在埋盒子的地方坐一下午','「也好。」老周望着水面，「先陪它说说话，再决定挖不挖。」'],
+   ['把合影的故事讲给村里年轻人听','老周笑了：「讲！讲我年轻时怎么在河边追人。盒子在不在，故事都在。」']],
+  close:'有些东西埋在土里，惦记却一直开着花。'},
+ {cause:'铁柱打了把新镐子，矿里试了三天越用越顺手，想送给徒弟当出师礼，又怕徒弟觉得他想退休了',
+  ask:'「我这身子骨还能干十年呢！可镐子送出去，他会不会多想？」',
+  options:[['送的时候把话说清：这是出师礼','铁柱一拍大腿：「对，把话挑明！出师礼是喜事，别让我扭扭捏捏的。」'],
+   ['先带徒弟下矿，用这把镐子露一手','「露一手再送，」铁柱嘿嘿笑，「让他知道师父宝刀未老，镐子是传手艺不是传位。」'],
+   ['在镐柄刻上徒弟名字再送','铁柱摸着镐柄：「刻名好，一看就知道是专门给他打的，不是不要了才给。」']],
+  close:'手艺传下去，力气就有了下家。'},
+ {cause:'小雪的画被镇上画廊看中了，要她下周送三幅去展，她怕自己的画太土气，迟迟不敢回信',
+  ask:'「画廊的信在我抽屉里躺了三天了……我的画，真的能挂到镇上去吗？」',
+  options:[['回信答应，土气正是你的风格','小雪深吸一口气：「村里的土、湖里的光，就是我画的东西。我回信！」'],
+   ['先挑三幅最满意的，我陪你一起选','「你陪我选，我就不慌了。」小雪把画一幅幅摊开，越看越有底气。'],
+   ['去画廊先看看别人的画再决定','小雪点头：「先去看看，心里有数了再回信，不打没准备的仗。」']],
+  close:'画布上的村子，要走出村子了。'},
+ {cause:'小妍的游戏存档停在差一点通关的地方，已经卡了三天，她怕一重开就覆盖存档，又怕拖久了手感全没了',
+  ask:'「那个存档我打了好久的……你说我是现在冲一把，还是再练练手感？」',
+  options:[['先备份存档，再放心冲通关','小妍眼睛一亮：「备份！我怎么没想到。存档保住了，冲起来就不怕了！」'],
+   ['先玩小游戏热手感，再回去打','「热手感好，」小妍活动手指，「等手热了，那个关卡就是一口气的事。」'],
+   ['约好今晚一起通关，我在旁边给你加油','小妍蹦起来：「说好了！今晚你看着我通关，卡住也不许笑我。」']],
+  close:'卡了三天的关卡，今晚要见分晓了。'},
+ {cause:'村长收到老朋友的信，说下月要回村看看，村长想把广场修整一下迎接，又怕动静太大扰了村民',
+  ask:'「四十年没见的老伙计要回来……广场修一修是好事，可我怕大家嫌折腾。」',
+  options:[['只修花坛和长椅，小动静','村长点头：「小修小补，既体面又不扰人。老伙计回来，看见的是日子气。」'],
+   ['开个村民会，大家一起出主意','「对，村子的事大家商量。」村长拄着拐杖站起来，「迎客也是全村的喜事。」'],
+   ['什么都不修，原样最亲切','村长笑了：「也是。他回来想看的，就是没变的老广场。」']],
+  close:'老朋友要回来，村子都跟着精神起来。'},
+ {cause:'小枫新试的蜂蜜面包昨天一出炉就卖光了，他想加量多烤，又怕烤多了卖不完浪费面粉',
+  ask:'「卖光是高兴，可加量这事……万一今天没人买，面粉就白瞎了。」',
+  options:[['先加量一半，卖光再慢慢加','小枫擦擦手：「稳一点好。加一半，卖光了明天再加，心里有数。」'],
+   ['挂个预订牌，按订数烤','「预订！」小枫眼睛亮了，「订多少烤多少，一点不浪费，还显得抢手。」'],
+   ['卖不完的做成面包干，不浪费','小枫笑了：「面包干配牛奶正好。退路有了，我就敢放开烤了。」']],
+  close:'卖光的喜气，变成了明天的底气。'},
+ {cause:'林医生想给村里老人办个免费体检日，怕大家忌讳看医生不肯来，又怕自己一个人忙不过来',
+  ask:'「体检是好事，可老人们一听看医生就摆手……你说这事该怎么开口？」',
+  options:[['叫健康茶话会，边喝茶边量血压','林医生笑了：「茶话会好，不像看病。血压量了，茶也喝了。」'],
+   ['请村长带头第一个量','「村长带头，大家就放心了。」林医生在本子上记下，「我这就去请他。」'],
+   ['先从愿意来的几位开始，口碑传开','林医生点头：「先做口碑。来过的人说好，比我劝十句都管用。」']],
+  close:'医生的心事，一半是替别人操心。'},
+ {cause:'阿弦收到邻村节日的演出邀请，要在几百人面前拉一曲，他高兴得睡不着，又怕上台手抖',
+  ask:'「几百人啊……我在湖边拉给鸭子听习惯了，上台要是手抖怎么办？」',
+  options:[['先在广场给村民试演一场','阿弦抱紧小提琴：「先给自己人拉。广场站稳了，邻村的台子就不怕了。」'],
+   ['选你最熟的那首，闭着眼都能拉','「对，不选难的，选最熟的。」阿弦轻轻拨了下弦，「手熟，心就不抖。」'],
+   ['我陪你去，台下给你壮胆','阿弦笑了：「台下有张熟脸，我就当还是在湖边拉给朋友听。」']],
+  close:'琴声要飘到邻村去了。'},
+ {cause:'小李昨天钓上来一条大鱼，拍照发给城里的表哥，表哥说要来村里跟他比钓鱼，他怕输了没面子',
+  ask:'「表哥钓鱼可厉害了……他真来了，我要是空军，脸往哪搁？」',
+  options:[['这几天先去踩点，摸清鱼情','小李一拍鱼桶：「踩点！哪儿上鱼我先摸清，主场还能输？」'],
+   ['输赢不重要，带他吃好玩好','小李嘿嘿笑：「也是，他来是看我的。鱼钓不钓得着，饭得吃好。」'],
+   ['约在湖边比，船钓是你的强项','「船钓！」小李眼睛亮了，「湖心那片水我最熟，表哥可没这主场。」']],
+  close:'面子这事，钓着钓着就忘了。'}];
+const HEART_LOVER103=[
+ '阿梅想给你留最大最甜的那筐草莓，又怕你吃腻了不好意思说',
+ '老周想带你去他年轻时钓鱼的老地方，又怕那地方现在荒了，你会失望',
+ '铁柱悄悄给你打了个小铁坠子，怕你觉得太粗糙，一直没敢拿出来',
+ '小雪画了一幅你的画像，画了三遍都不满意，怕你看了笑她',
+ '小妍想跟你双人联机打通关，又怕自己拖你后腿，一直没开口约',
+ '村长想带你去看看他年轻时种的那棵树，怕你觉得老人家念旧无聊',
+ '小枫试了新口味的面包，第一个想让你尝，又怕不好吃让你失望',
+ '林医生最近忙得没顾上陪你，怕你心里失落，又不好意思开口解释',
+ '阿弦为你写了一小段旋律，还没拉给你听，怕你听不懂他的心意',
+ '小李想带你去湖心看日出，又怕太早了你起不来'];
+function heartStory103(i){
+ const name=who(i),isLover=!!(G.npc&&G.npc[i]&&G.npc[i].since);
+ if(isLover){
+  const cause=HEART_LOVER103[i];
+  return{cause,lover:true,
+   lead:WISH_SCENE93[i]+'。交往以来，'+name+'见你过来耳根有点红，小声说：'+cause+'。',
+   ask:'「我们都交往了，我还为这种事纠结……你会不会觉得我傻？」',
+   options:[
+    ['傻什么，你的心意我都懂',''+name+'一下子笑了，肩膀松下来：「有你这句话，我纠结的那点事都不算事了。」'],
+    ['以后这种事直接跟我说',''+name+'认真点头：「好，以后不憋着。恋人之间，有话直说。」'],
+    ['走，现在就陪你去',''+name+'眼睛亮了，拉住你的袖子：「真的？那走吧，有你在我就不怕了。」']],
+   close:'恋人之间的小纠结，说开了都是甜的。'+WISH_SIGN93[i]}}
+ const h=HEART103[i];
+ return{cause:h.cause,lover:false,
+  lead:WISH_SCENE93[i]+'。'+h.cause+'。'+name+'叹了口气，把这事跟你说了。',
+  ask:h.ask,options:h.options,
+  close:h.close+WISH_SIGN93[i]}}
+const wishStory93base103=wishStory93;
+wishStory93=function(i,w){
+ if(w.type!==4)return wishStory93base103(i,w);
+ const h=heartStory103(i);
+ return{lead:h.lead,ask:h.ask,close:h.close,options:h.options,cause:h.cause}};
+globalThis.__PF103={heartStory103,HEART103};
 
 // ===== v101:单二维码MQTT房间 =====
 // 旧流程:朋友扫邀请码→生成回应码→房主再扫回应码,太绕且易重叠。
