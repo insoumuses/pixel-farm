@@ -2682,7 +2682,7 @@ console.log('== 愿望框干净/聊天框专管 v94 ==');
  const cl=labels94();
  ok('聊天框有愿望入口',cl.some(l=>/愿望/.test(l)),cl.join(','));
  ok('聊天框有追踪/送礼/委托',cl.some(l=>/追踪/.test(l))&&cl.some(l=>/送礼/.test(l))&&cl.some(l=>/委托/.test(l)),cl.join(','));
- ok('聊天框有讨鱼饵/村庄生活/去找',cl.some(l=>/鱼饵/.test(l))&&cl.some(l=>/村庄生活/.test(l))&&cl.some(l=>/去找/.test(l)),cl.join(','));
+ ok('聊天框有讨鱼饵且无村庄生活/去找/重复关闭',cl.some(l=>/鱼饵/.test(l))&&!cl.some(l=>/村庄生活|去找|^关闭$/.test(l)),cl.join(',')); // v105
  // 聊天框讨鱼饵真生效
  G.baitDay80=0;const bait0=G.bait||0;
  const baitBtn=btns94().find(b=>/讨.*鱼饵|鱼饵心得/.test(b.textContent||''));
@@ -3315,6 +3315,57 @@ console.log('== 极简牌面/道具动画 v104 ==');
  has('道具动画共用绘制','function propFlyDraw104');
 }
 
+
+// ===== NPC聊天框清理/面板来源 v105 =====
+console.log('== NPC聊天框/面板来源 v105 ==');
+{
+ const btns105=()=>{const out=[];(function walk(e){(e.children||[]).forEach(c=>{if(c.onclick)out.push(c);walk(c)})})(P);return out};
+ const labels105=()=>btns105().map(b=>b.textContent||'');
+ const find105=re=>btns105().find(b=>re.test(b.textContent||''));
+ T.close();if(T.scene)T.exitScene();T.homeCtx=null;
+ // 主菜单有村庄生活,点开后✕回菜单
+ sandbox.menu();
+ ok('主菜单有村庄生活',labels105().some(l=>/村庄生活/.test(l)),labels105().join(','));
+ const lifeBtn=find105(/村庄生活/);if(lifeBtn)lifeBtn.click();
+ ok('菜单打开村庄生活',labels105().some(l=>/村民关系网|村庄新闻/.test(l)),labels105().join(','));
+ T.panelBack();
+ ok('村庄生活✕回主菜单',labels105().some(l=>/背包/.test(l))&&labels105().some(l=>/村庄生活/.test(l)),labels105().join(','));
+ T.close();
+ // 世界直接打开的面板✕回世界,不因写死返回菜单跳主菜单
+ sandbox.bagPanel15();T.panelBack();
+ ok('世界打开背包✕回世界',P.style.display==='none'&&!T.open,'display='+P.style.display);
+ sandbox.lifePanel();T.panelBack();
+ ok('世界打开村庄生活✕回世界',P.style.display==='none'&&!T.open,'display='+P.style.display);
+ // 菜单打开的背包✕仍回菜单一层
+ sandbox.menu();const bagBtn=find105(/背包/);if(bagBtn)bagBtn.click();T.panelBack();
+ ok('菜单打开背包✕回菜单',labels105().some(l=>/村庄生活/.test(l)),labels105().join(','));
+ // 聊天框:即使从菜单链路进来也以世界为根;无村庄生活/去找/重复关闭
+ sandbox.talk(4);
+ const cl105=labels105();
+ ok('聊天框无村庄生活/去找/关闭按钮',!cl105.some(l=>/村庄生活|去找|^关闭$/.test(l)),cl105.join(','));
+ ok('聊天框只有一个✕',btns105().filter(b=>(b.className||'').includes('x')).length===1,cl105.join(','));
+ T.panelBack();
+ ok('聊天框✕回世界不回菜单',P.style.display==='none'&&!T.open,'display='+P.style.display+' labels='+labels105().join(','));
+ // 聊天子面板✕回聊天,聊天再✕回世界
+ sandbox.talk(9);
+ const wishBtn105=find105(/听听.*愿望/);
+ if(wishBtn105){wishBtn105.click();T.panelBack();
+  ok('愿望子面板✕回聊天框',labels105().some(l=>/闲聊/.test(l))&&labels105().some(l=>/送礼物/.test(l)),labels105().join(','));
+  T.panelBack();
+  ok('回聊天后✕回世界',P.style.display==='none'&&!T.open,'display='+P.style.display);
+ }else{ok('愿望子面板✕回聊天框',false,'no wish btn '+cl105.join(','));T.close()}
+ // 场景返回面板保留来源:菜单->图鉴->钢琴场景->回图鉴->✕回菜单
+ sandbox.menu();const bookBtn=find105(/图鉴与休闲/);if(bookBtn)bookBtn.click();
+ const pianoBtn=find105(/钢琴演奏/);if(pianoBtn)pianoBtn.click();
+ ok('图鉴打开钢琴场景',!!T.scene);
+ if(T.scene){T.paintScene(.05);const xb=T.hot.find(b=>/回街机|✕|关闭/.test(b.label||''));
+  if(xb)T.pressAt(xb.x+xb.w/2,xb.y+xb.h/2);}
+ ok('钢琴关闭回图鉴',!T.scene&&labels105().some(l=>/水族馆/.test(l)),labels105().join(','));
+ T.panelBack();
+ ok('图鉴✕回主菜单(场景来源保留)',labels105().some(l=>/村庄生活/.test(l)),labels105().join(','));
+ T.close();if(T.scene)T.exitScene();
+ has('v105标记','v105:NPC聊天框清理');
+}
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
