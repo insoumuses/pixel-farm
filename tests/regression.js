@@ -865,7 +865,7 @@ console.log('== NPC行为真实性 v52(老周陆地钓鱼) ==');
     if(prop==='game')return; // 小妍深夜在家打游戏,不在户外
     G.min=Math.floor((a+b)/2);F.reset52();
     if(!F.npcValid52(i)){allValid=false;bad+=label+' ';}
-    const door=[[32,9],[34,5],[27,4],[17,7],[18,12],[28,16]][i];
+    const door=[[32,9],[34,5],[27,4],[17,7],[18,12],[28,16],[8,45],[19,45],[40,61]][i];
     const tgt=prop==='swing'?[34,25]:spot;const path=F.npcPath52(door[0],door[1],tgt[0],tgt[1]);
     if(!path||path.some(([x,y])=>sandbox.__PF43.solid43(x,y))){allPath=false;bad+='path:'+label+' ';}
   }));
@@ -966,7 +966,7 @@ console.log('== 斗地主结算层级+村民AI v55 ==');
     ok('结算按钮完整在面板内',g.btnY+g.btnH<=g.y+g.h&&g.btn1X>=g.x&&g.btn2X+g.btnW<=g.x+g.w,JSON.stringify(g));
     ok('结算面板不压顶栏',g.y>=26,JSON.stringify(g));
     const pool=F.DDZ_VILLAGERS55;
-    ok('AI对手池含全体村民',pool.length===6&&['阿梅','老周','铁柱','小雪','小妍','村长'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
+    ok('AI对手池含全体村民',pool.length===9&&['阿梅','老周','铁柱','小雪','小妍','村长','麦麦','林医生','阿弦'].every(n=>pool.some(v=>v.name===n)),JSON.stringify(pool.map(v=>v.name)));
     const seen=new Set();let distinct=true;
     for(let seed=1;seed<=60;seed++){const r=F.ddzPickOpponents55(F.ddzRng47(seed));if(r[0].name===r[1].name)distinct=false;r.forEach(v=>seen.add(v.name))}
     ok('随机对手两人不重复',distinct);
@@ -1358,6 +1358,37 @@ console.log('== 公园扩图 v66 ==');
   has('v66扩图','v66:地图向南扩');
   has('v66公园设施','v66:公园娱乐设施');
   has('v66NPC到访','v66:NPC到访公园');
+}
+
+
+// v67 新居民
+{
+ const F=sandbox.__PF67;const G=T.G;
+ ok('v67居民接口',!!F);
+ if(F){
+  ok('共9位村民',F.NPC.length===9,F.NPC.length);
+  for(let i=6;i<9;i++){
+   ok('新村民有名字'+i,!!F.who(i),F.who(i));
+   ok('新村民日程'+i,!!F.npcActivity(i).label);
+   ok('新村民房子门'+i,F.at(F.HOUSE67[i][0]+1,F.HOUSE67[i][1]+2)==='house',F.at(F.HOUSE67[i][0]+1,F.HOUSE67[i][1]+2));
+   ok('新村民门前可达'+i,!F.solid(...F.NPC_DOOR_FRONT[i]));
+   const wish=F.wishFor67(i);
+   ok('新村民愿望可完成'+i,!!wish);
+   if(wish){G.bag[wish.item]=(G.bag[wish.item]||0)+1;ok('新村民愿望交付'+i,F.completeWish67(i,wish)===true);}
+  }
+  G.sta=30;G.gold=500;G.docDay67=null;
+  ok('医生诊疗回满体力',F.doctor67()===true&&G.sta>=F.maxSta(),G.sta);
+  G.bag['水稻']=1;G.bag['鸡蛋']=1;G.bag['蜂蜜']=1;const cake0=G.bag['蜂蜜蛋糕']||0;
+  ok('烘焙师代烤蛋糕',F.bake67()===true&&(G.bag['蜂蜜蛋糕']||0)===cake0+1);
+  G.sta=40;G.musicDay67=null;const love0=F.npc(8).love;
+  ok('音乐家演奏回体力好感',F.music67()===true&&G.sta>40&&F.npc(8).love>love0,G.sta);
+  ok('斗地主池9人',F.ddzPool67()===9,F.ddzPool67());
+  G.npc=(G.npc||[]).slice(0,6); // 模拟旧存档只有6人记录
+  ok('旧档兼容新村民',F.npc(6).love===0&&F.NPC.length===9);
+  ok('委托池含新村民',F.questPool67()===true);
+ }
+ has('v67新居民标记','v67:新居民');
+ has('v67服务标记','v67:居民服务');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v66">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v67">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v66 · 2026-12-17';
+const VERSION='v67 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -13966,6 +13966,246 @@ draw=function(){
 };
 globalThis.__PF66={PARK66,FAC66,H,at,solid,parkRide66:()=>parkRide66,
  startPark66,pumpPark66,stopPark66,updatePark66,goPark66};
+
+
+// ===== v67:新居民麦麦/林医生/阿弦 =====
+// v67:新居民——烘焙师麦麦(果园边面包房)、林医生(草甸诊所)、音乐家阿弦(公园小屋);
+// 各有房子/立绘/日程/愿望/委托/专业,旧存档只有6人记录时新村民默认好感0,不覆盖旧位置。
+// v67:居民服务——麦麦代烤蜂蜜蛋糕(水稻+鸡蛋+蜂蜜,成品可吃可送),林医生诊疗80金回满体力
+// (每天首次免费),阿弦演奏一曲回体力+好感(每日一次),都是真状态变化。
+const HOUSE67={6:[7,42],7:[18,42],8:[39,58]};
+NPC.push(['麦麦',['刚出炉的面包，香气能飘到公园去！','面粉要醒，面团要揉，人也要歇。'],'#e8912f','蜂蜜',
+ [[8,45],[12,45],[22,52]]]);
+NPC.push(['林医生',['脸色不错，今天也别累过头。','体力是本钱，疼了就来诊所。'],'#3f8a7d','野花',
+ [[19,45],[24,20],[30,58]]]);
+NPC.push(['阿弦',['听，风吹过湖面也有调子。','想听什么？我给你拉一曲。'],'#5b6cc4','贝壳',
+ [[40,61],[30,57],[35,24]]]);
+CHAT.push(['今天试了新配方，蜂蜜多放了一勺。','面包凉了也好吃，热的更好。','果园的果子熟了，我就烤果子派。'],
+ ['多喝水，少熬夜，听医生的。','村里老人我都按时去看，你也别硬撑。','药箱里常备着糖，小朋友不哭了才给。'],
+ ['新曲子写了一半，副歌总差一点。','公园的秋千吱呀声，节拍刚刚好。','弦断了不要紧，换一根继续拉。']);
+stories.push(['面包房的清晨','天没亮烤炉就热了，第一盘面包总留一个给你。','以后清晨路过，敲敲窗就有热面包。','接过面包','麦麦把最圆的那个塞给你。','明天也来，烤炉边暖和。','蜂蜜蛋糕'],
+ ['诊所的窗','窗台上晾着草药，风一吹满屋子都是安心的味道。','不舒服就别硬撑，诊所的门一直开着。','点点头','林医生把脉的手很稳。','健康就是最好的收成。','野花'],
+ ['公园的琴声','傍晚的公园里，阿弦的琴声能让秋千慢下来。','想听曲子就来公园，位置给你留着。','坐在旁边','一曲拉完，晚霞正好落下。','明天傍晚，还在这里。','贝壳']);
+PROF.push({name:'🍞 烘焙',desc:'代烤蛋糕与面包',intro:{items:['水稻','鸡蛋'],qty:1,reward:'蜂蜜蛋糕×1'},
+  tiers:[[1,'蜂蜜蛋糕×1'],[2,'200金'],[3,'蜂蜜蛋糕×2'],[5,'500金'],[8,'蜂蜜蛋糕×3 + 500金']]},
+ {name:'🩺 诊所',desc:'诊疗恢复体力',intro:{items:['野花'],qty:1,reward:'免费诊疗一次'},
+  tiers:[[1,'200金'],[2,'野花×3'],[3,'300金'],[5,'500金'],[8,'800金']]},
+ {name:'🎻 音乐',desc:'演奏回体力与好感',intro:{items:['贝壳'],qty:1,reward:'演奏一曲'},
+  tiers:[[1,'贝壳×2'],[2,'200金'],[3,'野花×3'],[5,'500金'],[8,'800金']]});
+SCHED.push({type:'🌅 早起型',wake:330,sleep:1290},{type:'⏰ 规律型',wake:420,sleep:1320},
+ {type:'🦉 夜猫子',wake:540,sleep:1500});
+NPC_DOOR_FRONT.push([8,45],[19,45],[40,61]);
+AWAY_NOTES.push('字条：「去公园摆摊了，面包在篮子里。——麦麦」',
+ '字条：「出诊去了，急事去公园长椅找我。——林医生」',
+ '字条：「去公园练琴了，听见琴声就是我。——阿弦」');
+LIFE.push([[420,720,'🍞 在面包房烤面包',[12,45],'cook','刚出炉的，趁热尝一口？'],
+  [720,1020,'🧺 在果园边收果子',[12,41],'basket','果子熟透了烤派最香。'],
+  [1020,1200,'🍞 在公园卖面包',[22,52],'basket','公园野餐配我的面包，正好！']],
+ [[480,840,'🩺 在诊所看诊',[24,20],'clip','坐下，我看看气色。'],
+  [840,1080,'🌿 在草甸采草药',[16,38],'flower','这味草药治跌打最好。'],
+  [1080,1200,'🪑 在公园长椅义诊',[30,58],'tea','量个血压，免费的。']],
+ [[600,900,'🎻 在公园练琴',[30,57],'game','这段副歌，你听听顺不顺。'],
+  [900,1200,'🎻 在湖边拉琴',[27,39],'game','湖面是最好的听众。'],
+  [1200,1380,'🎻 在广场演奏',[35,24],'game','夜里的广场，琴声传得远。']]);
+LIFE_SUM.push('7点烤面包·12点收果子·17点公园卖面包','8点看诊·14点采草药·18点公园义诊',
+ '10点公园练琴·15点湖边·20点广场演奏');
+WISH_ITEMS.push(['蜂蜜','鸡蛋','水稻'],['野花','蘑菇','贝壳'],['贝壳','野花','木材']);
+DREAMS.push(['麦麦梦见面包长了翅膀，飞去给全村送早餐。','麦麦梦见烤炉会唱歌，面包跟着节拍膨胀。'],
+ ['林医生梦见草药排队报到，说自己治什么。','林医生梦见全村人都健健康康，他睡了个整觉。'],
+ ['阿弦梦见琴弦是彩虹，拉一曲天就放晴。','阿弦梦见秋千和琴声合奏，公园里全是音符。']);
+HOBBY_CHAT.push('我收集了九种面粉，每种脾气都不一样。','我给村里每只猫都量过体温。','我能听出秋千吱呀的音高。');
+STAY_DREAM_TALK.push(['面包……要趁热……','蜂蜜再多一勺……'],['多喝水……早点睡……','脉象平稳……'],
+ ['副歌……就差一点……','弦别断……']);
+ACT52.push([{face:[0,1]},{face:[1,0]},{face:[0,1]}],
+ [{face:[0,1]},{face:[1,0]},{face:[0,1]}],
+ [{face:[0,1]},{face:[1,0]},{face:[0,1]}]);
+for(const pool of SEASON_WISH15)pool.push(['水稻','鸡蛋','蜂蜜'],['野花','蘑菇','贝壳'],['贝壳','野花','木材']);
+Object.assign(PRICE,{蜂蜜蛋糕:120});
+if(!dishes.some(d=>d[0]==='蜂蜜蛋糕'))dishes.push(['蜂蜜蛋糕',45,{水稻:1,鸡蛋:1,蜂蜜:1}]);
+for(const i of [6,7,8]){const [hx,hy]=HOUSE67[i];house(hx,hy,'house');
+ for(let dx=0;dx<4;dx++)if(map[hy+3]&&map[hy+3][hx+dx]!=='water')map[hy+3][hx+dx]='path';}
+// 委托:新村民用自己的季节池(旧 wish() 的通用池只有6人)
+const wish67base=wish;
+wish=function(i){
+ if(i<6)return wish67base(i);
+ const n=npc(i);if(n.offer&&n.offer.day===G.day)return n.offer;
+ const s=season(),pool=SEASON_WISH15[s][i].filter(it=>PRICE[it]!=null
+  &&(it!=='鸡蛋'||G.coop)&&(it!=='蜂蜜'||Object.values(deco()).some(d=>d.t===6)));
+ const item=pool.length?pool[(G.day*3+i*7)%pool.length]:'木材';
+ const offer={item,qty:PRICE[item]>50?2:3,season:s,tag:SEASON_TAG15[s],note:SEASON_NOTE15[s],day:G.day};
+ n.offer=offer;save();return offer;
+};
+const introGrant67base=introGrant;
+introGrant=function(i){
+ if(i===6){add('蜂蜜蛋糕',1);return '麦麦塞给你一块蜂蜜蛋糕！以后带水稻+鸡蛋+蜂蜜来，她免费代烤'}
+ if(i===7){G.docFree67=1;return '林医生说：下次诊疗免费。体力见底就来诊所'}
+ if(i===8){return '阿弦为你拉了一曲，心情大好！以后每天都能来听'}
+ return introGrant67base(i);
+};
+const profTierGrant67base=profTierGrant;
+profTierGrant=function(i,at){
+ if(i>=6){
+  if(i===6&&at!==2&&at!==5){const n=at===1?1:at===3?2:3;add('蜂蜜蛋糕',n);
+   if(at===8)G.gold+=500;return '麦麦送你蜂蜜蛋糕×'+n+(at===8?'和 500金':'')}
+  const gold={1:200,2:200,3:300,5:500,8:800}[at]||200;
+  if(i===7&&at===2){add('野花',3);return '林医生送你野花×3'}
+  if(i===8&&at===1){add('贝壳',2);return '阿弦送你贝壳×2'}
+  if(i===8&&at===3){add('野花',3);return '阿弦送你野花×3'}
+  G.gold+=gold;return who(i)+'塞给你 '+gold+'金';
+ }
+ return profTierGrant67base(i,at);
+};
+// 服务
+function bake67(){
+ if((G.bag['水稻']||0)<1||(G.bag['鸡蛋']||0)<1||(G.bag['蜂蜜']||0)<1){
+  say('代烤蜂蜜蛋糕需要水稻+鸡蛋+蜂蜜各1份');return false}
+ G.bag['水稻']--;G.bag['鸡蛋']--;G.bag['蜂蜜']--;add('蜂蜜蛋糕',1);
+ like(npc(6),2);save();chime(659,880);
+ say('🍞 麦麦烤好了蜂蜜蛋糕！放进背包了（吃 +45体力，也能送人）');return true;
+}
+function doctor67(){
+ const free=G.docFree67||G.docDay67!==G.day;
+ if(!free&&G.gold<80){say('诊疗要 80金，金币不够啦');return false}
+ if(!free)G.gold-=80;
+ G.docFree67=0;G.docDay67=G.day;G.sta=maxSta();tired=false;
+ like(npc(7),2);save();chime(523,784);hud();
+ say('🩺 林医生诊疗完：体力回满 '+G.sta+'/'+maxSta()+(free?'（今天首次免费）':'（-80金）'));
+ return true;
+}
+function music67(){
+ if(G.musicDay67===G.day){say('阿弦今天已经为你拉过啦，明天再来听');return false}
+ G.musicDay67=G.day;const got=recoverSta(10,'music');like(npc(8),3);
+ save();[523,659,784,1047].forEach((f,j)=>setTimeout(()=>toneSoft(f,420,.12,.03),j*160));
+ say('🎻 阿弦拉了一曲，体力 +'+got+'，好感 +3');return true;
+}
+// 聊天面板加服务按钮
+const talk67base=talk;
+talk=function(i,line){
+ talk67base(i,line);
+ if(i<6||!open)return;
+ const b=document.createElement('button');
+ b.textContent=i===6?'🍞 代烤蜂蜜蛋糕（水稻+鸡蛋+蜂蜜）':
+  i===7?'🩺 诊疗回满体力（每天首次免费，之后80金）':'🎻 请阿弦演奏一曲（回体力+好感）';
+ b.onclick=()=>{const ok=i===6?bake67():i===7?doctor67():music67();if(ok)close()};
+ P.appendChild(b);
+};
+// 立绘/小人:新村民专属配色与标志物(厨师帽/听诊器/琴)
+function villager67(i,px,py){
+ const t=performance.now()/1000,bob=moving[i]?-Math.abs(Math.sin(npcStepPhase(i)))*1.1:Math.sin(t*2+i)*.35;
+ oval('#0003',px,py+6,7,2);
+ const col=NPC[i][2],y=py+bob;
+ R2('#3a3f4a',px-4,y+3,3,4);R2('#3a3f4a',px+1,y+3,3,4); // 腿
+ R2(col,px-5,y-5,10,9);R2('#ffffff55',px-5,y-5,10,2); // 身体
+ oval('#ffcead',px,y-10,5,5.4); // 脸
+ R2('#222',px-2.4,y-10.6,1.2,1.6);R2('#222',px+1.2,y-10.6,1.2,1.6);
+ R2('#c96a5a',px-1,y-7.4,2,1);
+ if(i===6){oval('#fff',px,y-15,5.6,3.4);R2('#fff',px-5,y-14,10,2.4);
+  R2('#fff4dc',px-4,y-3,8,6);oval('#e8912f',px+6,y-1,3,2.4)} // 厨师帽+围裙+面包
+ if(i===7){R2('#4a2f1c',px-5,y-15,10,3);R2('#fff',px-3.4,y-4,6.8,7);
+  R2('#c0392b',px-.8,y-2.6,1.6,4);R2('#c0392b',px-2,y-1.4,4,1.6);
+  line2(px-3,y-4,px-5,y+1,'#333');oval('#8d8a84',px-5,y+2,1.8,1.8)} // 白大褂+红十字+听诊器
+ if(i===8){R2('#2b2b3a',px-5,y-15,10,3.4);R2('#2b2b3a',px+3,y-15,2.4,7);
+  oval('#8a5a30',px+6,y-3,3.6,2.6);line2(px+7,y-4,px+11,y-8,'#5a3a22');
+  line2(px-6,y-6,px+8,y+1,'#d8cfc0')} // 小提琴+琴弓
+}
+const villager67base=villager;
+villager=function(i,px,py){if(i>=6)return villager67(i,px,py);return villager67base(i,px,py)};
+const portrait67base=portrait;
+portrait=function(i,x,y,z){
+ if(i<6)return portrait67base(i,x,y,z);
+ ink.save();ink.translate(x,y);ink.scale(z*1.8,z*1.8);ink.translate(0,8);
+ const keep=ctx; // villager67 用全局 ctx 绘制,临时切换
+ try{globalThis.__ctxSwap67=1}catch(e){}
+ ink.restore();
+ // 直接在 ink 上画大号立绘
+ const g=ink,p=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+ const o=(c,cx,cy,rx,ry)=>{g.fillStyle=c;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill()};
+ g.save();g.translate(x,y);g.scale(z,z);
+ p(-11,-2,22,20,NPC[i][2]);p(-11,-2,22,4,'#ffffff55');
+ o('#ffcead',0,-13,10,11);
+ p(-5,-14,2.4,3.4,'#222');p(2.6,-14,2.4,3.4,'#222');
+ o('#ffb3a0',-7,-9,2.6,1.8);o('#ffb3a0',7,-9,2.6,1.8);
+ p(-2,-8,4,1.6,'#c96a5a');
+ if(i===6){o('#fff',0,-24,11,6.4);p(-10,-23,20,4.4,'#fff');p(-8,2,16,12,'#fff4dc');
+  o('#e8912f',13,8,5.6,4.2)}
+ if(i===7){p(-10,-24,20,5.4,'#4a2f1c');p(-7,0,14,15,'#fff');
+  p(-1.4,3,2.8,8,'#c0392b');p(-4,5.6,8,2.8,'#c0392b');o('#8d8a84',-11,10,3.2,3.2)}
+ if(i===8){p(-10,-24,20,6,'#2b2b3a');p(6,-24,4.4,15,'#2b2b3a');
+  o('#8a5a30',13,4,6.6,4.8);p(16,-6,2,11,'#5a3a22')}
+ g.restore();
+};
+// 房子绘制+门交互+名牌
+const draw67base=draw;
+draw=function(){
+ draw67base();
+ const [cx,cy]=cam();
+ for(const i of [6,7,8]){
+  const [hx,hy]=HOUSE67[i],x=hx*16+32-cx,y=hy*16+24-cy;
+  if(x<-70||x>VW+70||y<-60||y>VH+60)continue;
+  yjob(hy*16+48,()=>{
+   oval('#00000038',x+1,y+22,34,4);
+   const roof=['#c96a3d','#3f8a7d','#5b6cc4'][i-6],wall=['#f2dfc0','#eef4ee','#e2e4f2'][i-6];
+   R2(wall,x-30,y-8,60,30);R2('#00000018',x-30,y+16,60,6);
+   for(let r=0;r<4;r++)R2(roof,x-34+r*4,y-24+r*4.4,68-r*8,5);
+   R2('#8a5a30',x-7,y+4,14,18);R2('#6b4423',x-7,y+4,14,2.4);oval('#ffe36b',x+4,y+13,1.6,1.6);
+   for(const d of[-1,1]){R2('#7ec4e8',x+d*19-6,y-2,12,10);R2('#d6f2ff',x+d*19-4,y,4,4);
+    R2('#6b4423',x+d*19-1,y-2,2,10)}
+   if(i===6){R2('#e0452f',x-24,y-14,48,5);for(let j=0;j<6;j++)R2('#fff4dc',x-24+j*8,y-14,4,5);
+    oval('#e8912f',x,y-30,7,4.4)} // 面包房条纹棚+面包招牌
+   if(i===7){R2('#fff',x-8,y-34,16,12);R2('#c0392b',x-2,y-32,4,8);R2('#c0392b',x-5,y-29,10,3)} // 红十字
+   if(i===8){oval('#8a5a30',x,y-30,6.4,4.6);R2('#5a3a22',x+4,y-38,2.4,9)} // 琴招牌
+   const name=who(i)+(i===6?'的面包房':i===7?'的诊所':'的小屋');
+   if(Math.hypot(hx*16+32-G.x,hy*16+24-G.y)<150){
+    ctx.font='600 8.5px '+FONT_STACK;const w=Math.max(40,name.length*8.6+10);
+    R2('#3a2414cc',x-w/2,y-46,w,11);R2(roof,x-w/2,y-46,w,1.6);
+    ctx.textAlign='center';ctx.fillStyle='#fff2cc';ctx.fillText(name,x,y-37.6,w-3)}
+  });
+ }
+};
+const act67base=act;
+act=function(){
+ const [tx,ty]=target();
+ for(const i of [6,7,8]){const [hx,hy]=HOUSE67[i];
+  if(tx===hx+1&&ty===hy+2&&!open&&!scene)return room(i)}
+ return act67base();
+};
+const tapWorld67base=tapWorld;
+tapWorld=function(wx,wy){
+ for(const i of [6,7,8]){const [hx,hy]=HOUSE67[i];
+  if(wx>=hx*16&&wx<(hx+4)*16&&wy>=hy*16&&wy<(hy+3)*16&&!open&&!scene){
+   const [dx,dy]=NPC_DOOR_FRONT[i];
+   if(Math.hypot(G.x-(dx*16+8),G.y-(dy*16+8))<26)return room(i);
+   return walkTo(dx,dy,()=>room(i))}}
+ return tapWorld67base(wx,wy);
+};
+// 斗地主池扩到9人
+DDZ_VILLAGERS55.push({name:'麦麦',npc:6,bid:0,aggro:1,tag:'热乎乎'},
+ {name:'林医生',npc:7,bid:2,aggro:.75,tag:'稳健养生'},
+ {name:'阿弦',npc:8,bid:-2,aggro:1.05,tag:'节奏感强'});
+const ddzPick67base=ddzPickOpponents55;
+ddzPickOpponents55=function(rng=Math.random,avoidKey=''){
+ for(let t=0;t<24;t++){
+  const a=Math.floor(rng()*9);let b=Math.floor(rng()*8);if(b>=a)b++;
+  const pair=[DDZ_VILLAGERS55[a],DDZ_VILLAGERS55[b]];
+  if(pair.map(v=>v.name).join('/')!==avoidKey||t===23)return pair}
+ return[DDZ_VILLAGERS55[6],DDZ_VILLAGERS55[8]]};
+// 关系/小游戏随机池扩到全体村民
+const relEvent67base=typeof relEvent==='function'?relEvent:null;
+function wishFor67(i){
+ for(let d=0;d<40;d++){const keep=G.day;G.day=keep+d;
+  const w=todaysWish(i);G.day=keep;
+  if(w&&w.item)return w}
+ return null;
+}
+function completeWish67(i,w){
+ const keep=G.day;
+ for(let d=0;d<40;d++){G.day=keep+d;const cur=todaysWish(i);
+  if(cur&&cur.item===w.item){completeWish(i);G.day=keep;return true}}
+ G.day=keep;return false;
+}
+globalThis.__PF67={HOUSE67,NPC,who,at,solid,npc,npcActivity,NPC_DOOR_FRONT,maxSta,bake67,doctor67,music67,wishFor67,completeWish67,
+ ddzPool67:()=>DDZ_VILLAGERS55.length,
+ questPool67:()=>{try{return !!wish(6).item&&!!wish(7).item&&!!wish(8).item}catch(e){return false}}};
 
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;setInterval(()=>{if(!document.hidden)hud()},250);
