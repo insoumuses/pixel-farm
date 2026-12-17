@@ -3965,5 +3965,54 @@ console.log('== 滚雪球大战 v116 ==');
  }
 }
 
+{
+ // v119 温馨的家:真厨房(台面/灶台/水槽/冰箱)+洗手间(马桶/洗手台/镜子)+浴室(浴缸/淋浴),全部真交互
+ const F=sandbox.__PF119||{};
+ ok('v119家居模块存在',typeof F.fixture119==='function'&&typeof F.homeLayout119==='function'&&typeof F.interactFixture119==='function');
+ if(F.fixture119){
+  const kinds=Object.values(F.FIX119||{});
+  for(const k of ['fridge','sinkK','stove','counter','toilet','sinkB','mirror','tub','shower'])
+   ok('v119有设施 '+k,kinds.includes(k),kinds.join(','));
+  // 旧存档家具压在设施格上:自动挪到空地,不丢失
+  const r={floor:0,pos:34,items:{7:5,8:2,9:7,37:6,47:12,22:0}};
+  F.homeLayout119(r);
+  const vals=Object.values(r.items);
+  ok('v119设施格家具自动挪位不丢失',vals.length===6&&[5,2,7,6,12,0].every(v=>vals.includes(v)),JSON.stringify(r.items));
+  ok('v119家具不再压设施格',Object.keys(r.items).every(i=>!F.fixture119(+i)),JSON.stringify(r.items));
+  // 真交互:泡澡回体力(递减防刷),冲水/洗脸有反馈,灶台进厨房,镜子进衣柜,冰箱开餐篮
+  const G=T.G;G.sta=50;G.restUse=null;G.touch14=null;
+  let left='';
+  const ctx={leave:fn=>{left=fn.name||'fn'},showNote:()=>{}};
+  const bath=F.interactFixture119('tub',ctx);
+  ok('v119泡澡真回体力',G.sta>50&&/体力/.test(bath),G.sta+' '+bath);
+  const sta1=G.sta;F.interactFixture119('tub',ctx);F.interactFixture119('tub',ctx);F.interactFixture119('tub',ctx);
+  ok('v119泡澡递减防刷',G.sta-sta1<30,G.sta+' vs '+sta1);
+  ok('v119马桶冲水有反馈',/冲/.test(F.interactFixture119('toilet',ctx)));
+  ok('v119洗手台洗脸有反馈',/洗/.test(F.interactFixture119('sinkB',ctx)));
+  ok('v119淋浴有反馈',/淋浴|冲个澡/.test(F.interactFixture119('shower',ctx)));
+  left='';F.interactFixture119('stove',ctx);
+  ok('v119灶台进厨房面板',left==='kitchen',left);
+  left='';F.interactFixture119('mirror',ctx);
+  ok('v119镜子进衣柜',/镜子/.test(F.interactFixture119('mirror',ctx))&&src.includes('wardrobe(room)'));
+  left='';F.interactFixture119('fridge',ctx);
+  ok('v119冰箱开餐篮',left==='eat',left);
+ }
+ has('v119厨房卫浴分区绘制','v119:厨房卫浴分区');
+ has('v119隔墙门洞','v119:隔墙');
+ ok('v119壁炉不再冒充厨房',!src.includes("return '红砖壁炉 · 做饭'"));
+
+  // 洒水器搬移幽灵:田里作物格可放,覆盖范围预览,无效原因明确
+  const G2=T.G;G2.soil=G2.soil||{};G2.soil['10,10']={wet:false};
+  const dv=sandbox.__PF36.decoValid36;
+  ok('v119洒水器可放已耕空田格',dv(10,10,5,null)==='',dv(10,10,5,null));
+  G2.soil['10,10']={c:0,g:1,wet:false};
+  ok('v119洒水器作物格拦并说明',/作物/.test(dv(10,10,5,null)),dv(10,10,5,null));
+  ok('v119其他物件作物格仍拦并说明',/作物/.test(dv(10,10,4,null)),dv(10,10,4,null));
+  delete G2.soil['10,10'];
+  has('v119洒水器幽灵覆盖预览','v119:洒水覆盖预览');
+  has('v119幽灵真造型','v119:幽灵真造型');
+  has('v119家居按钮图片图标','v119:家居图标按钮');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

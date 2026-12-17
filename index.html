@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v118">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v119">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -386,7 +386,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v118 · 2026-12-17';
+const VERSION='v119 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4779,6 +4779,109 @@ function drawProp72(k,x,y){
   txt('🎵',x+9,y-16+Math.sin(clock*2.4)*1.6,8,sun)}
 }
 globalThis.__PF72={INTERIOR72,last:null};
+
+// v119:温馨的家——真厨房(冰箱/水槽/灶台/台面)+洗手间(马桶/洗手台/镜子)+浴室(浴缸/淋浴)
+// 右侧分区:上厨房下卫浴,隔墙带门洞;固定设施不可搬,旧家具压格自动挪位不丢失
+const FIX119={7:'fridge',8:'sinkK',9:'stove',19:'counter',37:'toilet',38:'sinkB',39:'mirror',47:'tub',48:'tub',49:'shower'};
+const FIX_LABEL119={fridge:'🧊 冰箱 · 看吃的',sinkK:'🚰 厨房水槽 · 洗手洗碗',stove:'🍳 灶台 · 做饭',
+ counter:'🔪 料理台面 · 做饭',toilet:'🚽 马桶 · 冲水',sinkB:'🪥 洗手台 · 洗脸刷牙',
+ mirror:'🪞 镜子 · 换衣服',tub:'🛁 浴缸 · 泡澡回体力',shower:'🚿 淋浴 · 冲个澡'};
+const fixture119=i=>FIX119[i]||null;
+function homeLayout119(r){
+ if(!r||!r.items)return r;
+ for(const k of Object.keys(r.items)){
+  const i=+k;if(!fixture119(i))continue;
+  const id=r.items[i];delete r.items[i];
+  if(r.rot)delete r.rot[i];
+  let best=-1,bd=1e9;
+  for(let j=0;j<50;j++){
+   if(r.items[j]!=null||fixture119(j)||j===r.pos)continue;
+   const d=Math.abs(j%10-i%10)+Math.abs((j/10|0)-(i/10|0));
+   if(d<bd){bd=d;best=j}
+  }
+  if(best>=0)r.items[best]=id;
+  else if(id>=8&&typeof add==='function')add(furniture[id],1); // 没空地:礼物装饰回背包
+ }
+ if(fixture119(r.pos))r.pos=34;
+ return r;
+}
+function interactFixture119(kind,ctx={}){
+ const leave=ctx.leave||(()=>{});
+ const gain=(amt,src)=>typeof recoverSta==='function'?recoverSta(amt,src):0;
+ switch(kind){
+  case 'stove':case 'counter':leave(kitchen);return '🍳 到灶台边啦，看看今天做点什么好吃的';
+  case 'fridge':{const n=dishes.reduce((a,[k])=>a+(G.bag[k]||0),0);
+   leave(eat);return '🧊 打开冰箱，里面有 '+n+' 份做好的吃的，凉气扑面';}
+  case 'mirror':leave(()=>wardrobe(room));return '🪞 照照镜子，换身衣服再出门';
+  case 'sinkK':{softTone14(880);const g=gain(4,'wash119');save();
+   return '🚰 洗了手又把碗刷干净，水花哗啦啦'+(g>0?'，体力 +'+g:'，清清爽爽');}
+  case 'toilet':{softTone14(392);setTimeout(()=>softTone14(587),120);const g=gain(3,'wc119');save();
+   return '🚽 冲水啦，哗——整个人都轻松了'+(g>0?'，体力 +'+g:'');}
+  case 'sinkB':{softTone14(1047);const g=gain(6,'face119');save();
+   return '🪥 洗脸刷牙，镜子里的人精神多了'+(g>0?'，体力 +'+g:'，今天已经很精神啦');}
+  case 'tub':{softTone14(523);advanceTime15(20);const g=gain(30,'bath119');save();
+   return '🛁 泡了个热水澡，蒸汽腾腾小鸭子陪着'+(g>0?'，体力 +'+g:'，暖得快睡着啦');}
+  case 'shower':{softTone14(784);advanceTime15(10);const g=gain(14,'shower119');save();
+   return '🚿 冲个澡，热水从头淋到脚'+(g>0?'，体力 +'+g:'，浑身清爽');}
+ }
+ return '家里真暖和';
+}
+function drawFixture119(kind,x,y){
+ const p=(a,b,w,h,c)=>rect(x+a,y+b,w,h,c),edge='#4d2c35';
+ disk(x,y+9,11,'#381e373b',3);
+ if(kind==='fridge'){ // 高冰箱:双门/把手/磁贴/便签
+  p(-10,-20,20,30,edge);p(-9,-19,18,28,'#dfe9ec');p(-9,-19,18,9,'#f4fafc');
+  p(-9,-10,18,1,'#9fb4bc');p(5,-17,2,6,'#7d97a3');p(5,-7,2,9,'#7d97a3');
+  p(-7,-16,5,4,'#fff3b0');for(const [a,b,c] of [[-6,-4,'#e0455f'],[-2,-2,'#3a9ad8'],[1,-5,'#feb450']])disk(x+a,y+b,1.6,c);
+  p(-7,2,6,5,'#bfe3ea');txt('🥛',x-4,y+4.5,6,edge);
+ }else if(kind==='sinkK'||kind==='counter'||kind==='stove'){ // 厨房台面连排:柜体/台面/水槽或灶眼
+  p(-12,-6,24,16,'#7a9a8a');p(-12,-6,24,3,'#5d7d6c');
+  for(const a of [-8,0]){p(a,-1,7,9,'#8fb3a0');disk(x+a+5.5,y+3,1,'#e8c25a')}
+  p(-13,-10,26,5,'#f2e3c8');p(-13,-10,26,1,'#fff8ea');
+  if(kind==='sinkK'){p(-8,-9,16,4,'#9fc6d4');p(-6,-8,12,2,'#cdeef7');
+   p(-1,-17,2,8,'#8a97a3');p(-1,-17,7,2,'#8a97a3');p(5,-16,2,3,'#6d7c88');
+   disk(x-5,y-7,2,'#fff');disk(x+3,y-7,1.6,'#fff');
+  }else if(kind==='stove'){p(-10,-10,20,5,'#3c3c46');
+   for(const a of [-6,4]){disk(x+a,y-7.5,3.4,'#22222c',1.8);disk(x+a,y-7.5,1.6,'#55556a',.9)}
+   disk(x-6,y-12,4.6,'#c4553b',3);p(-10,-14,9,2,'#8a3a28');
+   for(let j=0;j<3;j++)disk(x-8+j*3,y-17-Math.sin(clock*3+j)*1.4,1.4,'#ffffffaa');
+   for(const a of [-6,-2,2,6])disk(x+a,y-3,1.2,'#e8c25a');
+  }else{p(-8,-9,12,3,'#d8a860');disk(x-4,y-8,2.6,'#e0455f',2.2);disk(x+1,y-8,2.2,'#78bb66',1.8);
+   p(6,-12,2,6,'#8a97a3');p(5,-13,4,2,'#c8d4dc'); // 菜刀
+   for(let j=0;j<3;j++)p(8,-18+j*4,4,3,['#e8a84c','#c96a3d','#8fb3a0'][j]); // 调料罐
+  }
+ }else if(kind==='toilet'){ // 马桶:水箱/座圈/底座/纸卷
+  p(-8,-16,16,8,'#eef4f6');p(-8,-16,16,2,'#c8d8de');disk(x,y-12,1.6,'#8fb3c4');
+  disk(x,y-2,8,'#f4fafc',6);disk(x,y-2,5,'#bfe3ea',3.6);
+  p(-4,3,8,7,'#e2ecef');p(-6,9,12,2,'#c8d8de');
+  disk(x+10,y-8,3,'#fff',2.6);p(9,-6,2,6,'#f4f4f4');
+ }else if(kind==='sinkB'){ // 洗手台:柜/台盆/龙头/牙刷杯
+  p(-11,-4,22,14,'#a8763f');p(-11,-4,22,3,'#8a5a30');disk(x,y+3,1.4,'#e8c25a');
+  p(-12,-8,24,5,'#f4fafc');disk(x,y-6,7,'#cdeef7',2.4);
+  p(-1,-15,2,7,'#8a97a3');p(-1,-15,6,2,'#8a97a3');
+  p(7,-13,4,5,'#ff9ecb');line(x+8,y-13,x+7,y-17,'#3a9ad8',1.4);line(x+10,y-13,x+11,y-17,'#e0455f',1.4);
+ }else if(kind==='mirror'){ // 镜子+小梳妆台
+  p(-9,-20,18,20,'#c9a86a');p(-7,-18,14,16,'#cdeef7');
+  line(x-5,y-16,x+2,y-6,'#ffffffcc',2);line(x+1,y-17,x+6,y-10,'#ffffff88',1.4);
+  for(let j=0;j<3;j++)disk(x-9,y-17+j*7,1.6,'#ffe9a0');
+  p(-11,0,22,4,'#a8763f');p(-9,4,3,7,'#8a5a30');p(6,4,3,7,'#8a5a30');
+  disk(x-5,y-2,2,'#ff9ecb');p(3,-4,3,4,'#8ec8e8');
+ }else if(kind==='tub'){ // 浴缸:缸体/水面/泡泡/小鸭
+  p(-13,-4,26,13,'#f4fafc');p(-13,-4,26,3,'#c8d8de');
+  disk(x,y-3,11,'#8fd0e8',3.4);
+  for(let j=0;j<6;j++)disk(x-9+j*3.6,y-5+((j*7)%3),1.8,'#ffffffdd');
+  disk(x+6,y-6,2.6,'#ffe36b',2);disk(x+8.4,y-7.4,1.7,'#ffe36b');p(9,-7,2.4,1.2,'#f28c28');disk(x+8.8,y-7.8,.5,edge);
+  p(-10,9,4,3,'#8a97a3');p(6,9,4,3,'#8a97a3');
+  for(let j=0;j<3;j++)disk(x-6+j*5,y-11-Math.sin(clock*2.4+j)*1.6,1.6,'#ffffff88');
+ }else if(kind==='shower'){ // 淋浴:玻璃隔断/花洒/水滴/地漏
+  p(-11,-20,3,30,'#bfe3ea88');p(8,-20,3,30,'#bfe3ea88');p(-11,-20,22,2,'#8fb3c4');
+  p(-1,-20,2,6,'#8a97a3');disk(x,y-13,4,'#c8d4dc',1.8);
+  for(let j=0;j<5;j++)for(let k=0;k<3;k++)
+   rect(x-6+j*3,y-10+((clock*26+k*7+j*3)%16),1,2.4,'#9fe0ffcc');
+  disk(x,y+9,3,'#8a97a3',1.4);
+ }
+}
+globalThis.__PF119={FIX119,FIX_LABEL119,fixture119,homeLayout119,interactFixture119,drawFixture119};
 function room(host=-1){
  clearTransient87(); // v87:进屋前清船钓/骑乘残留(旅行面板直达小屋)
  const guest=Number.isInteger(host)&&host>=0&&host<NPC.length;
@@ -4789,7 +4892,7 @@ function room(host=-1){
  if(!guest){G.x=120;G.y=104;face=[0,-1];camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible'}
  homeCtx=host;
  const int72=guest?INTERIOR72[host]:null;
- const r=guest?{floor:int72.floor,pos:34,items:{...int72.items}}:G.room||(G.room={floor:0,pos:34,items:{0:4,2:3,5:7,8:5,9:2,22:1,23:0,24:1,37:6,49:3}});
+ const r=guest?{floor:int72.floor,pos:34,items:{...int72.items}}:homeLayout119(G.room||(G.room={floor:0,pos:34,items:{0:4,1:3,3:7,4:5,10:2,12:6,22:1,23:0,24:1,30:3,41:8,44:11}})); // v119:客厅卧室+厨房卫浴分区
  if(r.items[r.pos]!=null||r.pos===26){ // 落点被家具占了就找附近空地,不与家具/NPC重叠
   const empty=[];for(let i=0;i<50;i++)if(r.items[i]==null&&i!==26)empty.push(i);
   empty.sort((a,b)=>Math.abs(a%10-4)+Math.abs((a/10|0)-3)-(Math.abs(b%10-4)+Math.abs((b/10|0)-3)));
@@ -4804,6 +4907,10 @@ function room(host=-1){
  const setRot=(i,v)=>{r.rot=r.rot||{};v=((v%4)+4)%4;if(v)r.rot[i]=v;else delete r.rot[i]};
  const dirName=v=>['朝南','朝西','朝北','朝东'][((v%4)+4)%4];
  const blocked=(x,y)=>{if(x<16||x>238||y<54||y>154)return true;
+  if(!guest){ // v119:隔墙(门洞在中间行/卫浴门在左列)+固定设施碰撞
+   if(x>171&&x<179&&(y<94||y>117))return true;
+   if(y>113&&y<120&&x>199)return true;
+   for(const k in FIX119){const i=+k;if(Math.abs(x-X(i))<15&&Math.abs(y-Y(i))<14)return true}}
   for(const k in r.items){const i=+k,rot=rotOf(i);
    // 碰撞占格随朝向变化：横放/竖放的长宽互换
    const rx=rot%2?15:17,ry=rot%2?17:15;
@@ -4823,8 +4930,9 @@ function room(host=-1){
   if(guest&&host===4&&k===14)return present?'小妍的游戏机 · 一起玩':'小妍的游戏机 · 存档停在差一点通关';
   if(guest&&int72.props[i])return int72.props[i].label+' · 查看';
   if(guest&&i===26)return '桌上的字条 · 查看';
+  if(!guest&&fixture119(i))return FIX_LABEL119[fixture119(i)];
   if(k===2)return '软垫床 · 睡到明天';
-  if(k===7)return '红砖壁炉 · 做饭';
+  if(k===7)return '红砖壁炉 · 烤火取暖';
   if(k===4)return '书柜工坊 · 做礼物';
   if(k===5||k===10)return furniture[k]+(roomLampOn90(host,i,k)?' · 亮着,点它关灯':' · 已关,点它开灯');
   if(k!=null)return furniture[k]+' · 查看';
@@ -4848,8 +4956,9 @@ function room(host=-1){
   if(guest&&host===4&&k===14){if(present)leave(()=>miniGame(4));else showNote('小妍的游戏机还亮着，存档停在差一点通关的地方。');return}
   if(guest&&i===26){showNote(awayNote(host));return}
   if(guest&&k!=null){showNote(furnInteract14(k,true,host,showNote,leave,i)+(sleeping?'（轻手轻脚的,点床可窥探梦境/叫醒）':present?'':'（主人不在家,别乱翻啦）'));return}
+  if(!guest&&fixture119(i)){note=interactFixture119(fixture119(i),{leave,showNote});return}
   if(k===2)return sleep();
-  if(k===7)return leave(()=>kitchen());
+  if(k===7){note=furnInteract14(7,false,host,showNote,leave,i);return}
   if(k===4)return leave(workshop);
   if(k!=null){note=furnInteract14(k,false,host,showNote,leave,i);return} // v14:每件家具都有小事件/反馈
   note='家里真暖和'
@@ -4865,16 +4974,17 @@ function room(host=-1){
    if(kp>=0&&(keyFurnPrio(r.items[i])<keyFurnPrio(r.items[kp])))i=kp}
   const k=r.items[i];
   if(mode==='walk'){
-   if(k!=null||(guest&&i===26)){
+   if(k!=null||(!guest&&fixture119(i))||(guest&&i===26)){
     selCell=i;
     if(Math.hypot(px-X(i),py-Y(i))<40)return interact(i);
-    const adj=[i-10,i+10,i-1,i+1].filter(a=>a>=0&&a<50&&r.items[a]==null&&!(present&&a===26)&&Math.abs(a%10-i%10)+Math.abs((a/10|0)-(i/10|0))===1)
+    const adj=[i-10,i+10,i-1,i+1].filter(a=>a>=0&&a<50&&r.items[a]==null&&(guest||!fixture119(a))&&!(present&&a===26)&&Math.abs(a%10-i%10)+Math.abs((a/10|0)-(i/10|0))===1)
      .sort((a,b)=>Math.hypot(px-X(a),py-Y(a))-Math.hypot(px-X(b),py-Y(b)))[0];
     if(adj!=null){dest=[X(adj),Y(adj)];pending=i;note='走过去'+cellLabel(i)+'…'}else interact(i);
     return;
    }
    selCell=-1;dest=[X(i),Y(i)];pending=-1;note='走过去…';return;
   }else if(mode==='pack'){
+   if(!guest&&fixture119(i)){note='这是固定设施，搬不走啦';return}
    if(k==null)return;
    if(k>=8)add(furniture[k],1);
    if(G.roomLamps90)delete G.roomLamps90[roomLampKey90(host,i,k)];
@@ -4884,6 +4994,7 @@ function room(host=-1){
     setRot(i,rotOf(i)+1);note=furniture[k]+'转成'+dirName(rotOf(i))+'了，点空地移动';save();return}
    movingFrom=i;note='已选'+furniture[k]+'（'+dirName(rotOf(i))+'），点「旋转方向」转方向，点空地移动';return
   }else if(mode==='place'||mode==='move'){
+   if(!guest&&fixture119(i)){note='这里是厨房/卫浴设施，放不了家具';return}
    if(k!=null||i===r.pos){note='这里已经被占用了';return}
    if(mode==='move'){
     if(movingFrom<0){note='先点要移动的家具';return}
@@ -4925,12 +5036,12 @@ function room(host=-1){
    const ci=cellAt(px,py);if(ci>=0&&r.items[ci]==null)r.pos=ci;
   }
   near=-1;let best=40;
-  const cand=Object.keys(r.items).map(Number);
+  const cand=Object.keys(r.items).map(Number).concat(guest?[]:Object.keys(FIX119).map(Number));
   for(const i of cand){const d=Math.hypot(px-X(i),py-Y(i))-keyFurnPrio(r.items[i]);if(d<best){best=d;near=i}} // 圆键目标:关键家具优先于旁边装饰
   if(guest){const d26=Math.hypot(px-X(26),py-Y(26));
    if(d26<40&&d26<=best+6){near=26;best=d26}} // 字条/主人优先于旁边的家具，圆键变字准确
   globalThis.__PF72.last={host,px,py,present,sleeping};
-  roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&r.items[near]===7?'厨房':!guest&&r.items[near]===4?'工坊':'查看';
+  roomActionLabel=near<0?(py>152&&Math.abs(px-126)<24?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&r.items[near]===2?'睡觉':!guest&&fixture119(near)?FIX_LABEL119[fixture119(near)].split(' · ')[0].replace(/^\S+ /,''):!guest&&r.items[near]===7?'烤火':!guest&&r.items[near]===4?'工坊':'查看';
   if(P.style.display!=='block'){
    syncRoomControls(); // 室内外摇杆同尺寸同位置(户外 hudLayout),不再放大
    if(A.textContent!==roomActionLabel)A.textContent=roomActionLabel}
@@ -4956,6 +5067,18 @@ function room(host=-1){
    if(i===movingFrom)disk(x+12,y+18,11,'#ffe9a055',4);else if(mode!=='walk'&&r.items[i]==null)glint(x+12,y+11,1,'#fff8');
    if(mode==='walk'&&(i===selCell||i===near)){disk(x+12,y+19,11,i===selCell?'#72f2ca44':'#ffd06644',4);glint(x+12,y+3,1.6,i===selCell?mint:sun)}
   }
+  if(!guest){ // v119:厨房卫浴分区地砖+客厅地毯+隔墙门洞
+   for(let j=0;j<3;j++)for(let i=7;i<10;i++){const x=X(j*10+i)-12,y=Y(j*10+i)-11;
+    rect(x,y,24,23,(i+j)%2?'#e8d9b8':'#dcc79e');rect(x+1,y+1,22,21,(i+j)%2?'#f2e3c8':'#e6d3ac')}
+   for(let j=3;j<5;j++)for(let i=7;i<10;i++){const x=X(j*10+i)-12,y=Y(j*10+i)-11;
+    rect(x,y,24,23,(i+j)%2?'#a8c8d8':'#94b8cc');rect(x+1,y+1,22,21,(i+j)%2?'#bcd8e6':'#a8c8da')}
+   disk(115,116,52,'#b24d6055',30);disk(115,116,44,'#c96a7a44',24); // 客厅圆地毯
+   rect(173,48,4,46,'#8a5a44');rect(173,117,4,46,'#8a5a44'); // v119:隔墙竖段,中间行门洞
+   rect(199,114,48,4,'#8a5a44'); // 卫浴横墙,左列留门
+   rect(172,48,6,3,'#f6b273');rect(172,117,6,3,'#f6b273');rect(199,113,48,2,'#f6b273');
+   box(196,50,44,13,'#58374a','#ffd89f');txt('🍳 厨房',218,56.5,8,sun);
+   box(196,120,44,13,'#2b4a5a','#a8e2f2');txt('🛁 卫浴',218,126.5,8,cream);
+  }
   rect(108,159,36,7,'#8c2c54');rect(110,160,32,2,'#eb83a0');txt('房门',126,163,6,cream);
   {const jobs=[];
    for(let i=0;i<50;i++){
@@ -4966,6 +5089,8 @@ function room(host=-1){
       txt(int72.act,X(i),Y(i)-37,7.5,'#5a3a28','center',64)}}]);
     if(guest&&!present&&i===26)jobs.push([Y(i)+8,()=>{box(X(i)-9,Y(i)-7,18,14,cream,'#ac613c');rect(X(i)-6,Y(i)-3,12,1,'#984e44');rect(X(i)-6,Y(i)+1,9,1,'#b98a6a')}])
    }
+   if(!guest)for(const k in FIX119){const i=+k;if(i===48)continue; // 浴缸47/48连画一次
+    jobs.push([Y(i)+8,()=>drawFixture119(FIX119[i],X(i)+(i===47?12:0),Y(i)),6])}
    jobs.push([py+7,()=>{disk(px,py+7,9,'#21142655',3);avatar(ink,px,py-1,.82,undefined,dir,(jx||jy||dest)?step:0)}]);
    jobs.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0));for(const j of jobs)j[1](); // 同排关键家具后画,不被装饰遮挡
    if(guest&&npcAsleep(host)){const bi=Object.keys(r.items).find(k=>r.items[k]===2);
@@ -5007,15 +5132,18 @@ function room(host=-1){
     if(stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
    }
   }else if(mode==='walk'){
-   btn(0,'摆放',()=>change('place'));btn(1,'移动',()=>change('move'));btn(2,'收起',()=>change('pack'));btn(3,'地板',()=>change('floor'));
-   btn(4,'厨房',()=>leave(()=>kitchen()),sun);btn(5,'吃饭',()=>leave(eat),sun);
-   btn(6,'衣柜',()=>leave(()=>wardrobe(room)),rose);btn(7,'礼物工坊',()=>leave(workshop),rose);
-   btn(8,'睡到明天',sleep,cream);btn(9,'出门',exitHome,cream)
+   // v119:家居图标按钮——图片图标代替纯文字选项
+   btn(0,'🪑 摆放',()=>change('place'));btn(1,'✋ 移动',()=>change('move'));btn(2,'📦 收起',()=>change('pack'));btn(3,'🟫 地板',()=>change('floor'));
+   btn(4,'🍳 厨房',()=>leave(()=>kitchen()),sun);btn(5,'🍚 吃饭',()=>leave(eat),sun);
+   btn(6,'👗 衣柜',()=>leave(()=>wardrobe(room)),rose);btn(7,'🎁 礼物工坊',()=>leave(workshop),rose);
+   btn(8,'🛏 睡到明天',sleep,cream);btn(9,'🚪 出门',exitHome,cream)
   }else{
    if(mode==='place'){
     furniture.slice(page*8,page*8+8).forEach((v,j)=>{
      const a=page*8+j;
-     btn(j,v+(a>=8?' '+(G.bag[v]||0):''),()=>{chosen=a;note='已选'+v+'，点空地放置'},a===chosen?sun:a>=8&&!G.bag[v]?'#b3a4bc':mint)
+     btn(j,'    '+v+(a>=8?' '+(G.bag[v]||0):''),()=>{chosen=a;note='已选'+v+'，点空地放置'},a===chosen?sun:a>=8&&!G.bag[v]?'#b3a4bc':mint);
+     ink.save();ink.translate(256+j%2*62+11,20+Math.floor(j/2)*19+9);ink.scale(.52,.52);
+     furnishing(a,0,0,0,-1,host);ink.restore() // v119:家具选项画真家具图
     });
     btn(8,page?'基础家具':'礼物装饰',()=>{page=1-page;chosen=page*8;note=page?'回礼或工坊制作后可摆放':'基础家具可以自由摆放'},rose)
    }else if(mode==='floor')floors.forEach(([v],j)=>btn(j,v,()=>{r.floor=j;note='换上了'+v;save()},j===r.floor?sun:mint));
@@ -8794,6 +8922,8 @@ function furnInteract14(k,guest,host,showNote,leave,cell=-1){
   softTone14(587);return (host>=0?who(host)+'的':'')+name+'：'+(seen[k]||'收拾得整整齐齐');
  }
  switch(k){
+  case 7:{const gain=recoverSta(8,'fire119');softTone14(392);save();
+   return gain>0?'在红砖壁炉边烤烤手，火苗噼啪响，体力 +'+gain:'壁炉烧得旺旺的，屋里暖烘烘';}
   case 0:softTone14(659);return '橡木桌擦得亮亮的，去厨房做点好吃的摆上来吧';
   case 1:{const gain=recoverSta(8,'rest');softTone14(523);save();
    return gain>0?'坐在藤木椅上歇了会儿，体力 +'+gain:'藤木椅摇啊摇，今天歇够啦'}
@@ -10759,7 +10889,8 @@ function decoValid36(x,y,t,ignoreKey){
  if(D[k]&&k!==ignoreKey)return '这里已经有'+DECO[D[k].t][0].split('（')[0]+'了';
  const terr=at(x,y);
  if(!['g','field','ranch'].includes(terr))return '只能放在草地/田边空地/养殖场草场';
- if(G.soil&&G.soil[k])return '这里种着作物';
+ if(G.soil&&G.soil[k]&&G.soil[k].c!=null)return '这里种着作物,先收获再放'; // v119:已耕空田可放洒水器,作物格才拦
+ if(G.soil&&G.soil[k]&&t!==5)return '这是耕好的田,只能放洒水器';
  if(built(x,y))return '这里已经有建筑了';
  if(typeof farmhouseAt27==='function'&&farmhouseAt27(x,y))return '这里是牧场小屋';
  if(typeof FARMHOUSE_FRONT27!=='undefined'&&FARMHOUSE_FRONT27.some(([a,b])=>a===x&&b===y))return '别堵牧场小屋门口通道';
@@ -10832,18 +10963,39 @@ function ghost36(){
   if(!err&&bm>=0&&!(bm===5&&(G.bag['洒水器']||0)>0)&&!afford36(DECO[bm]))err='金币或材料不够';
   label=err||(bm===-2?'圆键放这里':'圆键放置 · '+costText36(DECO[bm]));
  }
- ctx.globalAlpha=.5;
+  const t=bm===-2?(moving36?moving36.t:-1):bm;
+  if(t===5){ // v119:洒水覆盖预览——周围8格浇水范围,田格标水滴
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;
+    const gx=px+dx*16,gy=py+dy*16,kk=(x+dx)+','+(y+dy);
+    ctx.globalAlpha=.34;R2(err?'#ff576b':'#4db2e8',gx+1,gy+1,14,14);
+    ctx.globalAlpha=.9;ctx.fillStyle='#dff4ff';ctx.font='8px '+FONT_STACK;ctx.textAlign='center';
+    ctx.fillText(G.soil&&G.soil[kk]?'💧':'·',gx+8,gy+11);
+   }
+  }
+  ctx.globalAlpha=.5;
  R2(err?'#ff576b':'#72f2ca',px+1,py+1,14,14);
- ctx.globalAlpha=.85;
- const t=bm===-2?(moving36?moving36.t:-1):bm;
+  ctx.globalAlpha=.9;
+  // v119:幽灵真造型——画物件本身,不再是椭圆
  if(t===0||t===7)fenceArt36(px+8,py+8,x,y);
- else if(t>=0)oval('#fff2cc',px+8,py+9,6,4.4);
+  else if(t===5){R2('#8a8f99',px+6,py+6,4,9);oval('#c47a3d',px+8,py+5,4,3);
+   for(let i=0;i<6;i++){const q=(performance.now()/700+i/6)%1;
+    R2('#9fe0ff',px+8+Math.cos(i)*13*q,py+4+Math.sin(i)*13*q,1.4,1.4)}}
+  else if(t===3){R2('#3c3c46',px+7,py-4,2,19);R2('#ffe9a0',px+5,py-8,6,4)}
+  else if(t===4){R2('#6b4423',px+1,py+3,14,3);R2('#a8763f',px+1,py+7,14,4)}
+  else if(t===6){R2('#e8a84c',px+3,py+2,10,12);R2('#c47a3d',px+3,py+6,10,2);R2('#c47a3d',px+3,py+10,10,2)}
+  else if(t===2){R2('#6b4423',px+1,py+9,14,6);for(let i=0;i<6;i++)oval(['#ff6f91','#ffe36b','#c58cff'][i%3],px+3+i%3*5,py+5+(i/3|0)*5,2,2)}
+  else if(t===1){R2('#bdb8ae',px+1,py+1,14,14);R2('#8d8a84',px+7,py+1,2,14);R2('#8d8a84',px+1,py+7,14,2)}
  else if(deco()[k])oval('#ffffff',px+8,py+9,6,4.4);
+  if(err){ctx.strokeStyle='#ff576b';ctx.lineWidth=2; // 无效红叉+原因
+   ctx.beginPath();ctx.moveTo(px+3,py+3);ctx.lineTo(px+13,py+13);
+   ctx.moveTo(px+13,py+3);ctx.lineTo(px+3,py+13);ctx.stroke()}
  ctx.globalAlpha=1;
  ctx.strokeStyle=err?'#ff576b':'#72f2ca';ctx.lineWidth=1.4;
  ctx.strokeRect(px+.7,py+.7,14.6,14.6);
  ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
- const w=Math.min(200,label.length*8.4+12),gx=Math.max(w/2+2,Math.min(VW-w/2-2,px+8));
+  if(err)label='✕ '+label;
+  const w=Math.min(230,label.length*8.4+14),gx=Math.max(w/2+2,Math.min(VW-w/2-2,px+8));
  R2('#2b2118d9',gx-w/2,py-15,w,12);
  ctx.fillStyle=err?'#ff9495':'#a8f2d8';ctx.fillText(label,gx,py-6,w-6);
 }
