@@ -1835,13 +1835,14 @@ console.log('== 公园扩图 v66 ==');
   ok('点按提竿进入收线',st.phase==='reel',st.phase);
   const bag78=JSON.stringify(G.bag);
   guard78=0;
-  while(F78.state()&&F78.state().phase==='reel'&&guard78++<40){F78.tap();F78.update(.12)}
+  while(F78.state()&&F78.state().phase==='reel'&&guard78++<120){F78.tap();F78.update(.12)} // v79:拉扯感收线变难,点击上限放宽
   st=F78.state();
   ok('收线完成渔获弹窗',!!st&&st.phase==='catch'&&!!st.catch,JSON.stringify(st));
   ok('渔获真进背包',JSON.stringify(G.bag)!==bag78);
   ok('全程不转场',!T.scene);
   // 划船取消:再抛一竿,摇杆划船取消
-  F78.tap(); // 关弹窗
+  F78.tap();if(F78.state())F78.tap(); // v79:稀有鱼第一下结束展示,第二下关弹窗
+  G.x=33*16+8;G.y=36*16+8;G.boat={x:G.x,y:G.y,riding:true,dir:0};G.sta=100;sandbox.__PF31&&sandbox.__PF31.clearGrace();sandbox.__PF33&&sandbox.__PF33.setHeading(0); // 船位重置+清上下船冷却,防偶发拒抛
   els.T.onclick&&els.T.onclick({stopPropagation(){}});
   ok('再抛一竿世界内',!!F78.state()&&F78.state().phase==='cast'&&!T.scene);
   F78.update(.8);
@@ -1853,6 +1854,54 @@ console.log('== 公园扩图 v66 ==');
  ok('岸钓仍进场景',!!T.scene&&sandbox.__fishState().onBoat===false);
  T.exitScene();
  has('v78船钓世界内标记','v78:船钓世界内');
+}
+
+// v79 船钓拉扯感+稀有鱼举鱼展示:上鱼太容易点几下就上来;稀有鱼要举着展示
+{
+ console.log('== 船钓拉扯/展示 v79 ==');
+ const G=T.G,F79=sandbox.__PF79,F78=sandbox.__PF78;
+ ok('__PF79导出',!!F79);
+ if(F79&&F78){
+  T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+  G.x=33*16+8;G.y=36*16+8;G.boat={x:G.x,y:G.y,riding:true,dir:0};
+  G.tools=G.tools||{};G.tools['鱼竿']=1;G.sta=100;G.bait=3;
+  F78.start();F79.forceTier(3); // 传说鱼
+  let g79=0;while(F78.state()&&F78.state().phase!=='bite'&&g79++<80)F78.update(.25);
+  ok('传说鱼咬钩',F78.state()&&F78.state().phase==='bite'&&F78.state().tier===3,JSON.stringify(F78.state()));
+  F78.tap();
+  let st=F78.state();
+  ok('提竿后进度不高(不能几下上鱼)',st.phase==='reel'&&st.prog<=.32,JSON.stringify(st));
+  // 发力拉扯:不点等一会应出现surge且进度被往回拽
+  let sawSurge=false,progBefore=st.prog,progMin=st.prog;
+  for(let i=0;i<30&&F78.state()&&F78.state().phase==='reel';i++){
+   F78.update(.1);st=F78.state();if(!st)break;
+   if(st.surge)sawSurge=true;progMin=Math.min(progMin,st.prog);
+  }
+  ok('鱼会发力拉扯(surge)',sawSurge);
+  ok('拉扯把进度往回拽',progMin<progBefore-.03,progBefore+'→'+progMin);
+  // 收线点击数:传说鱼至少点10下
+  let taps79=0;g79=0;
+  while(F78.state()&&F78.state().phase==='reel'&&g79++<80){F78.tap();taps79++;F78.update(.12)}
+  st=F78.state();
+  ok('传说鱼收线至少点10下',taps79>=10,'taps='+taps79);
+  ok('上鱼进catch',!!st&&st.phase==='catch',JSON.stringify(st));
+  ok('稀有鱼举鱼展示中',!!st&&st.display===true,JSON.stringify(st));
+  let err79='';try{T.frame(5000000)}catch(e){err79=e.message}
+  ok('举鱼展示整帧绘制不抛错',!err79,err79);
+  F78.tap();st=F78.state(); // 点一下跳过展示到弹窗,不直接关
+  ok('点按结束展示进弹窗',!!st&&st.phase==='catch'&&st.display===false,JSON.stringify(st));
+  F78.tap();ok('再点关弹窗',!F78.state());
+  // 普通鱼不展示
+  F78.start();F79.forceTier(0);
+  g79=0;while(F78.state()&&F78.state().phase!=='bite'&&g79++<80)F78.update(.25);
+  F78.tap();let taps0=0;g79=0;
+  while(F78.state()&&F78.state().phase==='reel'&&g79++<80){F78.tap();taps0++;F78.update(.12)}
+  st=F78.state();
+  ok('普通鱼也要点至少7下',taps0>=7,'taps='+taps0);
+  ok('普通鱼不举鱼展示',!!st&&st.phase==='catch'&&st.display===false,JSON.stringify(st));
+  F78.tap();
+ }
+ has('v79船钓拉扯展示标记','v79:船钓拉扯');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
