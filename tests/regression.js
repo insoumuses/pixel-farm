@@ -1285,5 +1285,80 @@ console.log('== NPC愿望触发完成 v65 ==');
   has('v65无死愿望','v65:无死愿望');
 }
 
+console.log('== 公园扩图 v66 ==');
+{
+  const F=sandbox.__PF66;
+  ok('__PF66导出',!!F);
+  const G=T.G;
+  const saved66={x:G.x,y:G.y,sta:G.sta,min:G.min,w:G.w,day:G.day,restUse:G.restUse,gold:G.gold};
+  if(F){
+    ok('地图向南扩16格',F.H===64&&F.PARK66.y0>=48,JSON.stringify(F.PARK66));
+    ok('旧坐标保留',F.at(30,23)==='plaza'&&F.at(27,40)==='dock'&&F.at(35,44)==='dock'&&F.at(38,12)==='bridge');
+    ok('公园入口小路连通',F.at(22,48)==='path'&&F.at(22,52)==='path'&&!F.solid(22,50));
+    const facs=Object.entries(F.FAC66);
+    ok('娱乐设施齐全',facs.length>=9,facs.map(([k,v])=>v).join(','));
+    for(const [k,kind] of facs){
+      const [x,y]=k.split(',').map(Number);
+      const inter=sandbox.interactAt(x,y);
+      ok('设施可交互 '+kind,!!inter,JSON.stringify(inter&&inter[0]));
+    }
+    // 骑乘类:上设施->泵动加速->下来
+    for(const kind of ['swing','seesaw','roundabout','spring']){
+      const k=Object.keys(F.FAC66).find(k=>F.FAC66[k]===kind);
+      const [x,y]=k.split(',').map(Number);
+      G.sta=50;F.startPark66(kind,x,y);
+      const r0=F.parkRide66();
+      ok(kind+'骑上',!!(r0&&r0.kind===kind));
+      const amp0=r0.amp;F.pumpPark66();F.updatePark66(.5);
+      ok(kind+'泵动加速',F.parkRide66().amp>amp0||F.parkRide66().phase>0);
+      F.stopPark66();
+      ok(kind+'下来',!F.parkRide66()&&!F.solid(Math.floor(G.x/16),Math.floor(G.y/16)));
+    }
+    // 滑梯:爬上滑下到落点
+    const sk=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='slide');
+    const [sx,sy]=sk.split(',').map(Number);
+    F.startPark66('slide',sx,sy);F.updatePark66(3);
+    ok('滑梯滑到落点结束',!F.parkRide66()&&G.y>(sy+1)*16,'y='+G.y);
+    // 长椅/野餐回体力且递减防刷
+    G.sta=40;G.restUse=null;
+    const bk=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='bench');
+    const [bx,by]=bk.split(',').map(Number);
+    sandbox.interactAt(bx,by)[1]();
+    const sta1=G.sta;
+    ok('公园长椅回体力',sta1>40,'sta='+sta1);
+    if(sandbox.dismountRide)sandbox.dismountRide();
+    G.sta=40;sandbox.interactAt(bx,by)[1]();
+    ok('休息回体力递减',G.sta-40<sta1-40,'sta='+G.sta);
+    if(sandbox.dismountRide)sandbox.dismountRide();
+    // 沙坑每日收获
+    const dk=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='sandbox');
+    const [dx,dy]=dk.split(',').map(Number);
+    G.parkSandDay=null;const gold0=G.gold,bag0=JSON.stringify(G.bag);
+    sandbox.interactAt(dx,dy)[1]();
+    ok('沙坑挖到东西',G.gold>gold0||JSON.stringify(G.bag)!==bag0);
+    // NPC到访公园:小雪下午公园写生,寻路可达
+    G.w=0;G.min=1020;
+    const act3=sandbox.npcActivity(3);
+    ok('NPC日程到访公园',/公园/.test(act3.label)&&act3.spot[1]>=F.PARK66.y0,JSON.stringify(act3));
+    const path=sandbox.findPathTiles(30,23,act3.spot[0],act3.spot[1]);
+    ok('NPC寻路到公园可达',!!(path&&path.length>3),'len='+(path&&path.length));
+    // 快速旅行到公园
+    sandbox.travel();
+    const pb=P.children.find(c=>c.tagName==='BUTTON'&&/公园/.test(c.textContent));
+    ok('快速旅行有公园',!!pb);
+    if(pb){pb.click();ok('快速旅行到达公园',Math.floor(G.y/16)>=F.PARK66.y0,'y='+G.y)}
+    // 公园内位置存档往返不被钳制拉回
+    G.x=22*16+8;G.y=56*16+8;
+    const packed=T.pack();const un=T.unpack(packed);
+    ok('公园位置存档往返',Math.floor(un.y/16)===56,'y='+un.y);
+  }
+  Object.assign(G,{x:saved66.x,y:saved66.y,sta:saved66.sta,min:saved66.min,w:saved66.w,
+    day:saved66.day,restUse:saved66.restUse,gold:saved66.gold});
+  T.close();if(T.scene)T.exitScene();
+  has('v66扩图','v66:地图向南扩');
+  has('v66公园设施','v66:公园娱乐设施');
+  has('v66NPC到访','v66:NPC到访公园');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
