@@ -1958,5 +1958,17 @@ console.log('== 公园扩图 v66 ==');
 }
 
 
+// v81 小李房子重做:屋顶配色表缺n9导致houseArt抛错只剩装饰
+{
+ console.log('== 小李房子 v81 ==');
+ let err81='';try{sandbox.houseArt('n9')}catch(e){err81=e.message}
+ ok('小李房子精灵绘制不抛错',!err81,err81);
+ has('v81小李房子标记','v81:小李钓鱼小屋重做');
+ has('v81小李屋顶配色',"n9:['#175263'");
+ const F81=sandbox.__PF81;ok('__PF81导出',!!F81);
+ if(F81)ok('所有房子周围一格无树贴房',F81.treesNearHouses81()===0,'near='+F81.treesNearHouses81());
+ has('v81清树标记','v81:房子周围不贴树');
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
