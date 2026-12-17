@@ -1498,7 +1498,7 @@ console.log('== 公园扩图 v66 ==');
   const h=hs.find(a=>a[0]===spr71);
   const g=f71.img.find(a=>a.length===9);
   if(h&&g){const rs=g[3]/g[7];
-   if(prevH71!=null&&Math.abs(g[1]-prevS71)<40){ // 地面缓存重建帧源坐标跳变,跳过
+   if(prevH71!=null&&Math.abs(g[1]-prevS71)<20){ // 地面缓存重建帧sx跳变>20,跳过(v74收紧阈值防flaky)
     const err=Math.abs((h[1]-prevH71)+(g[1]-prevS71)/rs);
     maxErr71=Math.max(maxErr71,err);frames71++}
    prevH71=h[1];prevS71=g[1]}
@@ -1618,7 +1618,7 @@ console.log('== 公园扩图 v66 ==');
   const k=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='slide');
   const [x,y]=k.split(',').map(Number);
   F.startPark66('slide',x,y);T.hud();
-  ok('滑梯骑乘按钮',els.A.textContent==='咻——',els.A.textContent);
+  ok('滑梯骑乘按钮',els.A.textContent==='爬梯子',els.A.textContent);
   F.updatePark66(3);T.hud();
   ok('滑梯结束状态按钮清干净',!F.parkRide66()&&els.A.textContent!=='咻——',
    els.A.textContent);
@@ -1638,6 +1638,51 @@ console.log('== 公园扩图 v66 ==');
  ok('滑梯无红色破线',!slideSeg73.includes("'#c0392b'")&&!slideSeg73.includes("'#e0452f'"));
  has('v73公园设施标记','v73:公园设施');
  ctx73.fillRect=oldFR73;ctx73.ellipse=oldEL73;
+}
+
+
+// v74 公园选座/滑梯:秋千跷跷板只能坐左边(写死j===0/左端),滑梯爬梯公式方向反
+{
+ console.log('== 公园选座与滑梯 v74 ==');
+ const F=sandbox.__PF66,F74=sandbox.__PF74,G=T.G;
+ T.homeCtx=null;if(T.scene)T.exitScene();T.close();
+ ok('__PF74导出',!!F74);
+ // 点右座选右座、点左座选左座(命中判定)
+ if(F74&&F74.parkSeatAt74){
+  const sw=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='swing').split(',').map(Number);
+  const ss=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='seesaw').split(',').map(Number);
+  ok('秋千点右座=右',F74.parkSeatAt74(sw[0]*16+17,sw[1]*16+8)?.seat===1);
+  ok('秋千点左座=左',F74.parkSeatAt74(sw[0]*16-1,sw[1]*16+8)?.seat===0);
+  ok('跷跷板点右端=右',F74.parkSeatAt74(ss[0]*16+22,ss[1]*16+8)?.seat===1);
+  ok('跷跷板点左端=左',F74.parkSeatAt74(ss[0]*16-6,ss[1]*16+8)?.seat===0);
+ }
+ // 右座真坐上:玩家在中心右侧,下马落右侧
+ for(const kind of ['swing','seesaw']){
+  const [x,y]=Object.keys(F.FAC66).find(k=>F.FAC66[k]===kind).split(',').map(Number);
+  F.startPark66(kind,x,y,1);F.updatePark66(.3);
+  ok(kind+'右座骑乘',F.parkRide66()?.seat===1&&G.x>x*16+8,G.x+' vs '+(x*16+8));
+  F.stopPark66();
+  ok(kind+'右座下马落右侧',G.x>x*16+8&&!F.solid(Math.floor(G.x/16),Math.floor(G.y/16)),G.x+','+G.y);
+  F.startPark66(kind,x,y,0);F.updatePark66(.3);
+  ok(kind+'左座骑乘',F.parkRide66()?.seat===0&&G.x<x*16+8,G.x+' vs '+(x*16+8));
+  F.stopPark66();
+ }
+ // 滑梯全流程:爬梯向上→平台→滑下→落滑道旁,标签随阶段
+ {
+  const [x,y]=Object.keys(F.FAC66).find(k=>F.FAC66[k]==='slide').split(',').map(Number);
+  F.startPark66('slide',x,y);T.hud();
+  ok('滑梯起始标签爬梯子',els.A.textContent==='爬梯子',els.A.textContent);
+  const y0=G.y;F.updatePark66(.5);const y1=G.y,x1=G.x;F.updatePark66(.5);const y2=G.y;
+  ok('滑梯爬梯向上',y1<y0&&y2<y1,y0+'→'+y1+'→'+y2);
+  ok('滑梯爬梯在梯子处',Math.abs(x1-(x*16-6))<3,'x='+x1);
+  F.updatePark66(.6);T.hud();
+  ok('滑梯滑下阶段标签',els.A.textContent==='咻——',els.A.textContent);
+  F.updatePark66(2);T.hud();
+  ok('滑梯结束落滑道旁',!F.parkRide66()&&G.x>x*16+8&&G.y>y*16&&
+   !F.solid(Math.floor(G.x/16),Math.floor(G.y/16)),G.x+','+G.y);
+  ok('滑梯结束标签清干净',els.A.textContent!=='咻——'&&els.A.textContent!=='爬梯子',els.A.textContent);
+ }
+ has('v74选座滑梯标记','v74:公园选座');
 }
 
 

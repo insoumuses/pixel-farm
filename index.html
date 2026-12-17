@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v73">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v74">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -331,7 +331,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v73 · 2026-12-17';
+const VERSION='v74 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -13890,21 +13890,26 @@ function parkFavor66(i){
  G.parkFavorDay[i]=G.day;like(npc(i),2);save();
  return '，'+who(i)+'跳上另一头陪你玩，好感 +2';
 }
-function startPark66(kind,tx,ty){
+function startPark66(kind,tx,ty,seat){
  if(parkRide66)stopPark66();
  restPose={tx,ty,type:'park-'+kind,until:performance.now()+60000};
- parkRide66={kind,tx,ty,phase:0,amp:.45,pumps:0,recovered:0,companion:-1};
+ // v74:公园选座——点哪边坐哪边(0左1右),圆键按玩家所在侧选座
+ if(seat==null)seat=G.x>=tx*16+8?1:0;
+ parkRide66={kind,tx,ty,phase:0,amp:.45,pumps:0,recovered:0,companion:-1,seat};
  G.x=tx*16+8;G.y=ty*16+10;face=[0,1];camX=null;
+ if(kind==='swing'||kind==='seesaw')updatePark66(0);
+ if(kind==='slide'){const p=slidePose74(tx,ty,0);G.x=p[0];G.y=p[1];face=[0,-1]}
  if(kind==='seesaw'){
   const i=NPC.findIndex((_,j)=>!npcHome(j)&&Math.hypot(where(j)[0]*16+8-G.x,where(j)[1]*16+8-G.y)<56);
   parkRide66.companion=i;
   say('坐上跷跷板啦！点屏幕或按右下圆键压一压'+parkFavor66(i)+'，轮盘移动下来');
- }else if(kind==='slide')say('爬上滑梯啦——咻！');
+ }else if(kind==='slide')say('爬梯子上去，坐稳了再滑——');
  else say('玩上'+FAC_LABEL66[kind].split(' ')[1]+'啦！点屏幕或按右下圆键玩快一点，轮盘移动下来');
  chime(659,880);hudSig14='';hud(); // v73:公园设施状态与圆键同步
 }
 function pumpPark66(){
  if(!parkRide66)return;
+ if(parkRide66.kind==='slide')parkRide66.phase+=.05; // v74:滑梯点屏幕加速下滑
  parkRide66.amp=Math.min(1.1,parkRide66.amp+.18);
  parkRide66.pumps++;
  if(parkRide66.pumps%5===0){
@@ -13916,8 +13921,9 @@ function pumpPark66(){
 }
 function stopPark66(){
  if(!parkRide66)return;
- const {tx,ty,kind}=parkRide66;parkRide66=null;restPose=null;
- for(const [dx,dy] of [[0,1],[0,-1],[-1,0],[1,0],[0,2]]){
+ const {tx,ty,kind,seat}=parkRide66;parkRide66=null;restPose=null;
+ const side=seat?1:-1; // v74:从哪边坐就落哪边
+ for(const [dx,dy] of [[side,1],[0,1],[side,0],[0,-1],[-side,1],[0,2]]){
   if(!solid(tx+dx,ty+dy)){G.x=(tx+dx)*16+8;G.y=(ty+dy)*16+8;break}
  }
  face=[0,-1];hudSig14='';say('从'+FAC_LABEL66[kind].split(' ')[1]+'上下来啦，心情很好');hud();
@@ -13928,12 +13934,11 @@ function updatePark66(dt){
   restPose={tx:parkRide66.tx,ty:parkRide66.ty,type:'park-'+parkRide66.kind,until:performance.now()+60000}; // v73:骑乘坐姿不丢,玩家不站回设施上
  const r=parkRide66;
  if(r.kind==='slide'){
-  r.phase+=dt/1.6;
-  const cx=r.tx*16+8,topY=r.ty*16+2,botY=(r.ty+3)*16+8;
-  if(r.phase<.45){G.x=cx-10;G.y=botY-14-(topY-(botY-14))*(r.phase/.45)} // 爬梯
-  else{const q=Math.min(1,(r.phase-.45)/.55);G.x=cx-10+q*16;G.y=topY+(botY-topY)*q*q} // 滑下
+  r.phase+=dt/2.2; // v74:爬梯.88s+平台.22s+滑下1.1s
+  const p=slidePose74(r.tx,r.ty,Math.min(1,r.phase));G.x=p[0];G.y=p[1];
+  face=r.phase<.4?[0,-1]:[1,0];
   if(r.phase>=1){
-   parkRide66=null;restPose=null;G.x=cx+14;G.y=botY;face=[-1,0];
+   parkRide66=null;restPose=null;G.x=r.tx*16+26;G.y=r.ty*16+30;face=[-1,0];
    const got=recoverSta(3,'park');burst(G.x,G.y-4,'#ffe36b');chime(784,1047);
    say('咻——滑下来啦！'+(got?'体力 +'+got:'真好玩'));save();hudSig14='';hud();
   }
@@ -13942,8 +13947,11 @@ function updatePark66(dt){
  r.phase+=dt*(1.6+r.amp*1.8);
  r.amp=Math.max(.35,r.amp*Math.exp(-dt*.06));
  if(r.kind==='swing'){
-  const ang=r.amp*Math.sin(r.phase);
-  G.x=r.tx*16+8+Math.sin(ang)*14;G.y=r.ty*16-2+Math.cos(ang)*14;
+  const ang=r.amp*Math.sin(r.phase+(r.seat||0)*1.7);
+  G.x=r.tx*16+8+(r.seat?9.5:-9.5)+Math.sin(ang)*14;G.y=r.ty*16-2+Math.cos(ang)*14;
+ }else if(r.kind==='seesaw'){
+  const tilt=Math.sin(r.phase*2)*.3,d=r.seat?15:-15;
+  G.x=r.tx*16+8+d;G.y=r.ty*16+6+Math.sin(tilt)*d;
  }else if(r.kind==='roundabout'){
   G.x=r.tx*16+8+Math.cos(r.phase)*11;G.y=r.ty*16+8+Math.sin(r.phase)*5;
  }else{G.x=r.tx*16+8;G.y=r.ty*16+10+Math.sin(r.phase*2)*2}
@@ -14030,7 +14038,9 @@ hud=function(){
  hud66base();
  if(G.y>=PARK66.y0*16&&!G.parkSeen66){G.parkSeen66=1;save()}
  if(parkRide66&&!open&&!scene)
-  A.textContent={swing:'荡高一点',seesaw:'压一压',slide:'咻——',roundabout:'转快一点',spring:'摇快一点'}[parkRide66.kind]||'玩';
+  A.textContent=parkRide66.kind==='slide'
+   ?(parkRide66.phase<.4?'爬梯子':parkRide66.phase<.5?'准备好':'咻——')
+   :{swing:'荡高一点',seesaw:'压一压',roundabout:'转快一点',spring:'摇快一点'}[parkRide66.kind]||'玩';
 };
 // v73:公园设施几何——秋千两座链顶都在横梁内,座位挂在链底之间
 function swingGeom73(phase,amp){
@@ -14140,7 +14150,7 @@ draw=function(){
        y-16+(sy-(y-16))*f,.9,1.3)}
      R2(j?'#3f7d74':'#8c4a2e',sx-7,sy,14,3.2);
      R2(j?'#57a89b':'#c96a3d',sx-7,sy,14,1.5);
-     if(riding&&j===0)drawSeated(sx,sy-4,t);
+     if(riding&&j===(parkRide66.seat||0))drawSeated(sx,sy-4,t);
     });
     for(const d of[-1,1])line2(x+d*20.8,y+10,x+d*16.8,y-17,'#5a6b7a');
    });
@@ -14162,8 +14172,9 @@ draw=function(){
      R2('#38454e',d*15-3.4,2.2,6.8,1.6)}
     ctx.restore();
     const ly=y-2+Math.sin(tilt)*-15,ry=y-2+Math.sin(tilt)*15;
-    if(riding){drawSeated(x-15,ly-6,t);
-     if(parkRide66.companion>=0)villager(parkRide66.companion,x+15,ry-5);}
+    if(riding){const sd=parkRide66.seat?1:-1;
+     drawSeated(x+sd*15,(sd>0?ry:ly)-6,t);
+     if(parkRide66.companion>=0)villager(parkRide66.companion,x-sd*15,(sd>0?ly:ry)-5);}
    });
   }else if(kind==='slide'){
    yjob(ty*16+34,()=>{
@@ -14183,7 +14194,8 @@ draw=function(){
     line2(x+3,y-9,x+13,y+19,'#ffe36b');line2(x-3,y-6,x+7,y+23,'#b57e14');
     R2('#3c4a54',x+11,y+15,3,12);R2('#3c4a54',x+1,y+1,3,14);
     R2('#8a7a5e',x+5,y+25.4,17,4.4);R2('#9c8a6a',x+6.4,y+26.4,14.2,2.6);
-    if(riding)drawSeated(G.x-cx,G.y-cy-2,t,.52);
+    if(riding){if(parkRide66.phase<.5)person(G.x-cx,G.y-cy,'#3566b0','#6b3f22',[0,-1],Math.sin(t*9)*2,true);
+     else drawSeated(G.x-cx,G.y-cy-2,t,.52)}
    });
   }else if(kind==='roundabout'){
    yjob(ty*16+14,()=>{
@@ -14244,6 +14256,42 @@ draw=function(){
  }
  draw66base();
 };
+// v74:公园选座+滑梯流程——滑梯姿态与绘制几何对齐(梯子x-14/平台/滑道落点)
+function slidePose74(tx,ty,phase){
+ const cx=tx*16+8,cy=ty*16+8;
+ if(phase<.4){const q=phase/.4;return [cx-14,cy+21-(cy+21-(cy-10))*q]} // 爬梯向上
+ if(phase<.5){const q=(phase-.4)/.1;return [cx-14+16*q,cy-10]} // 平台挪到滑道口
+ const q=Math.min(1,(phase-.5)/.5);
+ return [cx+2+13*q,cy-10+37*q*q]; // 沿滑道滑下到落点垫
+}
+function parkSeatAt74(wx,wy){
+ for(const [k,kind] of Object.entries(FAC66)){
+  if(kind!=='swing'&&kind!=='seesaw')continue;
+  const [tx,ty]=k.split(',').map(Number),cx=tx*16+8,cy=ty*16+8;
+  if(Math.abs(wx-cx)<=22&&wy>=cy-20&&wy<=cy+12)
+   return {kind,tx,ty,seat:wx>=cx?1:0};
+ }
+ return null;
+}
+const tapWorld74base=tapWorld;
+tapWorld=function(wx,wy){
+ if(!open&&!scene&&bm===null&&!buildPlace&&!parkRide66&&!swingRide){
+  const hit=parkSeatAt74(wx,wy);
+  if(hit){
+   const label=FAC_LABEL66[hit.kind]+(hit.seat?'·右座':'·左座');
+   if(Math.hypot(hit.tx*16+8-G.x,hit.ty*16+8-G.y)<42)
+    return startPark66(hit.kind,hit.tx,hit.ty,hit.seat);
+   if(walkToTile(hit.tx,hit.ty,label,{park74:hit})){say('走过去坐'+(hit.seat?'右边':'左边')+'…');hud();return}
+  }
+ }
+ return tapWorld74base(wx,wy);
+};
+const executeTile74base=executeTile;
+executeTile=function(x,y,sel){
+ if(sel&&sel.park74)return startPark66(sel.park74.kind,sel.park74.tx,sel.park74.ty,sel.park74.seat);
+ return executeTile74base(x,y,sel);
+};
+globalThis.__PF74={parkSeatAt74,slidePose74};
 globalThis.__PF66={PARK66,FAC66,H,at,solid,parkRide66:()=>parkRide66,
  startPark66,pumpPark66,stopPark66,updatePark66,goPark66};
 
