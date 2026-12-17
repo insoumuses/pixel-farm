@@ -222,5 +222,38 @@ ok('pack/unpack 金币物品一致', back.gold === 12345 && back.bag['草莓'] =
 T.save(); T.G.gold = 1; T.load();
 ok('save/load 恢复', T.G.gold === 12345);
 
+
+console.log('== 围栏隐身/假交互(v43) ==');
+{
+  const PF43 = sandbox.__PF43;
+  ok('__PF43 导出', !!PF43);
+  // 畜棚搬到原牧场外(南边),自动围栏必须在绘制范围内且碰撞一致
+  T.G.barn = 1; T.G.buildPos = Object.assign({}, T.G.buildPos, { barn: [20, 20] });
+  const tiles = PF43.penFenceTiles();
+  ok('搬迁后自动围栏生成', tiles.size > 8, 'tiles=' + tiles.size);
+  const [bx0, by0, bx1, by1] = PF43.ranchDrawBounds43();
+  ok('绘制范围包含搬迁围栏', bx1 >= 23 && by1 >= 26, [bx0,by0,bx1,by1].join(','));
+  ok('相机在搬迁围栏处图层不被剔除', PF43.ranchLayerVisible43(20*16, 20*16) === true);
+  ok('相机远离时才剔除', PF43.ranchLayerVisible43(46*16, 46*16) === false);
+  const sample = [...tiles][0].split(',').map(Number);
+  ok('围栏格碰撞与绘制一致(solid)', PF43.solid43(sample[0], sample[1]) === true);
+  // 落地灯:默认亮 -> 点关真灭 -> 再点开,状态进存档
+  delete T.G.roomLamp14;
+  ok('落地灯默认亮', PF43.roomLampOn43() === true);
+  const offTxt = PF43.furnInteract14(5, false, -1);
+  ok('点落地灯关灯:文案+状态一致', /关了/.test(offTxt) && PF43.roomLampOn43() === false, offTxt);
+  ok('关灯状态进存档', /roomLamp14\\?":0/.test(T.pack()));
+  const onTxt = PF43.furnInteract14(5, false, -1);
+  ok('再点开灯:文案+状态一致', /亮起来/.test(onTxt) && PF43.roomLampOn43() === true, onTxt);
+  has('灯罩/光晕按状态绘制', 'lampOn43');
+  has('关灯屋里变暗', '关灯屋里真变暗');
+  has('室内标题不被HUD盖', 'body.roomOpen #R{visibility:hidden!important}');
+  has('自建栅栏门走近真打开', 'near43');
+  has('竖门有横档不像柱子', '竖门横档');
+  // 状态型交互审计守卫:宝箱每日标记/野餐回体力/食槽喂食均为真状态
+  has('湖心岛宝箱每日真标记', 'islandChestDay');
+  has('野餐垫真回体力', "recoverSta(8,'nature')");
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
