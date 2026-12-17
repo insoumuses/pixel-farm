@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v96">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v97">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -18,7 +18,7 @@ button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transf
 .b{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
 #A{border-radius:50%;background:radial-gradient(circle at 35% 30%,#d98a4b,#a5522d 68%,#7e3a1e);border:3px solid #ffe9b8;box-shadow:0 4px 0 #0007,0 6px 14px #0006;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:6px;font-weight:700;word-break:break-all;z-index:6}/* 第八批：右下角圆形确认/使用键回归 */
 #T{margin-right:88px}#S{margin-bottom:88px}
-#M,#MAP{left:calc(8px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}/* v69:地图单独放在菜单下面 */
+#M,#MAP,#QR97{left:calc(8px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top))}/* v69:地图单独放在菜单下面 */
 #msg{display:none;position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000b;padding:5px 12px;border-radius:8px;pointer-events:none;white-space:nowrap}
 #P{display:none;position:fixed;inset:8% 14%;overflow:auto;touch-action:pan-y;background:#2b2118;border:3px solid #e8c77a;border-radius:10px;padding:10px;z-index:10}
 #P button{position:static;margin:3px}#P .x,.v .x{position:sticky;top:0;float:right;min-width:44px;width:44px;margin:0 0 4px 8px;font-size:20px;background:#a5522d}.v .x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}textarea{width:96%;height:60px;-webkit-user-select:text;user-select:text}
@@ -29,10 +29,10 @@ button{min-width:56px;min-height:44px;box-shadow:0 3px 0 #0006;transition:transf
 #P button.x{background:#a5522d}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#L,#R,#M,#MAP,#J,#A,#S,#buildMode,#HB,#Q,#msg,#P{box-sizing:border-box;min-width:0;min-height:0;margin:0;right:auto;bottom:auto}
-.h,#M,#MAP,#S,#A,#buildMode{padding:2px 3px;line-height:1.27;text-align:center;overflow:hidden}
+#L,#R,#M,#MAP,#QR97,#J,#A,#S,#buildMode,#HB,#Q,#msg,#P{box-sizing:border-box;min-width:0;min-height:0;margin:0;right:auto;bottom:auto}
+.h,#M,#MAP,#QR97,#S,#A,#buildMode{padding:2px 3px;line-height:1.27;text-align:center;overflow:hidden}
 .h{display:flex;align-items:center;justify-content:center;white-space:nowrap}
-#L{flex-direction:column}#L span{max-width:100%;overflow:visible;white-space:nowrap}#M,#MAP{white-space:nowrap}
+#L{flex-direction:column}#L span{max-width:100%;overflow:visible;white-space:nowrap}#M,#MAP,#QR97{white-space:nowrap}
 #K{width:40%;height:40%;left:30%;top:30%}
 #S{display:none}#HB{gap:4px;justify-content:center;background:#2b2118cc;border:2px solid #e8c77a;border-radius:999px;padding:3px;box-shadow:0 3px 8px #0004}#HB button{border-radius:999px;border:1px solid #e8c77a88;background:#3a2c1ecc}#HB button.on{background:#a5522d;border-color:#fff}
 #HB button{flex:1 1 0;width:auto;min-height:0;height:100%;font-size:inherit;line-height:1.2}
@@ -60,7 +60,7 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .h,button{text-shadow:0 1px 1px #0006;font-weight:600}
 #L,#R{font-size:.94em;line-height:1.5;padding:5px 9px}
-#M,#MAP,#S{font-size:.97em;padding:7px 10px}
+#M,#MAP,#QR97,#S{font-size:.97em;padding:7px 10px}
 #Q{font-size:.9em;line-height:1.6;text-shadow:0 1px 2px #000c}
 #P small{font-size:.9em;line-height:1.6;color:#f3e2c2}
 #P{color:#fff6e6}
@@ -84,7 +84,8 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P .bagChip canvas.itemIcon{width:30px;height:30px}
 @media (orientation:portrait){#P canvas.itemIcon{width:34px;height:34px}}
 /* 第十五批：状态栏盖过室内/教程黑边层；提示条改小并下移，不再横在画面中央挡人 */
-#L,#R,#M,#MAP{z-index:9}
+#L,#R,#M,#MAP,#QR97{z-index:9}
+#QR97{background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688,0 3px 0 #0006;font-weight:700}
 #msg{font-size:.92em;padding:6px 12px;max-width:min(82vw,420px)}
 @media (orientation:portrait){.stage{align-items:flex-start;padding-top:calc(58px + env(safe-area-inset-top))}}
 /* v24:时间框点开四季、任务条点开任务提示 */
@@ -99,10 +100,10 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P.hudPop .seasonGrid button.cur{background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688}
 #P.hudPop .seasonGrid small{display:block;color:#f3e2c2;font-size:.86em}
 /* v25:街机小游戏打开时隐藏世界顶栏,不再盖住小游戏标题/进化链 */
-body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #MAP,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #MAP,body.arcadeOpen #QR97,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
 /* v32:面板/场景打开时 HUD 不再露残条误触;触摸目标抬到44px */
-body.panelOpen #M,body.panelOpen #MAP,body.panelOpen #L,body.panelOpen #R,body.panelOpen #Q,body.panelOpen #HB,body.panelOpen #T,body.panelOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
-body.sceneOpen #M,body.sceneOpen #MAP,body.sceneOpen #Q,body.sceneOpen #HB,body.sceneOpen #T,body.sceneOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.panelOpen #M,body.panelOpen #MAP,body.panelOpen #QR97,body.panelOpen #L,body.panelOpen #R,body.panelOpen #Q,body.panelOpen #HB,body.panelOpen #T,body.panelOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.sceneOpen #M,body.sceneOpen #MAP,body.sceneOpen #QR97,body.sceneOpen #Q,body.sceneOpen #HB,body.sceneOpen #T,body.sceneOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
 body.sceneOpen:not(.roomOpen) #L,body.sceneOpen:not(.roomOpen) #R{visibility:hidden!important;pointer-events:none!important}
 body.roomOpen #L,body.roomOpen #R{pointer-events:none!important}
 body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体力框盖住 */
@@ -112,7 +113,7 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
-<button id="M">菜单</button><button id="MAP">🗺 地图</button>
+<button id="M">菜单</button><button id="MAP">🗺 地图</button><button id="QR97">📷 扫码联机</button>
 <div id="J"><div id="K"></div></div>
 <button class="b" id="A">使用</button><button class="b" id="T"></button><button class="b" id="S"></button>
 <div id="HB"></div><div id="Q"></div><div id="msg"></div><div id="P"></div><div id="safe"></div>
@@ -333,7 +334,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v96 · 2026-12-17';
+const VERSION='v97 · 2026-12-17';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -366,7 +367,8 @@ function hudLayout(w,h){
  const menuW=w<370?64:86; // v69:地图单独放在菜单下面,菜单只写菜单
  const free=w-2*pad-menuW-8;
  const stats=Math.min(212,Math.floor(free*.58)),energy=Math.min(172,free-stats); // v17:金币6位数完整显示,不再省略号截断
- put('M',pad,pad,menuW,top);put('MAP',pad,pad+top+4,menuW,38);put('L',pad+menuW+4,pad,stats,top); // v69:地图按钮在菜单正下方
+ put('M',pad,pad,menuW,top);put('MAP',pad,pad+top+4,menuW,38);put('QR97',pad,pad+top+46,menuW,38); // v97:扫码联机主界面显眼入口(菜单/地图正下方)
+ put('L',pad+menuW+4,pad,stats,top); // v69:地图按钮在菜单正下方
  put('R',w-pad-energy,pad,energy,top);
  const gap=free-stats-energy,center=pad+menuW+stats+8;
  if(gap>=122){const qw=Math.min(gap-8,330);put('Q',center+(gap-qw)/2,pad+(top-36)/2,qw,36)} // v32:任务条36高且与体力框留间隙
@@ -14319,7 +14321,7 @@ globalThis.__PF65={npcPx65:i=>{const [tx,ty]=where(i);return [tx*16+8,ty*16+8]},
 const PARK66={x0:3,x1:44,y0:49,y1:62};
 const FAC66={'8,52':'swing','14,52':'seesaw','20,51':'slide','30,52':'roundabout','37,52':'spring',
  '8,58':'bench','36,58':'bench','14,59':'picnic','30,59':'picnic','22,59':'sandbox',
- '21,49':'sign','5,52':'flower','42,52':'flower','12,54':'lamp','32,54':'lamp','22,61':'flower'};
+ '17,54':'sign','5,52':'flower','42,52':'flower','12,54':'lamp','32,54':'lamp','22,61':'flower'};
 const FAC_LABEL66={swing:'🌈 公园秋千',seesaw:'⚖️ 跷跷板',slide:'🛝 滑梯',roundabout:'🎡 旋转转盘',
  spring:'🐴 摇摇马',bench:'🪑 公园长椅',picnic:'🧺 野餐垫',sandbox:'🏖 沙坑',sign:'🪧 田园公园',
  flower:'🌸 花坛浇水',lamp:'💡 公园路灯'};
@@ -16735,8 +16737,8 @@ function localGuest95({game,title,back,onReady}){
 function localMenu95(game,title,back,onReady,guests=1){
  panel('📷 '+title+' · 线下扫码联机<br>'+LOCAL_GUIDE95+
   '<br>一方当房主生成邀请码,另一方扫码后生成回应码,房主扫回应码即直连。',
-  [['🏠 我当房主(生成邀请码)',()=>localHost95({game,title,guests,back,onReady})],
-   ['🙋 我是朋友(扫房主的码)',()=>localGuest95({game,title,back,onReady})],
+  [['🏠 我当房主:生成二维码让朋友扫',()=>localHost95({game,title,guests,back,onReady})],
+   ['🙋 我加入:扫朋友的二维码',()=>localGuest95({game,title,back,onReady})],
    ['↩ 返回',back]])}
 // --- 朋友来村里:房主世界同步,朋友分身同游(公园设施一起玩) ---
 // 范围:同步双方位置/朝向/外观/公园骑乘状态;朋友是参观模式,不能动房主的存档和经济
@@ -16787,9 +16789,9 @@ function coopStop95(){
 function coopMenu95(){
  panel('🏡 朋友来村里 · 线下同游<br>'+LOCAL_GUIDE95+
   '<br>朋友的分身会进你的村子,一起逛公园:跷跷板坐两头、秋千并排荡、滑梯转盘摇摇马、气球摊比分数。朋友是参观模式,不能动你的存档和金币。',
-  [['🏠 我当房主(朋友来我村里)',()=>localHost95({game:3,title:'朋友来村里',
+  [['🏠 我当房主:朋友来我村里(生成二维码)',()=>localHost95({game:3,title:'朋友来村里',
      back:coopMenu95,onReady:a=>coopStart95('host',a)})],
-   ['🙋 去朋友村里(扫房主的码)',()=>localGuest95({game:3,title:'去朋友村里',
+   ['🙋 我加入:去朋友村里(扫房主二维码)',()=>localGuest95({game:3,title:'去朋友村里',
      back:coopMenu95,onReady:a=>coopStart95('guest',a)})],
    ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');menu()}]]:[]),
    ['↩ 返回菜单',menu]])}
@@ -17174,6 +17176,140 @@ function parkGo96(tx,ty,name){
  clearTransient87();close();G.x=tx*16+8;G.y=ty*16+8;face=[0,-1];
  camX=null;hud();say(name+'在面前，点它或按圆键')}
 globalThis.__PF96={violinSong96,pianoKeys96,pianoFreq96,pianoScene96,music67};
+
+// ===== v97:公园牌子间距+岛猫真交互+扫码入口显眼化 =====
+// 牌子:入口大门(22,49)/滑梯(20,51)都贴太近,挪到公园内侧空地(17,54),
+// 离入口7.8格、离滑梯4.2格、离跷跷板3.6格,不挡主路(y55步道在南边一格)。
+const PARK_SIGN97=[17,54];
+// --- 扫码联机总入口:主界面按钮(菜单/地图正下方)+主菜单第一项 ---
+function localHub97(){
+ panel('📷 扫码联机 · 朋友来村里<br>'+LOCAL_GUIDE95+
+  '<br><b>怎么连:</b>①一人点「我当房主」生成二维码 ②朋友点「我加入」扫这个码 ③朋友生成回应码,房主再扫回来,就直连啦。'+
+  '<br>iPhone 网页里不能直接扫码:用系统相机扫二维码,复制文字粘贴回游戏;也可以复制联机码发给朋友粘贴。',
+  [['🏠 我当房主:朋友来我村里(生成二维码)',()=>localHost95({game:3,title:'朋友来村里',
+     back:localHub97,onReady:a=>coopStart95('host',a)})],
+   ['🙋 我加入:去朋友村里(扫房主二维码)',()=>localGuest95({game:3,title:'去朋友村里',
+     back:localHub97,onReady:a=>coopStart95('guest',a)})],
+   ...(coopLive95?[['🚪 结束同游',()=>{coopStop95();say('同游结束,朋友回家啦');close()}]]:[]),
+   ['🍉 合成大西瓜扫码对战',()=>localMenu95(1,'合成大西瓜',localHub97,
+     adapter=>suikaBattle45(adapter.role95||'host','线下',adapter))],
+   ['🃏 斗地主扫码PK',()=>localMenu95(2,'斗地主三人PK',localHub97,
+     adapter=>{if(adapter.role95==='host')ddzHostLobby48('线下',adapter);
+      else ddzGuestLobby48('线下',adapter)},2)],
+   ['↩ 返回菜单',menu]])}
+const qrBtn97=document.getElementById('QR97');
+if(qrBtn97)qrBtn97.onclick=()=>{if(!open&&!scene)localHub97()};
+const menu97base=menu;
+menu=function(){
+ menu97base();
+ const b=document.createElement('button');
+ b.textContent=coopLive95?'📷 扫码联机 · 朋友同游中':'📷 扫码联机 / 朋友来村里';
+ b.className='wishBtn';b.onclick=localHub97;
+ // 插到菜单最前面(X按钮之后),一眼能找到,不再沉底
+ const idx=P.children.findIndex(c=>c.className==='x');
+ P.children.splice(idx+1,0,b);b.parentNode=P};
+// --- 岛猫:抚摸/喂鱼/对话/跟随/回礼,好感与跟随状态存档 ---
+function islandCat97(){
+ if(!G.islandCat97||typeof G.islandCat97!=='object')
+  G.islandCat97={love:0,petDay:0,petCount:0,feedDay:0,giftDay:0,talk:0,follow:false};
+ return G.islandCat97}
+let catPos97=null,catLast97=0;
+const islandCatPos29base97=islandCatPos29;
+islandCatPos29=function(t){
+ const st=islandCat97();
+ if(!st.follow){catPos97=islandCatPos29base97(t);return catPos97}
+ if(!catPos97)catPos97=[G.x-18,G.y+10];
+ const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-catLast97)/1000)||.016);
+ catLast97=now;
+ const boating=typeof boatRiding28==='function'&&boatRiding28();
+ const tx=G.x-(face[0]*20||14),ty=G.y+(boating?2:12);
+ const d=Math.hypot(tx-catPos97[0],ty-catPos97[1]);
+ if(d>220){catPos97=[tx,ty]} // 快旅/划船跨湖:猫直接跟上,不游过大湖
+ else if(d>16){
+  const sp=Math.min(d,dt*(boating?160:74));
+  const nx=catPos97[0]+(tx-catPos97[0])/d*sp,
+        ny=catPos97[1]+(ty-catPos97[1])/d*sp;
+  // 陆地上不踩水/不穿墙:新位置不通就停一停,距离拉大再跟上
+  if(boating||!solid(Math.floor(nx/16),Math.floor(ny/16)))
+   catPos97=[nx,ny];
+  else if(d>90)catPos97=[tx,ty];
+ }
+ return catPos97};
+function catMeow97(){if(live()){tone(920,620,.22,'sine',.13);
+ tone(1180,840,.16,'sine',.08,.16)}}
+function catHearts97(){const [x,y]=islandCatPos29(performance.now()/1000);
+ burst(x,y-8,'#ffb3cf');burst(x+4,y-12,'#ff8fb8');catMeow97()}
+function catLove97(n){const st=islandCat97();
+ st.love=Math.max(0,Math.min(100,st.love+n));return st.love}
+function catPet97(){
+ const st=islandCat97();
+ if(st.petDay!==G.day){st.petDay=G.day;st.petCount=0}
+ st.petCount++;
+ const gain=st.love<5?5:st.petCount<=3?2:st.petCount<=6?1:0;
+ catLove97(gain);catHearts97();save();
+ say(gain>0?'🐱 岛猫眯起眼睛蹭你的手,呼噜呼噜…好感 +'+gain+'('+st.love+'/100)'
+  :'🐱 岛猫翻了个身,肚皮朝上让你摸,今天摸够啦('+st.love+'/100)');
+ islandCatPanel97()}
+function catFish97(){
+ let best=null;
+ for(const f of FISH)for(const k of[f[0],f[0]+'✨'])
+  if((G.bag[k]||0)>0&&(!best||(PRICE[k]||99)<(PRICE[best]||99)))best=k;
+ return best}
+function catFeed97(){
+ const st=islandCat97(),fish=catFish97();
+ if(!fish)return say('🐱 岛猫盯着你的手:背包里没有鱼,去湖边钓一条小鱼喂它吧');
+ G.bag[fish]--;const gain=st.feedDay===G.day?3:8;st.feedDay=G.day;
+ catLove97(gain);catHearts97();
+ let gift='';
+ if(st.love>=20&&st.giftDay!==G.day){st.giftDay=G.day;
+  const g=st.love>=50?'星露草':'贝壳';add(g,1);
+  gift=' 吃完它叼来'+g+'×1放在你脚边!'}
+ save();say('🐱 岛猫叼走'+fish+'吃得香喷喷,尾巴翘得高高的,好感 +'+gain+
+  '('+st.love+'/100)'+gift);
+ islandCatPanel97()}
+function catTalk97(){
+ const st=islandCat97();st.talk=(st.talk||0)+1;catMeow97();save();
+ const lines=st.love>=50?['喵~（它把下巴搁在你鞋上,湖心岛的岛主认你啦）',
+   '喵呜!（它绕着你转圈,尾巴勾住你的裤脚）']
+  :st.love>=20?['喵。（它蹭了蹭你的腿,算是打过招呼了）',
+   '喵~（它看了看湖,又看了看你,好像在邀请你一起晒太阳）']
+  :['喵?（岛猫歪头看着你,尾巴尖轻轻摆动）',
+   '喵。（它保持着距离,但没有跑开——喂条鱼试试?)'];
+ say('🐱 '+lines[st.talk%lines.length]);
+ islandCatPanel97()}
+function catFollow97(){
+ const st=islandCat97();
+ if(!st.follow&&st.love<5)
+  return say('🐱 岛猫还不太熟:先摸摸它或喂条鱼,好感到5它就愿意跟你走');
+ st.follow=!st.follow;catPos97=null;catHearts97();save();
+ say(st.follow?'🐱 岛猫站起来伸了个懒腰,跟在你身后啦(划船它也上船)'
+  :'🐱 岛猫回湖心岛晒太阳啦,想它了划船来看它');
+ islandCatPanel97()}
+function islandCatPanel97(){
+ const st=islandCat97(),fish=catFish97();
+ const hearts='❤️'.repeat(Math.max(1,Math.round(st.love/20)));
+ panel('🐱 岛猫 · 湖心岛的岛主<br>好感 '+st.love+'/100 '+hearts+
+  (st.follow?'<br>现在正跟着你一起逛。':'<br>摸摸它、喂条鱼,它会慢慢跟你亲近。'),
+  [['🤲 摸摸它',catPet97],
+   [fish?'🐟 喂它吃'+fish+'(有'+G.bag[fish]+')':'🐟 喂鱼(背包里没有鱼)',catFeed97],
+   ['💬 跟它说话',catTalk97],
+   [st.follow?'🏝 让它回湖心岛':'🐾 让它跟着我'+(st.love<5?'(好感5解锁)':''),catFollow97],
+   ['关闭',close]])}
+const interactAt97base=interactAt;
+interactAt=function(x,y){
+ const [catX,catY]=islandCatPos29(performance.now()/1000);
+ const nearTile=Math.abs(Math.floor(catX/16)-x)<=1&&
+  Math.abs(Math.floor(catY/16)-y)<=1;
+ const nearPlayer=Math.hypot(catX-G.x,catY-G.y)<58;
+ // 猫在设施/宝箱/码头旁时不抢那些交互,只在普通地面接管
+ const k=x+','+y;
+ const busy=FAC66[k]||ISLAND29[k]==='chest'||ISLAND29[k]==='bench'||
+  ISLAND29[k]==='sign'||at(x,y)==='dock';
+ if(nearTile&&nearPlayer&&!busy)
+  return ['🐱 岛猫',islandCatPanel97];
+ return interactAt97base(x,y)};
+globalThis.__PF97={PARK_SIGN97,localHub97,islandCat97,catPet97,catFeed97,
+ catTalk97,catFollow97,islandCatPanel97,catPos:()=>islandCatPos29(performance.now()/1000)};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

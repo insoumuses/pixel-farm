@@ -2800,9 +2800,48 @@ console.log('== 阿弦演奏/钢琴 v96 ==');
 
 {
  const F=sandbox.__PF96;
- ok('公园牌子远离滑梯',src.includes("'21,49':'sign'")&&!src.includes("'20,50':'sign'"));
+ ok('公园牌子远离滑梯',src.includes("'17,54':'sign'")&&!src.includes("'20,50':'sign'"));
  ok('公园牌子选项齐全图标对',src.includes('去玩跷跷板')&&src.includes('去玩滑梯')&&
   src.includes('去玩气球摊')&&src.includes('去玩摇摇马')&&src.includes('去玩旋转转盘'));
+}
+
+// ===== 公园牌子间距/岛猫/扫码入口 v97 =====
+console.log('== 牌子间距/岛猫/扫码入口 v97 ==');
+{
+ const F=sandbox.__PF97;
+ ok('v97模块存在',!!F);
+ if(F){
+  const [sx,sy]=F.PARK_SIGN97;
+  ok('牌子离入口大门够远',Math.hypot(sx-22,sy-49)>=6,'d='+Math.hypot(sx-22,sy-49));
+  ok('牌子离滑梯够远',Math.hypot(sx-20,sy-51)>=4,'d='+Math.hypot(sx-20,sy-51));
+  ok('牌子不在主路上',sy!==49&&sy!==55&&sx!==22);
+  // 岛猫:抚摸涨好感解锁跟随,喂鱼消耗+回礼,状态进存档
+  const G=T.G;G.islandCat97=undefined;G.bag['小鱼']=(G.bag['小鱼']||0)+2;
+  const fishBefore=G.bag['小鱼'];
+  F.catPet97();
+  ok('摸岛猫涨好感',F.islandCat97().love>=5,'love='+F.islandCat97().love);
+  F.catFeed97();
+  ok('喂鱼消耗背包涨好感',G.bag['小鱼']===fishBefore-1&&F.islandCat97().love>=13,
+   'fish='+G.bag['小鱼']+' love='+F.islandCat97().love);
+  F.catFollow97();
+  ok('岛猫跟随开启',F.islandCat97().follow===true);
+  const pos=F.catPos();
+  ok('跟随猫在玩家附近',Math.hypot(pos[0]-G.x,pos[1]-G.y)<80,
+   'pos='+pos+' G='+G.x+','+G.y);
+  const packed=T.pack();
+  ok('岛猫状态进存档',packed.includes('islandCat97'));
+  F.catTalk97();
+  ok('跟岛猫说话有反馈',F.islandCat97().talk>=1);
+  F.catFollow97();
+  ok('岛猫可回岛',F.islandCat97().follow===false);
+  T.close();
+ }
+ has('扫码联机主界面按钮','id="QR97"');
+ has('扫码按钮在菜单地图下方','put(\'QR97\'');
+ has('主菜单扫码入口置顶','扫码联机 / 朋友来村里');
+ has('房主加入说清','我当房主:朋友来我村里');
+ has('加入说清','我加入:去朋友村里');
+ has('v97标记','v97:公园牌子间距');
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
