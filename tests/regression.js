@@ -4439,7 +4439,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v129家具挡住',F.homeBlocked129('living',170,84,[{x:170,y:84,rx:20,ry:18}]));
   ok('v129别的房间家具不挡',!F.homeBlocked129('living',206,116,[{x:20,y:20,rx:20,ry:18}]));
  }
- has('v129门画在家具之上','v132:门扇嵌在墙段里');
+ has('v129地板地标不遮人','v135:地板地标标签');
  has('v129圆键近距','v129:圆键近距才变字');
  has('v129版本号可见已升级','v130:版本号避开圆键');
  has('v129点按直达兜底','v129:点按直达兜底');
@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v134版本字符串',(sandbox.__PF14.VERSION||'').includes('v134'),sandbox.__PF14.VERSION);
+ ok('v135版本字符串',(sandbox.__PF14.VERSION||'').includes('v135'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4627,6 +4627,28 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v134洗浴摘帽保发型',bl[0]===1&&bl[1]===5&&bl[2]===2,JSON.stringify(bl));
  }
  ok('v134泡澡淋浴都裹毛巾',(src.match(/towelWrap134\(/g)||[]).length>=3);
+}
+
+{
+ // v135 厨房连排台面+吊柜立体/客厅人物不被门遮/门牌不裁切
+ has('v135厨房连排台面标记','v135:厨房连排台面');
+ has('v135吊柜抽油烟机标记','v135:吊柜抽油烟机');
+ has('v135厨房立体阴影标记','v135:厨房立体阴影');
+ has('v135地板地标标签标记','v135:地板地标标签');
+ has('v135地标标签紧凑不裁切标记','v135:地标标签紧凑不裁切');
+ const F=sandbox.__PF135||{};
+ ok('v135厨房几何导出',!!F.KITCHEN135&&typeof F.landmark135==='function'&&typeof F.drawLandmark135==='function');
+ if(F.KITCHEN135){
+  const cw=sandbox.__PF128.GRID128.kitchen.cw,f=sandbox.__PF128.GRID128.kitchen.f;
+  ok('v135台面宽度连成一体无缝',F.KITCHEN135.counterW*f>=cw-1,(F.KITCHEN135.counterW*f).toFixed(1)+' vs '+cw);
+  ok('v135吊柜在台面上方',F.KITCHEN135.wallCabBottom<F.KITCHEN135.counterTop);
+ }
+ const doors=sandbox.__PF132.DOORS132.filter(d=>d.from==='living');
+ if(F.landmark135)for(const d of doors){const r=F.landmark135(d);
+  ok('v135地标标签紧凑不裁切:'+d.sign,r.x>=5&&r.x+r.w<=296&&r.w<=46&&r.h<=13&&r.y>=60,JSON.stringify(r));
+  ok('v135地标标签带方向:'+d.sign,/[◀▶▲]/.test(r.text),r.text);}
+ ok('v135不再画门扇',!src.includes('drawDoor135')&&!src.includes('门扇嵌在墙段里'));
+ ok('v135地标在地板层绘制人物之上层之下',src.includes('v135:地板层地标'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
