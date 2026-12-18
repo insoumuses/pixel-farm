@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v154">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v159">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -419,7 +419,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v154 · 2026-12-18';
+const VERSION='v159 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5057,8 +5057,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v154'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v154'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v159'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v159'};
 globalThis.__PF147={homeReturnTarget147,rememberHome147,returnHome147};
 
 globalThis.__PF130={DEFAULT_HOME130,VERSION_BADGE130,doorCell130,homeNear130,homeLabel130,relocateDoorFurniture130,cellCenter130};
@@ -7782,12 +7782,13 @@ if(lx15>-34&&lx15<VW+34&&ly15>-34&&ly15<VH+34&&lampOn(tx,ty))glow14(lx15,ly15,30
   oval(bubble.sel?'#72f2ca40':'#ffe9a038',bx,by+11,9,3.6);
   oval('#ffffff88',bx,by+11,2,1);
   ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';
-  const w=Math.min(190,(ctx.measureText?((nightOverlay._m2===bubble.text?nightOverlay._m2w:(nightOverlay._m2=bubble.text,nightOverlay._m2w=(ctx.measureText(bubble.text)||{}).width||90))):90)+14);
+  let w=Math.min(190,(ctx.measureText?((nightOverlay._m2===bubble.text?nightOverlay._m2w:(nightOverlay._m2=bubble.text,nightOverlay._m2w=(ctx.measureText(bubble.text)||{}).width||90))):90)+14);
+  if(bubble.text.length<=6)w=Math.min(w,52); // v155:矿车名牌紧凑不压人
   const gx=Math.max(w/2+2,Math.min(VW-w/2-2,bx));
   let gy=Math.max(15,by-11);
   // v120:气泡避让名牌——食槽气泡不再横压养殖场Lv名牌(截图)
   gy=bubbleAvoid120(gx,gy,w,by,{x:9*16+8-cx-23,y:7*16+8-cy-14,w:46,h:10},VH);
-  R2('#2b2118d9',gx-w/2,gy-8,w,14);
+  R2('#2b2118d9',gx-w/2,gy-8,w,bubble.text.length<=6?13:14); // v155:短名牌矮一截
   R2('#e8c77a',gx-w/2,gy-8,w,1.4);
   R2('#e8c77a',bx-1.5,gy+6,3,3);
   ctx.fillStyle='#fff2cc';ctx.fillText(bubble.text,gx,gy+2,w-8)
@@ -13725,6 +13726,36 @@ function ddzDrawCard47(x,y,w,h,id,faceUp=true,sel=false){
  if(spriteCache88.has(key))stats88.cardHit++;else stats88.cardMiss++;
  blit88(sprite88(key,Math.round(w),Math.round(h),6,
   ()=>ddzDrawCardRaw88(0,0,Math.round(w),Math.round(h),id,faceUp,sel)),x,y)}
+// v156:牌心水果——点数定物种(3蓝莓→2大西瓜,A大番茄1号金冠),花色定光晕色;角标点数花色保留
+const DDZ_FRUIT156={3:['blueberry',0],4:['strawberry',1],5:['lemon',2],6:['orange',3],
+ 7:['pear',5],8:['peach',6],9:['pineapple',7],10:['cantaloupe',8],11:['pumpkin',9],
+ 12:['apple',-1],13:['grape',-2],14:['tomato',4],15:['watermelon',10]};
+const DDZ_HALO156=['#5a6ac2','#e0455a','#3f9e4d','#e87912']; // ♠蓝 ♥红 ♣绿 ♦橙
+function fruit156(rank,suit){const f=DDZ_FRUIT156[rank]||DDZ_FRUIT156[3];
+ return{kind:f[0],tier:f[1],halo:DDZ_HALO156[suit]||DDZ_HALO156[0],
+  scale:.84+(Math.min(15,Math.max(3,rank))-3)*.02}}
+function ddzFruit156(x,y,w,h,rank,suit){
+ const f=fruit156(rank,suit),cx=x+w*.60,cy=y+h*.56,
+  r=Math.min(w*.29,h*.235)*f.scale;
+ ink.save();ink.globalAlpha=.16;disk(cx,cy,r*1.22,f.halo);ink.restore(); // 花色光晕
+ if(f.tier>=0)suikaDrawFruit(f.tier,cx,cy,r);
+ else if(f.kind==='apple'){ // 红苹果:果身+果柄+叶+高光
+  disk(cx,cy+r*.08,r*.92,'#e23b3b',r*.86);
+  ink.save();ink.globalAlpha=.5;disk(cx-r*.34,cy-r*.28,r*.30,'#ffb3ab');ink.restore();
+  rect(cx-1,cy-r*1.18,2.2,r*.42,'#7a4a26');
+  ink.save();ink.translate(cx+r*.34,cy-r*.92);ink.rotate(-.5);
+  ink.beginPath();ink.ellipse(0,0,r*.42,r*.18,0,0,6.2832);
+  ink.fillStyle='#4fae4a';ink.fill();ink.restore();
+ }else{ // 葡萄串:紫珠三角阵+叶
+  const rows=[[0,-.55],[-.42,-.12],[.42,-.12],[-.62,.34],[0,.34],[.62,.34],[-.32,.78],[.32,.78],[0,1.08]];
+  for(const[dx,dy]of rows)disk(cx+dx*r*.72,cy+dy*r*.72,r*.40,'#7b4ac8',r*.36);
+  ink.save();ink.globalAlpha=.55;disk(cx-r*.30,cy-r*.30,r*.16,'#d9c2ff');ink.restore();
+  rect(cx-1,cy-r*1.30,2.2,r*.40,'#7a4a26');
+  ink.save();ink.translate(cx+r*.36,cy-r*1.02);ink.rotate(-.45);
+  ink.beginPath();ink.ellipse(0,0,r*.46,r*.20,0,0,6.2832);
+  ink.fillStyle='#4fae4a';ink.fill();ink.restore();
+ }}
+globalThis.__PF156={fruit156,ddzFruit156};
 function ddzDrawCardRaw88(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌面
  ink.save();
  ink.shadowColor=sel?'rgba(255,176,32,.85)':'rgba(0,0,0,.38)';
@@ -13778,13 +13809,12 @@ function ddzDrawCardRaw88(x,y,w,h,id,faceUp=true,sel=false){ // v53:单花色牌
   ddzCardTxt53(big?'大':'小',x+m.cornerX,y+m.rankY,m.rankSize,col); // v153:大小王角标,手牌重叠时也认得出
   ddzCardTxt53(big?'大王':'小王',cx,y+m.jokerY,m.jokerSize,col);
   ink.restore();return}
+ // v156:牌心水果占中间(先画,角标压在上层不被果身盖住)
+ ddzFruit156(x,y,w,h,rank,suit);
  // 左上角标:点数大而清,花色在下(重叠手牌可见条里一眼可读)
  ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX,y+m.rankY,m.rankSize,col,m.rankScaleX);
  ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX,y+m.cornerSuitY,m.cornerSuitSize,col);
- // v104:极简牌面——中心大点数占主导,花色只作小标记(J/Q/K与数字/A/2同一版式)
- ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX,y+m.centerY,m.centerSize,col,
-  rank===10?.76:1);
- ddzCardTxt53(DDZ_SUITS47[suit],x+m.centerX,y+m.centerSuitY,m.centerSuitSize,col);
+ ddzCardTxt53(DDZ_SUITS47[suit],x+w*.60,y+m.centerSuitY,m.centerSuitSize,col);
  ink.restore()}
 function ddzCrown50(cx,cy,s){ // 地主金冠
  ink.save();ink.fillStyle='#ffb020';ink.strokeStyle='#a86a00';ink.lineWidth=.8;
@@ -20280,7 +20310,7 @@ updateToolHud115();
 
 
 // ===== v116:滚雪球大战——最多四人联机,单人AI补位 =====
-// 玩法:左摇杆移动,按住「滚」边走边把雪球滚大,「扔」朝朝向投掷(越大越痛),
+// 玩法:左摇杆移动,走动就会自动滚雪球(v157删滚键),「扔」朝朝向投掷(越大越痛),
 // 「闪」翻滚闪避带无敌帧;命中扣血计分,KO+50并3秒后复活,90秒按分数排名。
 // 联机:房间码走MQTT通道SNOW116,房主权威模拟,客人发输入收快照;
 // 不满4人AI补位,客人断线座位由AI接管。只传游戏状态,不传个人信息。
@@ -20325,7 +20355,7 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time,mode
   // v152 AI:残血找可可,顺路抢道具
   const pk=state.pickups.find(k=>Math.hypot(k.x-p.x,k.y-p.y)<86&&(k.kind==='cocoa'?p.hp<62:true));
   if(pk&&p.ball<10){const kx=pk.x-p.x,ky=pk.y-p.y,kl=Math.hypot(kx,ky)||1;
-   return{mx:kx/kl,my:ky/kl,roll:p.ball<8.5,aimX:ux,aimY:uy}}
+   return{mx:kx/kl,my:ky/kl,aimX:ux,aimY:uy}} // v157:走动自动滚,AI不用滚键
   // 躲迎面飞来的雪球
   for(const sh of state.shots){
    if(sh.owner===p.seat||players[sh.owner]&&players[sh.owner].team===p.team)continue;
@@ -20339,7 +20369,7 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time,mode
   else if(dist<58){mx=-ux*.7-uy*p.strafe*.7;my=-uy*.7+ux*p.strafe*.7}
   else{mx=-uy*p.strafe;my=ux*p.strafe} // 中距离绕圈滚雪球
   if(rng()<.02)p.strafe*=-1;
-  const input={mx,my,roll:want,aimX:ux,aimY:uy};
+  const input={mx,my,aimX:ux,aimY:uy}; // v157:走动自动滚
   if(!want&&dist<165&&p.throwCd<=0&&rng()<.8){
    input.throw=true;
    const lead=dist/200,skill=.05+p.seat*.035; // v152 AI预判走位,座位难度不同
@@ -20384,19 +20414,19 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time,mode
     p.kx=dx/dl*150;p.ky=dy/dl*150;
     state.events.push({type:'dodge',seat:p.seat,x:p.x,y:p.y})}
    p.dodgeT=Math.max(0,p.dodgeT-dt);
-   const rolling=input.roll&&ml>.15&&p.dodgeT<=0;
+   const rolling=ml>.15&&p.dodgeT<=0; // v157:走动就是在滚雪球,不用专门按键;闪避翻滚时不滚
    const inDrift=SNOW116.drifts152.some(z=>snowIn152(p,z));
    const onIce=snowIn152(p,SNOW116.ice152);
    if(rolling){p.ball=Math.min(SNOW116.maxBall,
-     p.ball+dt*7*(inDrift?1.85:1)*(p.powerT>0?1.5:1)); // v152:深雪/星星滚得更快
-    p.rollPhase+=dt*9;
+     p.ball+dt*5.2*ml*(inDrift?1.85:1)*(p.powerT>0?1.5:1)); // v157:滚速随走速,深雪/星星更快
+    p.rollPhase+=dt*9*ml;
     if(rng()<.7)burst(p.x+p.faceX*p.ball,p.y+7,1,20);
     if(state.trails.length<90&&rng()<.35)
      state.trails.push({x:p.x+p.faceX*(11+p.ball*.7),y:p.y+8,r:p.ball*.55,life:2.6})}
    if(ml>.15){p.stepPhase+=dt*10;
     if(state.trails.length<90&&rng()<.12)
      state.trails.push({x:p.x+(rng()-.5)*7,y:p.y+10,r:2.2,life:1.8})}
-   const spd=(64-(p.ball-SNOW116.minBall)*1.5)*(rolling?.72:1)*
+   const spd=(64-(p.ball-SNOW116.minBall)*1.5)* // v157:不再有滚键减速,球越重走越慢
     (p.chillT>0?.55:1)*(inDrift?.88:1)*(onIce?1.14:1); // v152:冰冻减速/冰面加速
    p.vx=mx*spd+p.kx;p.vy=my*spd+p.ky;
    const kDecay=snowIn152(p,SNOW116.ice152)?.18:.02;p.kx*=Math.pow(kDecay,dt);p.ky*=Math.pow(kDecay,dt); // v152:冰面击退滑更远
@@ -20583,7 +20613,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     else if(m.t==='bye')state.phase='hostleft'}}};
  return api}
 function snowMenu116(){
- panel('❄️ 滚雪球大战<br>按住「滚」边走边把雪球滚大:小球快、大球慢而重,大/满档溅射+冰冻减速,连击加分;「闪」翻滚有无敌帧。深雪区滚得更快,冰面滑;热可可回血、星星强化、雪盾挡一球。KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。只传游戏状态,不传个人信息。',
+ panel('❄️ 滚雪球大战<br>走动就会自动滚雪球,走得越快滚得越大:小球快、大球慢而重,大/满档溅射+冰冻减速,连击加分;「扔」投掷、「闪」翻滚有无敌帧。深雪区滚得更快,冰面滑;热可可回血、星星强化、雪盾挡一球。KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。只传游戏状态,不传个人信息。',
   [['🎮 单人混战（AI补满4人）',()=>snowScene116({mode:'solo',gameMode:'ffa'})],
    ['👥 单人2v2组队（AI队友+AI对手）',()=>snowScene116({mode:'solo',gameMode:'2v2'})],
    ['🏠 创建房间（生成房间码）',()=>snowLobby116('host',makeCode45())],
@@ -20629,7 +20659,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa'}={}
  let status=mode==='solo'?'单人AI局':'连接中…',closed=false,rewarded=false;
  let game=null,session=null,client=null,snapDisp=null;
  let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed116=0;
- const input={mx:0,my:0,roll:false,throw:false,dodge:false};
+ const input={mx:0,my:0,throw:false,dodge:false}; // v157:无滚键
  let throwQueued=false,dodgeQueued=false;
  if(mode==='solo'){
   game=snow116({seed:1+Math.floor(Math.random()*1e9),humans:1,mode:gameMode});
@@ -20704,11 +20734,10 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa'}={}
   rewarded=false;pops=[];particles=[];
   if(mode==='solo'){game=snow116({seed:1+Math.floor(Math.random()*1e9),humans:1,mode:gameMode});return}
   session.start()}
- // --- 输入:左摇杆浮动原点 + 右侧滚/扔/闪三键(多指) ---
+ // --- 输入:左摇杆浮动原点(走动自动滚) + 右侧扔/闪两键(多指) ---
  const pointers=new Map();let joyBase=null,joyVec=[0,0];
- const BTNS116=[{id:'throw',x:342,y:140,r:21,label:'扔',icon:'🎯'},
-  {id:'roll',x:296,y:160,r:18,label:'滚',icon:'⛄'},
-  {id:'dodge',x:344,y:94,r:16,label:'闪',icon:'💨'}];
+ const BTNS116=[{id:'throw',x:342,y:140,r:23,label:'扔',icon:'🎯'},
+  {id:'dodge',x:294,y:160,r:19,label:'闪',icon:'💨'}]; // v157:删滚键,扔/闪放大补位
  const keys=new Set();
  const keyDown=e=>{keys.add(e.key.toLowerCase());
   if(e.key===' '||e.key.toLowerCase()==='l')dodgeQueued=true;
@@ -20725,7 +20754,6 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa'}={}
   if(keys.has('s')||keys.has('arrowdown'))my+=1;
   const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
   input.mx=mx;input.my=my;
-  input.roll=[...pointers.values()].includes('roll')||keys.has('j');
   input.throw=throwQueued;input.dodge=dodgeQueued;
   throwQueued=false;dodgeQueued=false;
   return input}
@@ -20942,10 +20970,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa'}={}
    for(const b of BTNS116){
     const active=[...pointers.values()].includes(b.id);
     disk(b.x,b.y,b.r,active?'rgba(90,184,232,.85)':'rgba(255,255,255,.78)');
-    if(b.id==='roll'&&me){ink.fillStyle='rgba(90,184,232,.45)';ink.beginPath();
-     ink.moveTo(b.x,b.y);ink.arc(b.x,b.y,b.r-1,-1.57,
-      -1.57+6.29*Math.max(0,Math.min(1,(me.ball-SNOW116.minBall)/(SNOW116.maxBall-SNOW116.minBall))));
-     ink.closePath();ink.fill()} // v152:滚键填充=雪球大小
+    // v157:滚键已删,雪球大小看左下档位条
     ink.strokeStyle='#5ab8e8';ink.lineWidth=2;ink.beginPath();
     ink.arc(b.x,b.y,b.r,0,6.29);ink.stroke();
     txt(b.icon,b.x,b.y-5,13,cream);txt(b.label,b.x,b.y+9,9,'#33506e');
@@ -22025,10 +22050,11 @@ function drawPlatform138(cx,cy){
 }
 const draw138base=draw;
 draw=function(){
+ if(!scene){const[cx,cy]=cam();
+  gnd(()=>drawPlatform138(cx,cy)); // v155:站台先入队同帧相机,不晚一帧颤动 v139:乘车人物可见
+  yjob(226,()=>drawStationSign155(cx,cy)); // v155:站牌前景层完整不被矿车盖
+ }
  draw138base();
- if(scene)return;
- const[cx,cy]=cam();
- gnd(()=>drawPlatform138(cx,cy)); // v139:乘车人物可见——站台地面层,人物矿车画在上面;站牌已清树
 };
 const interact138base=interactAt;
 interactAt=function(x,y){
@@ -22153,6 +22179,36 @@ toolIcon115=function(kind,level,size=52){
  return cv};
 globalThis.__PF141={bridgeAudit141,EAST_ROUTE141,rodIcon141};
 
+// v158:恢复旧水壶斧子图标——用户说水壶斧子这些还是用上一版的;
+// 回到v44简洁蓝壶/灰斧(HUD/背包/铁匠卡),使用动画仍用v115真工具绘制。
+function oldToolIcon158(kind){return kind==='水壶'
+ ?{style:'v44',body:'#4a9fd8',spout:'#3a86bd',rim:'#2f6f9e'}
+ :{style:'v44',handle:'#8a5a30',blade:'#9aa3ad',edge:'#d8e2ea'}}
+const toolIcon115orig158=toolIcon115;
+toolIcon115=function(kind,level,size=52){
+ if(kind!=='水壶'&&kind!=='斧头')return toolIcon115orig158(kind,level,size);
+ const cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
+ cv.style.width=size+'px';cv.style.height=size+'px';
+ cv.className='toolIcon115 oldToolIcon158';
+ cv.dataset.tool=kind;cv.dataset.level=String(Math.max(0,Math.min(2,level|0)));
+ cv.dataset.material=toolTier115(kind,level).name;cv.title=kind+' · '+cv.dataset.material;
+ if(cv.setAttribute)cv.setAttribute('aria-label',cv.title);
+ const g=cv.getContext('2d');g.scale(2,2);g.scale(size/52,size/52);
+ g.lineCap='round';g.lineJoin='round';
+ const ell=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832);g.fill()};
+ const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ ell(26,46,16,3,'#00000022');
+ if(kind==='水壶'){ell(26,34,13,10,'#4a9fd8');g.fillStyle='#3a86bd';g.fillRect(20,20,12,6);
+  line(36,30,46,22,'#3a86bd',5);ell(46,21,4,3,'#2f6f9e');
+  g.strokeStyle='#2f6f9e';g.lineWidth=3.4;g.beginPath();g.arc(26,24,10,3.4,6.0);g.stroke();
+  ell(21,31,4,2.4,'#ffffff88')}
+ else{line(20,45,32,12,'#8a5a30',5);
+  g.fillStyle='#9aa3ad';g.beginPath();g.moveTo(30,8);g.quadraticCurveTo(46,12,44,26);
+  g.quadraticCurveTo(36,24,31,20);g.closePath();g.fill();
+  g.strokeStyle='#d8e2ea';g.lineWidth=2.4;g.beginPath();g.moveTo(43,13);g.quadraticCurveTo(45,19,44,25);g.stroke()}
+ return cv};
+globalThis.__PF158={oldToolIcon158};
+
 // ===== v151:全局无横条/铁轨接头对齐/真铁路站台 =====
 // 用户:每一条横条都要删,非常不美观还占地方;铁路接错,站台太简陋至少像真铁路。
 function railGeometry151(){return{center:[57*16+8,12*16+8],gauge:6,
@@ -22161,31 +22217,39 @@ function railGeometry151(){return{center:[57*16+8,12*16+8],gauge:6,
 function station151(){return{bridge:{...PLATFORM138.bridge,side:'south'},mine:{...PLATFORM138.mine,side:'east'},
  features:['石砌站台','安全黄线','盲道','坡道','雨棚','长椅','站名牌','时刻表','站灯','栏杆']}} // v151:真铁路站台
 drawRails118=function(cx,cy){
- const G151=railGeometry151();
- // 横轨:桥边站东行至转角,钢轨止于竖轨外侧,不向东穿出
- const x0=44*16-cx,x1=G151.ballastEast-cx,y=12*16-cy;
+ cx=Math.round(cx*2)/2;cy=Math.round(cy*2)/2; // v155:铁轨相机吸附半像素
+ const C=railCurve155();
+ // 横轨直段止于曲线起点,竖轨直段止于曲线终点
+ const x0=44*16-cx,x1=C.start[0]-cx,y=12*16-cy;
  if(x1>-20&&x0<VW+20&&y>-24&&y<VH+24){
-  R2('#3d352a',x0,y+1,x1-x0,14);R2('#574d3e',x0,y+2,x1-x0,12);
-  for(let x=x0+2;x<57*16-cx-2;x+=7){R2('#4a2f1c',x,y+2,4,12);R2('#6b4423',x,y+2,4,2);R2('#2e1c10',x,y+12,4,2)}
-  for(const ry of G151.hRails){R2('#23232b',x0,ry-cy,G151.hEnd-44*16,2.5);R2('#e8ecf2',x0,ry-cy,G151.hEnd-44*16,1)}
+  R2('#3d352a',x0,y+1,x1-x0+8,14);R2('#574d3e',x0,y+2,x1-x0+8,12);
+  for(let x=x0+2;x<x1-2;x+=7){R2('#4a2f1c',x,y+2,4,12);R2('#6b4423',x,y+2,4,2);R2('#2e1c10',x,y+12,4,2)}
+  for(const ry of[12*16+5,12*16+11]){R2('#23232b',x0,ry-cy,x1-x0,2.5);R2('#e8ecf2',x0,ry-cy,x1-x0,1)}
  }
- // 竖轨:转角北行至矿口,钢轨止于横轨外侧,不向南穿出
- const vx=57*16-cx,vy0=8*16-cy,vy1=G151.ballastSouth-cy;
+ const vx=57*16-cx,vy0=8*16-cy,vy1=C.end[1]-cy;
  if(vx>-24&&vx<VW+20&&vy1>-20&&vy0<VH+24){
-  R2('#3d352a',vx+1,vy0,14,vy1-vy0);R2('#574d3e',vx+2,vy0,12,vy1-vy0);
-  for(let yy=vy0+2;yy<12*16-cy-2;yy+=7){R2('#4a2f1c',vx+2,yy,12,4);R2('#6b4423',vx+2,yy,2,4);R2('#2e1c10',vx+12,yy,2,4)}
-  for(const rx of G151.vRails){R2('#23232b',rx-cx,vy0,2.5,G151.vEnd-8*16);R2('#e8ecf2',rx-cx,vy0,1,G151.vEnd-8*16)}
+  R2('#3d352a',vx+1,vy0,14,vy1-vy0+8);R2('#574d3e',vx+2,vy0,12,vy1-vy0+8);
+  for(let yy=vy0+2;yy<vy1-2;yy+=7){R2('#4a2f1c',vx+2,yy,12,4);R2('#6b4423',vx+2,yy,2,4);R2('#2e1c10',vx+12,yy,2,4)}
+  for(const rx of[57*16+5,57*16+11]){R2('#23232b',rx-cx,vy0,2.5,vy1-vy0);R2('#e8ecf2',rx-cx,vy0,1,vy1-vy0)}
  }
- // 转角扇形枕木衔接
- const jx=G151.center[0]-cx,jy=G151.center[1]-cy;
- if(jx>-24&&jx<VW+24&&jy>-24&&jy<VH+24){
-  for(let i=0;i<4;i++){const a=Math.PI*(.08+i*.11);
-   line(jx-Math.cos(a)*7,jy+Math.sin(a)*7,jx+Math.cos(a)*7,jy-Math.sin(a)*7,'#5a3a20',3.2)}
-  R2('#23232b',jx-3,jy-3,2.5,8);R2('#23232b',jx+3,jy-3,2.5,8);
-  R2('#e8ecf2',jx-3,jy-3,1,8);R2('#e8ecf2',jx+3,jy-3,1,8);
+ // v155:连续曲线转角——道砟粗描边+放射枕木+内外双轨贝塞尔,无直角拼接
+ const P=q=>[q[0]-cx,q[1]-cy];
+ if(C.control[0]-cx>-30&&C.control[0]-cx<VW+30&&C.control[1]-cy>-30&&C.control[1]-cy<VH+30){
+  const bez=(a,c,b,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(...P(a));ctx.quadraticCurveTo(...P(c),...P(b));ctx.stroke()};
+  bez(C.start,C.control,C.end,'#3d352a',15);
+  bez(C.start,C.control,C.end,'#574d3e',12);
+  for(let i=0;i<=6;i++){const t=i/6,[qx,qy]=curvePoint155(t);
+   const dx=qx-C.control[0],dy=qy-C.control[1],l=Math.hypot(dx,dy)||1;
+   line(qx-dx/l*6-cx,qy-dy/l*6-cy,qx+dx/l*6-cx,qy+dy/l*6-cy,'#4a2f1c',3.4)}
+  bez(C.outer[0],C.outer[1],C.outer[2],'#23232b',2.5);
+  bez(C.inner[0],C.inner[1],C.inner[2],'#23232b',2.5);
+  bez(C.outer[0],C.outer[1],C.outer[2],'#e8ecf2',1);
+  bez(C.inner[0],C.inner[1],C.inner[2],'#e8ecf2',1);
  }
 };
 function drawStation151(cx,cy){
+ cx=Math.round(cx*2)/2;cy=Math.round(cy*2)/2; // v155:站台相机吸附半像素,细线不颤
  const S=station151();
  for(const k of['bridge','mine']){
   const r=S[k],x=r.x-cx,y=r.y-cy,horiz=k==='bridge';
@@ -22229,27 +22293,7 @@ function drawStation151(cx,cy){
   else{for(let j=3;j<r.h-2;j+=8)R2('#4a5058',x+r.w-3,y+j,3,1.6);
    R2('#4a5058',x+r.w-3.4,y+2,1.2,r.h-4)}
  }
- // 站名牌+时刻表牌
- const s=sign138(),sx=s.x-cx,sy=s.y-cy;
- if(sx+s.w>-20&&sx<VW+20&&sy+s.h>-30&&sy<VH+30){
-  R2('#3a3f47',sx+4,sy+10,2.6,20);R2('#3a3f47',sx+s.w-7,sy+10,2.6,20);
-  R2('#1f2a36',sx-1,sy-1,s.w+2,s.h+2);R2('#f4f1e6',sx,sy,s.w,s.h);
-  R2('#2e6b4f',sx,sy,s.w,2.6);
-  ctx.font='700 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#1f2a36';
-  ctx.fillText('桥边矿车站',sx+s.w/2,sy+10.5,s.w-2);
-  // 时刻表小牌
-  R2('#1f2a36',sx+s.w+3,sy+2,15,17);R2('#fffdf2',sx+s.w+4,sy+3,13,15);
-  ctx.font='700 5px '+FONT_STACK;ctx.fillStyle='#1f2a36';
-  ctx.fillText('时刻表',sx+s.w+10.5,sy+8,13);
-  for(let i=0;i<3;i++)R2('#9aa3ad',sx+s.w+5.5,sy+10+i*2.6,10,.8);
- }
- const near=Math.hypot(G.x-44.5*16,G.y-12.8*16)<110?'桥边矿车站'
-  :Math.hypot(G.x-57.8*16,G.y-10.5*16)<110?'矿区矿车站':null;
- if(near&&near[0]==='矿'){const px=57.8*16-cx,py=8.7*16-cy;
-  if(px>-50&&px<VW+50&&py>-20&&py<VH+20){
-   R2('#1f2a36',px-27,py-7,54,12);R2('#2e6b4f',px-27,py-7,54,2.2);
-   ctx.font='700 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#f4f1e6';
-   ctx.fillText(near,px,py+2.5,52)}}
+ // v155:站名牌移前景层drawStationSign155,此处只画站台本体
 }
 drawPlatform138=function(cx,cy){drawStation151(cx,cy)}; // v151:真铁路站台
 const draw151base=draw;let last151=performance.now();
@@ -22278,7 +22322,350 @@ draw=function(){
 globalThis.__PF151={railGeometry151,station151,drawStation151,
  float151:()=>globalThis.__float151||[]};
 
+// ===== v155:站牌完整/矿车名牌/铁轨曲线/站台防抖 =====
+function stationSign155(k){
+ return k==='mine'
+  ?{text:'矿区矿车站',x:57*16+18,y:9*16+2,w:58,h:13,layer:10*16+26}
+  :{text:'桥边矿车站',x:45*16+10,y:12*16+16,w:58,h:13,layer:226};
+} // v155:站牌避开停靠矿车(桥边东端/矿区东侧),完整五字
+function cartPlate155(text){return{w:Math.min(52,14+String(text).length*8),h:13}}
+function railCurve155(){return{radius:16,start:[57*16-8,12*16+8],control:[57*16+8,12*16+8],end:[57*16+8,11*16+8],
+ outer:[[57*16-8,12*16+11],[57*16+11,12*16+11],[57*16+11,11*16+8]],
+ inner:[[57*16-8,12*16+5],[57*16+5,12*16+5],[57*16+5,11*16+8]]}}
+function curvePoint155(t){const c=railCurve155(),u=1-t;
+ return[u*u*c.start[0]+2*u*t*c.control[0]+t*t*c.end[0],
+        u*u*c.start[1]+2*u*t*c.control[1]+t*t*c.end[1]]}
+function drawStationSign155(cx,cy){
+ cx=Math.round(cx*2)/2;cy=Math.round(cy*2)/2; // v155:站牌相机吸附
+ for(const k of['bridge','mine']){
+  const s=stationSign155(k),sx=s.x-cx,sy=s.y-cy;
+  if(sx+s.w<-20||sx>VW+20||sy+s.h<-30||sy>VH+30)continue;
+  R2('#3a3f47',sx+5,sy+11,2.6,12);R2('#3a3f47',sx+s.w-8,sy+11,2.6,12);
+  R2('#1f2a36',sx-1,sy-1,s.w+2,s.h+2);R2('#f4f1e6',sx,sy,s.w,s.h);
+  R2('#2e6b4f',sx,sy,s.w,2.6);
+  ctx.font='700 9px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#1f2a36';
+  ctx.fillText(s.text,sx+s.w/2,sy+10.5,s.w-3);
+ }
+}
+// 矿车走曲线:路线在转角采样贝塞尔,不直角瞬转
+const cartRoute155base=cartRoute118;
+cartRoute118=function(dest){
+ const a=cartPt118(CART118.station),c=cartPt118(CART118.mine);
+ const curve=[0,.2,.4,.6,.8,1].map(t=>curvePoint155(t));
+ return dest==='mine'?[a,...curve,c]:[c,...curve.reverse(),a];
+};
+globalThis.__PF155={stationSign155,cartPlate155,railCurve155,curvePoint155,drawStationSign155};
+
+
+
+// ===== v159:水族馆精致化+可搬迁 =====
+// 用户:水族馆有点草率,还有不能移动换位置。建筑位置改存档驱动:
+// 长按建筑/馆内按钮/建造管理都能免费搬迁,幽灵预览4x3+门前格,
+// 确认才落位,取消回原地;碰撞/交互/地图/快速旅行都读AQUA106动态坐标。
+const AQUA_HOME159=[23,35];
+let aquaMove159=null,aquaSyncKey159='';
+function aquaPos159(){
+ const p=Array.isArray(G.aquaPos159)&&G.aquaPos159.length===2?G.aquaPos159:AQUA_HOME159;
+ const x=Math.max(1,Math.min(W-5,p[0]|0)),y=Math.max(1,Math.min(H-5,p[1]|0));
+ return{x,y,w:4,h:3,door:[x+1,y+3]}}
+function aquaTiles159(x,y){const out=[];for(let ty=y;ty<y+3;ty++)for(let tx=x;tx<x+4;tx++)out.push([tx,ty]);out.push([x+1,y+3]);return out}
+function aquaBase159(){
+ if(Array.isArray(G.aquaBase159)&&G.aquaBase159.length===13)return G.aquaBase159;
+ return['g','g','g','g','g','g','g','g','g','g','g','g','path']}
+function syncAqua159(force){
+ const pos=aquaPos159(),key=pos.x+','+pos.y;
+ if(!force&&key===aquaSyncKey159&&AQUA106.x===pos.x&&AQUA106.y===pos.y)return pos;
+ // 先恢复旧址地形,再捕获新址原地形,搬走后不留墙/假路
+ const old=aquaTiles159(AQUA106.x,AQUA106.y),oldBase=aquaBase159();
+ old.forEach(([x,y],i)=>{if(map[y]&&map[y][x]!==undefined)map[y][x]=oldBase[i]||'g'});
+ const tiles=aquaTiles159(pos.x,pos.y);
+ G.aquaPos159=[pos.x,pos.y];
+ G.aquaBase159=tiles.map(([x,y])=>at(x,y)==='wall'?'g':at(x,y));
+ tiles.slice(0,12).forEach(([x,y])=>map[y][x]='wall');
+ AQUA106.x=pos.x;AQUA106.y=pos.y;AQUA106.door=pos.door.slice();
+ aquaSyncKey159=key;return pos}
+function aquaValid159(x,y,opt={}){
+ x|=0;y|=0;
+ if(x<1||y<1||x+3>=W-1||y+3>=H-1)return '太靠地图边了';
+ const cur=aquaPos159(),curTiles=new Set(aquaTiles159(cur.x,cur.y).map(([a,b])=>a+','+b));
+ const tiles=aquaTiles159(x,y);
+ for(let i=0;i<tiles.length;i++){
+  const [tx,ty]=tiles[i],k=tx+','+ty,isDoor=i===12;
+  if(curTiles.has(k))continue;
+  const terr=at(tx,ty);
+  if(!['g','sand','path','plaza'].includes(terr))
+   return isDoor?'门前要留一块能站的空地':'只能放在草地/沙滩/路边/广场空地';
+  if(deco()[k])return '这里有你布置的装饰';
+  if(G.soil&&G.soil[k])return '这里有耕地/作物';
+  if(built(tx,ty))return '这里已经有建筑了';
+  if(typeof farmhouseAt27==='function'&&farmhouseAt27(tx,ty))return '这里是牧场小屋';
+  if(RANCH_FAC[k]||PLAZA[k]||INTERACT[k])return '这里有村里设施';
+  if(typeof FAC66!=='undefined'&&FAC66[k])return '这里有公园设施';
+  if(typeof PROTECTED5!=='undefined'&&PROTECTED5.has(k))return '别挡住门口/通道';
+  try{if(gateMap5().map.has(k))return '这里是栅栏门,不能堵'}catch(e){}
+  if(typeof DOCK29!=='undefined'&&DOCK29.some(([a,b])=>a===tx&&b===ty))return '这里是码头,不能堵';
+  if((ty===12&&tx>=44&&tx<=57)||(tx===57&&ty>=8&&ty<=12)||(tx>=54&&tx<=60&&ty>=8&&ty<=14))
+   return '这里是矿车铁路/矿区,不能堵';
+  if(!opt.ignoreActors){
+   if(Math.floor(G.x/16)===tx&&Math.floor(G.y/16)===ty)return '你正站在这里,退开一点';
+   if(NPC.some((_,j)=>!npcHome(j)&&Math.floor(where(j)[0])===tx&&Math.floor(where(j)[1])===ty))return '有村民站在这里';
+   if(animals().some(a=>a.x&&Math.floor(a.x/16)===tx&&Math.floor(a.y/16)===ty))return '有小动物在这里';
+  }
+ }
+ return ''}
+function moveAqua159(x,y){
+ syncAqua159();
+ const cur=aquaPos159();
+ if(x===cur.x&&y===cur.y)return true;
+ const err=aquaValid159(x,y);if(err){say(err);return false}
+ G.aquaPos159=[x,y];syncAqua159(true);save();camX=null;
+ burst((x+2)*16,(y+3)*16,'#7ec8f0');chime(523,659,784);
+ say('🐠 水族馆搬到这里啦,鱼儿们都安顿好了');hud();return true}
+function cancelAquaMove159(){
+ if(!aquaMove159)return;aquaMove159=null;
+ bar.style.display='none';Q.style.visibility='visible';hud();say('水族馆放回原地啦')}
+function startAquaMove159(){
+ if(typeof guest110==='function'&&guest110())return say('参观模式:水族馆是朋友的,不能搬');
+ syncAqua159();
+ if(scene)exitScene();close();
+ const cur=aquaPos159();
+ aquaMove159={sel:[cur.x,cur.y],from:[cur.x,cur.y]};
+ Q.style.visibility='hidden';bar.style.display='block';
+ bar.textContent='📦 搬迁水族馆:轮盘走动,点空地选位置,圆键放这里 ✕取消';
+ say('点一块4×3空地,绿色预览按圆键放下,免费');hud()}
+function confirmAquaMove159(){
+ if(!aquaMove159)return;
+ const [x,y]=aquaMove159.sel,from=aquaMove159.from;
+ if(x===from[0]&&y===from[1])return cancelAquaMove159();
+ if(moveAqua159(x,y)){aquaMove159=null;bar.style.display='none';Q.style.visibility='visible';hud()}}
+const tapWorld159base=tapWorld;
+tapWorld=function(wx,wy){
+ if(aquaMove159&&!open&&!scene){
+  const tx=Math.floor(wx/16),ty=Math.floor(wy/16);
+  aquaMove159.sel=[Math.max(1,Math.min(W-5,tx-1)),Math.max(1,Math.min(H-5,ty-1))];
+  faceTile(tx,ty);hud();return}
+ return tapWorld159base(wx,wy)};
+const act159base=act;
+act=function(){
+ if(aquaMove159&&!open&&!scene)return confirmAquaMove159();
+ return act159base()};
+const hud159base=hud;
+hud=function(){
+ // 存档/导入后位置可能变:每帧只比对坐标签名,变化才重铺地形
+ const p=aquaPos159();
+ if(aquaSyncKey159!==p.x+','+p.y||AQUA106.x!==p.x||AQUA106.y!==p.y){
+  if(aquaValid159(p.x,p.y,{ignoreActors:true})&&!(p.x===AQUA_HOME159[0]&&p.y===AQUA_HOME159[1]))
+   G.aquaPos159=AQUA_HOME159.slice();
+  syncAqua159(true)}
+ hud159base();
+ if(aquaMove159&&!open&&!scene){
+  const [x,y]=aquaMove159.sel;
+  A.textContent=aquaValid159(x,y)?'这里不行':'放这里';
+  A.setAttribute&&A.setAttribute('aria-label','搬迁水族馆到这里')}};
+const bar159base=bar.onclick;
+bar.onclick=function(){if(aquaMove159)return cancelAquaMove159();return bar159base()};
+// 长按建筑搬迁(与已建物件同一套手势,短按仍进馆)
+const movableAt58base159=movableAt58;
+movableAt58=function(tx,ty){
+ const m=movableAt58base159(tx,ty);if(m)return m;
+ if(open||scene||bm!==null||buildPlace||swingRide||aquaMove159)return null;
+ if(typeof boatRiding28==='function'&&boatRiding28())return null;
+ if(typeof guest110==='function'&&guest110())return null;
+ syncAqua159();
+ return aquaAt106(tx,ty)?{kind:'aquarium159',tx,ty,name:'水族馆'}:null};
+const lpFire58base159=lpFire58;
+lpFire58=function(){
+ if(lp58&&!lp58.picked&&lp58.m&&lp58.m.kind==='aquarium159'){ // v159:长按水族馆搬迁
+  const m=lp58.m;lp58.picked=true;
+  if(lp58.far){say('走近一点再长按,就能搬水族馆');lp58=null;return}
+  try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
+  burst(m.tx*16+8,m.ty*16+8,'#7ec8f0');lp58=null;startAquaMove159();return}
+ return lpFire58base159()};
+// 建造管理入口
+const buildMenu36base159=buildMenu36;
+buildMenu36=function(tab){
+ buildMenu36base159(tab);
+ if(buildTab36==='管理'||buildTab36==='全部'){
+  const b=document.createElement('button');
+  b.textContent='📦 搬迁水族馆（4×3，免费）';
+  b.onclick=()=>startAquaMove159();P.appendChild(b)}};
+buildMenu=function(){buildMenu36()};
+// 客人能进馆(位置跟随房主存档),但不能搬
+const coopGuestBlocked95base159=coopGuestBlocked95;
+coopGuestBlocked95=function(kind,x,y){
+ syncAqua159();if(aquaAt106(x,y))return false;
+ return coopGuestBlocked95base159(kind,x,y)};
+// v159:水族馆建筑精致化——弧形玻璃幕墙/鱼影珊瑚/波浪屋顶/雨棚门廊/石基座
+drawAqua106=function(cx,cy,t){
+ cx=Math.round(cx*2)/2;cy=Math.round(cy*2)/2; // 同帧半像素吸附,走动不抖
+ const x=AQUA106.x*16-cx,y=AQUA106.y*16-cy;
+ oval('#00000040',x+32,y+51,36,4.5);
+ // 石基座+门前石板/小灯
+ R2('#6b6257',x-4,y+44,72,7);R2('#958a78',x-4,y+44,72,2.4);
+ for(let i=0;i<8;i++)R2('#574d3e',x-1+i*9,y+47,1,4);
+ R2('#cbb27e',x+13,y+48,14,4);R2('#e8d2a0',x+14,y+48.6,12,1.2);
+ for(const lx of[x+8,x+52]){R2('#3a3f47',lx,y+40,1.8,8);
+  oval('#ffe9a0',lx+.9,y+38.5,2.8,2.8);oval('#fff6d8',lx+.9,y+38.5,1.4,1.4)}
+ // 侧墙深度+主墙
+ R2('#123a63',x+58,y+10,9,38);R2('#1f5a8a',x+58,y+10,9,4);
+ R2('#173a5e',x-3,y+10,64,38);
+ // 波浪屋顶:三层波纹+屋脊鱼形风标
+ for(let i=0;i<64;i+=4){const wv=Math.sin(i*.32+t*.7)*1.1;
+  R2('#1f6fa8',x+i,y+5+wv,4,8);R2('#35a0d8',x+i,y+3+wv,4,4);
+  R2('#9fe0ff',x+i,y+3+wv,4,1.2)}
+ R2('#0d2a4a',x-3,y+11,70,2.4);
+ R2('#3a3f47',x+31,y-7,1.8,10);
+ oval('#ffb340',x+36,y-8,5,2.6);R2('#e8912f',x+29,y-10,3,4.4);
+ oval('#173a5e',x+38,y-8.6,.8,.8);
+ // 弧形玻璃幕墙:深水渐变+斜反光+窗框
+ R2('#0a2444',x+2,y+14,56,31);
+ for(let j=0;j<5;j++)R2(['#2a7ab8','#2373ad','#1c659e','#17578c','#124a7a'][j],x+3,y+15+j*6,54,6);
+ for(let i=0;i<4;i++){const gx=x+5+i*14;
+  R2('#bfe8ff55',gx,y+16,3.4,27);R2('#ffffff38',gx+5,y+16,1.4,27);
+  R2('#0d2a4a',gx+11.4,y+14,1.6,31)}
+ R2('#0d2a4a',x+2,y+14,56,1.8);R2('#0d2a4a',x+2,y+43.4,56,1.8);
+ // 玻璃后鱼影/珊瑚/水草/气泡(真游动,不是贴图)
+ for(let i=0;i<5;i++){
+  const fx=x+10+((t*(5+i*1.7)+i*23)%44),fy=y+23+Math.sin(t*1.8+i*2)*4+(i%2)*8;
+  oval(['#ffb340','#ff8fab','#7ec8f0','#ffd23c','#c58cff'][i],fx,fy,3.6,2.1);
+  R2(['#e8912f','#e05a7a','#4a9fd8','#e8a84c','#9a6ae0'][i],fx-4.6,fy-1.8,2.6,3.6);
+  oval('#173a5e',fx+2.2,fy-.5,.7,.7)}
+ for(let i=0;i<7;i++){const gx=x+6+i*8,sw=Math.sin(t*1.5+i)*1.6;
+  line(gx,y+45,gx+sw,y+34-(i%3)*3,i%2?'#2e8a5a':'#3fa86a',1.8)}
+ for(const [ox,c] of [[8,'#ff8fab'],[48,'#ffb340'],[38,'#c58cff']]){
+  oval(c,x+ox,y+43,4.4,2.6);oval(c,x+ox-3,y+40.5,2.4,2);oval(c,x+ox+3.4,y+41,2.2,1.8)}
+ for(let i=0;i<8;i++)oval('#dff4ff88',x+7+(i*13)%48,y+42-((t*(6+i)+i*9)%24),1.1,1.1);
+ // 门廊雨棚+双开门+把手
+ R2('#8a5a3a',x+22,y+28,20,3);R2('#c99a5a',x+22,y+28,20,1.2);
+ for(let i=0;i<5;i++)R2(i%2?'#fff2cc':'#35a0d8',x+22+i*4,y+31,4,2.4);
+ R2('#5a3a1a',x+25,y+33,14,15);R2('#7a4a26',x+26,y+34,5.6,13);R2('#7a4a26',x+32.4,y+34,5.6,13);
+ R2('#bfe8ff',x+27,y+35,3.6,5);R2('#bfe8ff',x+33.4,y+35,3.6,5);
+ oval('#ffd86b',x+30.6,y+41,1.1,1.1);oval('#ffd86b',x+33.4,y+41,1.1,1.1);
+ // 招牌:小而完整,不再横压屏幕
+ R2('#0d2a4a',x+10,y-14,44,12);R2('#35e08a',x+10,y-14,44,1.6);
+ ctx.font='700 10px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+ ctx.fillText('🐠 水族馆',x+32,y-5,42);
+ if(season()===3){R2('rgba(240,248,255,.75)',x+2,y+1,60,2);
+  R2('rgba(240,248,255,.5)',x-3,y+43,70,1.6)}};
+// 搬迁幽灵预览:4x3 footprint+门前格,绿可放红不行写明原因
+function drawAquaMove159(){
+ if(!aquaMove159||scene||open)return;
+ const [x,y]=aquaMove159.sel,[cx,cy]=cam(),err=aquaValid159(x,y);
+ const px=x*16-cx,py=y*16-cy;
+ ctx.save();ctx.globalAlpha=.42;
+ R2(err?'#ff576b':'#35a0d8',px,py,64,48);
+ R2(err?'#ff576b':'#72f2ca',px+16,py+48,16,16);
+ ctx.globalAlpha=.95;
+ ctx.strokeStyle=err?'#ff576b':'#72f2ca';ctx.lineWidth=1.8;
+ ctx.strokeRect(px+.9,py+.9,62.2,46.2);ctx.strokeRect(px+16.9,py+48.9,14.2,14.2);
+ ctx.font='700 12px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#fff2cc';
+ ctx.fillText('🐠',px+32,py+27);
+ const label=err?('✕ '+err):'圆键放这里 · 门在南边';
+ const w=Math.min(230,label.length*8.6+16),gx=Math.max(w/2+2,Math.min(VW-w/2-2,px+32));
+ R2('#2b2118d9',gx-w/2,py-17,w,13);
+ ctx.font='600 8.5px '+FONT_STACK;ctx.fillStyle=err?'#ff9495':'#a8f2d8';
+ ctx.fillText(label,gx,py-7.5,w-6);ctx.restore()}
+const draw159base=draw;
+draw=function(){yjob(1e5,()=>drawAquaMove159());draw159base()};
+// v159:水族馆馆内精致化——拱形水道/焦散光纹/珊瑚礁/沉船宝箱/鱼影深浅
+aquarium90=function(mode='tank',sel=-1){
+ let tab=mode,selected=sel;
+ const data=()=>aquariumData90();
+ if(selected<0){const c=data().filter(d=>d.caught);selected=c.length?FISH.indexOf(c[0].f):0}
+ enterScene(dt=>{
+  const all=data(),caught=all.filter(d=>d.caught),rare=aquariumRare90();
+  // 深水渐变+拱形玻璃水道
+  for(let j=0;j<6;j++)rect(0,j*32,384,32,['#16406e','#143a63','#123457','#102e4e','#0d2844','#0a2138'][j]);
+  ink.strokeStyle='rgba(160,225,255,.20)';ink.lineWidth=7;
+  for(let i=0;i<5;i++){ink.beginPath();ink.ellipse(192,196,54+i*42,118+i*24,0,Math.PI,Math.PI*2);ink.stroke()}
+  ink.strokeStyle='rgba(255,255,255,.10)';ink.lineWidth=2;
+  for(let i=0;i<5;i++){ink.beginPath();ink.ellipse(192,196,54+i*42,118+i*24,0,Math.PI,Math.PI*2);ink.stroke()}
+  // 焦散光纹+光柱
+  for(let j=0;j<5;j++){ink.fillStyle='rgba(160,225,255,.07)';ink.beginPath();
+   const bx=26+j*80+Math.sin(clock*.3+j)*7;
+   ink.moveTo(bx,0);ink.lineTo(bx+24,0);ink.lineTo(bx+54,154);ink.lineTo(bx+4,154);ink.closePath();ink.fill()}
+  ink.strokeStyle='rgba(190,240,255,.16)';ink.lineWidth=1.4;
+  for(let i=0;i<9;i++){ink.beginPath();
+   for(let x=0;x<=384;x+=24)ink.lineTo(x,146+i*4+Math.sin(clock*1.6+x*.05+i)*2.4);ink.stroke()}
+  for(let i=0;i<30;i++){const bx=(i*47)%384,by=154-((clock*(6+i%5)+i*31)%140);
+   disk(bx,by,1+(i%3)*.7,'rgba(200,240,255,.5)')}
+  // 沙底/珊瑚礁/水草/沉船宝箱
+  rect(0,156,384,36,'#0a1e38');rect(0,156,384,4,'#c9b183');
+  for(let i=0;i<24;i++)disk(10+i*16,161+(i%3)*3,3,'#a98a5c',1.4);
+  for(let i=0;i<11;i++){const gx=12+i*36;
+   for(let j=0;j<4;j++){const sway=Math.sin(clock*1.4+i+j)*3;
+    line(gx+j*4,158,gx+j*4+sway,158-18-((i+j)%3)*8,j%2?'#2e8a5a':'#3fa86a',2.2)}}
+  for(const [ox,c] of [[34,'#ff8fab'],[92,'#ffb340'],[300,'#c58cff'],[348,'#ff8fab']]){
+   disk(ox,151,11,c,6);disk(ox-9,146,6,c,4);disk(ox+10,147,7,c,4.4);
+   disk(ox-3,143,2.4,'#fff2cc',1.6);disk(ox+5,144,2,'#fff2cc',1.4)}
+  for(let i=0;i<7;i++)disk(28+i*56,158,16+(i%3)*5,'#2c3e58',7);
+  box(330,138,30,17,'#6b4423','#3a2414');rect(330,145,30,3,'#e8c25a');
+  disk(345,146,3,'#ffd23c');glint(338,136,2,'#ffd23c');glint(354,134,1.6,'#ffd23c');
+  txt('🐠 水族馆 '+caught.length+' / '+FISH.length+' 种'+(G.fishTitle?' · '+G.fishTitle:''),10,13,11,sun,'left');
+  rect(10,18,180,5,'#1c3a5c');rect(10,18,180*caught.length/FISH.length,5,'#35e08a');
+  txt(caught.length?'点鱼看纪录 · 长按建筑可搬家':'馆里还空着，去河边钓第一条鱼吧',374,13,8,cream,'right');
+  const tabs=[['tank','🐠 水族箱'],['atlas','📖 图鉴对照'],['rare','✨ 稀有展示']];
+  tabs.forEach(([k,label],j)=>keycap(10+j*86,24,80,18,(tab===k?'● ':'')+label,()=>{tab=k;chime(587)},tab===k?sun:mint));
+  keycap(286,24,88,18,'📦 搬迁水族馆',
+   (typeof guest110==='function'&&guest110())?null:()=>startAquaMove159(),rose);
+  const drawFish=(d,x,y,scale,phase,flip)=>{
+   disk(x,y+13*scale,13*scale,'rgba(4,18,36,.35)',3*scale);
+   ink.save();ink.translate(x,y);if(flip)ink.scale(-1,1);
+   fishArt(d.f,0,0,scale,phase);ink.restore();
+   if(d.r&&d.r.shiny)glint(x+10*scale,y-8*scale,2,'#ffd23c')};
+  if(tab==='tank'){
+   let shown=0;
+   caught.forEach((d,idx)=>{
+    const copies=Math.min(3,1+Math.floor((d.r.n||1)/4));
+    for(let c=0;c<copies&&shown<42;c++,shown++){
+     const seed=idx*7+c*13,speed=9+(seed%5)*3,dir=(seed%2)?1:-1;
+     const span=330,prog=((clock*speed+seed*47)%span)/span;
+     const x=dir>0?27+prog*span:357-prog*span;
+     const y=58+((seed*29)%82)+Math.sin(clock*1.7+seed)*4;
+     const scale=.85+Math.min(1.15,(d.r.max||20)/70)+d.f.tier*.12;
+     if(FISH.indexOf(d.f)===selected)disk(x,y,24*scale,'rgba(255,210,60,.14)');
+     drawFish(d,x,y,scale,clock*(5+seed%3)+seed,dir>0);
+     hot.push({x:x-16,y:y-11,w:32,h:22,fn:()=>{selected=FISH.indexOf(d.f)},label:d.f[0]});
+    }});
+   if(!caught.length)txt('🐟 还没有钓到鱼 · 去河边/池塘/湖心下竿，钓到的都会住进这里',192,96,10,cream);
+  }else if(tab==='atlas'){
+   all.forEach((d,i)=>{
+    const x=7+(i%9)*41,y=46+Math.floor(i/9)*27;
+    box(x,y,38,24,d.caught?'#1c3a5c':'#12253f',FISH_TIER_COL[d.f.tier]);
+    if(i===selected)box(x-1,y-1,40,26,'#ffffff00',cream);
+    const art=d.caught?d.f:[...d.f.slice(0,7),'#22344e','#16263c','#22344e',d.f[10]];
+    fishArt(art,x+19,y+8,.72,clock*3+i);
+    txt(d.caught?d.f[0]:'？？？',x+19,y+18,6,d.caught?FISH_TIER_COL[d.f.tier]:'#6a7a94','center',37);
+    hot.push({x,y,w:38,h:24,fn:()=>{selected=i},label:d.f[0]});
+   });
+  }else{
+   if(!rare.length)txt('✨ 还没有传说/神话鱼 · 晴天清晨黄昏、月夜、雨夜雾浓时去碰碰运气',192,96,10,cream);
+   rare.slice(0,6).forEach((d,j)=>{
+    const x=44+(j%3)*148,y=76+Math.floor(j/3)*52;
+    box(x-38,y-24,76,44,'#142c4c',FISH_TIER_COL[d.f.tier]);
+    disk(x,y-4,24,'#ffd23c22');
+    const sway=Math.sin(clock*1.2+j*2)*7;
+    drawFish(d,x+sway,y-5,1.7,clock*5+j,sway>0);
+    for(let q=0;q<4;q++)glint(x-26+q*17,y-18+Math.sin(clock*3+j+q)*3,1.6,'#ffd23c');
+    txt(FISH_TIER[d.f.tier]+' · '+d.f[0],x,y+13,7.5,FISH_TIER_COL[d.f.tier],'center',74);
+    hot.push({x:x-38,y:y-24,w:76,h:44,fn:()=>{selected=FISH.indexOf(d.f)},label:d.f[0]});
+   });
+   if(rare.length>6)txt('还有 '+(rare.length-6)+' 种稀有鱼在图鉴对照里',192,152,8,cream);
+  }
+  const d=all[selected]||all[0];
+  box(7,162,370,26,'#0e2440',FISH_TIER_COL[d.f.tier]);
+  if(d.caught)txt(FISH_TIER[d.f.tier]+' · '+d.f[0]+' · 共钓到 '+d.r.n+' 条 · 最大 '+d.r.max+'cm · '+(d.r.maxKg||0)+'kg'
+   +(d.r.shiny?' · ✨闪光×'+d.r.shiny:'')+' · 售价 '+d.f[1]+'金',14,171,8.5,FISH_TIER_COL[d.f.tier],'left',358);
+  else txt('？？？ · '+FISH_TIER[d.f.tier]+' · 还没钓到 · 线索：'+d.f.clue,14,171,8.5,'#9ab0cc','left',358);
+  txt(d.caught?d.f.story:'出现：'+d.f.waters.join('/')+' · '+d.f.times.join('/')+(d.f.seasons?' · '+d.f.seasons.map(x=>SE[x]+'季').join('/'):'')+' · '+d.f.weathers.join('/'),
+   14,182,7.5,cream,'left',358);
+ })};
+globalThis.__PF159={aquaPos159,aquaValid159,moveAqua159,startAquaMove159,
+ cancelAquaMove159,syncAqua159,aquaMove159:()=>aquaMove159};
+syncAqua159(true);
+
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v154')){sessionStorage.setItem('pf-reload-v154','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v154').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v159')){sessionStorage.setItem('pf-reload-v159','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v159').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
