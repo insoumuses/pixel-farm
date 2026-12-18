@@ -4568,7 +4568,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v163'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v164'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4915,7 +4915,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v163');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v164');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x>=8&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
@@ -4923,15 +4923,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h<=47&&t.h===0,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v163')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v163')")&&sw.includes('pixel-farm:v163:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v164')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v164')")&&sw.includes('pixel-farm:v164:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v163');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v164');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v160地标无三角箭头:'+d.sign,!(/[◀▶▲]/.test(l.text))&&l.text.includes(r.name),JSON.stringify(r));
@@ -4939,7 +4939,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w<=294&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h<=47&&l.x+l.w/2===150&&t.h===0,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v163')")&&src.includes("register('sw.js?v=v163')")&&sw.includes('pixel-farm:v163:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v164')")&&src.includes("register('sw.js?v=v164')")&&sw.includes('pixel-farm:v164:'));
 }
 
 {
@@ -5151,7 +5151,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v163"));
+ ok('v152版本徽标',src.includes("const VERSION='v164"));
 }
 
 {
@@ -5183,7 +5183,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v154版本徽标',src.includes("const VERSION='v163"));
+ ok('v154版本徽标',src.includes("const VERSION='v164"));
 }
 
 {
@@ -5199,7 +5199,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v154版本徽标',src.includes("const VERSION='v163"));
+ ok('v154版本徽标',src.includes("const VERSION='v164"));
 }
 
 {
@@ -5218,7 +5218,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
  ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
- ok('v154版本徽标',src.includes("const VERSION='v163"));
+ ok('v154版本徽标',src.includes("const VERSION='v164"));
 }
 
 {
@@ -5238,7 +5238,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v156牌心画水果不画数字',src.includes('v156:牌心水果')&&!src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX'));
  ok('v156角标点数花色保留',src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX')&&src.includes('ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX'));
- ok('v156版本徽标',src.includes("const VERSION='v163"));
+ ok('v156版本徽标',src.includes("const VERSION='v164"));
 }
 
 {
@@ -5260,7 +5260,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v155站台先入队同帧',src.includes('v155:站台先入队'));
  ok('v155站台相机半像素吸附',src.includes('v155:站台相机吸附'));
- ok('v155版本徽标',src.includes("const VERSION='v163")); // v155随v156合并发布
+ ok('v155版本徽标',src.includes("const VERSION='v164")); // v155随v156合并发布
 }
 
 {
@@ -5299,7 +5299,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v157无滚按键',!src.includes("id:'roll'")&&!src.includes('按住「滚」'));
  ok('v157菜单说明走动自动滚',src.includes('走动就会自动滚雪球'));
- ok('v157版本徽标',src.includes("const VERSION='v163"));
+ ok('v157版本徽标',src.includes("const VERSION='v164"));
 }
 
 
@@ -5339,7 +5339,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v159馆内搬迁入口',src.includes('📦 搬迁水族馆'));
  ok('v159建造管理搬迁入口',src.includes('📦 搬迁水族馆（4×3，免费）'));
  ok('v159水族馆外观精致化',src.includes('v160:水族馆建筑精致化')&&src.includes('v160:水族馆馆内精致化'));
- ok('v159版本徽标',src.includes("const VERSION='v163"));
+ ok('v159版本徽标',src.includes("const VERSION='v164"));
 }
 
 
@@ -5364,7 +5364,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.FURN_ICON160)ok('v160家具图标放大',F.FURN_ICON160.scale>=.44&&F.FURN_ICON160.slot>=13,JSON.stringify(F.FURN_ICON160));
  ok('v160摆放有效无效预览',src.includes('v160:摆放格有效无效预览'));
  ok('v160地标牌框内无三角',src.includes('v160:地标牌框内无三角'));
- ok('v160版本徽标',src.includes("const VERSION='v163"));
+ ok('v160版本徽标',src.includes("const VERSION='v164"));
 }
 
 
@@ -5391,7 +5391,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v162移动模式可换设施',src.includes('v162:移动卫浴设施'));
  ok('v162摆放页可放回设施',src.includes('v162:卫浴设施摆放页'));
  ok('v162卫浴精致化绘制',src.includes('v162:卫浴设施精致化'));
- ok('v162版本徽标',src.includes("const VERSION='v163"));
+ ok('v162版本徽标',src.includes("const VERSION='v164"));
 }
 
 
@@ -5405,7 +5405,39 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v163干湿土区分',src.includes('v163:干土裂纹湿土水洼'));
  ok('v163阿梅田同步造型',src.includes('v163:阿梅田分种类'));
  ok('v163成熟闪烁提示',src.includes('v163:成熟闪烁'));
- ok('v163版本徽标',src.includes("const VERSION='v163"));
+ ok('v163版本徽标',src.includes("const VERSION='v164"));
+}
+
+{
+ // v164 动物只剩腿:雪天被当雨天全挤建筑前北排,身体被设施/雪地吞掉
+ const F=sandbox.__PF164||{};
+ ok('v164动物身体层API导出',!!F.updateAnimal&&!!F.animalShelter164&&!!F.ANIMAL_BODY164);
+ if(F.ANIMAL_BODY164){
+  ok('v164雪地描边足够强',F.ANIMAL_BODY164.outlineAlpha>=.55&&F.ANIMAL_BODY164.ring>=1.8,JSON.stringify(F.ANIMAL_BODY164));
+  ok('v164动物深度键在同排设施后',F.ANIMAL_BODY164.depthPad>=6.5,JSON.stringify(F.ANIMAL_BODY164));
+ }
+ if(F.updateAnimal){
+  const G=T.G;T.homeCtx=null;if(T.scene)T.exitScene();T.homeCtx=null;T.close();
+  G.coop=1;G.barn=1;G.buildPos={coop:[11,6],barn:[14,6]};
+  const saveW=G.w,saveMin=G.min,saveAnimals=G.animals;
+  // 雪天白天:不躲雨,目标不在建筑前北排设施行
+  G.w=4;G.min=720;
+  G.animals=Array.from({length:12},(_,i)=>({t:i%2,age:9,love:50,cd:0,fed:true,x:120,y:165,tx:null,pause:-1}));
+  let snowOk=true;
+  for(const a of G.animals){F.updateAnimal(a);if(a.ty==null||a.ty<145)snowOk=false}
+  ok('v164雪天动物不挤北排照常散步',snowOk,JSON.stringify(G.animals.map(a=>a.ty)));
+  // 真雨天:躲到建筑南侧空地,分散且不压设施格
+  G.w=2;G.min=720;
+  G.animals=Array.from({length:8},()=>({t:0,age:9,love:50,cd:0,fed:true,x:120,y:165,tx:null,pause:-1}));
+  const spots=[];
+  for(const a of G.animals){F.updateAnimal(a);spots.push([a.tx,a.ty])}
+  ok('v164雨天躲建筑南侧空地',spots.every(([x,y])=>y>=148&&y<=190),JSON.stringify(spots));
+  ok('v164躲雨位置分散不叠一团',new Set(spots.map(s=>Math.round(s[0]/8))).size>=3,JSON.stringify(spots));
+  G.w=saveW;G.min=saveMin;G.animals=saveAnimals;
+ }
+ ok('v164雪天不当雨天',src.includes('v164:雪天不躲雨'));
+ ok('v164动物身体描边绘制',src.includes('v164:动物身体描边'));
+ ok('v164版本徽标',src.includes("const VERSION='v164"));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

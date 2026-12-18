@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v163">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v164">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -419,7 +419,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v163 · 2026-12-18';
+const VERSION='v164 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -799,7 +799,7 @@ const baseDay=nextDay;nextDay=function(){baseDay();for(const a of animals()){con
    if(h=='pet'&&a.pet&&a.love>=30&&Math.random()<.3){const g=a.t==5?'小鱼':'木材';add(g,a.t==5?1:4);say(AN[a.t][0]+'给你带回了'+g)}}
   else a.love=Math.max(0,a.love-5);a.fed=a.pet=false}save()};
 const baseDraw=draw;draw=function(){baseDraw();const [cx,cy]=cam();
- for(const a of animals()){updateAnimal(a);if(a.x-cx<-24||a.x-cx>VW+24||a.y-cy<-28||a.y-cy>VH+24){PERF14.culled++;continue}yjob(a.y+5,()=>{
+ for(const a of animals()){updateAnimal(a);if(a.x-cx<-24||a.x-cx>VW+24||a.y-cy<-28||a.y-cy>VH+24){PERF14.culled++;continue}yjob(a.y+6.5,()=>{ // v164:深度键按脚底,同排设施之后画身体不被盖
   const pet=AN[a.t][2]=='pet',big=AN[a.t][2]=='barn',s=(big?12:8)-(!pet&&a.age<AN[a.t][3]?3:0),px=a.x-cx,py=a.y-cy;
   const bob=(a.startle56&&performance.now()-a.startle56<420)?-Math.abs(Math.sin((performance.now()-a.startle56)/420*Math.PI))*3.2:a.moving?-Math.abs(Math.sin(a.step||0))*.9:Math.sin(performance.now()/700+(a.seed||0))*.35; // v56:受惊扑腾跳开
   if(a.moving&&a.tx!=null&&Math.abs(a.tx-a.x)>.4)a.dir114=a.tx>a.x?1:-1;
@@ -5044,8 +5044,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v163'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v163'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v164'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v164'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -7049,6 +7049,14 @@ function ranchBounds(a){
  const pen=penFor(h);
  return [pen.x0*16+8,pen.x1*16+8,pen.y0*16+9,pen.y1*16+9];
 }
+function animalShelter164(a,x0,x1,y0,y1){ // v164:夜里/真雨天躲建筑南侧,按序号分散不叠团不压设施
+ const h=AN[a.t][2],[bx,by]=buildPosOf(h);
+ const idx=Math.max(0,animals().indexOf(a));
+ let tx=bx*16+16+((idx%5)-2)*13+(Math.random()-.5)*6;
+ let ty=Math.max(y0+13,by*16+52)+((idx/5|0)%2)*10;
+ tx=Math.max(x0,Math.min(x1,tx));ty=Math.max(y0,Math.min(y1,ty));
+ if(RANCH_FAC[Math.floor(tx/16)+','+Math.floor(ty/16)])tx=Math.max(x0,Math.min(x1,tx+18));
+ return[tx,ty]}
 let animalLastT=0;
 let animalFrame32=0,animalDt32=.016;
 function updateAnimal(a){
@@ -7056,21 +7064,21 @@ function updateAnimal(a){
  if(now-animalFrame32>4){animalDt32=Math.min(.05,Math.max(0,(now-animalFrame32)/1000)||.016);animalFrame32=now;migrateAnimals()} // v32:真实帧dt,动物不再1.5倍速抖动;迁移每帧一次
  const dt=animalDt32;
  const [x0,x1,y0,y1]=ranchBounds(a);
- const m=clockMin(),night=m>=1260||m<330,rain=G.w>=2;
+ const m=clockMin(),night=m>=1260||m<330,rain=G.w===2||G.w===3; // v164:雪天不躲雨——旧版G.w>=2把雪算雨,动物全挤建筑前北排只剩腿
  const freeRoam=false; // v27:牲畜只在牧场围栏里简单走动,好感满也不出栏(猫狗宠物除外)
  if(!a.x||!isFinite(a.x)||!isFinite(a.y)){a.x=(x0+x1)/2+(Math.random()-.5)*30;a.y=(y0+y1)/2+(Math.random()-.5)*14;a.tx=null}
  else if(AN[a.t][2]!=='pet'&&(a.x<x0||a.x>x1||a.y<y0||a.y>y1)){a.x=Math.max(x0,Math.min(x1,a.x));a.y=Math.max(y0,Math.min(y1,a.y));a.tx=null;a.pause=.4} // v27:老存档在栏外的牲畜拉回栏内
  if(open||scene){a.moving=false;return}
  a.pause=(a.pause||0)-dt;
  if(a.tx==null&&a.pause<=0){
-  if(night||rain){const h=AN[a.t][2];if(h==='pet'){a.tx=7*16+8;a.ty=6*16+10}else{const [bx,by]=buildPosOf(h);a.tx=Math.max(x0,Math.min(x1,bx*16+16+(Math.random()-.5)*16));a.ty=Math.max(y0,Math.min(y1,by*16+40))}}
+  if(night||rain){const h=AN[a.t][2];if(h==='pet'){a.tx=7*16+8;a.ty=6*16+10}else{const sp164=animalShelter164(a,x0,x1,y0,y1);a.tx=sp164[0];a.ty=sp164[1]}} // v164:躲建筑南侧分散站
   else if(freeRoam){
    const pd=Math.hypot(a.x-G.x,a.y-G.y);
    if(pd>56){a.tx=G.x+(Math.random()-.5)*36;a.ty=G.y+14+(Math.random()-.5)*24} // 跟随玩家
    else{a.tx=G.x+(Math.random()-.5)*150;a.ty=G.y+(Math.random()-.5)*110} // 在玩家附近散步
    a.tx=Math.max(24,Math.min(W*16-24,a.tx));a.ty=Math.max(24,Math.min(H*16-24,a.ty));
   }
-  else{for(let i27=0;i27<6;i27++){a.tx=x0+Math.random()*(x1-x0);a.ty=y0+Math.random()*(y1-y0);const k27=Math.floor(a.tx/16)+','+Math.floor(a.ty/16);if(!RANCH_FAC[k27]&&!built(Math.floor(a.tx/16),Math.floor(a.ty/16)))break}}
+  else{for(let i27=0;i27<6;i27++){a.tx=x0+Math.random()*(x1-x0);a.ty=y0+8+Math.random()*Math.max(4,y1-y0-8);const k27=Math.floor(a.tx/16)+','+Math.floor(a.ty/16);if(!RANCH_FAC[k27]&&!built(Math.floor(a.tx/16),Math.floor(a.ty/16)))break}}
  }
  a.moving=false;
  if(a.tx!=null){
@@ -20041,7 +20049,8 @@ function drawAnimal114(a,px,py,bob,dir){
  shadow40(px,py+4.6*sc,(big?9:6.5)*sc,1.7*sc);
  if(season()===3){const sn=animalSnow120(t); // v120:雪地动物描边深影——白鸡白羊白兔不再只剩脚
   oval('rgba(52,64,78,'+sn.shadowAlpha+')',px,py+4.8*sc,(big?10.5:7.6)*sc,2.1*sc);
-  oval(sn.outline,px,py-(big?6.4:4.4)*sc,(big?9.6:7)*sc,(big?6.4:5)*sc)}
+  oval(sn.outline,px,py-(big?6.4:4.4)*sc,(big?10.6:7.9)*sc,(big?7.2:5.7)*sc); // v164:动物身体描边环住身体
+  oval(sn.outline,px+dir*(big?7.4:5.2)*sc,py-(big?8.4:7.2)*sc,(big?4.4:3.6)*sc,(big?4:3.4)*sc)} // v164:头部描边,头不融雪
  const legs=(c,front,back,h=4.2,w=1.1)=>{ // 前后腿交替迈步+蹄/爪
   R(c,front+leg*.55,-h+1.2,w,h);R(c,back-leg*.55,-h+1.2,w,h);
   R(c,front-leg*.4,-h+1.8,w*.85,h-.6);R(c,back+leg*.4,-h+1.8,w*.85,h-.6)};
@@ -21450,7 +21459,7 @@ function bubbleAvoid120(gx,gy,w,by,sign,VH){
 }
 function animalSnow120(t){ // 雪地描边环+深影,白色物种(鸡羊牛兔)对比最强
  const pale=[0,2,3,7].includes(t);
- return{outline:pale?'rgba(74,62,50,.42)':'rgba(74,62,50,.30)',shadowAlpha:pale?.48:.38,ring:pale?1.4:1};
+ return{outline:pale?'rgba(58,44,32,.62)':'rgba(58,44,32,.45)',shadowAlpha:pale?.52:.42,ring:pale?1.9:1.4}; // v164:描边加深,白动物雪地只剩腿不再发生
 }
 function ranchArea120(){return{x0:2,x1:15,y0:8,y1:11,area:(15-2+1)*(11-8+1)}}
 function autoFeed120(reason){
@@ -21516,6 +21525,7 @@ ranchPanel=function(){const f=returnTo37;returnTo37=null;if(f)f();else ranchOne1
 ranch=ranchPanel;
 hutPanel37=function(){ranchOne120()}; // 小屋入口也直达一面板,不再多跳一层
 globalThis.__PF120={autoFeed120,bubbleAvoid120,animalSnow120,ranchArea120,ranchOne120,collectAll120};
+globalThis.__PF164={updateAnimal,animalShelter164,ANIMAL_BODY164:{outlineAlpha:.62,ring:1.9,depthPad:6.5}};
 
 // ===== v121:森林自然化 + 提示横条小 + 小路圆键让位 + 种子栏 + 石板铺土路 =====
 // 截图:北边森林整排同款雪树像复制粘贴;「扫石板路时捡到9金」短提示横条横贯;
@@ -22823,5 +22833,5 @@ globalThis.__PF163={drawCrop163,cropStage163,CROP163};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v163')){sessionStorage.setItem('pf-reload-v163','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v163').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v164')){sessionStorage.setItem('pf-reload-v164','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v164').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
