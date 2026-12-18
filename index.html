@@ -5511,7 +5511,8 @@ function room(host=-1,startRoom126,startPos147){
   pathQ=path.slice(1).map(i=>clampHome132(curRoom126,X(i),Y(i)));dest=pathQ.shift()||null;pending=pend;
   if(!dest&&pend>=0){const i=pend;pending=-1;interact(i)}
   return true};
- function change(type){mode=type;movingFrom=-1;movingFixture162=null;chosenFixture162=null;selCell=-1;if(type==='place'&&page===2&&curRoom126!=='bathroom')page=0; // v162:卫浴设施页只在卫浴dest=null;pathQ=[];pending=-1;note=({walk:'点家具直接使用，或靠近按右下圆键',place:'选家具，可先旋转方向，点空地放置',move:'点选家具或卫浴设施，点空地移动',pack:'点家具或卫浴设施收起，礼物将回到背包',floor:'点选地板样式'})[type]}
+ function change(type){mode=type;movingFrom=-1;movingFixture162=null;chosenFixture162=null;selCell=-1;if(type==='place'&&page===2&&curRoom126!=='bathroom')page=0;dest=null; // v162:卫浴设施页只在卫浴
+  pathQ=[];pending=-1;note=({walk:'点家具直接使用，或靠近按右下圆键',place:'选家具，可先旋转方向，点空地放置',move:'点选家具或卫浴设施，点空地移动',pack:'点家具或卫浴设施收起，礼物将回到背包',floor:'点选地板样式'})[type]}
  function leave(fn){rememberHome147(host,guest?null:curRoom126,px,py);roomActive=false;exitScene();fn()} // v147:离房开面板先记当前房间站位
  function exitHome(){homeCtx=null;homeReturn147=null;roomActive=false;exitScene()}
  function sleep(){panel('睡到明天吗？体力会恢复，作物也会长大一截。',[['睡到明天',()=>{homeCtx=null;roomActive=false;close();if(scene)exitScene();nextDay();say('一觉睡到天亮')}],['取消，留在屋里',returnHome147]])}
