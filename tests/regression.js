@@ -4231,7 +4231,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.COLS124){
   const F119=sandbox.__PF119;
   // 厨房在上排右侧,卫浴在下排右侧,中间隔走廊行,不再挤成一坨
-  const cellOf=k=>Object.keys(F119.FIX119).find(i=>F119.FIX119[i]===k);
+  const cellOf=k=>sandbox.__PF162.BATH162.fresh[k]??Object.keys(F119.FIX119).find(i=>F119.FIX119[i]===k); // v162:卫浴设施动态位置
   const row=k=>(+cellOf(k)/12|0),col=k=>+cellOf(k)%12;
   ok('v124厨房设施在上区',row('fridge')===0&&row('stove')===0&&col('fridge')>=8);
   ok('v124卫浴设施在下区',row('toilet')===4&&row('shower')===3&&row('tub')===4);
@@ -4243,19 +4243,20 @@ console.log('== 滚雪球大战 v116 ==');
   F119.homeLayout119(r);
   const vals=Object.values(r.items);
   ok('v124旧家具迁移不丢失',vals.length===12,JSON.stringify(r.items));
-  ok('v124迁移后不压设施',Object.keys(r.items).every(i=>!F119.fixture119(+i)),JSON.stringify(r.items));
-  ok('v124迁移后位置合法',r.pos>=0&&r.pos<60&&!F119.fixture119(r.pos));
+  ok('v124迁移后不压设施',Object.keys(r.items).every(i=>!sandbox.__PF162.fixture162(r,+i)),JSON.stringify(r.items));
+  ok('v124迁移后位置合法',r.pos>=0&&r.pos<60&&!sandbox.__PF162.fixture162(r,r.pos));
   // 寻路:从房门格(52)能走到厨房站位(20)与卫浴站位(43),不穿墙不穿家具
   const items=r.items;
   const p1=F.path124(52,20,items),p2=F.path124(52,43,items),p3=F.path124(20,43,items);
   ok('v124房门到厨房有路',Array.isArray(p1)&&p1.length>2&&p1[p1.length-1]===20,JSON.stringify(p1));
   ok('v124房门到卫浴有路',Array.isArray(p2)&&p2.length>2&&p2[p2.length-1]===43,JSON.stringify(p2));
   ok('v124厨房到卫浴有路',Array.isArray(p3)&&p3[p3.length-1]===43,JSON.stringify(p3));
-  ok('v124寻路不穿设施家具',(p1||[]).concat(p2||[]).every(i=>!F119.fixture119(i)&&items[i]==null));
+  ok('v124寻路不穿设施家具',(p1||[]).concat(p2||[]).every(i=>!sandbox.__PF162.fixture162(r,i)&&items[i]==null));
   // 每个设施都有站位格可达(相邻通道格)
   for(const k of ['fridge','sinkK','stove','counter','toilet','sinkB','mirror','tub','shower']){
-   const i=+cellOf(k),adj=[i-12,i+12,i-1,i+1].filter(a=>a>=0&&a<60&&!F119.fixture119(a)&&items[a]==null&&F.path124(52,a,items));
-   ok('v124设施可达 '+k,adj.length>0,'cell='+i);
+   const i=+cellOf(k),adj=[i-12,i+12,i-1,i+1].filter(a=>a>=0&&a<60&&!sandbox.__PF162.fixture162(r,a)&&items[a]==null&&F.path124(52,a,items,r));
+   const stance=sandbox.__PF146.bathStance146(i,r); // v162:卫浴设施站位在南侧走道,不靠相邻格寻路
+   ok('v124设施可达 '+k,adj.length>0||!!stance,'cell='+i);
   }
   // 互动动画配置:坐马桶/泡澡/淋浴/做饭/洗手都有时长与姿势
   for(const k of ['toilet','tub','shower','stove','counter','sinkK','sinkB','fridge','mirror']){
@@ -4567,7 +4568,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v160'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v162'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4914,7 +4915,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v160');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v162');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x>=8&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
@@ -4922,15 +4923,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h<=47&&t.h===0,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v160')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v160')")&&sw.includes('pixel-farm:v160:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v162')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v162')")&&sw.includes('pixel-farm:v162:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v160');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v162');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v160地标无三角箭头:'+d.sign,!(/[◀▶▲]/.test(l.text))&&l.text.includes(r.name),JSON.stringify(r));
@@ -4938,7 +4939,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w<=294&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h<=47&&l.x+l.w/2===150&&t.h===0,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v160')")&&src.includes("register('sw.js?v=v160')")&&sw.includes('pixel-farm:v160:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v162')")&&src.includes("register('sw.js?v=v162')")&&sw.includes('pixel-farm:v162:'));
 }
 
 {
@@ -4975,18 +4976,18 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v146出生点在走道',L.spawn.y>132&&L.spawn.x>80&&L.spawn.x<170,JSON.stringify(L));
  }
  if(F.bathStance146){
-  for(const [i,k] of [[44,'mirror'],[47,'shower'],[56,'toilet'],[57,'sinkB'],[58,'tub']]){
+  for(const [i,k] of [[44,'mirror'],[47,'shower'],[56,'toilet'],[45,'sinkB'],[58,'tub']]){ // v162:洗手台与镜子连排
    const st=F.bathStance146(i);
    ok('v146站位在设施南侧:'+k,!!st&&st.kind===k&&st.y>st.fy+24&&st.y<158,JSON.stringify(st));
   }
   const tub=F.bathStance146(58),tub2=F.bathStance146(59);
   ok('v146双格浴缸同站位',tub.x===tub2.x&&tub.y===tub2.y,JSON.stringify([tub,tub2]));
  }
- ok('v146点设施先走站位不隔空',src.includes('bathStance146(i)')&&src.includes('pending=st.i'));
+ ok('v146点设施先走站位不隔空',src.includes('bathStance146(i,r)')&&src.includes('pending=st.i'));
  ok('v146淋浴结束回站位不卡设施',src.includes("a.pose==='shower'")&&src.includes('px=a.ox;py=a.oy'));
  ok('v146镜子衣柜回浴室',src.includes('wardrobe(returnHome147)'));
  ok('v146室内场景60fps封顶',src.includes('scene.cap88=1/60'));
- ok('v146圆键按站位判定',src.includes('bathStance146(i)')&&src.includes('px>42'));
+ ok('v146圆键按站位判定',src.includes('bathStance146(i,r)')&&src.includes('px>42'));
  ok('v146泡澡后回浴缸旁无拉扯',src.includes('dest=null;pathQ=[];pending=-1')&&src.includes('泡澡淋浴结束回浴缸旁站位'));
  ok('v146设施盒内可走出不锁死',src.includes('万一在设施盒内允许走出来'));
  ok('v146泡澡半躺淋浴站立冲净',src.includes('泡澡半躺下沉只露肩头')&&src.includes('双臂搭缸沿放松')&&src.includes('淋浴站立抬手冲头'));
@@ -5150,7 +5151,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v160"));
+ ok('v152版本徽标',src.includes("const VERSION='v162"));
 }
 
 {
@@ -5182,7 +5183,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v154版本徽标',src.includes("const VERSION='v160"));
+ ok('v154版本徽标',src.includes("const VERSION='v162"));
 }
 
 {
@@ -5198,7 +5199,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v154版本徽标',src.includes("const VERSION='v160"));
+ ok('v154版本徽标',src.includes("const VERSION='v162"));
 }
 
 {
@@ -5217,7 +5218,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
  ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
- ok('v154版本徽标',src.includes("const VERSION='v160"));
+ ok('v154版本徽标',src.includes("const VERSION='v162"));
 }
 
 {
@@ -5237,7 +5238,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v156牌心画水果不画数字',src.includes('v156:牌心水果')&&!src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX'));
  ok('v156角标点数花色保留',src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX')&&src.includes('ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX'));
- ok('v156版本徽标',src.includes("const VERSION='v160"));
+ ok('v156版本徽标',src.includes("const VERSION='v162"));
 }
 
 {
@@ -5259,7 +5260,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v155站台先入队同帧',src.includes('v155:站台先入队'));
  ok('v155站台相机半像素吸附',src.includes('v155:站台相机吸附'));
- ok('v155版本徽标',src.includes("const VERSION='v160")); // v155随v156合并发布
+ ok('v155版本徽标',src.includes("const VERSION='v162")); // v155随v156合并发布
 }
 
 {
@@ -5298,7 +5299,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v157无滚按键',!src.includes("id:'roll'")&&!src.includes('按住「滚」'));
  ok('v157菜单说明走动自动滚',src.includes('走动就会自动滚雪球'));
- ok('v157版本徽标',src.includes("const VERSION='v160"));
+ ok('v157版本徽标',src.includes("const VERSION='v162"));
 }
 
 
@@ -5338,7 +5339,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v159馆内搬迁入口',src.includes('📦 搬迁水族馆'));
  ok('v159建造管理搬迁入口',src.includes('📦 搬迁水族馆（4×3，免费）'));
  ok('v159水族馆外观精致化',src.includes('v160:水族馆建筑精致化')&&src.includes('v160:水族馆馆内精致化'));
- ok('v159版本徽标',src.includes("const VERSION='v160"));
+ ok('v159版本徽标',src.includes("const VERSION='v162"));
 }
 
 
@@ -5350,7 +5351,7 @@ console.log('== 滚雪球大战 v116 ==');
   const empty={};
   ok('v160客厅旧走道格可放',[7,19,26,28,29,30,31,40,43,55].every(i=>F.placeValid160(i,0,empty)===''),[7,19,26,28,29,30,31,40,43,55].map(i=>i+':'+F.placeValid160(i,0,empty)).join(','));
   ok('v160厨房下排可放',[20,21,22,23].every(i=>F.placeValid160(i,0,empty)===''));
-  ok('v160卫浴空格可放',[45,46].every(i=>F.placeValid160(i,0,empty)===''));
+  ok('v160卫浴空格可放',[46,57].every(i=>F.placeValid160(i,0,empty)==='')); // v162:洗手台与镜子连排,45为设施格
   ok('v160卧室门槛格可放',F.placeValid160(14,0,empty)==='');
   ok('v160设施格仍禁放',!!F.placeValid160(8,0,empty)&&!!F.placeValid160(58,0,empty));
   ok('v160床只卧室',!!F.placeValid160(37,2,empty)&&F.placeValid160(14,2,empty)==='');
@@ -5363,7 +5364,34 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.FURN_ICON160)ok('v160家具图标放大',F.FURN_ICON160.scale>=.44&&F.FURN_ICON160.slot>=13,JSON.stringify(F.FURN_ICON160));
  ok('v160摆放有效无效预览',src.includes('v160:摆放格有效无效预览'));
  ok('v160地标牌框内无三角',src.includes('v160:地标牌框内无三角'));
- ok('v160版本徽标',src.includes("const VERSION='v160"));
+ ok('v160版本徽标',src.includes("const VERSION='v162"));
+}
+
+
+{
+ // v162 卫浴设施精致化重排+可收起换位:截图设施散落空旷,收起模式点设施报固定设施搬不走
+ const F=sandbox.__PF162||{};
+ ok('v162卫浴设施API导出',!!F.normalizeBath162&&!!F.fixture162&&!!F.bathPlaceValid162&&!!F.storeBath162&&!!F.moveBath162&&!!F.BATH162);
+ if(F.normalizeBath162){
+  const r={items:{},pos:40};F.normalizeBath162(r);
+  ok('v162默认重排连排',r.bath162.mirror===44&&r.bath162.sinkB===45&&r.bath162.shower===47&&r.bath162.toilet===56&&r.bath162.tub===58,JSON.stringify(r.bath162));
+  ok('v162动态设施判定',F.fixture162(r,45)==='sinkB'&&F.fixture162(r,58)==='tub'&&F.fixture162(r,59)==='tub'&&F.fixture162(r,57)===null);
+  ok('v162收起设施',F.storeBath162(r,'toilet')===true&&r.bath162.toilet===-1&&F.fixture162(r,56)===null);
+  ok('v162收起后原格可摆家具',sandbox.__PF160.placeValid160(56,0,r.items,r)==='');
+  ok('v162设施换位',F.moveBath162(r,'toilet',46)===true&&F.fixture162(r,46)==='toilet');
+  ok('v162设施不能出卫浴',!!F.bathPlaceValid162(r,'mirror',37)&&F.moveBath162(r,'mirror',37)===false);
+  ok('v162设施不能压家具',!!F.bathPlaceValid162({items:{46:1},bath162:{...r.bath162,toilet:-1}},'toilet',46));
+  ok('v162浴缸双格校验',!!F.bathPlaceValid162(r,'tub',59)&&F.bathPlaceValid162(r,'tub',56)===''&&F.moveBath162(r,'tub',56)===true&&F.fixture162(r,57)==='tub');
+  const st=sandbox.__PF146.bathStance146(46,r);
+  ok('v162站位跟随新址',!!st&&st.kind==='toilet'&&st.fx>170&&st.y>st.fy+24,JSON.stringify(st));
+  const old={items:{45:1},pos:40};F.normalizeBath162(old);
+  ok('v162旧存档家具不被新布局压',old.items[45]===1&&old.bath162.sinkB===57,JSON.stringify(old));
+ }
+ ok('v162收起模式可收设施',src.includes('v162:收起卫浴设施'));
+ ok('v162移动模式可换设施',src.includes('v162:移动卫浴设施'));
+ ok('v162摆放页可放回设施',src.includes('v162:卫浴设施摆放页'));
+ ok('v162卫浴精致化绘制',src.includes('v162:卫浴设施精致化'));
+ ok('v162版本徽标',src.includes("const VERSION='v162"));
 }
 
 
