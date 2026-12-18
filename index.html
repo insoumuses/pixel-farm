@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v148">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v149">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -411,7 +411,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v148 · 2026-12-18';
+const VERSION='v149 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5046,8 +5046,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v148'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v148'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v149'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v149'};
 globalThis.__PF147={homeReturnTarget147,rememberHome147,returnHome147};
 
 globalThis.__PF130={DEFAULT_HOME130,VERSION_BADGE130,doorCell130,homeNear130,homeLabel130,relocateDoorFurniture130,cellCenter130};
@@ -17984,12 +17984,45 @@ function localMenu95(game,title,back,onReady,guests=1){
 // --- 朋友来村里:房主世界同步,朋友分身同游(公园设施一起玩) ---
 // 范围:同步双方位置/朝向/外观/公园骑乘状态;朋友是参观模式,不能动房主的存档和经济
 // (朋友的操作只发生在自己手机的村子里,参观模式下经济类交互直接拦下,只留公园设施/气球摊)。
+// v149:朋友位置插值——旧版130ms一包且绘制直用原始坐标,人一格一格跳(一卡一卡)。
+// 现在20Hz同步(静止只发心跳),绘制在样本间按延迟缓冲插值,断包短暂外推,大跳变瞬移落点。
+const COOP_SYNC149=50,COOP_DELAY149=110,COOP_EXTRAP149=160,COOP_SNAP149=72;
+function coopInterp149(samples,now){
+ if(!samples||!samples.length)return null;
+ const last=samples[samples.length-1],rt=now-COOP_DELAY149;
+ const out=(x,y,face,moving,speed)=>({x,y,face:face||[0,1],moving,speed,sample:last});
+ if(rt<=samples[0].at)return out(samples[0].x,samples[0].y,samples[0].face,false,0);
+ for(let i=1;i<samples.length;i++){
+  const a=samples[i-1],b=samples[i];
+  if(rt>b.at)continue;
+  const dt=Math.max(1,b.at-a.at),t=Math.min(1,Math.max(0,(rt-a.at)/dt));
+  const dist=Math.hypot(b.x-a.x,b.y-a.y);
+  if(dist>COOP_SNAP149)return out(b.x,b.y,b.face,false,0); // 传送落点不滑行
+  const speed=dist/dt*1000;
+  return out(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,t<.5?a.face:b.face,speed>4,speed)}
+ // 渲染时刻已过最新样本:按最近速度外推一小段就停,不无限滑行也不冻在原地等包
+ const prev=samples[samples.length-2];
+ if(prev){
+  const dt=last.at-prev.at,dist=Math.hypot(last.x-prev.x,last.y-prev.y);
+  if(dt>=16&&dt<=500&&dist<=COOP_SNAP149){
+   const extra=Math.min(rt-last.at,COOP_EXTRAP149),speed=dist/dt*1000;
+   return out(last.x+(last.x-prev.x)/dt*extra,last.y+(last.y-prev.y)/dt*extra,
+    last.face,extra<COOP_EXTRAP149&&speed>4,speed)}}
+ return out(last.x,last.y,last.face,false,0)}
 function coop95({role,send,name,look}){
- const state={remote:null,remoteAt:0};
+ const state={remote:null,remoteAt:0,samples:[]};
  return{state,role,
   sendState(local){send({t:'coopPos',name,look,...local})},
-  onMessage(m){if(!m||m.t!=='coopPos')return;
-   state.remote=m;state.remoteAt=Date.now()}}}
+  renderPos(now=Date.now()){return coopInterp149(state.samples,now)},
+  onMessage(m,now=Date.now()){if(!m||m.t!=='coopPos')return;
+   state.remote=m;state.remoteAt=now;
+   const prev=state.samples[state.samples.length-1];
+   if(prev&&Math.hypot(m.x-prev.x,m.y-prev.y)>COOP_SNAP149)
+    state.samples.length=0; // 快速旅行/出生点大跳变:清缓冲直接落点
+   state.samples.push({x:m.x,y:m.y,face:m.face,at:now});
+   while(state.samples.length>24)state.samples.shift();
+   while(state.samples.length>2&&state.samples[1].at<now-2000)state.samples.shift()}}}
+globalThis.__PF149={coopInterp149,COOP_SYNC149,COOP_DELAY149,COOP_EXTRAP149,COOP_SNAP149};
 function coopGuestBlocked95(kind,x,y){
  // v110:客人能玩公园/气球/游戏机/水族馆,普通地面照常走路点按;
  // 只拦会改经济/进屋/下矿等目标,不再全图挂参观中。
@@ -18012,7 +18045,7 @@ function guestBlockedLabel95(x,y){
  return'👀 参观·这里'}
 let coopLive95=null; // {role,adapter,coop,timer}
 function coopLocalState95(){
- return{x:Math.round(G.x),y:Math.round(G.y),face,activity:coopActivity110(),
+ return{x:Math.round(G.x*10)/10,y:Math.round(G.y*10)/10,face,activity:coopActivity110(),
   ride:parkRide66?{kind:parkRide66.kind,seat:parkRide66.seat,
    phase:+parkRide66.phase.toFixed(2),amp:+parkRide66.amp.toFixed(2),
    tx:parkRide66.tx,ty:parkRide66.ty}:null}}
@@ -18027,9 +18060,15 @@ function coopStart95(role,adapter){
  G.x=(role==='host'?21:23)*16+8;G.y=54*16+8;face=[0,-1];camX=null;hud();save();
  say(role==='host'?'朋友来村里啦!你们在公园碰头,一起玩秋千跷跷板气球摊':
   '到朋友村里啦!参观模式:一起逛公园玩设施,不能动朋友的存档');
- coopLive95.timer=setInterval(()=>{
+ let lastSent149=null,lastSentAt149=0;
+ coopLive95.timer=setInterval(()=>{ // v149:朋友位置20Hz,移动/朝向/骑乘/活动变化才发,静止600ms心跳
   if(!coopLive95)return;
-  coop.sendState(coopLocalState95());
+  const cur149=coopLocalState95(),now149=Date.now();
+  const changed149=!lastSent149||Math.hypot(cur149.x-lastSent149.x,cur149.y-lastSent149.y)>.4
+   ||String(cur149.face)!==String(lastSent149.face)||cur149.activity!==lastSent149.activity
+   ||JSON.stringify(cur149.ride)!==JSON.stringify(lastSent149.ride);
+  if(changed149||now149-lastSentAt149>=600){
+   coop.sendState(cur149);lastSent149=cur149;lastSentAt149=now149}
   // 跷跷板同坐:朋友坐另一头时以房主相位为准,两边一起起伏
   const r=coop.state.remote;
   if(r&&r.ride&&parkRide66&&r.ride.kind===parkRide66.kind){
@@ -18039,7 +18078,7 @@ function coopStart95(role,adapter){
    if(parkRide66.kind==='swing'&&r.ride.seat===parkRide66.seat){
     parkRide66.seat=1-parkRide66.seat;
     say('朋友坐了那边,你换到另一边秋千并排荡')}};
- },130)}
+ },COOP_SYNC149)}
 function coopStop95(){
  if(!coopLive95)return;
  clearInterval(coopLive95.timer);
@@ -18059,18 +18098,24 @@ const draw95base=draw;
 draw=function(){
  const r=coopLive95&&coopLive95.coop.state.remote;
  if(r&&!scene){
-  const [cx,cy]=cam(),px=r.x-cx,py=r.y-cy;
+  const rp149=coopLive95.coop.renderPos(Date.now()); // v149:朋友位置插值坐标绘制,不直跳原始坐标
+  if(rp149){
+  const [cx,cy]=cam(),px=rp149.x-cx,py=rp149.y-cy;
+  // v149:走路相位按渲染位移推进,停下就停步,不再原地踏步
+  if(coopLive95.lastRp149)coopLive95.walk149=(coopLive95.walk149||0)
+   +Math.hypot(rp149.x-coopLive95.lastRp149.x,rp149.y-coopLive95.lastRp149.y)*.52;
+  coopLive95.lastRp149={x:rp149.x,y:rp149.y};
+  const walk149=rp149.moving?(coopLive95.walk149||0):0;
   if(px>-30&&px<VW+30&&py>-40&&py<VH+30)
-   yjob(r.y+6,()=>{
+   yjob(rp149.y+6,()=>{
     shadow40(px,py+6,7,2);
-    avatar(ctx,px,py-1,.57,r.look||defaultLook,r.face||[0,1],
-     performance.now()/180);
+    avatar(ctx,px,py-1,.57,r.look||defaultLook,rp149.face||r.face||[0,1],walk149);
     ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
     const tag110='朋友·'+(r.name||'')+(r.activity?' '+r.activity:'');
     const tw110=Math.min(86,Math.max(34,tag110.length*7+8));
     ctx.globalAlpha=.9;R2('#35243399',px-tw110/2,py-26,tw110,8);
     ctx.fillStyle='#ffe580';
-    ctx.fillText(tag110,px,py-20,tw110-3);ctx.globalAlpha=1})}
+    ctx.fillText(tag110,px,py-20,tw110-3);ctx.globalAlpha=1})}}
  draw95base();
  drawLakeLife95()};
 // --- 公园气球摊:单人/线下联机同步分数(房主判先到先得) ---
@@ -21806,5 +21851,5 @@ globalThis.__PF141={bridgeAudit141,EAST_ROUTE141,rodIcon141};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v148')){sessionStorage.setItem('pf-reload-v148','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v148').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v149')){sessionStorage.setItem('pf-reload-v149','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v149').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

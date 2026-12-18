@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v148'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v149'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4907,7 +4907,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v148');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v149');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x===3&&l.y+l.h/2===96&&t.x===l.x+l.w,JSON.stringify(r));
@@ -4915,15 +4915,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h===52&&t.y===52,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v148')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v148')")&&sw.includes('pixel-farm:v148:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v149')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v149')")&&sw.includes('pixel-farm:v149:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v148');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v149');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v145单行单箭头:'+d.sign,(l.text.match(/[◀▶▲]/g)||[]).length===1&&l.text.includes(r.name),JSON.stringify(r));
@@ -4931,7 +4931,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===l.x,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h===52&&l.x+l.w/2===150&&t.y===52,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v148')")&&src.includes("register('sw.js?v=v148')")&&sw.includes('pixel-farm:v148:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v149')")&&src.includes("register('sw.js?v=v149')")&&sw.includes('pixel-farm:v149:'));
 }
 
 {
@@ -5044,6 +5044,48 @@ console.log('== 滚雪球大战 v116 ==');
  // 秋千:圆键泵动荡高,摇杆下来(广场秋千+公园秋千同规矩)
  ok('v148秋千圆键泵动不下来',src.includes('else if(swingRide)pumpSwing()'));
  ok('v148秋千摇杆下来',src.includes('(jx||jy)&&(swingRide||restPose))dismountRide()'));
+}
+
+{
+ // v149 朋友进村一卡一卡:130ms同步+原始坐标直跳,无插值
+ has('v149朋友插值标记','v149:朋友位置插值');
+ has('v149同步率标记','v149:朋友位置20Hz');
+ const F=sandbox.__PF149||{};
+ ok('v149插值模块导出',typeof F.coopInterp149==='function'&&F.COOP_SYNC149===50,JSON.stringify(Object.keys(F)));
+ if(F.coopInterp149){
+  const mid=F.coopInterp149([{x:0,y:0,at:1000,face:[1,0]},{x:10,y:4,at:1100,face:[1,0]}],1000+F.COOP_DELAY149+50);
+  ok('v149两样本中间插值不跳格',Math.abs(mid.x-5)<.01&&Math.abs(mid.y-2)<.01&&mid.moving===true,JSON.stringify(mid));
+  // 100ms一包每包8px,60fps渲染每帧位移应远小于8px(旧版一帧跳8px=一卡一卡)
+  const samples=[];for(let i=0;i<=10;i++)samples.push({x:i*8,y:0,at:1000+i*100,face:[1,0]});
+  let prev=null,maxStep=0;
+  for(let t=1000+F.COOP_DELAY149;t<=2000+F.COOP_DELAY149;t+=16){
+   const r=F.coopInterp149(samples,t);
+   if(prev!=null)maxStep=Math.max(maxStep,Math.abs(r.x-prev));
+   prev=r.x}
+  ok('v149渲染帧位移平滑无跳格',maxStep>0&&maxStep<2.5,'maxStep='+maxStep.toFixed(2));
+  const idle=F.coopInterp149([{x:50,y:50,at:1000,face:[0,1]},{x:50,y:50,at:1100,face:[0,1]}],1200+F.COOP_DELAY149);
+  ok('v149静止不走路动画',idle.moving===false&&idle.x===50,JSON.stringify(idle));
+  // 断包短暂外推后停住,不无限滑行
+  const ex1=F.coopInterp149(samples,2000+F.COOP_DELAY149+80);
+  const ex2=F.coopInterp149(samples,2000+F.COOP_DELAY149+5000);
+  ok('v149断包外推有上限',ex1.x>80&&ex2.x<96&&ex2.moving===false,ex1.x+'/'+ex2.x);
+ }
+ // 传送/快速旅行大跳变直接落点,不横穿地图滑过去
+ const F95=sandbox.__PF95||{};
+ if(F95.coop95){
+  const c=F95.coop95({role:'host',send:()=>{},name:'房主',look:[0,0,0,0,0]});
+  c.onMessage({t:'coopPos',x:100,y:100,face:[0,1]},1000);
+  c.onMessage({t:'coopPos',x:900,y:800,face:[0,1]},1100);
+  const r=c.renderPos&&c.renderPos(1150);
+  ok('v149大跳变瞬移落点不滑行',r&&r.x===900&&r.y===800,JSON.stringify(r));
+  const c2=F95.coop95({role:'host',send:()=>{},name:'房主',look:[0,0,0,0,0]});
+  c2.onMessage({t:'coopPos',x:0,y:0,face:[1,0]},1000);
+  c2.onMessage({t:'coopPos',x:8,y:0,face:[1,0]},1100);
+  const r2=c2.renderPos&&c2.renderPos(1100+(F.COOP_DELAY149||110)-50);
+  ok('v149分身绘制走插值坐标',r2&&r2.x>3&&r2.x<5,JSON.stringify(r2));
+ }
+ ok('v149绘制不用原始坐标直跳',src.includes('coop.renderPos(Date.now())')&&!src.includes('const [cx,cy]=cam(),px=r.x-cx'));
+ ok('v149走路动画按实际位移',src.includes('v149:走路相位按渲染位移'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
