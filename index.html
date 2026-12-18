@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v153">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v154">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -153,6 +153,14 @@ canvas{width:100dvw;height:100dvh}
 #A.hold137{background:conic-gradient(#ffe36b calc(var(--hold137)*1turn),#0000 0),radial-gradient(circle at 35% 30%,#e59a55,#a5522d 68%,#7e3a1e);transform:scale(.96);box-shadow:0 0 0 3px #ffe36b88,0 4px 0 #0007,0 6px 14px #0006}
 body.inputLocked137 #J,body.inputLocked137 #A{pointer-events:none!important}
 #P.wishResult137{height:auto!important;max-height:62dvh;padding:12px 16px;line-height:1.5}
+/* v154:街机图片卡片紧凑菜单——面板随内容高,4x2插画卡不再大面板文字堆 */
+#P.arcade154{height:auto!important;max-height:94dvh;padding:10px 14px 12px;line-height:1.4}
+.arcadeGrid154{display:grid;gap:9px;margin:6px 0 2px}
+.arcadeCard154{background:#fff8ec;border:2px solid #e8c77a;border-radius:14px;overflow:hidden;cursor:pointer;color:#4a3520;text-align:center;box-shadow:0 3px 8px #0004}
+.arcadeCard154 canvas{position:static;display:block;width:100%;height:auto}
+.arcadeCard154 .nm{font-size:15px;font-weight:700;line-height:1.25;padding:4px 2px 0;white-space:nowrap}
+.arcadeCard154 .tg{font-size:11.5px;color:#8a5f14;line-height:1.25;padding:0 2px 6px;white-space:nowrap}
+.arcadeCard154:active{transform:scale(.96)}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -411,7 +419,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v153 · 2026-12-18';
+const VERSION='v154 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -479,7 +487,10 @@ function fitHUD(){
  place(bar,boxes.Q[0],boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(Math.max(boxes.Q[2],210),w-20),44); // v32:建造条44高不裁字
  place(msg,w/2,Math.max(76,h-(w>h?118:176)),msgWidth121(msg.textContent||'',w),0); // v121:提示条小msg.style.height='auto'; // v15:提示条靠下,不盖住角色
  const px=Math.min(150,w*.055),py=short?4:h*.055;
- if(P.classList&&P.classList.contains('wishResult137')){ // v137:愿望结果紧凑居中,高度随内容
+ if(P.classList&&P.classList.contains('arcade154')){ // v154:街机卡片菜单紧凑居中,高度随内容
+  const pw=Math.min(780,w-24);place(P,(w-pw)/2,h/2,pw,0);
+  P.style.height='auto';P.style.maxHeight='94dvh';P.style.transform='translateY(-50%)';
+ }else if(P.classList&&P.classList.contains('wishResult137')){ // v137:愿望结果紧凑居中,高度随内容
   const pw=Math.min(560,w-24);place(P,(w-pw)/2,h/2,pw,0);
   P.style.height='auto';P.style.maxHeight='62dvh';P.style.transform='translateY(-50%)';
  }else if(P.classList&&P.classList.contains('hudPop')){ // v24:紧凑弹窗锚在顶栏下方,不占满屏
@@ -5046,8 +5057,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v153'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v153'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v154'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v154'};
 globalThis.__PF147={homeReturnTarget147,rememberHome147,returnHome147};
 
 globalThis.__PF130={DEFAULT_HOME130,VERSION_BADGE130,doorCell130,homeNear130,homeLabel130,relocateDoorFurniture130,cellCenter130};
@@ -18707,17 +18718,133 @@ globalThis.__PF97={PARK_SIGN97,localHub97,qrSide97,islandCat97,catPet97,catFeed9
 // ===== v101:游戏机✕回世界+切水果手感 =====
 // v100:街机菜单气球钢琴+切水果
 // 气球摊/钢琴进街机菜单,复用公园/音乐屋同一套逻辑,关闭回街机。
+// v154:街机图片卡片——每游戏一张手绘插画卡,紧凑4x2(竖屏2x4),不再大面板文字按钮堆
+const ARCADE_GAMES154=[
+ {id:'match',art:'match',name:'🍎 果园消消乐',tag:'闯关 · 无尽 · 限时'},
+ {id:'merge',art:'merge',name:'🍉 合成大西瓜',tag:'单人 · 联机对战'},
+ {id:'ddz',art:'ddz',name:'🃏 斗地主',tag:'单机 · 三人PK'},
+ {id:'balloon',art:'balloon',name:'🎈 气球摊',tag:'30秒射飞镖'},
+ {id:'snow',art:'snow',name:'❄️ 滚雪球大战',tag:'单人AI · 四人联机'},
+ {id:'piano',art:'piano',name:'🎹 钢琴演奏',tag:'点琴键自己弹'},
+ {id:'ninja',art:'ninja',name:'🍉 切水果',tag:'滑动切果别切炸弹'},
+ {id:'link',art:'link',name:'🐟 鱼塘连连看',tag:'连线消同款鱼'}];
+function arcadeGeom154(w,h){ // v154:紧凑几何——横屏4列2行,竖屏2列4行
+ const cols=w>=h?4:2,rows=Math.ceil(8/cols);
+ const panelW=Math.min(780,w-24);
+ const cardW=(panelW-28-(cols-1)*9)/cols;
+ const cardH=cardW*176/288+44;
+ const panelH=34+rows*cardH+(rows-1)*9+22;
+ return {cols,rows,panelW,cardW,cardH,panelH}}
+function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不靠emoji
+ const cv=document.createElement('canvas');cv.width=288;cv.height=176;
+ const g=cv.getContext('2d');
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const C=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()};
+ const E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832);g.fill()};
+ const L=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w||4;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ const fruit=(x,y,r,c,leaf)=>{C(x,y,r,c);C(x-r*.35,y-r*.35,r*.28,'#ffffff66');
+  if(leaf!==false){E(x+r*.35,y-r*1.05,r*.45,r*.22,'#4da653');L(x,y-r*.8,x+r*.15,y-r*1.25,'#6b4a2a',3)}};
+ if(id==='match'){R(0,0,288,176,'#bfe3a8');R(0,140,288,36,'#7cb85c');
+  C(36,34,20,'#8fd07a');C(252,30,24,'#8fd07a');C(144,20,16,'#a5d98f');
+  const cols=['#e0452f','#ffb340','#ff5f8f','#a5d98f','#e0452f','#ffe36b','#ff5f8f','#ffb340','#e0452f'];
+  cols.forEach((c,i)=>fruit(84+(i%3)*60,52+Math.floor(i/3)*46,19,c));
+  L(64,52,224,52,'#fff3b0',5);C(224,52,7,'#ffd166');C(64,52,7,'#ffd166')}
+ else if(id==='merge'){R(0,0,288,176,'#bfe6f5');R(0,150,288,26,'#8a5a30');
+  fruit(70,128,26,'#ff8fab');fruit(218,132,22,'#ffb340');
+  C(144,118,52,'#2e8b3a');C(144,118,44,'#3fae4a');
+  [-26,0,26].forEach(dx=>{g.strokeStyle='#1f6b2a';g.lineWidth=7;g.beginPath();
+   g.moveTo(144+dx,72);g.quadraticCurveTo(144+dx*1.5,118,144+dx,164);g.stroke()});
+  C(128,100,7,'#222');C(160,100,7,'#222');g.strokeStyle='#222';g.lineWidth=4;
+  g.beginPath();g.arc(144,112,12,.3,2.84);g.stroke();
+  fruit(144,44,24,'#e0452f'); // 大番茄1号戴金冠
+  g.fillStyle='#ffd166';g.beginPath();g.moveTo(126,26);g.lineTo(132,10);g.lineTo(144,22);
+  g.lineTo(156,10);g.lineTo(162,26);g.closePath();g.fill()}
+ else if(id==='ddz'){R(0,0,288,176,'#1f6b4a');E(144,92,128,72,'#27875e');
+  const card=(x,y,rot,rank,c)=>{g.save();g.translate(x,y);g.rotate(rot);
+   g.fillStyle='#fffdf5';g.beginPath();g.roundRect(-26,-38,52,76,7);g.fill();
+   g.strokeStyle='#d8c9a3';g.lineWidth=2;g.stroke();
+   g.fillStyle=c;g.font='bold 26px sans-serif';g.textAlign='center';g.fillText(rank,0,10);
+   g.font='bold 15px sans-serif';g.fillText(rank,-15,-18);g.restore()};
+  card(74,96,-.28,'A','#222');card(214,96,.28,'2','#c0392b');
+  card(144,88,0,'','');fruit(144,82,21,'#e0452f');
+  g.fillStyle='#ffd166';g.beginPath();g.moveTo(128,66);g.lineTo(134,50);g.lineTo(144,61);
+  g.lineTo(154,50);g.lineTo(160,66);g.closePath();g.fill();
+  C(136,80,3.4,'#222');C(152,80,3.4,'#222')}
+ else if(id==='balloon'){R(0,0,288,176,'#a8dcf0');R(0,148,288,28,'#e8c77a');
+  const bal=(x,y,r,c)=>{E(x,y,r*.82,r,c);E(x-r*.3,y-r*.35,r*.24,r*.34,'#ffffff77');
+   g.fillStyle=c;g.beginPath();g.moveTo(x-5,y+r);g.lineTo(x+5,y+r);g.lineTo(x,y+r+9);g.closePath();g.fill();
+   g.strokeStyle='#8a5a30';g.lineWidth=2;g.beginPath();g.moveTo(x,y+r+9);
+   g.quadraticCurveTo(x+7,y+r+24,x,y+r+38);g.stroke()};
+  bal(66,58,30,'#e0455f');bal(144,42,34,'#ffd166');bal(222,62,28,'#4da6e0');
+  C(190,120,20,'#333');L(190,100,198,88,'#8a5a30',4);C(202,84,5,'#ffb340'); // 炸弹别扎
+  L(36,150,128,58,'#fff',5);L(36,150,128,58,'#e0452f',2); // 飞镖
+  g.fillStyle='#e0452f';g.beginPath();g.moveTo(36,150);g.lineTo(52,138);g.lineTo(48,156);g.closePath();g.fill()}
+ else if(id==='snow'){R(0,0,288,176,'#cfe8f7');R(0,118,288,58,'#ffffff');
+  E(144,150,150,26,'#eaf6ff');
+  const snowman=(x,scarf)=>{C(x,128,26,'#fff');C(x,88,19,'#fff');
+   g.strokeStyle='#cfe0ee';g.lineWidth=2;g.beginPath();g.arc(x,128,26,0,6.2832);g.stroke();
+   R(x-17,100,34,9,scarf);R(x+8,106,9,24,scarf);
+   C(x-6,84,3,'#222');C(x+6,84,3,'#222');
+   g.fillStyle='#f28c3c';g.beginPath();g.moveTo(x,88);g.lineTo(x+16,92);g.lineTo(x,95);g.closePath();g.fill();
+   L(x-22,120,x-42,102,'#6b4a2a',4);L(x+22,120,x+42,104,'#6b4a2a',4)};
+  snowman(72,'#e0455f');snowman(216,'#4da6e0');
+  C(144,66,17,'#fff');g.strokeStyle='#bcd6ea';g.lineWidth=3;g.beginPath();g.arc(144,66,17,0,6.2832);g.stroke();
+  g.setLineDash([6,7]);L(96,84,128,70,'#7fb6d9',4);g.setLineDash([]);
+  [[30,26],[120,18],[250,30],[196,14]].forEach(([x,y])=>{L(x-7,y,x+7,y,'#fff',3);L(x,y-7,x,y+7,'#fff',3)})}
+ else if(id==='piano'){R(0,0,288,176,'#2b2340');
+  g.fillStyle='#ffe9b855';g.beginPath();g.moveTo(118,0);g.lineTo(170,0);g.lineTo(226,120);g.lineTo(62,120);g.closePath();g.fill();
+  R(24,104,240,58,'#17121f');R(24,104,240,10,'#3a2c4a');
+  for(let i=0;i<12;i++){R(28+i*20,114,17,44,'#fffdf5');g.strokeStyle='#cbb';g.lineWidth=1;g.strokeRect(28+i*20,114,17,44)}
+  [0,1,3,4,5,7,8,10].forEach(i=>R(40+i*20,114,11,27,'#17121f'));
+  g.fillStyle='#ffd166';g.font='bold 34px sans-serif';g.textAlign='center';
+  g.fillText('♪',84,66);g.fillStyle='#ff8fab';g.fillText('♫',196,52);g.fillStyle='#a8dcf0';g.fillText('♪',144,84)}
+ else if(id==='ninja'){R(0,0,288,176,'#3a2c22');R(0,140,288,36,'#5a4030');
+  C(248,36,22,'#ffe9b8');R(18,0,14,176,'#241a12');R(256,0,14,176,'#241a12');
+  g.save();g.translate(112,96);g.rotate(-.5);
+  g.fillStyle='#2e8b3a';g.beginPath();g.arc(0,0,46,Math.PI*.05,Math.PI*.95);g.closePath();g.fill();
+  g.fillStyle='#ff5f7a';g.beginPath();g.arc(0,0,38,Math.PI*.05,Math.PI*.95);g.closePath();g.fill();
+  [[-20,16],[0,24],[20,16]].forEach(([x,y])=>E(x,y,3.4,5,'#333'));g.restore();
+  g.save();g.translate(186,72);g.rotate(.7);
+  g.fillStyle='#2e8b3a';g.beginPath();g.arc(0,0,40,Math.PI*1.05,Math.PI*1.95);g.closePath();g.fill();
+  g.fillStyle='#ff5f7a';g.beginPath();g.arc(0,0,32,Math.PI*1.05,Math.PI*1.95);g.closePath();g.fill();g.restore();
+  L(52,140,238,34,'#ffffff',7);L(52,140,238,34,'#a8dcf0',3); // 刀光
+  [[96,140],[150,128],[204,116],[128,152]].forEach(([x,y])=>C(x,y,5,'#ff5f7a'))}
+ else{ // link 鱼塘连连看
+  R(0,0,288,176,'#7fc8e8');E(144,96,150,86,'#9adcf2');
+  [[52,44],[236,40],[70,140],[224,142]].forEach(([x,y])=>{E(x,y,26,10,'#4da653');C(x+8,y-6,7,'#ff8fab')});
+  const fish=(x,y,c,flip)=>{g.save();g.translate(x,y);if(flip)g.scale(-1,1);
+   E(0,0,26,13,c);g.fillStyle=c;g.beginPath();g.moveTo(20,0);g.lineTo(38,-13);g.lineTo(38,13);g.closePath();g.fill();
+   C(-13,-3,3.4,'#222');g.strokeStyle='#ffffff88';g.lineWidth=3;
+   g.beginPath();g.arc(2,0,10,-1,1);g.stroke();g.restore()};
+  fish(84,66,'#f28c3c');fish(204,66,'#f28c3c',true);
+  fish(84,124,'#4da6e0');fish(204,124,'#ff8fab',true);
+  g.strokeStyle='#ffd166';g.lineWidth=5;g.lineJoin='round';g.beginPath();
+  g.moveTo(112,66);g.lineTo(144,66);g.lineTo(144,40);g.lineTo(176,40);g.lineTo(176,66);g.stroke();
+  C(112,66,6,'#ffd166');C(176,66,6,'#ffd166')}
+ return cv}
 function arcadeMenu100(){
- panel('🎮 杂货店街机 · 选个游戏吧',
-  [['🍎 果园消消乐（闯关/无尽/限时）',orchard],
-   ['🍉 合成大西瓜（单人/联机）',suikaMenu45],
-   ['🃏 斗地主（单机/三人PK）',ddzMenu47],
-   ['🎈 气球摊（30秒射飞镖）',()=>balloonScene95(
-     {seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100})],
-   ['❄️ 滚雪球大战（单人AI/四人联机）',snowMenu116],
-   ['🎹 钢琴演奏（点琴键弹奏）',()=>pianoScene96(arcadeMenu100)],
-   ['🍉 切水果（滑动切果别切炸弹）',()=>ninjaScene100(arcadeMenu100)],
-   ['🐟 鱼塘连连看',arcade]])}
+ const fns={match:orchard,merge:suikaMenu45,ddz:ddzMenu47,
+  balloon:()=>balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100}),
+  snow:snowMenu116,piano:()=>pianoScene96(arcadeMenu100),
+  ninja:()=>ninjaScene100(arcadeMenu100),link:arcade};
+ panel('🎮 杂货店街机 · 选个游戏吧',[]);
+ if(P.classList)P.classList.add('arcade154');
+ const grid=document.createElement('div');grid.className='arcadeGrid154';
+ const geom=arcadeGeom154(innerWidth||956,innerHeight||440);
+ grid.style.gridTemplateColumns='repeat('+geom.cols+',1fr)';
+ for(const gm of ARCADE_GAMES154){
+  const el=document.createElement('div');el.className='arcadeCard154';
+  el.setAttribute('role','button');el.setAttribute('aria-label',gm.name+' '+gm.tag);
+  el.appendChild(arcadeArt154(gm.art));
+  const t=document.createElement('div');
+  t.innerHTML='<div class="nm">'+gm.name+'</div><div class="tg">'+gm.tag+'</div>';
+  el.appendChild(t);
+  el.onclick=()=>{panelPending=panelFrame;panelCreator=fns[gm.id];fns[gm.id]();
+   queueMicrotask(()=>{panelPending=null})}; // v154:卡片点击进导航栈,✕回街机/世界不变
+  grid.appendChild(el)}
+ P.appendChild(grid);fitHUD();
+ P.style.height='auto';P.style.maxHeight='94dvh'}
+globalThis.__PF154={games154:ARCADE_GAMES154,arcadeGeom154,arcadeArt154};
 // v100:切水果——滑动切半/汁液/连击/炸弹/3命/60秒/大番茄特殊果。
 // 性能:实体与粒子全有上限,无shadowBlur/逐帧渐变,背景纯色块。
 const NINJA_TIERS100=[1,2,3,5,6,7,10];
@@ -21688,7 +21815,7 @@ function clearInput137(){
 }
 const panel137base=panel;
 panel=function(title,list){
- if(P.classList)P.classList.remove('wishResult137');P.style.transform='';
+ if(P.classList)P.classList.remove('wishResult137','arcade154');P.style.transform='';
  clearInput137();panel137base(title,list);clearInput137();
  J.style.pointerEvents='none';A.style.pointerEvents='none';
  J.style.visibility='hidden';A.style.visibility='hidden';
@@ -21696,7 +21823,7 @@ panel=function(title,list){
 const close137base=close;
 close=function(){
  clearInput137();close137base();clearInput137();
- if(P.classList)P.classList.remove('wishResult137');P.style.transform='';
+ if(P.classList)P.classList.remove('wishResult137','arcade154');P.style.transform='';
  if(document.body&&document.body.classList)document.body.classList.remove('inputLocked137');
  hudSig14='';if(!open&&!scene)hud();
 };
@@ -22153,5 +22280,5 @@ globalThis.__PF151={railGeometry151,station151,drawStation151,
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v153')){sessionStorage.setItem('pf-reload-v153','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v153').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v154')){sessionStorage.setItem('pf-reload-v154','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v154').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

@@ -2969,25 +2969,27 @@ console.log('== 街机菜单 v100 ==');
  if(F.arcadeMenu100){
   T.close();if(T.scene)T.exitScene();T.homeCtx=null;
   F.arcadeMenu100();
-  const labels=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  const cards154=()=>{const grid=P.children.find(c=>(c.className||'').includes('arcadeGrid154'));
+   return grid?grid.children:[]};
+  const labels=cards154().map(c=>c['aria-label']||'');
   ok('街机含气球摊钢琴',labels.some(l=>/气球摊/.test(l))&&labels.some(l=>/钢琴/.test(l)),
-   labels.join(','));
-  const bb=P.children.find(c=>c.tagName==='BUTTON'&&/气球摊/.test(c.textContent));
+   labels.join(',')); // v154:入口改图片卡片,按卡片aria-label找
+  const bb=cards154().find(c=>/气球摊/.test(c['aria-label']||''));
   if(bb)bb.click();
   ok('街机气球开局',!!T.scene&&!!sandbox.__PF95.balloonLive95());
   T.paintScene(.1);
   const xBtn=T.hot.find(b=>/✕|关闭/.test(b.label||''));
   if(xBtn)T.pressAt(xBtn.x+xBtn.w/2,xBtn.y+xBtn.h/2);
-  const labels2=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  const labels2=cards154().map(c=>c['aria-label']||'');
   ok('气球关闭回街机菜单',!T.scene&&labels2.some(l=>/钢琴/.test(l)),labels2.join(','));
-  const pb=P.children.find(c=>c.tagName==='BUTTON'&&/钢琴/.test(c.textContent));
+  const pb=cards154().find(c=>/钢琴/.test(c['aria-label']||''));
   if(pb)pb.click();
   ok('街机钢琴开局',!!T.scene);
   T.paintScene(.1);
   const backBtn=T.hot.find(b=>/回街机|返回/.test(b.label||''));
   ok('钢琴有回街机键',!!backBtn,T.hot.map(b=>b.label).join(','));
   if(backBtn)T.pressAt(backBtn.x+backBtn.w/2,backBtn.y+backBtn.h/2);
-  const labels3=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  const labels3=cards154().map(c=>c['aria-label']||'');
   ok('钢琴关闭回街机菜单',!T.scene&&labels3.some(l=>/气球摊/.test(l)),labels3.join(','));
   T.close();
  }
@@ -3026,15 +3028,17 @@ console.log('== 切水果 v100 ==');
  if(F.arcadeMenu100){
   T.close();if(T.scene)T.exitScene();T.homeCtx=null;
   F.arcadeMenu100();
-  const labels=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  const cards154=()=>{const grid=P.children.find(c=>(c.className||'').includes('arcadeGrid154'));
+   return grid?grid.children:[]};
+  const labels=cards154().map(c=>c['aria-label']||'');
   ok('街机含切水果',labels.some(l=>/切水果/.test(l)),labels.join(','));
-  const nb=P.children.find(c=>c.tagName==='BUTTON'&&/切水果/.test(c.textContent));
+  const nb=cards154().find(c=>/切水果/.test(c['aria-label']||''));
   if(nb)nb.click();
   ok('切水果开局',!!T.scene);
   T.paintScene(.1);
   const xBtn=T.hot.find(b=>/✕|关闭/.test(b.label||''));
   if(xBtn)T.pressAt(xBtn.x+xBtn.w/2,xBtn.y+xBtn.h/2);
-  const labels2=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  const labels2=cards154().map(c=>c['aria-label']||'');
   ok('切水果关闭回街机',!T.scene&&labels2.some(l=>/气球摊/.test(l)),labels2.join(','));
   T.close();
  }
@@ -3054,10 +3058,12 @@ console.log('== 游戏机✕/切水果手感 v101 ==');
    'display='+P.style.display+' open='+T.open);
   // 子菜单✕回游戏机一层
   F.arcadeMenu100();
-  const sb=P.children.find(c=>c.tagName==='BUTTON'&&/合成大西瓜/.test(c.textContent));
+  const cards154=()=>{const grid=P.children.find(c=>(c.className||'').includes('arcadeGrid154'));
+   return grid?grid.children:[]};
+  const sb=cards154().find(c=>/合成大西瓜/.test(c['aria-label']||''));
   if(sb)sb.click();
   T.panelBack();
-  const labels=P.children.filter(c=>c.tagName==='BUTTON').map(c=>c.textContent);
+  const labels=cards154().map(c=>c['aria-label']||'');
   ok('合成子菜单✕回游戏机',labels.some(l=>/切水果/.test(l)),labels.join(','));
   T.close();
  }
@@ -3744,7 +3750,7 @@ console.log('== 滚雪球大战 v116 ==');
 {
  const F=sandbox.__PF116||{};
  ok('v116雪球逻辑存在',typeof F.snow116==='function'&&typeof F.snowSession116==='function'&&typeof F.snowMenu116==='function');
- has('v116街机入口','滚雪球大战（单人AI/四人联机）');
+ has('v116街机入口','滚雪球大战'); has('v116街机入口标签','单人AI · 四人联机'); // v154:卡片名+标签分开
  has('v116房间码通道','SNOW'+'116');
  if(F.snow116){
   const g=F.snow116({seed:116,humans:1});
@@ -4561,7 +4567,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v153'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v154'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4908,7 +4914,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v153');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v154');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x===3&&l.y+l.h/2===96&&t.x===l.x+l.w,JSON.stringify(r));
@@ -4916,15 +4922,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h===52&&t.y===52,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v153')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v153')")&&sw.includes('pixel-farm:v153:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v154')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v154')")&&sw.includes('pixel-farm:v154:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v153');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v154');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v145单行单箭头:'+d.sign,(l.text.match(/[◀▶▲]/g)||[]).length===1&&l.text.includes(r.name),JSON.stringify(r));
@@ -4932,7 +4938,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===l.x,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h===52&&l.x+l.w/2===150&&t.y===52,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v153')")&&src.includes("register('sw.js?v=v153')")&&sw.includes('pixel-farm:v153:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v154')")&&src.includes("register('sw.js?v=v154')")&&sw.includes('pixel-farm:v154:'));
 }
 
 {
@@ -5144,7 +5150,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v153"));
+ ok('v152版本徽标',src.includes("const VERSION='v154"));
 }
 
 {
@@ -5176,7 +5182,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v153版本徽标',src.includes("const VERSION='v153"));
+ ok('v154版本徽标',src.includes("const VERSION='v154"));
 }
 
 {
@@ -5192,7 +5198,26 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v153版本徽标',src.includes("const VERSION='v153"));
+ ok('v154版本徽标',src.includes("const VERSION='v154"));
+}
+
+{
+ // v154 街机菜单图片卡片:8张手绘插画卡紧凑网格,不再大面板文字按钮堆
+ const F=sandbox.__PF154||{};
+ ok('v154街机卡片清单',Array.isArray(F.games154)&&F.games154.length===8,JSON.stringify(F.games154&&F.games154.map(g=>g.id)));
+ if(Array.isArray(F.games154)){
+  ok('v154插画各不相同',new Set(F.games154.map(g=>g.art)).size===8&&F.games154.every(g=>g.name&&g.tag));
+  ok('v154八游戏齐全',['match','merge','ddz','balloon','snow','piano','ninja','link'].every(id=>F.games154.some(g=>g.id===id)));
+ }
+ if(F.arcadeGeom154){
+  const land=F.arcadeGeom154(956,440),small=F.arcadeGeom154(667,375),port=F.arcadeGeom154(440,956);
+  ok('v154横屏4x2紧凑',land.cols===4&&land.rows===2&&land.panelW<=780&&land.panelH<=410,JSON.stringify(land));
+  ok('v154小横屏不超屏',small.panelW<=667-16&&small.panelH<=375-12&&small.cardW>=120,JSON.stringify(small));
+  ok('v154竖屏2列',port.cols===2&&port.rows===4&&port.panelW<=440-16,JSON.stringify(port));
+ }
+ ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
+ ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
+ ok('v154版本徽标',src.includes("const VERSION='v154"));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
