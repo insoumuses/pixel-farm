@@ -4561,7 +4561,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v152'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v153'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4908,7 +4908,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v152');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v153');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x===3&&l.y+l.h/2===96&&t.x===l.x+l.w,JSON.stringify(r));
@@ -4916,15 +4916,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h===52&&t.y===52,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v152')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v152')")&&sw.includes('pixel-farm:v152:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v153')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v153')")&&sw.includes('pixel-farm:v153:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v152');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v153');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v145单行单箭头:'+d.sign,(l.text.match(/[◀▶▲]/g)||[]).length===1&&l.text.includes(r.name),JSON.stringify(r));
@@ -4932,7 +4932,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===l.x,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h===52&&l.x+l.w/2===150&&t.y===52,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v152')")&&src.includes("register('sw.js?v=v152')")&&sw.includes('pixel-farm:v152:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v153')")&&src.includes("register('sw.js?v=v153')")&&sw.includes('pixel-farm:v153:'));
 }
 
 {
@@ -5144,7 +5144,55 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v152"));
+ ok('v152版本徽标',src.includes("const VERSION='v153"));
+}
+
+{
+ // v153 滚雪球混战/2v2:房主选模式,队友免伤,队伍计分
+ const F=sandbox.__PF116||{};
+ if(F.snow116){
+  const g=F.snow116({seed:153,humans:4,mode:'2v2'});
+  ok('v153 2v2分队',g.state.mode==='2v2'&&g.state.players[0].team===g.state.players[2].team&&g.state.players[1].team===g.state.players[3].team&&g.state.players[0].team!==g.state.players[1].team,JSON.stringify(g.state.players.map(p=>p.team)));
+  const a=g.state.players[0],mate=g.state.players[2],foe=g.state.players[1];
+  a.x=100;a.y=110;a.faceX=1;a.faceY=0;a.ball=F.SNOW116.maxBall;
+  mate.ai=foe.ai=g.state.players[3].ai=false;
+  mate.x=140;mate.y=110;foe.x=340;foe.y=170;g.state.players[3].x=340;g.state.players[3].y=60;
+  const mateHp=mate.hp;
+  g.update(1/60,[{throw:true},{},{},{}]);
+  for(let i=0;i<50;i++)g.update(1/60,[{},{},{},{}]);
+  ok('v153队友免伤穿过',mate.hp===mateHp,'mateHp='+mate.hp);
+  a.score=30;mate.score=20;foe.score=10;
+  const tr=g.teamRankings&&g.teamRankings();
+  ok('v153队伍总分排名',!!tr&&tr[0].team===a.team&&tr[0].score===50,JSON.stringify(tr));
+  const gf=F.snow116({seed:154,humans:4});
+  ok('v153默认混战',gf.state.mode==='ffa'&&new Set(gf.state.players.map(p=>p.team)).size===4);
+  const sess=F.snowSession116({role:'host',id:'h',send:()=>{}});
+  ok('v153房主可选模式',typeof sess.setMode==='function');
+  if(sess.setMode){sess.setMode('2v2');sess.start(153);
+   const snap=sess.snapshot();
+   ok('v153快照含模式队伍',snap.mode==='2v2'&&snap.players[0].team===snap.players[2].team&&Array.isArray(snap.teamScores),JSON.stringify(snap&&snap.teamScores))}
+  const msgs=[];const host=F.snowSession116({role:'host',id:'h',send:m=>msgs.push(m)});
+  if(host.setMode){host.setMode('2v2');host.start(7);
+   ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
+ }
+ ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
+ ok('v153版本徽标',src.includes("const VERSION='v153"));
+}
+
+{
+ // v153 斗地主手牌放大:36x44大牌+角标/中心字号同步放大,20张仍不超屏
+ const D=sandbox.__PF47,F=sandbox.__PF104||{};
+ const g20=D.ddzHandGeom47(20),g17=D.ddzHandGeom47(17);
+ ok('v153手牌尺寸放大',g20.w>=36&&g20.h>=44,JSON.stringify(g20));
+ ok('v153二十张不超屏不切底',g20.x0>=52&&g20.x0+g20.w+g20.step*19<=378&&g20.y+g20.h<=176,JSON.stringify(g20));
+ ok('v153可见条够宽',g20.step>=15&&g17.step>=16.8,JSON.stringify([g20,g17]));
+ if(F.ddzCardType104){
+  const m=F.ddzCardType104(g20.w,g20.h,10);
+  ok('v153角标中心字放大',m.rankSize>=14&&m.centerSize>=24&&m.cornerSuitSize>=10.5,JSON.stringify(m));
+  ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
+ }
+ ok('v153大小王角标可见',src.includes('v153:大小王角标'));
+ ok('v153版本徽标',src.includes("const VERSION='v153"));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
