@@ -4560,7 +4560,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v147'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v148'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4907,7 +4907,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v147');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v148');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x===3&&l.y+l.h/2===96&&t.x===l.x+l.w,JSON.stringify(r));
@@ -4915,15 +4915,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h===52&&t.y===52,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v147')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v147')")&&sw.includes('pixel-farm:v147:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v148')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v148')")&&sw.includes('pixel-farm:v148:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v147');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v148');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v145单行单箭头:'+d.sign,(l.text.match(/[◀▶▲]/g)||[]).length===1&&l.text.includes(r.name),JSON.stringify(r));
@@ -4931,7 +4931,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===l.x,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h===52&&l.x+l.w/2===150&&t.y===52,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v147')")&&src.includes("register('sw.js?v=v147')")&&sw.includes('pixel-farm:v147:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v148')")&&src.includes("register('sw.js?v=v148')")&&sw.includes('pixel-farm:v148:'));
 }
 
 {
@@ -5006,6 +5006,44 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v147无默认客厅重进残留',!src.includes('room(homeCtx)')&&!src.includes('room(host)')&&!src.includes("room(-1,'bathroom')")&&!src.includes("room(-1,'bedroom')")&&!src.includes('room(8)')&&!src.includes('room(h)'));
  ok('v147冰箱餐篮返回走中央保存',src.includes("leave(eat)")&&src.includes('returnHome147'));
  ok('v147冰箱双开门饮水机细节',src.includes('对开门')&&src.includes('饮水机')&&src.includes('散热格栅')&&src.includes('门封条'));
+}
+
+{
+ // v148 房间内轮盘不能用:enterScene置open=true,v137菜单锁误判房间为菜单,摇杆圆键pointerEvents none+inputLocked
+ has('v148房间摇杆优先标记','v148:房间摇杆优先');
+ has('v148摇杆取消自动走路标记','v148:摇杆取消自动走路');
+ has('v148秋千操作标记','v148:秋千圆键泵动摇杆下来');
+ const F=sandbox.__PF137||{};
+ T.close();if(T.scene)T.exitScene();F.debugReset137&&F.debugReset137();
+ sandbox.room(0);T.paintScene(.016); // 阿梅家客人家场景(截图同款)
+ ok('v148客人家房间不锁摇杆',F.lock137&&F.lock137()===false,'lock='+(F.lock137&&F.lock137()));
+ ok('v148房间摇杆圆键可点可见',els.J.style.pointerEvents!=='none'&&els.A.style.pointerEvents!=='none'&&els.J.style.visibility==='visible'&&els.A.style.visibility==='visible',
+  'Jpe='+els.J.style.pointerEvents+' Ape='+els.A.style.pointerEvents+' Jv='+els.J.style.visibility);
+ ok('v148房间无inputLocked残留',!sandbox.document.body.classList.contains('inputLocked137'));
+ const px0=sandbox.__PF72.last.px;
+ els.J.onpointerdown({pointerId:1481,isPrimary:true,clientX:820,clientY:220,preventDefault(){}});
+ ok('v148房间摇杆按下有输入',F.debugInput137().joyTX>0,JSON.stringify(F.debugInput137()));
+ F.debugSetInput137({jx:1,jy:0,joyTX:1,joyTY:0}); // frame()平滑后jx跟随joyTX,桩里直接置jx
+ for(let i=0;i<10;i++)T.paintScene(.05);
+ ok('v148房间摇杆真走动',sandbox.__PF72.last.px>px0+4,'px '+px0+'->'+sandbox.__PF72.last.px);
+ els.J.onpointerup({pointerId:1481});
+ // 点空地自动走路后推摇杆反方向:立刻取消dest按摇杆走
+ T.pressAt(220,140);T.paintScene(.016);
+ const px1=sandbox.__PF72.last.px;
+ F.debugSetInput137({jx:-1,jy:0,joyTX:-1,joyTY:0});
+ for(let i=0;i<6;i++)T.paintScene(.05);
+ ok('v148摇杆取消自动走路反向走',sandbox.__PF72.last.px<px1-3,'px '+px1+'->'+sandbox.__PF72.last.px);
+ F.debugSetInput137({});
+ // 模态面板才是例外:面板开锁摇杆,关面板回房间摇杆恢复
+ T.panel('v148模态测试',[['关闭',T.close]]);
+ ok('v148模态面板锁摇杆',F.lock137()===true&&els.J.style.pointerEvents==='none');
+ T.close();T.paintScene(.016);
+ ok('v148关模态回房间摇杆恢复',F.lock137()===false&&els.J.style.pointerEvents!=='none'&&els.J.style.visibility==='visible',
+  'lock='+F.lock137()+' Jpe='+els.J.style.pointerEvents);
+ if(T.scene)T.exitScene();F.debugReset137&&F.debugReset137();
+ // 秋千:圆键泵动荡高,摇杆下来(广场秋千+公园秋千同规矩)
+ ok('v148秋千圆键泵动不下来',src.includes('else if(swingRide)pumpSwing()'));
+ ok('v148秋千摇杆下来',src.includes('(jx||jy)&&(swingRide||restPose))dismountRide()'));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
