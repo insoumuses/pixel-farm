@@ -3755,7 +3755,8 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v116滚雪球越滚越大',me.ball>r0+3,'ball='+me.ball);
   ok('v116雪球有上限',me.ball<=F.SNOW116.maxBall+.01,'ball='+me.ball);
   // 投掷命中:把对手放到正前方,扔出大雪球扣血计分
-  const foe=g.state.players[1];foe.ai=false;foe.x=me.x+46;foe.y=me.y;foe.hp=100;me.faceX=1;me.faceY=0;
+  const foe=g.state.players[1];foe.ai=false;foe.x=me.x+46;foe.y=me.y;foe.hp=100;foe.iframes=0;me.faceX=1;me.faceY=0;
+  g.state.players[2].ai=g.state.players[3].ai=false;g.state.players[2].x=40;g.state.players[2].y=170;g.state.players[3].x=340;g.state.players[3].y=170; // v152:隔离AI抢先命中
   const sc0=me.score;
   g.update(1/60,[{mx:0,my:0,throw:true}]);
   ok('v116投掷生成雪球弹',g.state.shots.length>=1);
@@ -4560,7 +4561,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v150'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v152'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4907,7 +4908,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v150');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v152');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x===3&&l.y+l.h/2===96&&t.x===l.x+l.w,JSON.stringify(r));
@@ -4915,15 +4916,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h===52&&t.y===52,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v150')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v150')")&&sw.includes('pixel-farm:v150:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v152')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v152')")&&sw.includes('pixel-farm:v152:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v150');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v152');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v145单行单箭头:'+d.sign,(l.text.match(/[◀▶▲]/g)||[]).length===1&&l.text.includes(r.name),JSON.stringify(r));
@@ -4931,7 +4932,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w===299&&l.y+l.h/2===96&&t.x+t.w===l.x,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h===52&&l.x+l.w/2===150&&t.y===52,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v150')")&&src.includes("register('sw.js?v=v150')")&&sw.includes('pixel-farm:v150:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v152')")&&src.includes("register('sw.js?v=v152')")&&sw.includes('pixel-farm:v152:'));
 }
 
 {
@@ -5091,9 +5092,59 @@ console.log('== 滚雪球大战 v116 ==');
 {
  // v150 房屋长横幅:点墙面长句提示+气泡带操作说明后缀,横压屏幕(截图圈出)
  ok('v150无房屋长句提示',!src.includes('墙面被太阳晒得暖暖的'));
- ok('v150房屋提示短句',src.includes("say('🚪 门在南边')"));
+ ok('v151房屋无横条提示',!src.includes("say('🚪 门在南边')"));
  ok('v150气泡无操作说明后缀',!src.includes('点它或按右下圆键')&&!src.includes('点秋千或按右下圆键'));
  ok('v150圆键房屋名不带图标防切字',src.includes("t.startsWith('🏠 ')")&&src.includes('v150:圆键房屋名去图标'));
+}
+
+{
+ const F=sandbox.__PF151||{};
+ ok('v151模块导出',typeof F.railGeometry151==='function'&&typeof F.station151==='function');
+ if(F.railGeometry151){const g=F.railGeometry151();
+  ok('v151铁轨中心对齐',g.center[0]===920&&g.center[1]===200,JSON.stringify(g));
+  ok('v151轨距对称',g.hRails[0]+g.hRails[1]===400&&g.vRails[0]+g.vRails[1]===1840);
+  ok('v151接头无穿出桩',g.hEnd<=g.vRails[1]+2.5&&g.vEnd<=g.hRails[1]+2.5)}
+ if(F.station151){const st=F.station151();
+  ok('v151站台两侧',st.bridge.side==='south'&&st.mine.side==='east');
+  ok('v151真铁路要素',['石砌站台','安全黄线','盲道','雨棚','长椅','站名牌','时刻表','站灯'].every(x=>st.features.includes(x)))}
+ ok('v151无横条飘字',src.includes('v151:无横条提示')&&src.includes('v151:秋千无提示横条')&&src.includes('v151:斗地主无药丸横条'));
+ ok('v151无安装横幅',src.includes('v151:无安装引导横幅'));
+}
+
+{
+ // v152 滚雪球精致化:档位/溅射冰冻/连击/道具/深雪/画面/闪避冷却扫过
+ const F=sandbox.__PF116||{};
+ ok('v152雪球档位',typeof F.snowTier152==='function'&&F.snowTier152(F.SNOW116.minBall)===0&&F.snowTier152(F.SNOW116.maxBall)===3);
+ if(F.snow116){
+  const g=F.snow116({seed:152,humans:4}),a=g.state.players[0],b=g.state.players[1],c=g.state.players[2];
+  a.x=100;a.y=110;a.faceX=1;a.faceY=0;a.ball=F.SNOW116.maxBall;
+  b.ai=c.ai=false;b.x=142;b.y=110;c.x=150;c.y=122;
+  const hpB=b.hp,hpC=c.hp;
+  g.update(1/60,[{throw:true},{},{},{}]);
+  for(let i=0;i<50&&b.hp===hpB;i++)g.update(1/60,[{},{},{},{}]);
+  ok('v152大雪球溅射冰冻',b.hp<hpB&&c.hp<hpC&&(b.chillT>0||c.chillT>0),`b=${b.hp}/${b.chillT} c=${c.hp}/${c.chillT}`);
+  ok('v152命中连击计分',a.combo>=1&&a.score>0,'combo='+a.combo+' score='+a.score);
+  const g2=F.snow116({seed:153,humans:4}),p=g2.state.players[0];
+  p.hp=40;g2.state.pickups.push({x:p.x,y:p.y,kind:'cocoa',t:9});
+  g2.update(1/60,[{},{},{},{}]);
+  ok('v152热可可回血',p.hp>40,'hp='+p.hp);
+  g2.state.pickups.push({x:p.x,y:p.y,kind:'shield',t:9});
+  g2.update(1/60,[{},{},{},{}]);
+  ok('v152雪盾道具',p.shieldT>0,'shield='+p.shieldT);
+  const g3=F.snow116({seed:154,humans:4}),d=g3.state.players[0];
+  const drift=(F.SNOW116.drifts152||[])[0];
+  ok('v152深雪区存在',!!drift,JSON.stringify(F.SNOW116.drifts152));
+  if(drift){d.x=drift.x-20;d.y=drift.y;const b0=d.ball;
+   for(let i=0;i<30;i++)g3.update(1/60,[{mx:1,my:0,roll:true},{},{},{}]);
+   ok('v152深雪滚得更快',d.ball>b0+3.2,'ball='+d.ball)}
+  const sess=F.snowSession116({role:'host',id:'h',send:()=>{}});
+  sess.start(152);const snap=sess.snapshot();
+  ok('v152快照含道具连击',Array.isArray(snap.pickups)&&snap.players[0].combo!==undefined&&snap.players[0].chillT!==undefined,JSON.stringify(snap&&snap.players[0]));
+ }
+ ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
+ ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
+ ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
+ ok('v152版本徽标',src.includes("const VERSION='v152"));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

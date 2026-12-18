@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v150">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v152">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -235,7 +235,7 @@ const at=(x,y)=>(map[y]||[])[x]||'tree';
 const built=(x,y)=>{for(const h of ['coop','barn']){if(!G[h])continue;const [bx,by]=buildPosOf(h);if(x>=bx&&x<bx+2&&y>=by&&y<by+2)return h}return 0};
 let solid=(x,y)=>{if(built(x,y))return true;const t=at(x,y);if(['tree','rock','ore'].includes(t))return !G.gone[x+','+y];return ['water','wall','home','shop','house','fence'].includes(t)};
 let sayQ32=[];
-function say(s){if(msgT>0&&msg.textContent&&msg.textContent!==s){if(sayQ32.length<2&&!sayQ32.includes(s))sayQ32.push(s);return}msg.textContent=s;msg.style.display='block';try{msg.style.width=msgWidth121(s,innerWidth)+'px'}catch(e){}msgT=2.2} // v121:提示条小,按内容宽 // v32:提示小队列,同tick不再互相吞
+function say(s){if(!s)return;msg.style.display='none';const q=globalThis.__float151=globalThis.__float151||[];if(q.length<2&&!q.some(x=>x.text===s))q.push({text:String(s),t:0})} // v151:无横条提示,改人物头顶无底飘字
 const sum=s=>{let h=5;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const pack=()=>{const d=JSON.stringify(G);return JSON.stringify({d,s:sum(d)})};
 function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.parse(o.d);
@@ -411,7 +411,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v150 · 2026-12-18';
+const VERSION='v152 · 2026-12-18';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5046,8 +5046,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v150'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v150'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v152'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v152'};
 globalThis.__PF147={homeReturnTarget147,rememberHome147,returnHome147};
 
 globalThis.__PF130={DEFAULT_HOME130,VERSION_BADGE130,doorCell130,homeNear130,homeLabel130,relocateDoorFurniture130,cellCenter130};
@@ -7514,7 +7514,7 @@ function interactAt(x,y){
  const houses=[[6,3,'我的家'],[25,6,'杂货商店'],[31,6,who(0)+'的家'],[16,4,who(1)+'的家'],[33,2,who(2)+'的家'],[26,1,who(3)+'的家'],[17,9,who(4)+'的家'],[27,13,'村长办公室']];
  for(const [hx,hy,name] of houses)
   if(x>=hx&&x<hx+4&&y>=hy&&y<hy+3&&at(x,y)==='wall')
-   return ['🏠 '+name,()=>say('🚪 门在南边')]; // v150:房屋只留短提示,不再长横幅压屏
+   return ['🏠 '+name,()=>{}]; // v151:房屋墙面无横条提示
  return null
 }
 function decoInteract(x,y,d){
@@ -7781,13 +7781,7 @@ if(lx15>-34&&lx15<VW+34&&ly15>-34&&ly15<VH+34&&lampOn(tx,ty))glow14(lx15,ly15,30
   R2('#e8c77a',bx-1.5,gy+6,3,3);
   ctx.fillStyle='#fff2cc';ctx.fillText(bubble.text,gx,gy+2,w-8)
  }
- if(swingRide){
-  ctx.font='600 9px '+FONT_STACK;ctx.textAlign='center';
-  const text='🎠 点屏幕或按右下圆键荡更高 · 轮盘移动下来';
-  const w=Math.min(230,VW-16),hy=swingHintY(VH); // 提示条在工具栏上方,不被遮挡
-  R2('#2b2118d9',VW/2-w/2,hy-8,w,16);R2('#e8c77a',VW/2-w/2,hy-8,w,1.4);
-  ctx.fillStyle='#ffe9a0';ctx.fillText(text,VW/2,hy+3.5,w-8)
- }
+ // v151:秋千无提示横条,圆键标签说明荡高/轮盘下来
  ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.shadowOffsetY=0;
 }
 let drawBatch4Last=0;
@@ -14265,8 +14259,7 @@ function ddzScene47(ctrl){
    ink.save();ink.translate(192,92);ink.scale(pop,pop);
    ddzRr47(-24,-9.5,48,19,9,'rgba(255,253,244,.96)','#c9a05a');
    txt(g.lastAction[my()],0,.5,10,'#4a3520','center',46);ink.restore()}
-  if(msgT>0&&msg){ddzRr47(112,62,160,20,10,'rgba(90,44,72,.92)',sun);
-   txt(msg,192,72,10,sun,'center',152)}
+  if(msgT>0&&msg){txt(msg,192,72,10,sun,'center',220)} // v151:斗地主无药丸横条
   // 按钮区
   const by=104; // v53:按钮上移,选中手牌不压按钮
   if(g.phase==='bidding'&&g.bidTurn===my()&&!auto){
@@ -19754,7 +19747,7 @@ function isIosSafari110(){
  const ua=navigator.userAgent||'';
  return /iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&
   !/CriOS|FxiOS|EdgiOS/.test(ua)}
-function showInstallGuide110(force){
+function showInstallGuide110(force){return false; // v151:无安装引导横幅
  if(!document.body||isStandalone110())return false;
  let hideUntil=0;
  try{hideUntil=+localStorage.getItem('pf110-install-hide')||0}catch(e){}
@@ -20170,7 +20163,11 @@ const SNOW116={minBall:4,maxBall:13,time:90,
   {x:272,y:152,r:11,kind:'snowman'}],
  spawns:[[54,68],[330,68],[54,160],[330,160]],
  colors:['#e0452f','#3a7bd5','#37a85c','#e8a13a'],
- hats:['#ffd066','#274b73','#1f6b3a','#7a4a21']};
+ hats:['#ffd066','#274b73','#1f6b3a','#7a4a21'],
+ drifts152:[{x:72,y:118,rx:34,ry:15},{x:312,y:118,rx:34,ry:15},{x:192,y:72,rx:40,ry:13}],
+ ice152:{x:192,y:158,rx:46,ry:14}}; // v152:深雪区滚得快,冰面滑
+function snowTier152(ball){return ball>=12.4?3:ball>=9.5?2:ball>=6.5?1:0} // v152:小/中/大/满四档
+function snowIn152(p,z){const dx=(p.x-z.x)/z.rx,dy=(p.y-z.y)/z.ry;return dx*dx+dy*dy<1}
 function snowDamage116(ball){
  const u=Math.max(0,Math.min(1,(ball-SNOW116.minBall)/(SNOW116.maxBall-SNOW116.minBall)));
  return Math.round(6+u*26)} // 小雪球6点,滚满的大雪球32点
@@ -20181,11 +20178,11 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
   seat:i,x:sp[0],y:sp[1],vx:0,vy:0,kx:0,ky:0,
   faceX:i%2?-1:1,faceY:i<2?.4:-.4,
   hp:100,score:0,ball:SNOW116.minBall,alive:true,respawnT:0,
-  iframes:0,dodgeT:0,dodgeCd:0,throwCd:0,lastHit:-9,rollPhase:0,
+  iframes:0,dodgeT:0,dodgeCd:0,throwCd:0,lastHit:-9,rollPhase:0,chillT:0,combo:0,comboT:0,shieldT:0,powerT:0,hitFlashT:0,throwAnimT:0,stepPhase:0,
   ai:aiFlags?!!aiFlags[i]:i>=humans,
   name:names&&names[i]?names[i]:(i===0?'你':aiNames[i-1]),
   thinkT:rng()*.3,aiInput:{},aiTarget:0,strafe:rng()<.5?-1:1}));
- const state={players,shots:[],particles:[],events:[],timeLeft:time,
+ const state={players,shots:[],particles:[],events:[],pickups:[],trails:[],pickupT:5,timeLeft:time,
   over:false,t:0,seed};
  function burst(x,y,n,spd){for(let i=0;i<n&&state.particles.length<120;i++){
   const a=rng()*6.28,sp=spd*(.4+rng());
@@ -20197,6 +20194,10 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
   foes.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
   const t=foes[0],dx=t.x-p.x,dy=t.y-p.y,dist=Math.hypot(dx,dy)||1;
   const ux=dx/dist,uy=dy/dist;
+  // v152 AI:残血找可可,顺路抢道具
+  const pk=state.pickups.find(k=>Math.hypot(k.x-p.x,k.y-p.y)<86&&(k.kind==='cocoa'?p.hp<62:true));
+  if(pk&&p.ball<10){const kx=pk.x-p.x,ky=pk.y-p.y,kl=Math.hypot(kx,ky)||1;
+   return{mx:kx/kl,my:ky/kl,roll:p.ball<8.5,aimX:ux,aimY:uy}}
   // 躲迎面飞来的雪球
   for(const sh of state.shots){
    if(sh.owner===p.seat)continue;
@@ -20213,7 +20214,9 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
   const input={mx,my,roll:want,aimX:ux,aimY:uy};
   if(!want&&dist<165&&p.throwCd<=0&&rng()<.8){
    input.throw=true;
-   input.aimX=ux+(rng()-.5)*.16;input.aimY=uy+(rng()-.5)*.16;
+   const lead=dist/200,skill=.05+p.seat*.035; // v152 AI预判走位,座位难度不同
+   input.aimX=ux+(t.vx||0)*lead/dist+(rng()-.5)*skill*2;
+   input.aimY=uy+(t.vy||0)*lead/dist+(rng()-.5)*skill*2;
    p.ball=SNOW116.minBall+rng()*2; // 下一颗重新滚(投掷时还会重置,此处防连扔)
   }
   return input}
@@ -20226,6 +20229,10 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
    p.throwCd=Math.max(0,p.throwCd-dt);
    p.dodgeCd=Math.max(0,p.dodgeCd-dt);
    p.iframes=Math.max(0,p.iframes-dt);
+   p.chillT=Math.max(0,p.chillT-dt);p.shieldT=Math.max(0,p.shieldT-dt);
+   p.powerT=Math.max(0,p.powerT-dt);p.hitFlashT=Math.max(0,p.hitFlashT-dt);
+   p.throwAnimT=Math.max(0,p.throwAnimT-dt);
+   p.comboT-=dt;if(p.comboT<=0)p.combo=0;
    if(!p.alive){p.respawnT-=dt;
     if(p.respawnT<=0){const sp=SNOW116.spawns[p.seat];
      p.x=sp[0];p.y=sp[1];p.hp=100;p.alive=true;p.ball=SNOW116.minBall;
@@ -20250,12 +20257,21 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
     state.events.push({type:'dodge',seat:p.seat,x:p.x,y:p.y})}
    p.dodgeT=Math.max(0,p.dodgeT-dt);
    const rolling=input.roll&&ml>.15&&p.dodgeT<=0;
-   if(rolling){p.ball=Math.min(SNOW116.maxBall,p.ball+dt*7);
+   const inDrift=SNOW116.drifts152.some(z=>snowIn152(p,z));
+   const onIce=snowIn152(p,SNOW116.ice152);
+   if(rolling){p.ball=Math.min(SNOW116.maxBall,
+     p.ball+dt*7*(inDrift?1.85:1)*(p.powerT>0?1.5:1)); // v152:深雪/星星滚得更快
     p.rollPhase+=dt*9;
-    if(rng()<.5)burst(p.x+p.faceX*p.ball,p.y+6,1,16)}
-   const spd=(64-(p.ball-SNOW116.minBall)*1.5)*(rolling?.72:1);
+    if(rng()<.7)burst(p.x+p.faceX*p.ball,p.y+7,1,20);
+    if(state.trails.length<90&&rng()<.35)
+     state.trails.push({x:p.x+p.faceX*(11+p.ball*.7),y:p.y+8,r:p.ball*.55,life:2.6})}
+   if(ml>.15){p.stepPhase+=dt*10;
+    if(state.trails.length<90&&rng()<.12)
+     state.trails.push({x:p.x+(rng()-.5)*7,y:p.y+10,r:2.2,life:1.8})}
+   const spd=(64-(p.ball-SNOW116.minBall)*1.5)*(rolling?.72:1)*
+    (p.chillT>0?.55:1)*(inDrift?.88:1)*(onIce?1.14:1); // v152:冰冻减速/冰面加速
    p.vx=mx*spd+p.kx;p.vy=my*spd+p.ky;
-   p.kx*=Math.pow(.02,dt);p.ky*=Math.pow(.02,dt);
+   const kDecay=snowIn152(p,SNOW116.ice152)?.18:.02;p.kx*=Math.pow(kDecay,dt);p.ky*=Math.pow(kDecay,dt); // v152:冰面击退滑更远
    p.x+=p.vx*dt;p.y+=p.vy*dt;
    const A=SNOW116.arena;
    p.x=Math.max(A.x0+10,Math.min(A.x1-10,p.x));
@@ -20264,15 +20280,34 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
     const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy),min=o.r+9;
     if(d>0&&d<min){p.x=o.x+dx/d*min;p.y=o.y+dy/d*min}}
    if(input.throw&&p.throwCd<=0&&state.shots.length<24){
-    p.throwCd=.55;
+    p.throwCd=p.powerT>0?.3:.55;p.throwAnimT=.28;
     const fl=Math.hypot(p.faceX,p.faceY)||1;
+    const shotSpd=222-snowTier152(p.ball)*17; // v152:小球快,大球慢而重
     state.shots.push({x:p.x+p.faceX*13,y:p.y-6+p.faceY*8,
-     vx:p.faceX/fl*195,vy:p.faceY/fl*195,
-     r:Math.max(3.2,p.ball*.72),ball:p.ball,owner:p.seat,life:.9,spin:0});
+     vx:p.faceX/fl*shotSpd,vy:p.faceY/fl*shotSpd,
+     r:Math.max(3.2,p.ball*.72),ball:p.ball,owner:p.seat,life:1.05,spin:0,dodgedBy:[]});
     state.events.push({type:'throw',seat:p.seat,x:p.x,y:p.y,big:p.ball>10});
     p.ball=SNOW116.minBall;
     if(p.ai)p.aiInput={...p.aiInput,throw:false}}
   }
+  // v152 道具:热可可回血/星星强化/雪盾挡一次
+  state.pickupT-=dt;
+  if(state.pickupT<=0&&state.pickups.length<2){state.pickupT=9+rng()*4;
+   const kinds=['cocoa','star','shield'];
+   state.pickups.push({x:52+rng()*280,y:62+rng()*104,
+    kind:kinds[Math.floor(rng()*3)],t:12})}
+  for(const k of[...state.pickups]){k.t-=dt;
+   const taker=players.find(p=>p.alive&&Math.hypot(p.x-k.x,p.y-k.y)<15);
+   if(taker){
+    if(k.kind==='cocoa')taker.hp=Math.min(100,taker.hp+35);
+    else if(k.kind==='star')taker.powerT=6;
+    else taker.shieldT=8;
+    burst(k.x,k.y,12,44);
+    state.events.push({type:'pickup',seat:taker.seat,kind:k.kind,x:k.x,y:k.y-14});
+    state.pickups.splice(state.pickups.indexOf(k),1)}
+   else if(k.t<=0)state.pickups.splice(state.pickups.indexOf(k),1)}
+  for(const tr of state.trails)tr.life-=dt;
+  state.trails=state.trails.filter(tr=>tr.life>0);
   // 玩家互推,不重叠
   for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
    const a=players[i],b=players[j];if(!a.alive||!b.alive)continue;
@@ -20286,15 +20321,33 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time}={})
     if(Math.hypot(sh.x-o.x,sh.y-(o.y-4))<o.r*.8){dead=true;
      burst(sh.x,sh.y,8,42);state.events.push({type:'splat',x:sh.x,y:sh.y});break}
    if(!dead)for(const p of players){
-    if(p.seat===sh.owner||!p.alive)continue;
+    if(p.seat===sh.owner||!p.alive||(sh.dodgedBy||[]).includes(p.seat))continue;
     if(Math.hypot(sh.x-p.x,sh.y-(p.y-6))<10+sh.r){
      if(p.iframes>0){state.events.push({type:'dodged',seat:p.seat,x:p.x,y:p.y-16});
-      sh.owner=-1;continue} // 闪过:雪球穿身而过不再判定
-     const dmg=snowDamage116(sh.ball),owner=players[sh.owner];
-     p.hp-=dmg;p.lastHit=state.t;
+      (sh.dodgedBy=sh.dodgedBy||[]).push(p.seat);continue} // v152:闪过者永久穿过,他人仍可中
+     const owner=players[sh.owner];
+     if(p.shieldT>0){p.shieldT=0;burst(p.x,p.y-6,14,52);
+      state.events.push({type:'shield',seat:p.seat,x:p.x,y:p.y-18});
+      dead=true;break} // v152:雪盾挡下这一球
+     const dmg=snowDamage116(sh.ball);
+     p.hp-=dmg;p.lastHit=state.t;p.hitFlashT=.22;
+     if(snowTier152(sh.ball)>=2)p.chillT=Math.max(p.chillT,1.6); // v152:大球冰冻减速
      const kl=Math.hypot(sh.vx,sh.vy)||1;
      p.kx+=sh.vx/kl*(46+sh.ball*7);p.ky+=sh.vy/kl*(46+sh.ball*7);
-     if(owner)owner.score+=dmg;
+     if(owner){owner.combo=owner.comboT>0?owner.combo+1:1;owner.comboT=4;
+      owner.score+=dmg+Math.min(10,(owner.combo-1)*2)} // v152:连击加分
+     // v152:大/满档溅射周围对手一半伤害+冰冻
+     if(snowTier152(sh.ball)>=2)for(const q of players){
+      if(q===p||q.seat===sh.owner||!q.alive)continue;
+      if(Math.hypot(q.x-p.x,q.y-p.y)<30){const sd=Math.round(dmg/2);
+       q.hp-=sd;q.lastHit=state.t;q.chillT=Math.max(q.chillT,1.2);q.hitFlashT=.2;
+       if(owner)owner.score+=sd;
+       burst(q.x,q.y-6,8,44);
+       state.events.push({type:'hit',seat:sh.owner,target:q.seat,
+        x:q.x,y:q.y-16,amt:sd,big:false,splash:true});
+       if(q.hp<=0){q.hp=0;q.alive=false;q.respawnT=3;q.ball=SNOW116.minBall;
+        if(owner)owner.score+=50;
+        state.events.push({type:'ko',seat:sh.owner,target:q.seat,x:q.x,y:q.y-20})}}}
      burst(p.x,p.y-6,10+sh.ball,54);
      state.events.push({type:'hit',seat:sh.owner,target:p.seat,
       x:p.x,y:p.y-16,amt:dmg,big:sh.ball>10});
@@ -20331,9 +20384,14 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     hp:Math.round(p.hp),score:p.score,ball:Math.round(p.ball*10)/10,
     alive:p.alive,faceX:Math.round(p.faceX*100)/100,
     faceY:Math.round(p.faceY*100)/100,dodgeCd:Math.round(p.dodgeCd*10)/10,
-    respawnT:Math.round(p.respawnT*10)/10,ai:p.ai})),
+    respawnT:Math.round(p.respawnT*10)/10,ai:p.ai,
+    chillT:Math.round(p.chillT*10)/10,combo:p.combo,shieldT:Math.round(p.shieldT*10)/10,
+    powerT:Math.round(p.powerT*10)/10,hitFlashT:p.hitFlashT,throwAnimT:p.throwAnimT,
+    stepPhase:p.stepPhase,rollPhase:p.rollPhase})),
    shots:g.state.shots.map(sh=>({x:Math.round(sh.x),y:Math.round(sh.y),
+    vx:Math.round(sh.vx),vy:Math.round(sh.vy),ball:sh.ball,
     r:Math.round(sh.r*10)/10,owner:sh.owner})),
+   pickups:g.state.pickups.map(k=>({x:Math.round(k.x),y:Math.round(k.y),kind:k.kind,t:k.t})),
    events:g.state.events.splice(0)};
   return snap}
  const api={state,start,snapshot,
@@ -20388,7 +20446,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     else if(m.t==='bye')state.phase='hostleft'}}};
  return api}
 function snowMenu116(){
- panel('❄️ 滚雪球大战<br>按住「滚」边走边把雪球滚大,越大扔中越痛;「闪」翻滚有无敌帧。命中计分,KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。只传游戏状态,不传个人信息。',
+ panel('❄️ 滚雪球大战<br>按住「滚」边走边把雪球滚大:小球快、大球慢而重,大/满档溅射+冰冻减速,连击加分;「闪」翻滚有无敌帧。深雪区滚得更快,冰面滑;热可可回血、星星强化、雪盾挡一球。KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。只传游戏状态,不传个人信息。',
   [['🎮 单人模式（AI补满4人）',()=>snowScene116({mode:'solo'})],
    ['🏠 创建房间（生成房间码）',()=>snowLobby116('host',makeCode45())],
    ['🔑 输入房间码加入',snowJoin116],
@@ -20426,7 +20484,8 @@ function snowSfx116(type,big){
  else if(type==='ko'){[659,784,1046].forEach((f,i)=>toneSoft(f,f*1.15,.18,.05,i*.08,'triangle'));
   if(typeof noise==='function')noise(.25,700,.4)}
  else if(type==='dodge')toneSoft(900,1400,.1,.025,0,'sine',null,1800);
- else if(type==='dodged')toneSoft(1200,1800,.12,.035,0,'sine')}
+ else if(type==='dodged')toneSoft(1200,1800,.12,.035,0,'sine');
+ else if(type==='pickup')[880,1174,1568].forEach((f,i)=>toneSoft(f,f*1.1,.14,.04,i*.06,'triangle'))}
 function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
  let status=mode==='solo'?'单人AI局':'连接中…',closed=false,rewarded=false;
@@ -20446,15 +20505,19 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
    const g=mode==='solo'?game:session.state.game;
    if(!g)return null;
    return{timeLeft:g.state.timeLeft,over:g.state.over,
-    players:g.state.players,shots:g.state.shots,
-    events:g.state.events}}
+    players:g.state.players,shots:g.state.shots,pickups:g.state.pickups,
+    trails:g.state.trails,events:g.state.events}}
   const snap=session.state.snap;if(!snap)return null;
   if(!snapDisp||snapDisp.players.length!==snap.players.length)
    snapDisp=JSON.parse(JSON.stringify(snap));
   snap.players.forEach((p,i)=>{const d=snapDisp.players[i];
    d.x+=(p.x-d.x)*.45;d.y+=(p.y-d.y)*.45;
    Object.assign(d,{hp:p.hp,score:p.score,ball:p.ball,alive:p.alive,
-    faceX:p.faceX,faceY:p.faceY,dodgeCd:p.dodgeCd,respawnT:p.respawnT,ai:p.ai})});
+    faceX:p.faceX,faceY:p.faceY,dodgeCd:p.dodgeCd,respawnT:p.respawnT,ai:p.ai,
+    chillT:p.chillT||0,combo:p.combo||0,shieldT:p.shieldT||0,powerT:p.powerT||0,
+    hitFlashT:p.hitFlashT||0,throwAnimT:p.throwAnimT||0,stepPhase:p.stepPhase||0,
+    rollPhase:p.rollPhase||0,iframes:0})});
+  snapDisp.pickups=snap.pickups||[];
   snapDisp.shots=snap.shots;snapDisp.timeLeft=snap.timeLeft;snapDisp.over=snap.over;
   return{...snapDisp,events:snap.events||[]}}
  function seatName(i){
@@ -20471,6 +20534,10 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
    else if(e.type==='dodge'&&e.seat===mySeat())snowSfx116('dodge');
    else if(e.type==='dodged')pops.push([e.x,e.y,'闪过!','#a8e6ff',.7]);
    else if(e.type==='respawn')pops.push([e.x,e.y-18,'复活','#bfe6ff',.8]);
+   else if(e.type==='pickup'){pops.push([e.x,e.y,
+     e.kind==='cocoa'?'☕ +35':e.kind==='star'?'⭐ 强化!':'🛡 雪盾!',
+     e.kind==='cocoa'?'#ffb37a':'#ffe36b',1]);snowSfx116('pickup')}
+   else if(e.type==='shield')pops.push([e.x,e.y,'🛡 挡下!','#a8e6ff',.9]);
    for(let k=0;k<(e.type==='ko'?16:e.type==='hit'?9:0)&&particles.length<90;k++){
     const a=Math.random()*6.28,sp=26+Math.random()*56;
     particles.push({x:e.x,y:e.y+6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-24,
@@ -20526,15 +20593,30 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
    txt('💫',p.x,p.y-12,11,cream);
    txt(Math.ceil(p.respawnT||0)+'秒复活',p.x,p.y+16,8,'#5a7a9a');return}
   const ghost=p.iframes>0&&Math.floor(performance.now()/90)%2===0;
+  if(p.powerT>0){ink.strokeStyle='rgba(255,210,63,.75)';ink.lineWidth=2;
+   ink.beginPath();ink.arc(p.x,p.y-2,15+Math.sin(performance.now()/120)*1.6,0,6.29);ink.stroke()} // v152:星星强化光环
+  if(p.shieldT>0){ink.strokeStyle='rgba(120,205,255,.85)';ink.lineWidth=2;
+   ink.beginPath();ink.arc(p.x,p.y-2,16.5,0,6.29);ink.stroke();
+   txt('🛡',p.x+13,p.y-16,9,cream)} // v152:雪盾圈
   ink.save();if(ghost)ink.globalAlpha=.45;
   // 滚着的雪球在身前
   const bx=p.x+p.faceX*(11+p.ball*.7),by=p.y+7+p.faceY*5;
   disk(bx,by+2,p.ball,'rgba(90,130,170,.30)',p.ball*.4);
   disk(bx,by,p.ball,'#ffffff',p.ball*.92);
   disk(bx-p.ball*.3,by-p.ball*.35,p.ball*.42,'#e8f4ff',p.ball*.36);
+  ink.strokeStyle=['rgba(140,190,230,.0)','rgba(90,184,232,.55)','rgba(58,123,213,.75)','rgba(255,210,63,.95)'][snowTier152(p.ball)];
+  ink.lineWidth=snowTier152(p.ball)>=3?2.2:1.4;ink.beginPath();
+  ink.arc(bx,by,p.ball+.8,0,6.29);ink.stroke(); // v152:档位光圈
   if(p.ball>=SNOW116.maxBall-.2)txt('★',bx,by-p.ball-5,9,'#ffd23f');
+  // v152:双手推球的手臂
+  ink.strokeStyle=col;ink.lineWidth=3.4;ink.lineCap='round';
+  ink.beginPath();ink.moveTo(p.x-6,p.y-1);ink.lineTo(bx-p.ball*.45,by-2);
+  ink.moveTo(p.x+6,p.y-1);ink.lineTo(bx-p.ball*.45,by+2);ink.stroke();
+  disk(bx-p.ball*.45,by-2,2.2,'#ffd9b8');disk(bx-p.ball*.45,by+2,2.2,'#ffd9b8');
   // 身体:大衣+围巾+帽子
   const bob=Math.sin(performance.now()/160+i*2)*.8;
+  const step=Math.sin((p.stepPhase||0)+i)*3; // v152:小靴子迈步
+  rect(p.x-7+step,p.y+9,5,3,'#5a3a22');rect(p.x+2-step,p.y+9,5,3,'#5a3a22');
   disk(p.x,p.y+2+bob*.3,9,col,10);
   rect(p.x-9,p.y-3+bob*.3,18,4,hat); // 围巾
   disk(p.x,p.y-9+bob*.3,7,'#ffd9b8',6.6);
@@ -20545,9 +20627,17 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
   disk(p.x+2.6+ex,p.y-9+ey+bob*.3,1.05,'#33241c');
   disk(p.x-5.4,p.y-6+bob*.3,1.7,'rgba(255,140,160,.55)',1.2);
   disk(p.x+5.4,p.y-6+bob*.3,1.7,'rgba(255,140,160,.55)',1.2);
+  if(p.throwAnimT>0){ink.strokeStyle=col;ink.lineWidth=3.4;ink.lineCap='round';
+   ink.beginPath();ink.moveTo(p.x+6,p.y-3);
+   ink.lineTo(p.x+6+p.faceX*11,p.y-10+p.faceY*6);ink.stroke()} // v152:投掷挥臂
+  if(p.hitFlashT>0){ink.globalAlpha=Math.min(.75,p.hitFlashT*3);
+   disk(p.x,p.y-3,11,'#ffffff',12);ink.globalAlpha=1} // v152:受击闪白
+  if(p.chillT>0)txt('❄',p.x-12,p.y-14,10,'#5ab8e8'); // v152:冰冻标记
   ink.restore();
+  rect(p.x-17,p.y-31,34,10,'rgba(30,52,84,.55)'); // v152:名字牌
   txt((i===mySeat()?'▼ ':'')+seatName(i),p.x,p.y-26,8.5,
-   i===mySeat()?'#ffd23f':'#33506e');
+   i===mySeat()?'#ffd23f':'#eaf5ff');
+  if(p.combo>=2)txt('🔥'+p.combo+'连击',p.x,p.y+20,8.5,'#ff8a3c');
   rect(p.x-13,p.y-22,26,4,'rgba(30,50,80,.55)');
   rect(p.x-12,p.y-21,24*Math.max(0,p.hp)/100,2,
    p.hp>50?'#5ad67a':p.hp>25?'#ffb340':'#ff5f6e')}
@@ -20578,13 +20668,39 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
   if(session&&session.state.seed&&session.state.seed!==lastSeed116){
    lastSeed116=session.state.seed;rewarded=false;pops=[]} // 客人跟随房主重开,奖励重置
   if(v&&v.over)finish(v);
-  // --- 雪原背景 ---
-  rect(0,0,384,192,'#cfe6f7');
-  rect(0,40,384,152,'#eaf5ff');
+  // --- 雪原背景 v152:远山松林/围栏彩旗/深雪冰面/落雪 ---
+  rect(0,0,384,192,'#b9dcf5');rect(0,26,384,20,'#d6ecfb');
+  ink.fillStyle='#8fb8d8';ink.beginPath(); // 远山
+  ink.moveTo(0,46);ink.lineTo(58,20);ink.lineTo(116,46);ink.lineTo(178,16);
+  ink.lineTo(244,46);ink.lineTo(306,22);ink.lineTo(384,46);ink.closePath();ink.fill();
+  ink.fillStyle='#ffffff';for(const[mx,my]of[[58,20],[178,16],[306,22]]){
+   ink.beginPath();ink.moveTo(mx-11,my+9);ink.lineTo(mx,my);ink.lineTo(mx+11,my+9);
+   ink.lineTo(mx+4,my+7);ink.lineTo(mx,my+10);ink.lineTo(mx-4,my+7);ink.closePath();ink.fill()}
+  for(let i=0;i<16;i++){const tx=8+i*24,ty=44; // 松林剪影
+   ink.fillStyle='#3d6b8a';ink.beginPath();ink.moveTo(tx-6,ty);ink.lineTo(tx+6,ty);
+   ink.lineTo(tx,ty-13-(i%3)*3);ink.closePath();ink.fill()}
+  rect(0,44,384,148,'#eaf5ff');
   for(let i=0;i<7;i++)disk(30+i*54,58+(i%3)*38,34,'rgba(255,255,255,.65)',11);
   for(let i=0;i<40;i++){const sx=(i*97)%384,sy=48+(i*61)%140;
-   rect(sx,sy,2,1,'rgba(140,190,230,.5)')} // 雪面闪点(静态,不逐帧随机)
-  rect(0,40,384,3,'#a8cdea');
+   rect(sx,sy,2,1,'rgba(140,190,230,.5)')}
+  // v152:深雪区雪丘+冰面
+  for(const z of SNOW116.drifts152){disk(z.x,z.y+3,z.rx,'rgba(150,200,240,.35)',z.ry);
+   disk(z.x,z.y,z.rx*.92,'#ffffff',z.ry*.86);
+   disk(z.x-z.rx*.3,z.y-3,z.rx*.4,'#f2faff',z.ry*.45);
+   txt('深雪',z.x,z.y+2,7.5,'rgba(90,140,190,.75)')}
+  {const z=SNOW116.ice152;disk(z.x,z.y,z.rx,'#a8dcf5',z.ry);
+   disk(z.x-12,z.y-3,z.rx*.45,'rgba(255,255,255,.65)',z.ry*.4);
+   ink.strokeStyle='rgba(255,255,255,.8)';ink.lineWidth=1;
+   ink.beginPath();ink.moveTo(z.x-30,z.y+2);ink.lineTo(z.x-8,z.y-2);
+   ink.lineTo(z.x+14,z.y+3);ink.lineTo(z.x+34,z.y-1);ink.stroke();
+   txt('冰面',z.x,z.y+2,7.5,'rgba(50,110,160,.8)')}
+  // v152:雪原围栏彩旗
+  rect(10,46,364,3,'#8a5a34');rect(10,182,364,3,'#8a5a34');
+  for(let i=0;i<13;i++){const fx=14+i*30;
+   rect(fx,42,3,10,'#6b4a2a');rect(fx,178,3,10,'#6b4a2a');
+   ink.fillStyle=SNOW116.colors[i%4];ink.beginPath();
+   ink.moveTo(fx+3,43);ink.lineTo(fx+15,46);ink.lineTo(fx+3,49);ink.closePath();ink.fill()}
+  rect(10,46,3,139,'#8a5a34');rect(371,46,3,139,'#8a5a34');
   // 障碍:雪人/松树
   for(const o of SNOW116.obstacles){
    disk(o.x,o.y+9,o.r,'rgba(90,130,170,.30)',4);
@@ -20611,7 +20727,10 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
    v.players.forEach((p,i)=>{
     const x=118+i*52;
     disk(x,29,5,SNOW116.colors[i]);
-    txt(seatName(i)+' '+p.score,x+16,29,9,i===mySeat()?'#ffd23f':cream,'left',44)})}
+    const lead152=p.score>0&&p.score===Math.max(...v.players.map(q=>q.score));
+    txt((lead152?'👑':'')+seatName(i)+' '+p.score,x+16,27,9,i===mySeat()?'#ffd23f':cream,'left',44);
+    rect(x+9,33,34,2.6,'rgba(255,255,255,.25)');
+    rect(x+9,33,34*Math.max(0,p.hp)/100,2.6,p.hp>50?'#5ad67a':'#ff8fa3')})}
   keycap(354,6,24,22,'✕',leave,cream);
   if(!v){ // 大厅
    rect(42,52,300,112,'rgba(244,250,255,.94)');
@@ -20632,8 +20751,19 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
      keycap(122,146,140,26,'⚔️ 开始雪仗(AI补满)',startHost,'#2e9e5b');
     else txt(session.state.mySeat>=0?'等房主开始…':'正在找房主…',192,156,11,'#33506e')}}
   if(v){
+   for(const tr of v.trails||[])disk(tr.x,tr.y,tr.r,
+    'rgba(160,205,240,'+(.32*Math.min(1,tr.life/2)).toFixed(2)+')',tr.r*.42); // v152:滚痕脚印
+   for(const k of v.pickups||[]){const bob2=Math.sin(performance.now()/260+k.x)*2;
+    disk(k.x,k.y+8,10,'rgba(90,130,170,.35)',3.4);
+    disk(k.x,k.y+bob2,10.5,'rgba(255,255,255,.92)');
+    ink.strokeStyle=k.kind==='cocoa'?'#e8a13a':k.kind==='star'?'#ffd23f':'#5ab8e8';
+    ink.lineWidth=2;ink.beginPath();ink.arc(k.x,k.y+bob2,10.5,0,6.29);ink.stroke();
+    txt(k.kind==='cocoa'?'☕':k.kind==='star'?'⭐':'🛡',k.x,k.y+bob2,12,cream)}
    // 雪球弹
    for(const sh of v.shots){
+    if(sh.vx!==undefined){ink.strokeStyle='rgba(255,255,255,.65)';ink.lineWidth=sh.r*.7;
+     ink.lineCap='round';ink.beginPath();ink.moveTo(sh.x,sh.y);
+     ink.lineTo(sh.x-sh.vx*.055,sh.y-sh.vy*.055);ink.stroke()} // v152:飞行拖尾
     disk(sh.x,sh.y+9,sh.r*.8,'rgba(90,130,170,.35)',sh.r*.3);
     disk(sh.x,sh.y,sh.r,'#ffffff',sh.r*.92);
     disk(sh.x-sh.r*.3,sh.y-sh.r*.35,sh.r*.4,'#e8f4ff',sh.r*.34)}
@@ -20642,13 +20772,18 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
    const me=v.players[mySeat()];
    if(me&&me.alive&&!v.over){
     // 自己的雪球大小/闪避冷却
-    txt('雪球 '+Math.round((me.ball-SNOW116.minBall)/
-     (SNOW116.maxBall-SNOW116.minBall)*100)+'%',64,182,9,'#33506e');
+    txt('雪球 '+['小','中','大','满★'][snowTier152(me.ball)]+' '+
+     Math.round((me.ball-SNOW116.minBall)/(SNOW116.maxBall-SNOW116.minBall)*100)+'%',64,182,9,'#33506e');
+    for(let ti=0;ti<4;ti++)disk(112+ti*11,182,3.4,
+     ti<=snowTier152(me.ball)?'#5ab8e8':'rgba(90,130,170,.35)');
     rect(28,186,72,4,'rgba(30,50,80,.4)');
     rect(29,187,70*Math.max(0,Math.min(1,(me.ball-SNOW116.minBall)/
      (SNOW116.maxBall-SNOW116.minBall))),2,'#5ab8e8');
     txt(me.dodgeCd>0?'闪避冷却 '+me.dodgeCd.toFixed(1):'闪避就绪',150,182,9,
      me.dodgeCd>0?'#8aa4ba':'#2e9e5b')}
+   if(me&&me.alive&&!v.over){ // v152:瞄准虚线
+    for(let d=1;d<=5;d++){const ax=me.x+me.faceX*(20+d*11),ay=me.y-4+me.faceY*(14+d*8);
+     disk(ax,ay,2.4-d*.25,'rgba(58,123,213,'+(.75-d*.12).toFixed(2)+')')}}
    // 摇杆与按钮
    if(joyBase){disk(joyBase[0],joyBase[1],24,'rgba(90,150,200,.25)');
     disk(joyBase[0]+joyVec[0]*17,joyBase[1]+joyVec[1]*17,11,'rgba(255,255,255,.85)')}
@@ -20656,9 +20791,19 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
    for(const b of BTNS116){
     const active=[...pointers.values()].includes(b.id);
     disk(b.x,b.y,b.r,active?'rgba(90,184,232,.85)':'rgba(255,255,255,.78)');
+    if(b.id==='roll'&&me){ink.fillStyle='rgba(90,184,232,.45)';ink.beginPath();
+     ink.moveTo(b.x,b.y);ink.arc(b.x,b.y,b.r-1,-1.57,
+      -1.57+6.29*Math.max(0,Math.min(1,(me.ball-SNOW116.minBall)/(SNOW116.maxBall-SNOW116.minBall))));
+     ink.closePath();ink.fill()} // v152:滚键填充=雪球大小
     ink.strokeStyle='#5ab8e8';ink.lineWidth=2;ink.beginPath();
     ink.arc(b.x,b.y,b.r,0,6.29);ink.stroke();
-    txt(b.icon,b.x,b.y-5,13,cream);txt(b.label,b.x,b.y+9,9,'#33506e')}
+    txt(b.icon,b.x,b.y-5,13,cream);txt(b.label,b.x,b.y+9,9,'#33506e');
+    if(b.id==='dodge'&&me&&me.dodgeCd>0){ // v152:闪避冷却灰色扫过
+     const frac=Math.max(0,Math.min(1,me.dodgeCd/2.6));
+     ink.fillStyle='rgba(70,80,95,.62)';ink.beginPath();
+     ink.moveTo(b.x,b.y);ink.arc(b.x,b.y,b.r,-1.57,-1.57+6.29*frac);
+     ink.closePath();ink.fill();
+     txt(me.dodgeCd.toFixed(1),b.x,b.y+2,10,'#ffffff')}}
    if(v.over){
     rect(72,50,240,112,'rgba(30,52,84,.94)');
     txt('🏆 雪仗结束',192,68,16,sun);
@@ -20669,6 +20814,10 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
     if(mode==='guest')txt('等房主再来一局…',192,146,10,mint);
     else keycap(96,140,92,24,'▶ 再来一局',startHost,mint);
     keycap(196,140,92,24,'✕ 回街机',leave,cream)}}
+  {const now152=performance.now(); // v152:落雪
+   for(let i=0;i<34;i++){const fx=(i*67+now152*.012*(1+i%3))%384,
+     fy=(i*43+now152*.03*(1+(i%4)*.4))%192;
+    disk(fx,fy,i%3?1.1:1.7,'rgba(255,255,255,.85)')}}
   for(const q of particles)disk(q.x,q.y,q.r,'#ffffff',q.r);
   particles=particles.filter(q=>(q.life-=dt)>0);
   for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=170*dt}
@@ -20711,7 +20860,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100}={}){
   pointers.delete(e.pointerId)};
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endPtr;
  save()}
-globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,
+globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,snowTier152,
  snowMenu116,snowJoin116,snowLobby116,snowScene116};
 
 
@@ -21850,7 +21999,132 @@ toolIcon115=function(kind,level,size=52){
  return cv};
 globalThis.__PF141={bridgeAudit141,EAST_ROUTE141,rodIcon141};
 
+// ===== v151:全局无横条/铁轨接头对齐/真铁路站台 =====
+// 用户:每一条横条都要删,非常不美观还占地方;铁路接错,站台太简陋至少像真铁路。
+function railGeometry151(){return{center:[57*16+8,12*16+8],gauge:6,
+ hRails:[12*16+5,12*16+11],vRails:[57*16+5,57*16+11],
+ hEnd:57*16+13.5,vEnd:12*16+13.5,ballastEast:57*16+15,ballastSouth:12*16+15}} // v151:轨距中心对称无穿出桩
+function station151(){return{bridge:{...PLATFORM138.bridge,side:'south'},mine:{...PLATFORM138.mine,side:'east'},
+ features:['石砌站台','安全黄线','盲道','坡道','雨棚','长椅','站名牌','时刻表','站灯','栏杆']}} // v151:真铁路站台
+drawRails118=function(cx,cy){
+ const G151=railGeometry151();
+ // 横轨:桥边站东行至转角,钢轨止于竖轨外侧,不向东穿出
+ const x0=44*16-cx,x1=G151.ballastEast-cx,y=12*16-cy;
+ if(x1>-20&&x0<VW+20&&y>-24&&y<VH+24){
+  R2('#3d352a',x0,y+1,x1-x0,14);R2('#574d3e',x0,y+2,x1-x0,12);
+  for(let x=x0+2;x<57*16-cx-2;x+=7){R2('#4a2f1c',x,y+2,4,12);R2('#6b4423',x,y+2,4,2);R2('#2e1c10',x,y+12,4,2)}
+  for(const ry of G151.hRails){R2('#23232b',x0,ry-cy,G151.hEnd-44*16,2.5);R2('#e8ecf2',x0,ry-cy,G151.hEnd-44*16,1)}
+ }
+ // 竖轨:转角北行至矿口,钢轨止于横轨外侧,不向南穿出
+ const vx=57*16-cx,vy0=8*16-cy,vy1=G151.ballastSouth-cy;
+ if(vx>-24&&vx<VW+20&&vy1>-20&&vy0<VH+24){
+  R2('#3d352a',vx+1,vy0,14,vy1-vy0);R2('#574d3e',vx+2,vy0,12,vy1-vy0);
+  for(let yy=vy0+2;yy<12*16-cy-2;yy+=7){R2('#4a2f1c',vx+2,yy,12,4);R2('#6b4423',vx+2,yy,2,4);R2('#2e1c10',vx+12,yy,2,4)}
+  for(const rx of G151.vRails){R2('#23232b',rx-cx,vy0,2.5,G151.vEnd-8*16);R2('#e8ecf2',rx-cx,vy0,1,G151.vEnd-8*16)}
+ }
+ // 转角扇形枕木衔接
+ const jx=G151.center[0]-cx,jy=G151.center[1]-cy;
+ if(jx>-24&&jx<VW+24&&jy>-24&&jy<VH+24){
+  for(let i=0;i<4;i++){const a=Math.PI*(.08+i*.11);
+   line(jx-Math.cos(a)*7,jy+Math.sin(a)*7,jx+Math.cos(a)*7,jy-Math.sin(a)*7,'#5a3a20',3.2)}
+  R2('#23232b',jx-3,jy-3,2.5,8);R2('#23232b',jx+3,jy-3,2.5,8);
+  R2('#e8ecf2',jx-3,jy-3,1,8);R2('#e8ecf2',jx+3,jy-3,1,8);
+ }
+};
+function drawStation151(cx,cy){
+ const S=station151();
+ for(const k of['bridge','mine']){
+  const r=S[k],x=r.x-cx,y=r.y-cy,horiz=k==='bridge';
+  if(x+r.w<-30||x>VW+30||y+r.h<-30||y>VH+30)continue;
+  shadow40(x+r.w/2,y+r.h+2,r.w/2,3);
+  // 石砌站台面+侧壁砖缝
+  R2('#7d7468',x,y,r.w,r.h);R2('#a79b8a',x,y,r.w,3);
+  R2('#8f8474',x+1,y+3,r.w-2,r.h-4);
+  for(let i=6;i<r.w-3;i+=9)R2('#6b6257',x+i,y+3,1,r.h-4);
+  for(let j=7;j<r.h-2;j+=6)R2('#6b6257',x+1,y+j,r.w-2,.8);
+  if(season()===3)R2('rgba(240,248,255,.55)',x+1,y+1,r.w-2,1.6); // 站台边雪
+  // 安全黄线+盲道圆点(靠轨道一侧)
+  if(horiz){R2('#f2c94c',x+2,y+1.6,r.w-4,1.6);
+   for(let i=4;i<r.w-3;i+=5)oval('#d9a441',x+i,y+5.4,1.1,1.1);
+   // 两端坡道
+   R2('#958a78',x-5,y+4,5,r.h-4);R2('#958a78',x+r.w,y+4,5,r.h-4);
+   R2('#b3a68f',x-5,y+4,5,2);R2('#b3a68f',x+r.w,y+4,5,2);
+  }else{R2('#f2c94c',x+1.6,y+2,1.6,r.h-4);
+   for(let j=4;j<r.h-3;j+=5)oval('#d9a441',x+5.4,y+j,1.1,1.1);
+   R2('#958a78',x+4,y-5,r.w-4,5);R2('#958a78',x+4,y+r.h,r.w-4,5);
+  }
+  // 雨棚立柱+棚顶(后侧,不压轨道/人物通道)
+  const px=horiz?[x+7,x+r.w-9]:[x+r.w-7,x+r.w-7];
+  const py=horiz?[y+r.h-4,y+r.h-4]:[y+7,y+r.h-9];
+  for(let i=0;i<2;i++){R2('#3a3f47',px[i],py[i]-17,2.4,17);R2('#6b7280',px[i],py[i]-17,1,17)}
+  if(horiz){R2('#5a3a2a',x+3,y+r.h-21,r.w-6,4);R2('#8a5a3a',x+3,y+r.h-21,r.w-6,1.6);
+   for(let i=5;i<r.w-5;i+=7)R2('#6e452a',x+i,y+r.h-20,1.4,3)}
+  else{R2('#5a3a2a',x+r.w-11,y+3,4,r.h-6);R2('#8a5a3a',x+r.w-11,y+3,1.6,r.h-6);
+   for(let j=5;j<r.h-5;j+=7)R2('#6e452a',x+r.w-10,y+j,3,1.4)}
+  // 长椅
+  const bx=horiz?x+r.w/2-9:x+r.w-13,by=horiz?y+r.h-9:y+r.h/2-4;
+  R2('#6b4423',bx,by,18,3);R2('#8a5f38',bx,by,18,1.2);
+  R2('#4a2f1c',bx+1,by+3,2,3);R2('#4a2f1c',bx+15,by+3,2,3);
+  R2('#6b4423',bx,by-4,18,2.4);
+  // 站灯
+  const lx=horiz?x+r.w-13:x+r.w-8,ly=horiz?y+8:y+9;
+  R2('#3a3f47',lx,ly-8,1.8,10);oval('#ffe9a0',lx+.9,ly-10,3,3);oval('#fff6d8',lx+.9,ly-10,1.6,1.6);
+  // 后侧栏杆
+  if(horiz){for(let i=3;i<r.w-2;i+=8)R2('#4a5058',x+i,y+r.h-3,1.6,3);
+   R2('#4a5058',x+2,y+r.h-3.4,r.w-4,1.2)}
+  else{for(let j=3;j<r.h-2;j+=8)R2('#4a5058',x+r.w-3,y+j,3,1.6);
+   R2('#4a5058',x+r.w-3.4,y+2,1.2,r.h-4)}
+ }
+ // 站名牌+时刻表牌
+ const s=sign138(),sx=s.x-cx,sy=s.y-cy;
+ if(sx+s.w>-20&&sx<VW+20&&sy+s.h>-30&&sy<VH+30){
+  R2('#3a3f47',sx+4,sy+10,2.6,20);R2('#3a3f47',sx+s.w-7,sy+10,2.6,20);
+  R2('#1f2a36',sx-1,sy-1,s.w+2,s.h+2);R2('#f4f1e6',sx,sy,s.w,s.h);
+  R2('#2e6b4f',sx,sy,s.w,2.6);
+  ctx.font='700 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#1f2a36';
+  ctx.fillText('桥边矿车站',sx+s.w/2,sy+10.5,s.w-2);
+  // 时刻表小牌
+  R2('#1f2a36',sx+s.w+3,sy+2,15,17);R2('#fffdf2',sx+s.w+4,sy+3,13,15);
+  ctx.font='700 5px '+FONT_STACK;ctx.fillStyle='#1f2a36';
+  ctx.fillText('时刻表',sx+s.w+10.5,sy+8,13);
+  for(let i=0;i<3;i++)R2('#9aa3ad',sx+s.w+5.5,sy+10+i*2.6,10,.8);
+ }
+ const near=Math.hypot(G.x-44.5*16,G.y-12.8*16)<110?'桥边矿车站'
+  :Math.hypot(G.x-57.8*16,G.y-10.5*16)<110?'矿区矿车站':null;
+ if(near&&near[0]==='矿'){const px=57.8*16-cx,py=8.7*16-cy;
+  if(px>-50&&px<VW+50&&py>-20&&py<VH+20){
+   R2('#1f2a36',px-27,py-7,54,12);R2('#2e6b4f',px-27,py-7,54,2.2);
+   ctx.font='700 8.5px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle='#f4f1e6';
+   ctx.fillText(near,px,py+2.5,52)}}
+}
+drawPlatform138=function(cx,cy){drawStation151(cx,cy)}; // v151:真铁路站台
+const draw151base=draw;let last151=performance.now();
+draw=function(){
+ draw151base();
+ const now=performance.now(),dt=Math.min(.05,(now-last151)/1000);last151=now;
+ const q=globalThis.__float151||[];
+ if(!q.length)return;
+ const f=q[0];f.t+=dt;
+ const dur=Math.min(3.4,1.5+f.text.length*.05);
+ if(f.t>dur){q.shift();return}
+ if(scene||open)return;
+ const[cx,cy]=cam(),px=G.x-cx,py=G.y-cy-26-Math.min(8,f.t*7);
+ const alpha=f.t<.15?f.t/.15:f.t>dur-.4?Math.max(0,(dur-f.t)/.4):1;
+ ink.save();ink.globalAlpha=alpha;
+ ink.font='700 9px '+FONT_STACK;ink.textAlign='center';
+ // 无底飘字:只描边文字,不画横条底
+ const maxW=Math.min(230,VW-24);
+ let lines=[f.text];
+ if(ink.measureText&&ink.measureText(f.text).width>maxW){
+  const mid=Math.ceil(f.text.length/2);lines=[f.text.slice(0,mid),f.text.slice(mid)]}
+ lines.forEach((ln,i)=>{ink.lineWidth=3;ink.strokeStyle='rgba(43,33,24,.85)';
+  ink.strokeText(ln,px,py+i*11,maxW);ink.fillStyle='#fff6e6';ink.fillText(ln,px,py+i*11,maxW)});
+ ink.restore();
+};
+globalThis.__PF151={railGeometry151,station151,drawStation151,
+ float151:()=>globalThis.__float151||[]};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v150')){sessionStorage.setItem('pf-reload-v150','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v150').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v152')){sessionStorage.setItem('pf-reload-v152','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v152').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
