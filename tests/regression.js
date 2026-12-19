@@ -4568,7 +4568,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v164'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v165'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4915,7 +4915,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v164');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v165');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x>=8&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
@@ -4923,15 +4923,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h<=47&&t.h===0,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v164')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v164')")&&sw.includes('pixel-farm:v164:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v165')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v165')")&&sw.includes('pixel-farm:v165:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v164');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v165');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v160地标无三角箭头:'+d.sign,!(/[◀▶▲]/.test(l.text))&&l.text.includes(r.name),JSON.stringify(r));
@@ -4939,7 +4939,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w<=294&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h<=47&&l.x+l.w/2===150&&t.h===0,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v164')")&&src.includes("register('sw.js?v=v164')")&&sw.includes('pixel-farm:v164:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v165')")&&src.includes("register('sw.js?v=v165')")&&sw.includes('pixel-farm:v165:'));
 }
 
 {
@@ -5151,7 +5151,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v164"));
+ ok('v152版本徽标',src.includes("const VERSION='v165"));
 }
 
 {
@@ -5183,7 +5183,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v154版本徽标',src.includes("const VERSION='v164"));
+ ok('v154版本徽标',src.includes("const VERSION='v165"));
 }
 
 {
@@ -5199,26 +5199,26 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v154版本徽标',src.includes("const VERSION='v164"));
+ ok('v154版本徽标',src.includes("const VERSION='v165"));
 }
 
 {
  // v154 街机菜单图片卡片:8张手绘插画卡紧凑网格,不再大面板文字按钮堆
  const F=sandbox.__PF154||{};
- ok('v154街机卡片清单',Array.isArray(F.games154)&&F.games154.length===8,JSON.stringify(F.games154&&F.games154.map(g=>g.id)));
+ ok('v154街机卡片清单',Array.isArray(F.games154)&&F.games154.length===9,JSON.stringify(F.games154&&F.games154.map(g=>g.id)));
  if(Array.isArray(F.games154)){
-  ok('v154插画各不相同',new Set(F.games154.map(g=>g.art)).size===8&&F.games154.every(g=>g.name&&g.tag));
+  ok('v154插画各不相同',new Set(F.games154.map(g=>g.art)).size===9&&F.games154.every(g=>g.name&&g.tag));
   ok('v154八游戏齐全',['match','merge','ddz','balloon','snow','piano','ninja','link'].every(id=>F.games154.some(g=>g.id===id)));
  }
  if(F.arcadeGeom154){
   const land=F.arcadeGeom154(956,440),small=F.arcadeGeom154(667,375),port=F.arcadeGeom154(440,956);
-  ok('v154横屏4x2紧凑',land.cols===4&&land.rows===2&&land.panelW<=780&&land.panelH<=410,JSON.stringify(land));
+  ok('v154横屏紧凑',land.cols===5&&land.rows===2&&land.panelW<=820&&land.panelH<=410,JSON.stringify(land));
   ok('v154小横屏不超屏',small.panelW<=667-16&&small.panelH<=375-12&&small.cardW>=120,JSON.stringify(small));
-  ok('v154竖屏2列',port.cols===2&&port.rows===4&&port.panelW<=440-16,JSON.stringify(port));
+  ok('v154竖屏3列',port.cols===3&&port.rows===3&&port.panelW<=440-16,JSON.stringify(port));
  }
  ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
  ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
- ok('v154版本徽标',src.includes("const VERSION='v164"));
+ ok('v154版本徽标',src.includes("const VERSION='v165"));
 }
 
 {
@@ -5238,7 +5238,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v156牌心画水果不画数字',src.includes('v156:牌心水果')&&!src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX'));
  ok('v156角标点数花色保留',src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX')&&src.includes('ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX'));
- ok('v156版本徽标',src.includes("const VERSION='v164"));
+ ok('v156版本徽标',src.includes("const VERSION='v165"));
 }
 
 {
@@ -5260,7 +5260,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v155站台先入队同帧',src.includes('v155:站台先入队'));
  ok('v155站台相机半像素吸附',src.includes('v155:站台相机吸附'));
- ok('v155版本徽标',src.includes("const VERSION='v164")); // v155随v156合并发布
+ ok('v155版本徽标',src.includes("const VERSION='v165")); // v155随v156合并发布
 }
 
 {
@@ -5299,7 +5299,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v157无滚按键',!src.includes("id:'roll'")&&!src.includes('按住「滚」'));
  ok('v157菜单说明走动自动滚',src.includes('走动就会自动滚雪球'));
- ok('v157版本徽标',src.includes("const VERSION='v164"));
+ ok('v157版本徽标',src.includes("const VERSION='v165"));
 }
 
 
@@ -5339,7 +5339,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v159馆内搬迁入口',src.includes('📦 搬迁水族馆'));
  ok('v159建造管理搬迁入口',src.includes('📦 搬迁水族馆（4×3，免费）'));
  ok('v159水族馆外观精致化',src.includes('v160:水族馆建筑精致化')&&src.includes('v160:水族馆馆内精致化'));
- ok('v159版本徽标',src.includes("const VERSION='v164"));
+ ok('v159版本徽标',src.includes("const VERSION='v165"));
 }
 
 
@@ -5364,7 +5364,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.FURN_ICON160)ok('v160家具图标放大',F.FURN_ICON160.scale>=.44&&F.FURN_ICON160.slot>=13,JSON.stringify(F.FURN_ICON160));
  ok('v160摆放有效无效预览',src.includes('v160:摆放格有效无效预览'));
  ok('v160地标牌框内无三角',src.includes('v160:地标牌框内无三角'));
- ok('v160版本徽标',src.includes("const VERSION='v164"));
+ ok('v160版本徽标',src.includes("const VERSION='v165"));
 }
 
 
@@ -5391,7 +5391,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v162移动模式可换设施',src.includes('v162:移动卫浴设施'));
  ok('v162摆放页可放回设施',src.includes('v162:卫浴设施摆放页'));
  ok('v162卫浴精致化绘制',src.includes('v162:卫浴设施精致化'));
- ok('v162版本徽标',src.includes("const VERSION='v164"));
+ ok('v162版本徽标',src.includes("const VERSION='v165"));
 }
 
 
@@ -5405,7 +5405,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v163干湿土区分',src.includes('v163:干土裂纹湿土水洼'));
  ok('v163阿梅田同步造型',src.includes('v163:阿梅田分种类'));
  ok('v163成熟闪烁提示',src.includes('v163:成熟闪烁'));
- ok('v163版本徽标',src.includes("const VERSION='v164"));
+ ok('v163版本徽标',src.includes("const VERSION='v165"));
 }
 
 {
@@ -5437,7 +5437,106 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v164雪天不当雨天',src.includes('v164:雪天不躲雨'));
  ok('v164动物身体描边绘制',src.includes('v164:动物身体描边'));
- ok('v164版本徽标',src.includes("const VERSION='v164"));
+ ok('v164版本徽标',src.includes("const VERSION='v165"));
+}
+
+{
+ // v165 方块僵尸幸存者:原创街机生存射击,单人AI队友+四人房间码合作
+ const F=sandbox.__PF165||{},A=sandbox.__PF154||{};
+ ok('v165僵尸API导出',typeof F.zombie165==='function'&&typeof F.zombieSession165==='function'&&typeof F.zombieMenu165==='function'&&typeof F.zombieScene165==='function');
+ ok('v165街机第九张图片卡',Array.isArray(A.games154)&&A.games154.length===9&&A.games154.some(g=>g.id==='zombie'&&g.art==='zombie'),JSON.stringify(A.games154&&A.games154.map(g=>g.id)));
+ if(A.arcadeGeom154){
+  const land=A.arcadeGeom154(956,440),small=A.arcadeGeom154(667,375),port=A.arcadeGeom154(440,956);
+  ok('v165九卡横屏不超屏',land.cols===5&&land.rows===2&&land.panelH<=410&&small.panelW<=651&&small.panelH<=363,JSON.stringify([land,small]));
+  ok('v165九卡竖屏3x3',port.cols===3&&port.rows===3&&port.panelW<=424,JSON.stringify(port));
+ }
+ if(F.zombie165){
+  const g=F.zombie165({seed:165,humans:1,difficulty:'normal',map:'farm'});
+  ok('v165四名幸存者AI补位',g.state.players.length===4&&g.state.players[0].ai===false&&g.state.players.slice(1).every(p=>p.ai));
+  ok('v165第一波尸潮生成',g.state.wave===1&&g.state.zombies.length>=6&&g.state.toSpawn>0,JSON.stringify([g.state.zombies.length,g.state.toSpawn]));
+  const me=g.state.players[0],z=g.state.zombies[0];g.state.players.slice(1).forEach(p=>{p.ai=false;p.x=36;p.y=58});
+  me.x=100;me.y=110;z.x=142;z.y=110;z.hp=10;z.maxHp=10;
+  for(let i=0;i<50&&z.hp>0;i++)g.update(1/60,[{aimX:1,aimY:0,fire:true}]);
+  ok('v165开火真打僵尸计分',z.hp<=0&&g.state.kills>=1&&me.score>0,JSON.stringify([z.hp,g.state.kills,me.score]));
+  const w0=me.weapon;g.update(1/60,[{switch:true}]);
+  ok('v165切武器真切换',me.weapon!==w0&&me.ammo>0,JSON.stringify([w0,me.weapon,me.ammo]));
+  me.ammo=0;me.reserve=30;g.update(1/60,[{reload:true}]);
+  for(let i=0;i<100;i++)g.update(1/60,[{}]);
+  ok('v165换弹真补弹扣备弹',me.ammo>0&&me.reserve<30,JSON.stringify([me.ammo,me.reserve]));
+  const x0=me.x;g.update(1/60,[{mx:1,my:0,dash:true}]);
+  for(let i=0;i<12;i++)g.update(1/60,[{mx:1,my:0}]);
+  ok('v165冲刺位移且冷却可见',me.x>x0+12&&me.dashCd>0,JSON.stringify([x0,me.x,me.dashCd]));
+  // AI队友会开火
+  const gAi=F.zombie165({seed:166,humans:1,difficulty:'normal',map:'farm'});
+  const ai=gAi.state.players[1],za=gAi.state.zombies[0];
+  ai.x=100;ai.y=110;za.x=150;za.y=110;za.hp=12;za.maxHp=12;
+  gAi.state.players[0].x=40;gAi.state.players[0].y=60;
+  for(let i=0;i<180&&za.hp>0;i++)gAi.update(1/60,[{}]);
+  ok('v165AI队友真射击',za.hp<=0||ai.score>0,JSON.stringify([za.hp,ai.score]));
+  // 倒地与救援
+  const gR=F.zombie165({seed:167,humans:2,difficulty:'normal',map:'farm'});
+  const down=gR.state.players[0],mate=gR.state.players[1];
+  down.x=120;down.y=110;down.hp=1;mate.x=132;mate.y=110;
+  const zr=gR.state.zombies[0];zr.x=126;zr.y=110;zr.atkCd=0;
+  for(let i=0;i<90&&!down.downed;i++)gR.update(1/60,[{},{}]);
+  ok('v165僵尸能打倒玩家',down.downed===true,JSON.stringify([down.hp,down.downed]));
+  mate.x=down.x+12;mate.y=down.y;
+  for(let i=0;i<240&&down.downed;i++)gR.update(1/60,[{},{}]);
+  ok('v165队友救援倒地者',down.downed===false&&down.hp>0,JSON.stringify([down.hp,down.downed,down.reviveP]));
+  // 补给拾取
+  const gP=F.zombie165({seed:168,humans:1});
+  const pp=gP.state.players[0];pp.hp=40;pp.reserve=0;
+  gP.state.pickups.push({id:999,kind:'med',x:pp.x,y:pp.y,t:20});
+  gP.update(1/60,[{}]);
+  ok('v165医疗包真回血',pp.hp>40,'hp='+pp.hp);
+  gP.state.pickups.push({id:1000,kind:'ammo',x:pp.x,y:pp.y,t:20});
+  gP.update(1/60,[{}]);
+  ok('v165弹药包真补备弹',pp.reserve>0,'reserve='+pp.reserve);
+  // 爆炸桶
+  const gB=F.zombie165({seed:169,humans:1});
+  const barrel=gB.state.barrels.find(b=>b.alive),zb=gB.state.zombies[0];
+  zb.x=barrel.x+18;zb.y=barrel.y;zb.hp=30;zb.maxHp=30;
+  const pb=gB.state.players[0];pb.x=barrel.x-52;pb.y=barrel.y;
+  for(let i=0;i<90&&barrel.alive;i++)gB.update(1/60,[{aimX:1,aimY:0,fire:true}]);
+  ok('v165油桶可打爆伤尸',barrel.alive===false&&zb.hp<30,JSON.stringify([barrel.alive,zb.hp]));
+  // 波次清完进入三选一强化,选择真生效
+  const gU=F.zombie165({seed:170,humans:1});
+  gU.state.zombies.length=0;gU.state.toSpawn=0;gU.update(1/60,[{}]);
+  ok('v165波后三选一强化',gU.state.phase==='upgrade'&&gU.state.choices.length===3,JSON.stringify([gU.state.phase,gU.state.choices]));
+  const pu=gU.state.players[0],beforeU=[pu.dmgMul,pu.maxHp,pu.speedMul,pu.rateMul,pu.armor,pu.grenades];
+  gU.update(1/60,[{choose:0}]);
+  ok('v165强化选择真生效进下一波',gU.state.phase==='fight'&&gU.state.wave===2&&[pu.dmgMul,pu.maxHp,pu.speedMul,pu.rateMul,pu.armor,pu.grenades].some((v,i)=>v>beforeU[i]),JSON.stringify([gU.state.phase,gU.state.wave]));
+  // 难度与地图
+  const easy=F.zombie165({seed:171,humans:1,difficulty:'easy',map:'farm'});
+  const hard=F.zombie165({seed:171,humans:1,difficulty:'hard',map:'station'});
+  ok('v165难度真影响尸潮',hard.state.toSpawn+hard.state.zombies.length>easy.state.toSpawn+easy.state.zombies.length&&hard.state.zombies[0].maxHp>easy.state.zombies[0].maxHp);
+  ok('v165两张战场障碍不同',JSON.stringify(easy.state.obstacles)!==JSON.stringify(hard.state.obstacles));
+  ok('v165实体上限防发热',F.ZOMBIE165.maxZombies<=36&&F.ZOMBIE165.maxBullets<=90&&F.ZOMBIE165.maxParticles<=110,JSON.stringify(F.ZOMBIE165));
+ }
+ if(F.zombieSession165){
+  const sent=[];const host=F.zombieSession165({role:'host',id:'h',send:m=>sent.push(m)});
+  host.setSettings('hard','station');
+  ok('v165房主设置广播',sent.some(m=>m.t==='settings'&&m.difficulty==='hard'&&m.map==='station'),JSON.stringify(sent));
+  host.onMessage({t:'hello',from:'g1'});
+  host.onMessage({t:'hello',from:'g2'});
+  host.onMessage({t:'hello',from:'g3'});
+  host.onMessage({t:'hello',from:'g4'});
+  ok('v165合作最多四人第五人拒绝',host.state.seats.filter(s=>s.kind==='human').length===4&&sent.some(m=>m.t==='full'&&m.to==='g4'),JSON.stringify(host.state.seats));
+  host.start(165);
+  ok('v165开局广播种子设置',sent.some(m=>m.t==='start'&&m.seed===165&&m.difficulty==='hard'&&m.map==='station'));
+  host.onMessage({t:'input',from:'g1',input:{mx:1,my:0,fire:true,aimX:1,aimY:0}});
+  const gx=host.state.game.state.players[1].x;
+  for(let i=0;i<30;i++)host.tick(1/60,{});
+  ok('v165客人输入进房主模拟',host.state.game.state.players[1].x>gx,JSON.stringify([gx,host.state.game.state.players[1].x]));
+  const snap=host.snapshot();
+  ok('v165快照含玩家僵尸波次',snap.players.length===4&&Array.isArray(snap.zombies)&&snap.wave===1&&snap.map==='station');
+  host.onMessage({t:'bye',from:'g1'});
+  ok('v165客人离开AI接管',host.state.seats[1].kind==='ai'&&host.state.game.state.players[1].ai===true);
+ }
+ ok('v165原创方块幸存者绘制',src.includes('v165:方块僵尸幸存者'));
+ ok('v165双摇杆瞄准射击',src.includes('v165:右摇杆瞄准射击'));
+ ok('v165无长横幅提示',!src.includes('zombieBanner165'));
+ ok('v165版本徽标',src.includes("const VERSION='v165"));
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
