@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v168">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v169">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -421,7 +421,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v168 · 2026-12-20';
+const VERSION='v169 · 2026-12-20';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5046,8 +5046,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v168'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v168'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v169'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v169'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -24030,7 +24030,179 @@ toolHudKey115='';updateToolHud115(); // HUD立刻换旧图标,不等签名变化
 globalThis.__PF168={OLD_TOOL168,oldTool168,oldToolShape168,oldToolIcon168};
 
 
+
+// ===== v169:圣诞氛围 =====
+// 马上圣诞村里却没一点氛围:冬季广场立大圣诞树+树下礼物堆(每天真领一份),
+// 广场/街道拉彩灯串,每栋房子屋檐彩灯+门上花环,NPC与玩家戴圣诞帽围围巾,
+// 夜里灯光更亮并有铃铛声。装饰只在冬季出现,换季自动收起,不挡路不盖人:
+// 树按脚底深度排序且实体挡路,彩灯串在头顶小灯泡不遮脸,房屋装饰贴墙面。
+const XMAS169={
+ tree:{x:30,y:21},
+ gifts:[[28,22],[29,22],[31,22],[32,22],[29,20],[31,20],[28,21],[32,21]],
+ strings:[[[23,20],[30,19]],[[30,19],[37,20]],[[23,26],[30,23]],[[30,23],[37,26]],
+  [[26,17],[34,17]],[[24,29],[36,29]],[[25,6],[31,6]],[[16,4],[25,6]]],
+ houses:[[6,3],[25,6],[31,6],[16,4],[33,2],[26,1],[17,9],[27,13],[7,42],[18,42],[39,58],[12,42]]};
+const XMAS_COL169=['#ff576b','#ffd23c','#35e08a','#4ab8ff','#ff9ecb','#fff3b0'];
+function isChristmas169(){return season()===3}
+function claimChristmasGift169(){
+ if(!isChristmas169()||G.xmasGift169Day===G.day)return null;
+ G.xmasGift169Day=G.day;
+ const pool=[['蜂蜜',1],['草莓',2],['野花',3],['小鱼',2],['木材',6],['蜂蜜蛋糕',1]];
+ const [item,qty]=pool[Math.floor(Math.random()*pool.length)];
+ const gold=60+Math.floor(Math.random()*121);
+ G.gold+=gold;add(item,qty);save();
+ return{gold,item,qty,text:'🎁 圣诞礼物：金币 +'+gold+'，'+item+'×'+qty}}
+function xmasGift169(){
+ const r=claimChristmasGift169();
+ if(!r)return say('今天的圣诞礼物领过啦，明天树下还有新的');
+ burst(XMAS169.tree.x*16+8,XMAS169.tree.y*16+4,'#ffd23c');
+ burst(XMAS169.tree.x*16+8,XMAS169.tree.y*16+10,'#ff576b');
+ chime(784,988,1175,1568);say(r.text);hud()}
+function drawGift169(x,y,i,t){ // v169:圣诞礼物堆
+ const cols=[['#c0392b','#ffd23c'],['#2e7d5b','#ff576b'],['#3a6ad8','#fff3b0'],['#8a4ab8','#35e08a']][i%4];
+ const w=7+(i%3),h=5+(i%2),bob=Math.sin(t*2+i*1.7)*.3;
+ R2('#00000030',x-w/2,y+2.6,w,1.4);
+ R2(cols[0],x-w/2,y-h+bob,w,h);R2('#ffffff38',x-w/2,y-h+bob,w,1.2);
+ R2(cols[1],x-.7,y-h+bob,1.4,h);R2(cols[1],x-w/2,y-h/2+bob,w,1.2);
+ oval(cols[1],x-1.6,y-h-1+bob,1.7,1.1);oval(cols[1],x+1.6,y-h-1+bob,1.7,1.1);
+ oval('#fff',x,y-h-1.2+bob,1,1)}
+function drawXmasTree169(x,y,t){ // v169:广场圣诞树
+ const night=daylight().lamp;
+ oval('#00000038',x+1,y+15,30,5);oval('#eef7ff',x,y+14,29,4.4); // 雪地底座
+ R2('#6b4423',x-3.5,y+6,7,10);R2('#8a5a30',x-3.5,y+6,2.4,10); // 树干
+ const tiers=[[38,9],[31,-7],[23,-23],[15,-38]];
+ tiers.forEach(([w,ty],li)=>{
+  for(let j=0;j<8;j++){const ww=w*(j+1)/8;
+   R2('#123d24',x-ww-.7,y+ty+j*1.9,ww*2+1.4,2.1);
+   R2(li%2?'#1d6b3a':'#227a42',x-ww,y+ty+j*1.9,ww*2,1.9)}
+  R2('#f3fbffcc',x-w*.36,y+ty,w*.72,1.3); // 每层积雪
+  // 金色螺旋彩带
+  for(let j=0;j<=10;j++){const q=j/10,bx=x-w*.78+q*w*1.56,by=y+ty+1+q*12;
+   R2('#e8c25a',bx-1,by,2.2,1.1)}});
+ // 彩球+彩灯(闪烁,夜里带光晕)
+ for(let i=0;i<28;i++){const a=i*2.399,ty=-36+((i*41)%48),w=8+((ty+38)/50)*28;
+  const bx=x+Math.cos(a)*w*.82,by=y+ty+Math.sin(a)*2.2;
+  const col=XMAS_COL169[i%6],tw=.55+.45*Math.sin(t*4+i*1.3);
+  if(night)oval(col+'55',bx,by,2.6*tw+1,2.6*tw+1);
+  oval(col,bx,by,1.35,1.35);R2('#ffffffcc',bx-.5,by-.7,.8,.8)}
+ // 树顶星星
+ const sp=1+.16*Math.sin(t*3);
+ if(night)oval('#ffd23c44',x,y-45,11*sp,11*sp);
+ ctx.fillStyle='#ffd23c';ctx.beginPath();
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=(i%2?3.2:7.4)*sp;
+  const px=x+Math.cos(a)*r,py=y-45+Math.sin(a)*r;
+  i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+ ctx.closePath();ctx.fill();oval('#fff3b0',x,y-45,1.8,1.8);
+ // 树下礼物围一圈
+ XMAS169.gifts.forEach(([gx,gy],i)=>{
+  drawGift169(x+(gx-XMAS169.tree.x)*13,y+13+(gy-XMAS169.tree.y)*3.6,i,t)})}
+function drawString169(x1,y1,x2,y2,t,seed){ // v169:圣诞彩灯串
+ const night=daylight().lamp,n=Math.max(6,Math.round(Math.hypot(x2-x1,y2-y1)/9));
+ ctx.strokeStyle='#2c4634';ctx.lineWidth=.8;ctx.beginPath();
+ for(let i=0;i<=n;i++){const q=i/n,px=x1+(x2-x1)*q,
+  py=y1+(y2-y1)*q+Math.sin(q*Math.PI)*7;
+  i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+ ctx.stroke();
+ for(let i=1;i<n;i++){const q=i/n,px=x1+(x2-x1)*q,
+  py=y1+(y2-y1)*q+Math.sin(q*Math.PI)*7;
+  const col=XMAS_COL169[(i+seed)%6],tw=.6+.4*Math.sin(t*4.4+i*1.9+seed);
+  R2('#2c4634',px-.4,py,.8,2);
+  if(night)oval(col+'4d',px,py+3.4,3.6*tw+1.2,3.6*tw+1.2);
+  oval(col,px,py+3.4,1.45,1.9);R2('#ffffffcc',px-.45,py+2.6,.8,.8)}}
+function drawHouseXmas169(a,b,t,seed){ // v169:房屋圣诞花环
+ // a,b 与 houseArt 绘制原点一致(68x60):屋檐一串彩灯+门上花环+窗边小灯
+ const night=daylight().lamp;
+ for(let i=0;i<13;i++){const px=a+3+i*5.2,py=b+30.6+Math.sin(i/12*Math.PI)*1.6;
+  const col=XMAS_COL169[(i+seed)%6],tw=.6+.4*Math.sin(t*4+i*1.6+seed);
+  if(night)oval(col+'4d',px,py,3*tw+1,3*tw+1);
+  oval(col,px,py,1.3,1.6)}
+ const wx=a+32,wy=b+40; // 门上花环(门在x25..38,y36..56)
+ oval('#1d6b3a',wx,wy,5.6,5.6);oval('#227a42',wx-1,wy-1,4.6,4.6);
+ oval('#7a4a26',wx,wy,2.7,2.7);
+ for(let i=0;i<8;i++){const an=i/8*6.2832;
+  oval(i%2?'#ff576b':'#ffd23c',wx+Math.cos(an)*4.4,wy+Math.sin(an)*4.4,1.05,1.05)}
+ R2('#c0392b',wx-2.4,wy+4.6,2.2,3);R2('#c0392b',wx+.2,wy+4.6,2.2,3);
+ oval('#e0452f',wx,wy+4.4,1.5,1.3);
+ // 门边雪人小摆件
+ oval('#fff',a+17,b+52,3.6,3.2);oval('#fff',a+17,b+46.8,2.6,2.5);
+ R2('#e8912f',a+18.6,b+46.4,2.6,.9);R2('#333',a+15.8,b+45.8,.8,.8);
+ R2('#c0392b',a+14.6,b+49.4,4.8,1.5)}
+function santaHat169(g,i){ // v169:NPC圣诞装扮
+ const p=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+ const scarf=['#c0392b','#2e7d5b','#3a6ad8','#e0457a','#8a4ab8','#e8912f'][i%6];
+ p(-8,-6,16,3.4,scarf);p(-8,-6,16,1,'#ffffff55'); // 围巾
+ p(3,-3,4,7,scarf);p(3,3,4,1.4,'#fff'); // 围巾尾+白边
+ for(let j=0;j<4;j++){const w=17-j*3.4;p(-8.5+j*1.7,-27-j*2.6,w,3,'#c0392b')} // 圣诞帽身
+ p(4,-36,4,6,'#c0392b'); // 帽尖垂向一侧
+ g.fillStyle='#fff';g.beginPath();g.arc(7,-29.5,2.8,0,6.2832);g.fill(); // 白绒球
+ p(-9.5,-25.4,19,3.4,'#fff');p(-9.5,-25.4,19,1,'#e8eef2')} // 白帽檐
+const npcArt169base=npcArt;
+npcArt=function(g,i,x,y,s,t){npcArt169base(g,i,x,y,s,t);
+ if(isChristmas169()){g.save();g.translate(x,y);g.scale(s,s);santaHat169(g,i);g.restore()}};
+const yanArt169base=yanArt;
+yanArt=function(g,x,y,s,t){yanArt169base(g,x,y,s,t);
+ if(isChristmas169()){g.save();g.translate(x,y);g.scale(s,s);santaHat169(g,4);g.restore()}};
+const person169base=person;
+person=function(px,py,shirt,hair,f,step,hat){person169base(px,py,shirt,hair,f,step,hat);
+ if(isChristmas169()){const bob=Math.abs(Math.sin(step))*.7;
+  ctx.save();ctx.translate(px,py-bob-.7);ctx.scale(.57,.57);santaHat169(ctx,0);ctx.restore()}};
+const solid169base=solid;
+solid=(x,y)=>(isChristmas169()&&x===XMAS169.tree.x&&y===XMAS169.tree.y)||solid169base(x,y);
+const act169base=act;
+act=function(){
+ if(isChristmas169()&&!open&&!scene){
+  const [tx,ty]=target();
+  if(tx===XMAS169.tree.x&&ty===XMAS169.tree.y)return xmasGift169();
+  if(XMAS169.gifts.some(([gx,gy])=>gx===tx&&gy===ty))return xmasGift169()}
+ return act169base()};
+const hud169base=hud;
+hud=function(){hud169base();
+ if(isChristmas169()&&!scene&&!open){const [tx,ty]=target();
+  if(tx===XMAS169.tree.x&&ty===XMAS169.tree.y)A.textContent='🎄 圣诞树 · 领礼物';
+  else if(XMAS169.gifts.some(([gx,gy])=>gx===tx&&gy===ty))A.textContent='🎁 圣诞礼物'}};
+const draw169base=draw;
+draw=function(){
+ if(isChristmas169()){
+  const [cx,cy]=cam(),t=performance.now()/1000;
+  const P169=(tx,ty)=>[tx*16+8-cx,ty*16+8-cy];
+  // 房屋花环/屋檐灯:贴墙面,深度略大于房子本体不被房体盖住
+  XMAS169.houses.forEach(([hx,hy],hi)=>{
+   const a=hx*16-cx-2,b=hy*16-cy-10;
+   if(a<-72||a>VW+8||b<-64||b>VH+8)return;
+   yjob(hy*16+48.5,()=>drawHouseXmas169(a,b,t,hi))});
+  // 广场大圣诞树+礼物:按树脚深度排序,人走到树后被树冠遮、树前盖树脚
+  {const [x,y]=P169(XMAS169.tree.x,XMAS169.tree.y);
+   if(x>-60&&x<VW+60&&y>-70&&y<VH+40)
+    yjob(XMAS169.tree.y*16+14,()=>drawXmasTree169(x,y-2,t))}
+  // 广场雪人(喷泉西南空地,不挡十字路)
+  {const [x,y]=P169(27,26);
+   if(x>-30&&x<VW+30&&y>-30&&y<VH+30)yjob(26*16+14,()=>{
+    oval('#00000030',x,y+8,9,2.6);
+    oval('#fff',x,y+3,7.6,6.4);oval('#f3fbff',x-1.6,y+1,5.6,4.6);
+    oval('#fff',x,y-6,5.2,4.8);oval('#f3fbff',x-1.2,y-7.4,3.8,3.4);
+    R2('#333',x-2.4,y-7.6,1.2,1.2);R2('#333',x+1.4,y-7.6,1.2,1.2);
+    R2('#e8912f',x+.4,y-6,4.4,1.2); // 胡萝卜鼻
+    R2('#c0392b',x-4.6,y-2.4,9.2,2.2);R2('#c0392b',x+2.4,y-.4,3,6);
+    R2('#fff',x+2.4,y+4.4,3,1.2);
+    oval('#333',x,y+1.6,1,1);oval('#333',x,y+4.6,1,1);
+    R2('#6b4423',x-11,y-1,5,1.4);R2('#6b4423',x+6,y-3,5,1.4)}); // 树枝手
+  }
+  // 彩灯串:头顶小灯泡,深度排在实体之后但只占头顶一线不遮脸
+  XMAS169.strings.forEach(([[x1,y1],[x2,y2]],si)=>{
+   const [ax,ay]=P169(x1,y1),[bx,by]=P169(x2,y2);
+   if(Math.max(ax,bx)<-20||Math.min(ax,bx)>VW+20||Math.max(ay,by)<-30||Math.min(ay,by)>VH+20)return;
+   yjob(Math.max(y1,y2)*16+15,()=>drawString169(ax,ay-14,bx,by-14,t,si*3))});
+ }
+ draw169base()};
+// 夜里广场附近铃铛声(氛围,不刷屏)
+setInterval(()=>{if(!isChristmas169()||document.hidden||scene)return;
+ if(daylight().dark>.3&&Math.hypot(G.x-30*16,G.y-23*16)<260&&Math.random()<.5)
+  toneSoft(1568,2093,.16,.012)},2600);
+globalThis.__PF169={XMAS169,isChristmas169,claimChristmasGift169,
+ drawXmasTree169,drawString169,drawHouseXmas169,santaHat169};
+
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v168')){sessionStorage.setItem('pf-reload-v168','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v168').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v169')){sessionStorage.setItem('pf-reload-v169','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v169').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
