@@ -3701,8 +3701,7 @@ console.log('== 工具重设计 v115 ==');
   ['锄头','水壶','种子','斧头','镐子','鱼竿'].every(n=>F.TOOL_ART115[n]&&F.TOOL_ART115[n].shape&&F.TOOL_ART115[n].materials.length===3),
   JSON.stringify(F.TOOL_ART115&&Object.keys(F.TOOL_ART115)));
  ok('v115工具真实比例各异',F.TOOL_ART115&&new Set(Object.values(F.TOOL_ART115).map(v=>v.ratio)).size===6);
- ok('v115升级材质三档',F.toolTier115&&F.toolTier115('锄头',0).name.includes('铁')&&
-  F.toolTier115('锄头',1).name.includes('铜')&&F.toolTier115('锄头',2).name.includes('星砂'));
+ ok('v115材质已被v168旧版覆盖',F.toolTier115&&[0,1,2].every(l=>F.toolTier115('锄头',l).name==='旧版'));
  ok('v115工具图标函数',typeof F.toolIcon115==='function'&&typeof F.drawTool115==='function');
  if(F.toolIcon115){
   let drew=true,tags=[];
@@ -3710,7 +3709,7 @@ console.log('== 工具重设计 v115 ==');
    const cv=F.toolIcon115(n,l,52);tags.push(cv.dataset.tool+'/'+cv.dataset.level+'/'+cv.dataset.material)}}
   catch(e){drew=false}
   ok('v115六工具三档图标绘制不抛错',drew&&tags.length===18,tags.join(','));
-  ok('v115图标带材质标记',tags.some(t=>/星砂/.test(t))&&tags.some(t=>/铜/.test(t)));
+  ok('v115图标已被v168旧版覆盖',tags.every(t=>t.endsWith('/旧版')),tags.join(','));
  }
  if(F.drawTool115){
   let drew=true;
@@ -3733,14 +3732,14 @@ console.log('== 工具重设计 v115 ==');
  const bagIcons=[];const walk115=e=>{if(e.dataset&&e.dataset.tool)bagIcons.push(e.dataset.tool);(e.children||[]).forEach(walk115)};
  P.children.forEach(walk115);
  ok('v115背包六工具图标墙',new Set(bagIcons).size===6,bagIcons.join(','));
- ok('v115背包显示材质等级',/星砂/.test(bagHtml)&&/铜/.test(bagHtml),bagHtml.slice(0,240));
+ ok('v115背包材质名已被v168去掉',!/星砂金|星砂银|铜箍|铜刃|铜嘴|碳纹|刺绣|金穗/.test(bagHtml),bagHtml.slice(0,240));
  T.close();
  // 铁匠详情当前→下一档预览
  sandbox.smith();const smithIcons=[];const walkS=e=>{if(e.dataset&&e.dataset.tool)smithIcons.push(e.dataset.tool+'/'+e.dataset.level);(e.children||[]).forEach(walkS)};
  P.children.forEach(walkS);
- ok('v115铁匠卡片用新工具图标',smithIcons.length>=5,smithIcons.join(','));
+ ok('v115铁匠卡片图标已被v168旧版覆盖',smithIcons.length>=5,smithIcons.join(','));
  T.close();
- has('v115升级前后预览','v115:升级外观预览');
+ has('v115升级预览已被v168去掉','v168:去掉升级外观预览');
  has('v115 HUD当前工具图标','v115:HUD工具');
  has('v115使用动画真工具','v115:真工具动画');
 }
@@ -4568,7 +4567,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v167'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v168'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4915,7 +4914,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v167');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v168');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x>=8&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
@@ -4923,15 +4922,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h<=47&&t.h===0,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v167')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v167')")&&sw.includes('pixel-farm:v167:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v168')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v168')")&&sw.includes('pixel-farm:v168:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v167');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v168');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=34),JSON.stringify(r));
   ok('v160地标无三角箭头:'+d.sign,!(/[◀▶▲]/.test(l.text))&&l.text.includes(r.name),JSON.stringify(r));
@@ -4939,7 +4938,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w<=294&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h<=47&&l.x+l.w/2===150&&t.h===0,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v167')")&&src.includes("register('sw.js?v=v167')")&&sw.includes('pixel-farm:v167:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v168')")&&src.includes("register('sw.js?v=v168')")&&sw.includes('pixel-farm:v168:'));
 }
 
 {
@@ -5151,7 +5150,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v167"));
+ ok('v152版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5183,7 +5182,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v154版本徽标',src.includes("const VERSION='v167"));
+ ok('v154版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5199,7 +5198,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v154版本徽标',src.includes("const VERSION='v167"));
+ ok('v154版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5218,7 +5217,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
  ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
- ok('v154版本徽标',src.includes("const VERSION='v167"));
+ ok('v154版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5238,7 +5237,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v156牌心画水果不画数字',src.includes('v156:牌心水果')&&!src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX'));
  ok('v156角标点数花色保留',src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX')&&src.includes('ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX'));
- ok('v156版本徽标',src.includes("const VERSION='v167"));
+ ok('v156版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5260,7 +5259,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v155站台先入队同帧',src.includes('v155:站台先入队'));
  ok('v155站台相机半像素吸附',src.includes('v155:站台相机吸附'));
- ok('v155版本徽标',src.includes("const VERSION='v167")); // v155随v156合并发布
+ ok('v155版本徽标',src.includes("const VERSION='v168")); // v155随v156合并发布
 }
 
 {
@@ -5299,7 +5298,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v157无滚按键',!src.includes("id:'roll'")&&!src.includes('按住「滚」'));
  ok('v157菜单说明走动自动滚',src.includes('走动就会自动滚雪球'));
- ok('v157版本徽标',src.includes("const VERSION='v167"));
+ ok('v157版本徽标',src.includes("const VERSION='v168"));
 }
 
 
@@ -5339,7 +5338,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v159馆内搬迁入口',src.includes('📦 搬迁水族馆'));
  ok('v159建造管理搬迁入口',src.includes('📦 搬迁水族馆（4×3，免费）'));
  ok('v159水族馆外观精致化',src.includes('v160:水族馆建筑精致化')&&src.includes('v160:水族馆馆内精致化'));
- ok('v159版本徽标',src.includes("const VERSION='v167"));
+ ok('v159版本徽标',src.includes("const VERSION='v168"));
 }
 
 
@@ -5364,7 +5363,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.FURN_ICON160)ok('v160家具图标放大',F.FURN_ICON160.scale>=.44&&F.FURN_ICON160.slot>=13,JSON.stringify(F.FURN_ICON160));
  ok('v160摆放有效无效预览',src.includes('v160:摆放格有效无效预览'));
  ok('v160地标牌框内无三角',src.includes('v160:地标牌框内无三角'));
- ok('v160版本徽标',src.includes("const VERSION='v167"));
+ ok('v160版本徽标',src.includes("const VERSION='v168"));
 }
 
 
@@ -5391,7 +5390,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v162移动模式可换设施',src.includes('v162:移动卫浴设施'));
  ok('v162摆放页可放回设施',src.includes('v162:卫浴设施摆放页'));
  ok('v162卫浴精致化绘制',src.includes('v162:卫浴设施精致化'));
- ok('v162版本徽标',src.includes("const VERSION='v167"));
+ ok('v162版本徽标',src.includes("const VERSION='v168"));
 }
 
 
@@ -5405,7 +5404,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v163干湿土区分',src.includes('v163:干土裂纹湿土水洼'));
  ok('v163阿梅田同步造型',src.includes('v163:阿梅田分种类'));
  ok('v163成熟闪烁提示',src.includes('v163:成熟闪烁'));
- ok('v163版本徽标',src.includes("const VERSION='v167"));
+ ok('v163版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5437,7 +5436,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v164雪天不当雨天',src.includes('v164:雪天不躲雨'));
  ok('v164动物身体描边绘制',src.includes('v164:动物身体描边'));
- ok('v164版本徽标',src.includes("const VERSION='v167"));
+ ok('v164版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5536,7 +5535,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v165原创方块幸存者绘制',src.includes('v165:方块僵尸幸存者'));
  ok('v165双摇杆瞄准射击',src.includes('v165:右摇杆瞄准射击'));
  ok('v165无长横幅提示',!src.includes('zombieBanner165'));
- ok('v165版本徽标',src.includes("const VERSION='v167"));
+ ok('v165版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5566,7 +5565,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v166圆键显示阿梅的田',src.includes('v166:阿梅的田圆键'));
  ok('v166水壶旧版全处统一',!!F.oldWateringCan166&&src.includes('v166:水壶旧版全处'));
  ok('v166水壶动画不用新版花洒头',!src.includes("drawTool115('水壶'")||src.includes('v166:浇水动画旧水壶'));
- ok('v166版本徽标',src.includes("const VERSION='v167"));
+ ok('v166版本徽标',src.includes("const VERSION='v168"));
 }
 
 {
@@ -5593,8 +5592,46 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v167右手按住自动瞄准开火',src.includes('v167:右手按住开火'));
  ok('v167点右屏朝点射击',src.includes('v167:点右屏定向'));
  ok('v167强化卡画布直触',src.includes('v167:强化卡直触'));
- ok('v167版本徽标',src.includes("const VERSION='v167"));
+ ok('v167版本徽标',src.includes("const VERSION='v168"));
 }
+
+
+{
+ // v168 所有工具旧版:用户明确不只是水壶,六件工具所有入口都回v115前简洁造型
+ const F=sandbox.__PF168||{},names=['锄头','水壶','种子','斧头','镐子','鱼竿'];
+ ok('v168旧工具API导出',!!F.oldTool168&&typeof F.oldToolShape168==='function'&&typeof F.oldToolIcon168==='function');
+ if(F.oldTool168){
+  ok('v168六工具全旧版',names.every(n=>F.oldTool168(n)&&F.oldTool168(n).style==='v44'),JSON.stringify(names.map(n=>F.oldTool168(n))));
+  ok('v168旧工具配色',F.oldTool168('锄头').handle==='#8a5a30'&&F.oldTool168('水壶').body==='#4a9fd8'&&F.oldTool168('种子').body==='#d9b878'&&F.oldTool168('斧头').blade==='#9aa3ad'&&F.oldTool168('镐子').blade==='#9aa3ad'&&F.oldTool168('鱼竿').rod==='#6b8a4a');
+ }
+ const F115=sandbox.__PF115||{};
+ if(F115.toolIcon115){
+  const icons=[];let drew=true;
+  try{for(const n of names)for(let l=0;l<3;l++)icons.push(F115.toolIcon115(n,l,52))}catch(e){drew=false}
+  ok('v168图标入口六工具三档全旧版',drew&&icons.length===18&&icons.every(cv=>cv.dataset.style==='v44'&&cv.dataset.material==='旧版'),icons.map(cv=>cv.dataset.tool+'/'+cv.dataset.style+'/'+cv.dataset.material).join(','));
+ }
+ // 背包/铁匠/HUD不再显示v115材质名或升级外观预览
+ T.close();T.G.tools={'锄头':1,'水壶':1,'种子':1,'斧头':1,'镐子':1,'鱼竿':1};
+ T.G.lv=Object.assign({},T.G.lv,{'锄头':2,'水壶':2,'斧头':2,'镐子':2,'鱼竿':2});
+ sandbox.bagPanel15();
+ let bagHtml='',bagIcons=[];const collect168=e=>{bagHtml+=(e._html||e.textContent||'')+'|';if(e.dataset&&e.dataset.tool)bagIcons.push(e);(e.children||[]).forEach(collect168)};P.children.forEach(collect168);
+ ok('v168背包六工具旧图标',new Set(bagIcons.map(e=>e.dataset.tool)).size===6&&bagIcons.every(e=>e.dataset.style==='v44'),bagIcons.map(e=>e.dataset.tool+'/'+e.dataset.style).join(','));
+ ok('v168背包无新版材质名',!/星砂金|星砂银|铜箍|铜刃|铜嘴|碳纹|刺绣|金穗|搪瓷/.test(bagHtml),bagHtml.slice(0,240));
+ T.close();sandbox.smith();
+ let smithHtml='',smithIcons=[];const collectS168=e=>{smithHtml+=(e._html||e.textContent||'')+'|';if(e.dataset&&e.dataset.tool)smithIcons.push(e);(e.children||[]).forEach(collectS168)};P.children.forEach(collectS168);
+ ok('v168铁匠卡旧图标无材质名',smithIcons.length>=5&&smithIcons.every(e=>e.dataset.style==='v44')&&!/星砂金|星砂银|铜箍|铜刃|铜嘴|碳纹|金纹|金轮/.test(smithHtml),smithIcons.map(e=>e.dataset.tool+'/'+e.dataset.style).join(','));
+ T.close();
+ if(sandbox.toolDetail44){sandbox.toolDetail44('锄头');
+  let detailHtml='',detailIcons=[];const collectD168=e=>{detailHtml+=(e._html||e.textContent||'')+'|';if(e.dataset&&e.dataset.tool)detailIcons.push(e);(e.children||[]).forEach(collectD168)};P.children.forEach(collectD168);
+  ok('v168铁匠详情旧图标无预览材质',detailIcons.length>=1&&detailIcons.every(e=>e.dataset.style==='v44')&&!/升级外观预览|星砂金|铜箍|铜刃/.test(detailHtml),detailHtml.slice(0,240));T.close();}
+ if(F115.updateToolHud115){F115.updateToolHud115();
+  const hudIcons=[];const collectH168=e=>{if(e.dataset&&e.dataset.tool)hudIcons.push(e);(e.children||[]).forEach(collectH168)};(sandbox.HB.children||[]).forEach(collectH168);
+  ok('v168 HUD工具旧图标',hudIcons.length>=1&&hudIcons.every(e=>e.dataset.style==='v44'),hudIcons.map(e=>e.dataset.tool+'/'+e.dataset.style).join(','));}
+ ok('v168使用动画旧工具',src.includes('v168:使用动画旧工具'));
+ ok('v168无升级外观预览',!src.includes('v168:升级外观预览')&&src.includes('v168:去掉升级外观预览'));
+ ok('v168版本徽标',src.includes("const VERSION='v168"));
+}
+
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);

@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v167">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v168">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -421,7 +421,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v167 · 2026-12-20';
+const VERSION='v168 · 2026-12-20';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5046,8 +5046,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v167'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v167'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v168'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v168'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -22153,8 +22153,8 @@ drawActivityProps=function(){
     let tipx=px+fx*13,tipy=py-17;
     if(cyc<1.2){const q=cyc/1.2;tipx=px+fx*(6+7*q);tipy=py-6-12*Math.sin(q*Math.PI)}
     else if(cyc>8.6){const q=(cyc-8.6)/1.4;tipx=px+fx*(13-5*q);tipy=py-17-4*q}
-    ctx.strokeStyle='#6b4423';ctx.lineWidth=1.4;ctx.beginPath();
-    ctx.moveTo(px+side*6,py);ctx.lineTo(tipx,tipy);ctx.stroke(); // 竿握在手边
+    ctx.strokeStyle='#6b8a4a';ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.moveTo(px+side*6,py);ctx.lineTo(tipx,tipy);ctx.stroke(); // v168:NPC鱼竿旧版绿竿
     R2('#46545e',px+side*6-1.4,py-1.4,2.8,2.8); // 线轮贴手
     if(cyc>=1.2&&cyc<10){
      const bite=cyc>7.8&&cyc<=8.6,bobY=by+Math.sin(t*2.6)*1.1+(bite?2.2:0);
@@ -22178,8 +22178,8 @@ drawActivityProps=function(){
     if(Math.sin(phase)>.72)for(let k=0;k<3;k++)
      R2('#ffe36b',tx+side*(2+k*2),ty+3-k,1.2,1.2);
    }else if(a.prop==='water'){
-    R2('#5a8ac2',hx-2.6,hy-2.4,5.2,4.6);R2('#3a6a9a',hx-2.6,hy-3.4,5.2,1.2);
-    ctx.strokeStyle='#5a8ac2';ctx.lineWidth=1.5;ctx.beginPath();
+    R2('#4a9fd8',hx-2.6,hy-2.4,5.2,4.6);R2('#3a86bd',hx-2.6,hy-3.4,5.2,1.2); // v168:NPC水壶旧版蓝壶
+    ctx.strokeStyle='#3a86bd';ctx.lineWidth=1.5;ctx.beginPath();
     ctx.moveTo(hx+side*2.4,hy-1);ctx.lineTo(px+an.tipX,py+an.tipY);ctx.stroke();
     for(let k=0;k<4;k++)R2('#9fe0ff',px+an.tipX+side*k*.8,
      py+an.tipY+1+((t*20+k*3)%6),1,1.6);
@@ -23936,7 +23936,101 @@ globalThis.__PF166={NPC_FIELD166,npcField166,amePlots166,ameCrops166,
  cleanNpcField166,oldWateringCan166};
 
 
+
+// ===== v168:所有工具旧版全处统一 =====
+// 用户明确:不只是水壶,所有工具都用旧版。锄头/水壶/种子袋/斧头/镐子/鱼竿
+// 全部回到v115重设计前的简洁造型(v44图标语言),等级只影响功能不换材质外观;
+// HUD/背包/铁匠卡与详情/使用动画共用同一套旧造型,不再出现新版材质名与升级外观预览。
+const OLD_TOOL168={
+ '锄头':{style:'v44',handle:'#8a5a30',blade:'#9aa3ad',edge:'#7d8791'},
+ '水壶':{style:'v44',body:'#4a9fd8',spout:'#3a86bd',rim:'#2f6f9e'},
+ '种子':{style:'v44',body:'#d9b878',band:'#a8763f',seed:'#f5d76e'},
+ '斧头':{style:'v44',handle:'#8a5a30',blade:'#9aa3ad',edge:'#d8e2ea'},
+ '镐子':{style:'v44',handle:'#8a5a30',blade:'#9aa3ad',edge:'#7d8791'},
+ '鱼竿':{style:'v44',rod:'#6b8a4a',bobber:'#e0453a',reel:'#3d3d55'}};
+function oldTool168(kind){return OLD_TOOL168[kind]?Object.assign({},OLD_TOOL168[kind]):null}
+function oldToolShape168(g,kind){ // v168:所有工具旧版造型(坐标系与旧图标一致,居中-26..26)
+ g.lineCap='round';g.lineJoin='round';
+ const ell=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.2832);g.fill()};
+ const line=(x1,y1,x2,y2,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ if(kind==='锄头'){line(-8,18,8,-12,'#8a5a30',5);line(8,-12,18,-6,'#9aa3ad',6);line(18,-6,16,2,'#7d8791',5)}
+ else if(kind==='水壶'){ell(0,8,13,10,'#4a9fd8');rect(-6,-6,12,6,'#3a86bd');
+  line(10,4,20,-4,'#3a86bd',5);ell(20,-5,4,3,'#2f6f9e');
+  g.strokeStyle='#2f6f9e';g.lineWidth=3.4;g.beginPath();g.arc(0,-2,10,3.4,6.0);g.stroke();
+  ell(-5,5,4,2.4,'#ffffff88')}
+ else if(kind==='种子'){ // 旧版简洁种子袋:tan布袋+棕色束口+麦穗纹+小芽
+  g.fillStyle='#d9b878';g.beginPath();g.moveTo(-9,-10);
+  g.quadraticCurveTo(-14,8,-10,18);g.lineTo(10,18);
+  g.quadraticCurveTo(14,8,9,-10);g.closePath();g.fill();
+  rect(-8,-14,16,6,'#a8763f');
+  line(0,12,0,-2,'#8a6a3a',2.4);
+  for(let i=0;i<3;i++){ell(-4.4,1+i*4,3,1.8,'#f5d76e');ell(4.4,1+i*4,3,1.8,'#f5d76e')}
+  line(0,-14,0,-19,'#3f913d',2.2);ell(-3.4,-18,3.4,2,'#63b04a');ell(3.4,-20,3.4,2,'#4da653')}
+ else if(kind==='斧头'){line(-6,19,6,-14,'#8a5a30',5);
+  g.fillStyle='#9aa3ad';g.beginPath();g.moveTo(4,-18);
+  g.quadraticCurveTo(20,-14,18,0);g.quadraticCurveTo(10,-2,5,-6);
+  g.closePath();g.fill();
+  g.strokeStyle='#d8e2ea';g.lineWidth=2.4;g.beginPath();
+  g.moveTo(17,-13);g.quadraticCurveTo(19,-7,18,-1);g.stroke()}
+ else if(kind==='镐子'){line(0,20,0,-8,'#8a5a30',5);
+  g.strokeStyle='#9aa3ad';g.lineWidth=5.4;g.beginPath();g.moveTo(-18,-2);
+  g.quadraticCurveTo(0,-18,18,-2);g.stroke();
+  line(-18,-2,-16,4,'#7d8791',4);line(18,-2,16,4,'#7d8791',4)}
+ else if(kind==='鱼竿'){line(-16,18,16,-18,'#6b8a4a',3.6);line(16,-18,16,2,'#cfd8dc',1.6);
+  ell(16,4,3,3.6,'#e0453a');rect(14.6,-1,2.8,4,'#ffffff');
+  ell(-12,14,4,4,'#3d3d55');ell(-12,14,1.8,1.8,'#e8c25a')}
+}
+function oldToolIcon168(kind,level,size=52){
+ const cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
+ cv.style.width=size+'px';cv.style.height=size+'px';
+ cv.className='toolIcon115 oldToolIcon168';
+ cv.dataset.tool=kind;cv.dataset.level=String(Math.max(0,Math.min(2,level|0)));
+ cv.dataset.style='v44';cv.dataset.material='旧版';
+ cv.title=kind+' Lv'+(Math.max(0,Math.min(2,level|0))+1);
+ if(cv.setAttribute)cv.setAttribute('aria-label',cv.title);
+ const g=cv.getContext('2d');g.scale(2,2);g.translate(size/2,size/2);g.scale(size/52,size/52);
+ g.fillStyle='rgba(0,0,0,.13)';g.beginPath();g.ellipse(0,20,16,3,0,0,6.2832);g.fill();
+ oldToolShape168(g,kind);return cv}
+// 统一所有入口:图标/HUD/背包/铁匠与使用动画都走旧造型,等级不再换材质外观
+drawToolShape115=function(g,kind,level){oldToolShape168(g,kind)}; // v168:使用动画旧工具
+toolIcon115=oldToolIcon168;
+icon44=function(kind){
+ if(OLD_TOOL168[kind])return oldToolIcon168(kind,typeof lv==='function'?lv(kind):0);
+ return icon44orig115(kind)};
+toolCard44=toolCard44orig115; // v168:去掉升级外观预览与材质名
+toolDetail44=toolDetail44orig115;
+toolTier115=function(kind,level){
+ return{level:Math.max(0,Math.min(2,level|0)),name:'旧版',
+  metal:'#9aa3ad',dark:'#7d8791',light:'#d8e2ea',accent:'#4a9fd8',
+  handle:'#8a5a30',handleDark:'#6e4522'}};
+for(const n of Object.keys(TOOL_ART115)){
+ TOOL_ART115[n].shape='旧版简洁造型';TOOL_ART115[n].materials=['旧版','旧版','旧版']}
+// 背包工具墙保留,但只显示旧图标+等级,不再显示新版材质名
+bagPanel15=function(){bagPanel15orig115();
+ const head=document.createElement('div');head.textContent='🛠 我的工具';
+ head.style.cssText='font-weight:700;margin:10px 0 4px';P.appendChild(head);
+ const grid=document.createElement('div');
+ grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ for(const n of TOOLS.slice(1)){
+  const own=owned(n),l=n==='种子'?0:lv(n),chip=document.createElement('div');
+  chip.style.cssText='width:86px;text-align:center;padding:6px 2px;border:1px solid #d8c49a;'+
+   'border-radius:10px;background:#fff8ec'+(own?'':';opacity:.42;filter:grayscale(.8)');
+  chip.appendChild(oldToolIcon168(n,l,52));
+  const t=document.createElement('div');
+  t.innerHTML='<b>'+n+(own?' Lv'+(l+1):' 未获得')+'</b><br><small>'+
+   (own?'旧版':lockHint(n))+'</small>';
+  t.style.cssText='font-size:12px;line-height:1.35;color:#4a3520';
+  chip.appendChild(t);grid.appendChild(chip)}
+ P.appendChild(grid)};
+if(globalThis.__PF115){
+ globalThis.__PF115.toolIcon115=oldToolIcon168;
+ globalThis.__PF115.toolTier115=toolTier115}
+toolHudKey115='';updateToolHud115(); // HUD立刻换旧图标,不等签名变化
+globalThis.__PF168={OLD_TOOL168,oldTool168,oldToolShape168,oldToolIcon168};
+
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v167')){sessionStorage.setItem('pf-reload-v167','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v167').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v168')){sessionStorage.setItem('pf-reload-v168','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v168').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
