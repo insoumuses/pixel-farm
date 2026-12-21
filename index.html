@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v171">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v172">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -423,7 +423,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v171 · 2026-12-22';
+const VERSION='v172 · 2026-12-22';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5050,8 +5050,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v171'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v171'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v172'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v172'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -21281,7 +21281,7 @@ globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,snowTier152,
 // 单人AI队友补满4人;联机2-4人房间码合作,房主权威模拟,客人发输入收快照。
 // 玩法:左摇杆移动、右摇杆瞄准射击,冲刺/切武器/换弹/手雷,守10波尸潮;
 // 倒地可被队友救援,波后三选一强化,补给与爆炸桶都真生效。只传游戏状态。
-const ZOMBIE165={arena:{x0:16,x1:752,y0:16,y1:416},world:{w:768,h:432},view:{w:384,h:192},charScale170:.72,maxZombies:34,maxBullets:90, // v170:人物比例缩小
+const ZOMBIE165={arena:{x0:16,x1:752,y0:16,y1:416},world:{w:768,h:432},view:{w:384,h:192},charScale170:.72,firePos172:{x:350,y:164,r:23},dashPos172:{x:268,y:142,r:16},maxZombies:34,maxBullets:90, // v170:人物比例缩小
  maxParticles:110,maxWave:10,
  weapons:[
   {id:'pistol',name:'小手枪',icon:'🔫',dmg:13,rate:.23,mag:12,reload:.8,speed:340,spread:.025,pellets:1},
@@ -21312,7 +21312,16 @@ const ZOMBIE165={arena:{x0:16,x1:752,y0:16,y1:416},world:{w:768,h:432},view:{w:3
   {id:'speed',icon:'👟',name:'疾风步',desc:'移速 +12%'},
   {id:'rapid',icon:'🔥',name:'快速射击',desc:'射速 +16%'},
   {id:'armor',icon:'🛡️',name:'厚外套',desc:'受伤 -18%'},
-  {id:'grenade',icon:'🧨',name:'补给手雷',desc:'手雷 +3'}]};
+  {id:'grenade',icon:'🧨',name:'补给手雷',desc:'手雷 +3'},
+  {id:'pierce',icon:'🏹',name:'穿透弹',desc:'子弹多穿1只僵尸'},
+  {id:'multi',icon:'🎆',name:'双管火力',desc:'每发多1颗弹丸'},
+  {id:'leech',icon:'🩸',name:'击杀回血',desc:'击杀回2点生命'},
+  {id:'magnet',icon:'🧲',name:'补给磁铁',desc:'拾取范围翻倍'},
+  {id:'dashcd',icon:'💨',name:'冲刺精通',desc:'冲刺冷却 -35%'},
+  {id:'combo',icon:'🔥',name:'连击大师',desc:'连击时间更长'}],
+ events172:{normal:{name:'尸潮来袭',icon:'🧟'},rush:{name:'疾风尸潮',icon:'🌪️'},
+  supply:{name:'补给空投',icon:'📦'},elite:{name:'精英出没',icon:'👑'},
+  golden:{name:'金币僵尸',icon:'🪙'},barrels:{name:'爆桶狂欢',icon:'💥'}}};
 function zombieCamera167(p){ // v167:大地图镜头跟随,钳制不露地图外
  const A=ZOMBIE165.arena,V=ZOMBIE165.view;
  return{x:Math.max(0,Math.min(A.x1+16-V.w,(p?p.x:384)-V.w/2)),
@@ -21329,14 +21338,14 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   downed:false,dead:false,bleedT:0,reviveP:0,score:0,kills:0,
   weapon:0,unlocked:[true,true,false,false],mags:[12,6,30,5],reserves:[999,24,90,15],
   ammo:12,reserve:999,fireCd:0,reloadT:0,dashCd:0,dashT:0,iframes:0,grenades:2,
-  dmgMul:1,speedMul:1,rateMul:1,armor:0,hitFlashT:0,stepPhase:0,thinkT:rng()*.25,
+  dmgMul:1,speedMul:1,rateMul:1,armor:0,hitFlashT:0,stepPhase:0,thinkT:rng()*.25,combo:0,comboT:0,rapidT:0,powerT:0,shieldT:0,speedT:0,pierce:0,multi:0,leech:0,magnet:0,dashCdMul:1,comboWindow:3.5,dashHits:{},
   ai:aiFlags?!!aiFlags[i]:i>=humans,
   name:names&&names[i]?names[i]:(i===0?'你':aiNames[i-1]),aiInput:{},strafe:rng()<.5?-1:1}));
  const state={seed,difficulty,map,players,zombies:[],bullets:[],grenades:[],pickups:[],
   particles:[],events:[],obstacles:mapDef.obstacles.map(o=>({...o})),
   barrels:mapDef.barrels.map((b,i)=>({id:i,x:b[0],y:b[1],r:8,hp:24,alive:true})),
   wave:0,toSpawn:0,spawnT:0,phase:'fight',upgradeT:0,choices:[],chosen:{},
-  score:0,kills:0,time:0,over:false,won:false,nextId:1};
+  score:0,kills:0,time:0,over:false,won:false,nextId:1,event:ZOMBIE165.events172.normal,supplyT:6,downsWave:0,waveT:0};
  const clampArena=p=>{const A=ZOMBIE165.arena;
   p.x=Math.max(A.x0+8,Math.min(A.x1-8,p.x));p.y=Math.max(A.y0+8,Math.min(A.y1-6,p.y))};
  function collide(p,r){
@@ -21354,21 +21363,29 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   state.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-16,life:.3+rng()*.4,r:1.2+rng()*2.2,col})}}
  function spawnZombie(){
   const gate=mapDef.gates[Math.floor(rng()*mapDef.gates.length)];
-  const roll=rng();let type='normal';
-  if(state.wave>=2&&roll<.18)type='fast';
-  else if(state.wave>=3&&roll<.30)type='spitter';
-  else if(state.wave>=4&&roll<.39)type='tank';
+  const roll=rng();let type='normal';const ev=state.event&&state.event.id;
+  if((ev==='golden'&&roll<.16)||roll<.018)type='golden';
+  else if(state.wave>=5&&roll<.10)type='exploder';
+  else if(state.wave>=3&&roll<.20)type='charger';
+  else if(state.wave>=2&&roll<(ev==='elite'?.34:.30))type='fast';
+  else if(state.wave>=3&&roll<(ev==='elite'?.46:.40))type='spitter';
+  else if(state.wave>=4&&roll<(ev==='elite'?.62:.48))type='tank';
   const base={normal:[36,27,9,10,10],fast:[25,46,7,14,8],
-   spitter:[32,24,8,18,9],tank:[150,17,20,45,14]}[type];
+   spitter:[32,24,8,18,9],tank:[150,17,20,45,14],charger:[44,25,13,22,10],
+   exploder:[28,34,16,24,9],golden:[30,52,0,90,9]}[type];
   const hp=Math.round((base[0]+state.wave*(type==='tank'?16:4.5))*diff.hp);
   state.zombies.push({id:state.nextId++,type,
    x:gate[0]+(rng()-.5)*18,y:gate[1]+(rng()-.5)*14,vx:0,vy:0,
-   hp,maxHp:hp,speed:base[1]*(0.9+rng()*.25)*diff.speed*(1+state.wave*.018),
+   hp,maxHp:hp,speed:base[1]*(0.9+rng()*.25)*diff.speed*(1+state.wave*.018)*(ev==='rush'?1.28:1),
    dmg:base[2]*diff.dmg,score:base[3],r:base[4],atkCd:rng()*.4,spitCd:1+rng(),
-   flash:0,walk:rng()*6.28,hitBy:-1})}
+   flash:0,walk:rng()*6.28,hitBy:-1,chargeT:1+rng(),charging:0,fuse:0})}
  function startWave(w){
   state.wave=w;state.phase='fight';state.choices=[];state.chosen={};
-  const total=Math.round((11+w*5)*diff.count);
+  const evId=['normal','rush','supply','elite','golden','barrels','rush','elite','supply','golden'][w-1]||'normal';
+  state.event={id:evId,...ZOMBIE165.events172[evId]};state.supplyT=5;state.downsWave=0;state.waveT=0;
+  if(evId==='barrels')state.barrels.forEach(b=>{b.alive=true;b.hp=14});
+  state.events.push({type:'event172',x:384,y:170,event:state.event});
+  const total=Math.round((11+w*5)*diff.count*(evId==='rush'?1.18:evId==='elite'?.88:1));
   const initial=Math.min(total,6+w);
   state.toSpawn=total-initial;state.spawnT=.7;
   for(let i=0;i<initial;i++)spawnZombie();
@@ -21376,19 +21393,26 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   if(w===6)players.forEach(p=>{p.unlocked[3]=true});
   state.events.push({type:'wave',wave:w})}
  function dropPickup(x,y,force){
-  if(!force&&rng()>.17)return;
-  const kinds=['med','ammo','grenade','ammo','med'];
+  if(!force&&rng()>.22)return;
+  const kinds=['med','ammo','grenade','rapid','power','shield','speed','ammo','med'];
   const kind=force||kinds[Math.floor(rng()*kinds.length)];
   state.pickups.push({id:state.nextId++,kind,x,y,t:18})}
  function damageZombie(z,amt,seat,kx=0,ky=0){
   if(z.hp<=0)return;z.hp-=amt;z.flash=.12;z.hitBy=seat;
   z.x+=kx;z.y+=ky;burst(z.x,z.y-6,3,'#9ed07a',42);
-  if(z.hp<=0){state.kills++;state.score+=z.score;
-   const p=players[seat];if(p){p.kills++;p.score+=z.score}
+  if(z.hp<=0){state.kills++;
+   const p=players[seat];let gain=z.score;
+   if(p){p.combo++;p.comboT=p.comboWindow;const mul=p.combo>=12?3:p.combo>=5?2:1;
+    gain=Math.round(z.score*mul*(state.event.id==='golden'&&z.type!=='golden'?1.5:1));
+    p.kills++;p.score+=gain;if(p.leech)p.hp=Math.min(p.maxHp,p.hp+p.leech);
+    p.dashCd=Math.max(0,p.dashCd-.22);
+    if(p.combo===5||p.combo===10||p.combo===20||p.combo===35)
+     state.events.push({type:'combo',x:p.x,y:p.y-34,seat,combo:p.combo})}
+   state.score+=gain;z.score=gain;
    burst(z.x,z.y-6,z.type==='tank'?24:12,'#7fae62',72);
    state.events.push({type:'kill',x:z.x,y:z.y-14,score:z.score,ztype:z.type});
-   dropPickup(z.x,z.y)}}
- function explode(x,y,radius,dmg,seat){
+   dropPickup(z.x,z.y,z.type==='golden'?(rng()<.5?'med':'grenade'):undefined)}}
+ function explode(x,y,radius,dmg,seat){if(state.event.id==='barrels'){radius*=1.3;dmg*=1.25}
   burst(x,y,26,'#ffb340',105);burst(x,y,14,'#e0452f',76);
   state.events.push({type:'boom',x,y});
   for(const z of [...state.zombies]){const d=Math.hypot(z.x-x,z.y-y);
@@ -21396,11 +21420,11 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   for(const b of state.barrels)if(b.alive&&Math.hypot(b.x-x,b.y-y)<radius&&Math.hypot(b.x-x,b.y-y)>4){
    b.alive=false;setTimeout(()=>{},0);explode(b.x,b.y,48,58,seat)}}
  function hurtPlayer(p,amt,x,y){
-  if(p.downed||p.dead||p.iframes>0||state.phase!=='fight')return;
+  if(p.downed||p.dead||p.iframes>0||p.shieldT>0||state.phase!=='fight')return;
   const real=amt*(1-p.armor);p.hp-=real;p.hitFlashT=.18;
   burst(p.x,p.y-8,5,'#ff8fa3',48);
   state.events.push({type:'hurt',x:p.x,y:p.y-18,seat:p.seat,amt:Math.round(real)});
-  if(p.hp<=0){p.hp=0;p.downed=true;p.bleedT=25;p.reviveP=0;
+  if(p.hp<=0){p.hp=0;p.downed=true;p.bleedT=25;p.reviveP=0;p.combo=0;p.comboT=0;state.downsWave++;
    state.events.push({type:'down',x:p.x,y:p.y-20,seat:p.seat});
    if(players.every(q=>q.downed||q.dead)){state.over=true;state.phase='over';
     state.events.push({type:'over',won:false})}}}
@@ -21411,6 +21435,12 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   else if(id==='rapid')p.rateMul*=1.16;
   else if(id==='armor')p.armor=Math.min(.55,p.armor+.18);
   else if(id==='grenade')p.grenades+=3;
+  else if(id==='pierce')p.pierce++;
+  else if(id==='multi')p.multi++;
+  else if(id==='leech')p.leech+=2;
+  else if(id==='magnet')p.magnet++;
+  else if(id==='dashcd')p.dashCdMul*=.65;
+  else if(id==='combo')p.comboWindow+=1.6;
   state.events.push({type:'upgrade',x:p.x,y:p.y-22,seat:p.seat,id})}
  function beginUpgrade(){
   state.phase='upgrade';state.upgradeT=15;state.chosen={};
@@ -21449,7 +21479,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
  function syncOut(p){p.ammo=p.mags[p.weapon];p.reserve=p.reserves[p.weapon]}
  function updatePlayer(p,input,dt){
   syncIn(p);
-  p.fireCd-=dt;p.dashCd-=dt;p.iframes-=dt;p.hitFlashT-=dt;
+  p.fireCd-=dt;p.dashCd-=dt;p.iframes-=dt;p.hitFlashT-=dt;p.rapidT-=dt;p.powerT-=dt;p.shieldT-=dt;p.speedT-=dt;if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)p.combo=0}
   if(p.dashT>0)p.dashT-=dt;
   if(p.reloadT>0){p.reloadT-=dt;
    if(p.reloadT<=0){const w=ZOMBIE165.weapons[p.weapon];
@@ -21467,12 +21497,15 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
     .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
    if(zs.length){const z=zs[0],d=Math.hypot(z.x-p.x,z.y-p.y)||1;
     p.aimX=(z.x-p.x)/d;p.aimY=(z.y-p.y)/d;p.faceX=p.aimX;p.faceY=p.aimY}}
-  if(input.dash&&p.dashCd<=0){p.dashT=.18;p.dashCd=2.2;p.iframes=Math.max(p.iframes,.24);
+  if(input.dash&&p.dashCd<=0){p.dashT=.18;p.dashCd=2.2*p.dashCdMul;p.dashHits={};p.iframes=Math.max(p.iframes,.24);
    state.events.push({type:'dash',seat:p.seat,x:p.x,y:p.y})}
-  const spd=88*p.speedMul*(p.dashT>0?2.55:1)*(input.fire?.82:1);
+  const spd=88*p.speedMul*(p.speedT>0?1.35:1)*(p.dashT>0?2.55:1)*(input.fire?.82:1);
   p.vx=mx*spd;p.vy=my*spd;p.x+=p.vx*dt;p.y+=p.vy*dt;
   if(ml>.12)p.stepPhase+=dt*11;
   collide(p,9);
+  if(p.dashT>0)for(const z of state.zombies)if(z.hp>0&&!p.dashHits[z.id]&&Math.hypot(z.x-p.x,z.y-p.y)<25){
+   p.dashHits[z.id]=1;damageZombie(z,24*p.dmgMul,p.seat,(z.x-p.x)*.22,(z.y-p.y)*.22);
+   state.events.push({type:'dashHit',x:z.x,y:z.y-16,seat:p.seat})}
   if(input.switch){let n=p.weapon;
    for(let k=0;k<4;k++){n=(n+1)%4;if(p.unlocked[n])break}
    if(n!==p.weapon){p.weapon=n;p.reloadT=0;p.fireCd=Math.max(p.fireCd,.18);
@@ -21482,13 +21515,13 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    p.reloadT=w.reload;state.events.push({type:'reload',seat:p.seat})}
   if(input.fire&&p.fireCd<=0&&p.reloadT<=0){
    if(p.mags[p.weapon]<=0){if(p.reserves[p.weapon]>0)p.reloadT=w.reload}
-   else{p.mags[p.weapon]--;p.fireCd=w.rate/p.rateMul;
+   else{p.mags[p.weapon]--;p.fireCd=w.rate/(p.rateMul*(p.rapidT>0?1.7:1));
     const base=Math.atan2(p.aimY,p.aimX);
-    for(let i=0;i<w.pellets&&state.bullets.length<ZOMBIE165.maxBullets;i++){
-     const a=base+(rng()-.5)*2*w.spread+(w.pellets>1?(i-(w.pellets-1)/2)*.055:0);
+    const pellets=w.pellets+p.multi;for(let i=0;i<pellets&&state.bullets.length<ZOMBIE165.maxBullets;i++){
+     const a=base+(rng()-.5)*2*w.spread+(pellets>1?(i-(pellets-1)/2)*.055:0);
      state.bullets.push({x:p.x+p.aimX*13,y:p.y-7+p.aimY*10,
       vx:Math.cos(a)*w.speed,vy:Math.sin(a)*w.speed,life:1.05,
-      dmg:w.dmg*p.dmgMul,owner:p.seat,kind:w.id,splash:w.splash||0,hostile:false})}
+      dmg:w.dmg*p.dmgMul*(p.powerT>0?1.6:1)*(p.multi?.82:1),owner:p.seat,kind:w.id,splash:w.splash||0,hostile:false,pierce:p.pierce,hitIds:{}})}
     state.events.push({type:'shot',seat:p.seat,weapon:w.id,x:p.x,y:p.y})}}
   if(input.grenade&&p.grenades>0){p.grenades--;
    state.grenades.push({x:p.x,y:p.y-8,tx:p.x+p.aimX*112,ty:p.y+p.aimY*86,
@@ -21497,7 +21530,12 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   syncOut(p)}
  function update(dt,inputs=[]){
   dt=Math.min(.05,dt);if(state.over)return;
-  state.time+=dt;
+  state.time+=dt;state.waveT+=dt;
+  if(state.phase==='fight'&&state.event.id==='supply'){state.supplyT-=dt;
+   if(state.supplyT<=0){state.supplyT=7;dropPickup(150+rng()*468,110+rng()*212,['med','ammo','rapid','power','shield'][Math.floor(rng()*5)]);
+    state.events.push({type:'supply172',x:384,y:150})}}
+  if(state.phase==='fight'&&state.event.id==='barrels')for(const b of state.barrels)if(!b.alive){
+   b.respawnT=(b.respawnT||8)-dt;if(b.respawnT<=0){b.alive=true;b.hp=14;b.respawnT=8}}
   if(state.phase==='upgrade'){
    state.upgradeT-=dt;
    players.forEach((p,i)=>{
@@ -21512,7 +21550,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    return}
   if(state.toSpawn>0){state.spawnT-=dt;
    if(state.spawnT<=0&&state.zombies.filter(z=>z.hp>0).length<ZOMBIE165.maxZombies){
-    spawnZombie();state.toSpawn--;state.spawnT=Math.max(.32,.85-state.wave*.045)}}
+    spawnZombie();state.toSpawn--;state.spawnT=Math.max(.24,(.85-state.wave*.045)*(state.event.id==='rush'?.62:1))}}
   players.forEach((p,i)=>{
    let input=inputs[i]||{};
    if(p.ai){p.thinkT-=dt;if(p.thinkT<=0){p.thinkT=.14;p.aiInput=aiThink(p)}input=p.aiInput}
@@ -21537,15 +21575,25 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
     .sort((a,b)=>Math.hypot(a.x-z.x,a.y-z.y)-Math.hypot(b.x-z.x,b.y-z.y));
    if(!targets.length)continue;
    const t=targets[0],dx=t.x-z.x,dy=t.y-z.y,dist=Math.hypot(dx,dy)||1;
-   const want=z.type==='spitter'?106:z.r+10;
-   if(dist>want){z.vx=dx/dist*z.speed;z.vy=dy/dist*z.speed;
+   const want=z.type==='spitter'?106:z.type==='golden'?999:z.r+10;
+   if(z.type==='golden'){z.vx=-dx/dist*z.speed;z.vy=-dy/dist*z.speed;z.x+=z.vx*dt;z.y+=z.vy*dt}
+   else if(z.type==='charger'&&z.charging>0){z.charging-=dt;z.x+=z.vx*dt;z.y+=z.vy*dt;
+    if(dist<z.r+11&&z.atkCd<=0){z.atkCd=1;hurtPlayer(t,z.dmg,z.x,z.y)}}
+   else if(z.type==='charger'&&dist>55&&dist<175){z.chargeT-=dt;z.vx=dx/dist*z.speed*.35;z.vy=dy/dist*z.speed*.35;z.x+=z.vx*dt;z.y+=z.vy*dt;
+    if(z.chargeT<=0){z.chargeT=2.4;z.charging=.42;z.vx=dx/dist*205;z.vy=dy/dist*205;
+     state.events.push({type:'charge172',x:z.x,y:z.y-20})}}
+   else if(dist>want){z.vx=dx/dist*z.speed;z.vy=dy/dist*z.speed;
     z.x+=z.vx*dt;z.y+=z.vy*dt}
    else{z.vx=0;z.vy=0;
     if(z.type==='spitter'&&z.spitCd<=0&&dist<158){z.spitCd=2.1;
      state.bullets.push({x:z.x,y:z.y-9,vx:dx/dist*132,vy:dy/dist*132,
       life:1.15,dmg:z.dmg,owner:-1,kind:'acid',hostile:true});
      state.events.push({type:'spit',x:z.x,y:z.y-12})}
-    else if(z.type!=='spitter'&&z.atkCd<=0){z.atkCd=.82;hurtPlayer(t,z.dmg,z.x,z.y)}}
+    else if(z.type==='exploder'){z.fuse+=dt;
+     if(z.fuse>.55){z.hp=0;explode(z.x,z.y,44,20,-1);
+      for(const q of players)if(Math.hypot(q.x-z.x,q.y-z.y)<48)hurtPlayer(q,z.dmg,z.x,z.y);
+      state.events.push({type:'exploder172',x:z.x,y:z.y-16})}}
+    else if(z.type!=='spitter'&&z.type!=='golden'&&z.atkCd<=0){z.atkCd=.82;hurtPlayer(t,z.dmg,z.x,z.y)}}
    // 尸群轻分离,不叠成一个点
    for(const o of state.zombies)if(o!==z&&o.hp>0){
     const sx=z.x-o.x,sy=z.y-o.y,sd=Math.hypot(sx,sy);
@@ -21565,22 +21613,30 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
       barrel.hp-=b.dmg;b.life=0;
       if(barrel.hp<=0){barrel.alive=false;explode(barrel.x,barrel.y,52,62,b.owner)}
       break}
-    if(b.life>0)for(const z of state.zombies)if(z.hp>0&&
+    if(b.life>0)for(const z of state.zombies)if(z.hp>0&&!(b.hitIds&&b.hitIds[z.id])&&
      Math.hypot(z.x-b.x,z.y-7-b.y)<z.r+3){
-      if(b.splash)explode(b.x,b.y,b.splash,b.dmg,b.owner);
-      else damageZombie(z,b.dmg,b.owner,b.vx*.006,b.vy*.006);
-      b.life=0;break}}}
+      const crit=rng()<.12,dmg=b.dmg*(crit?1.8:1);
+      if(b.hitIds)b.hitIds[z.id]=1;
+      state.events.push({type:'hit',x:z.x,y:z.y-18,seat:b.owner,dmg:Math.round(dmg),crit});
+      if(b.splash)explode(b.x,b.y,b.splash,dmg,b.owner);
+      else damageZombie(z,dmg,b.owner,b.vx*.006,b.vy*.006);
+      if(b.pierce>0)b.pierce--;else b.life=0;
+      break}}}
   state.bullets=state.bullets.filter(b=>b.life>0&&b.x>0&&b.x<768&&b.y>0&&b.y<432);
   for(const g of state.grenades){g.t+=dt;
    if(g.t>=g.dur&&!g.done){g.done=true;explode(g.tx,g.ty,46,58,g.owner)}}
   state.grenades=state.grenades.filter(g=>!g.done);
   // 补给
   for(const k of state.pickups){k.t-=dt;
-   const p=players.find(q=>!q.downed&&!q.dead&&Math.hypot(q.x-k.x,q.y-k.y)<17);
+   const p=players.find(q=>!q.downed&&!q.dead&&Math.hypot(q.x-k.x,q.y-k.y)<17+q.magnet*17);
    if(p){k.t=0;
     if(k.kind==='med')p.hp=Math.min(p.maxHp,p.hp+38);
     else if(k.kind==='ammo'){p.reserves[1]+=18;p.reserves[2]+=60;p.reserves[3]+=8;syncOut(p)}
     else if(k.kind==='grenade')p.grenades+=2;
+    else if(k.kind==='rapid')p.rapidT=8;
+    else if(k.kind==='power')p.powerT=8;
+    else if(k.kind==='shield')p.shieldT=6;
+    else if(k.kind==='speed')p.speedT=8;
     state.events.push({type:'pickup',kind:k.kind,x:k.x,y:k.y-14,seat:p.seat})}}
   state.pickups=state.pickups.filter(k=>k.t>0);
   state.zombies=state.zombies.filter(z=>z.hp>0);
@@ -21589,7 +21645,9 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   if(!state.over&&state.phase==='fight'&&state.toSpawn<=0&&state.zombies.length===0){
    if(state.wave>=ZOMBIE165.maxWave){state.over=true;state.won=true;state.phase='over';
     state.events.push({type:'over',won:true})}
-   else beginUpgrade()}}
+   else{const bonus=state.downsWave===0?60:state.waveT<55?35:0;
+     if(bonus){state.score+=bonus;state.events.push({type:'waveBonus172',x:384,y:150,bonus,flawless:state.downsWave===0})}
+     beginUpgrade()}}}
  startWave(1);
  return{state,update}}
 function zombieSession165({role,id,send,now=()=>Date.now()}){
@@ -21612,18 +21670,18 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
   const g=state.game;if(!g)return null;const s=g.state;
   return{seed:state.seed,difficulty:s.difficulty,map:s.map,wave:s.wave,
    phase:s.phase,toSpawn:s.toSpawn,score:s.score,kills:s.kills,time:s.time,
-   over:s.over,won:s.won,upgradeT:s.upgradeT,choices:s.choices,chosen:s.chosen,
+   over:s.over,won:s.won,upgradeT:s.upgradeT,choices:s.choices,chosen:s.chosen,event:s.event,
    players:s.players.map(p=>({x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,
     hp:Math.round(p.hp),maxHp:p.maxHp,downed:p.downed,dead:p.dead,
     bleedT:Math.round(p.bleedT*10)/10,reviveP:Math.round(p.reviveP*100)/100,
     score:p.score,kills:p.kills,weapon:p.weapon,unlocked:p.unlocked,
     ammo:p.ammo,reserve:p.reserve,reloadT:Math.round(p.reloadT*100)/100,
-    dashCd:Math.round(p.dashCd*100)/100,grenades:p.grenades,ai:p.ai,
+    dashCd:Math.round(p.dashCd*100)/100,grenades:p.grenades,ai:p.ai,combo:p.combo,comboT:p.comboT,rapidT:p.rapidT,powerT:p.powerT,shieldT:p.shieldT,speedT:p.speedT,fireCd:p.fireCd,
     faceX:Math.round(p.faceX*100)/100,faceY:Math.round(p.faceY*100)/100,
     aimX:Math.round(p.aimX*100)/100,aimY:Math.round(p.aimY*100)/100,
     hitFlashT:p.hitFlashT,stepPhase:p.stepPhase})),
    zombies:s.zombies.map(z=>({id:z.id,type:z.type,x:Math.round(z.x),y:Math.round(z.y),
-    hp:Math.round(z.hp),maxHp:z.maxHp,r:z.r,flash:z.flash,walk:z.walk})),
+    hp:Math.round(z.hp),maxHp:z.maxHp,r:z.r,flash:z.flash,walk:z.walk,vx:z.vx,vy:z.vy,fuse:z.fuse,charging:z.charging})),
    bullets:s.bullets.map(b=>({x:Math.round(b.x),y:Math.round(b.y),
     vx:Math.round(b.vx),vy:Math.round(b.vy),kind:b.kind,hostile:b.hostile})),
    grenades:s.grenades.map(g=>({x:g.x,y:g.y,tx:g.tx,ty:g.ty,t:g.t,dur:g.dur})),
@@ -21695,7 +21753,7 @@ let zombieSel165={difficulty:'normal',map:'farm'};
 function zombieMenu165(){
  const d=ZOMBIE165.difficulties[zombieSel165.difficulty],m=ZOMBIE165.maps[zombieSel165.map];
  const best=G.zombie165||{bestWave:0,bestScore:0,wins:0};
- panel('🧟 方块僵尸幸存者<br>原创方块小队守尸潮:左摇杆移动、右摇杆瞄准射击,冲刺/切武器/换弹/手雷,倒地等队友救援,每波后三选一强化,守满10波获胜。单人有3名AI队友;联机2-4人房间码合作,不满AI补位。只传游戏状态,不传个人信息。'+
+ panel('🧟 方块僵尸幸存者<br>原创方块小队守尸潮:左摇杆移动、右下开火摇杆瞄准射击,冲刺穿尸/切武器/换弹/手雷,每波事件+连击暴击+临时强化,倒地等队友救援,每波后三选一强化,守满10波获胜。单人有3名AI队友;联机2-4人房间码合作,不满AI补位。只传游戏状态,不传个人信息。'+
   (best.bestWave?'<br>最佳纪录:第'+best.bestWave+'波 · '+best.bestScore+'分 · 胜利'+best.wins+'次':''),
   [['🎮 单人开打（AI队友）',()=>zombieScene165({mode:'solo',...zombieSel165})],
    ['⚙️ 难度：'+d.name+'（点按切换）',()=>{
@@ -21743,13 +21801,16 @@ function zombieSfx165(type){
   toneSoft(120,45,.3,.09,0,'sine')}
  else if(type==='pickup')[880,1174].forEach((f,i)=>toneSoft(f,f*1.1,.11,.035,i*.05,'triangle'));
  else if(type==='wave')[392,523,659].forEach((f,i)=>toneSoft(f,f*1.05,.16,.04,i*.09,'triangle'));
+ else if(type==='crit')[1180,1560].forEach((f,i)=>toneSoft(f,f*.8,.07,.03,i*.03,'square'));
+ else if(type==='hit')toneSoft(980,620,.035,.012,0,'square',null,2600);
+ else if(type==='power')[720,960,1280].forEach((f,i)=>toneSoft(f,f*1.05,.1,.035,i*.045,'triangle'));
  else if(type==='upgrade')[659,880,1174].forEach((f,i)=>toneSoft(f,f*1.08,.15,.04,i*.07,'triangle'))}
 function zombieScene165({mode='solo',code='',back=arcadeMenu100,
  difficulty='normal',map='farm'}={}){
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
  let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false;
  let game=null,session=null,client=null,snapDisp=null;
- let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0;
+ let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0,shake172=0,hitSfxT=0;
  const queued={dash:false,switch:false,reload:false,grenade:false,choose:undefined};
  if(mode==='solo')game=zombie165({seed:1+Math.floor(Math.random()*1e9),
   humans:1,difficulty,map});
@@ -21772,7 +21833,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   Object.assign(snapDisp,{difficulty:snap.difficulty,map:snap.map,wave:snap.wave,
    phase:snap.phase,toSpawn:snap.toSpawn,score:snap.score,kills:snap.kills,
    time:snap.time,over:snap.over,won:snap.won,upgradeT:snap.upgradeT,
-   choices:snap.choices,chosen:snap.chosen,bullets:snap.bullets,
+   choices:snap.choices,chosen:snap.chosen,event:snap.event,bullets:snap.bullets,
    grenades:snap.grenades,pickups:snap.pickups,barrels:snap.barrels,
    obstacles:(ZOMBIE165.maps[snap.map]||ZOMBIE165.maps.farm).obstacles,
    events:snap.events||[]});
@@ -21793,12 +21854,24 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    else if(e.type==='revive')pops.push([e.x,e.y,'救起来了','#72f2ca',1]);
    else if(e.type==='boom')zombieSfx165('boom');
    else if(e.type==='pickup'&&e.seat===mySeat()){
-    pops.push([e.x,e.y,e.kind==='med'?'❤️ +38':e.kind==='ammo'?'🔋 弹药':'🧨 手雷+2',cream,.9]);
-    zombieSfx165('pickup')}
+    pops.push([e.x,e.y,({med:'❤️ +38',ammo:'🔋 弹药',grenade:'🧨 手雷+2',rapid:'🔥 射速!',power:'💪 火力!',shield:'🛡️ 护盾!',speed:'👟 疾风!'}[e.kind]||'补给'),cream,.9]);
+    zombieSfx165(['rapid','power','shield','speed'].includes(e.kind)?'power':'pickup')}
    else if(e.type==='wave'){pops.push([384,150,'第 '+e.wave+' 波','#ffd066',1.35]);
     zombieSfx165('wave')}
    else if(e.type==='upgradePhase')pops.push([384,150,'波次守住!选强化','#72f2ca',1.2]);
    else if(e.type==='upgrade'&&e.seat===mySeat())zombieSfx165('upgrade');
+   else if(e.type==='hit'&&e.seat===mySeat()){
+    if(e.crit||pops.length<14)pops.push([e.x+(Math.random()-.5)*8,e.y,(e.crit?'暴击 ':'')+e.dmg,e.crit?'#ffd23f':'#ffffff',.55]);
+    if(hitSfxT<=0){zombieSfx165(e.crit?'crit':'hit');hitSfxT=e.crit?.12:.05}}
+   else if(e.type==='combo'&&e.seat===mySeat()){pops.push([e.x,e.y,'🔥 '+e.combo+'连杀!','#ffb340',1.15]);zombieSfx165('power')}
+   else if(e.type==='event172')pops.push([384,150,e.event.icon+' '+e.event.name,'#ffd066',1.5]);
+   else if(e.type==='supply172')pops.push([384,150,'📦 补给空投!','#72f2ca',1]);
+   else if(e.type==='waveBonus172')pops.push([384,150,(e.flawless?'✨ 无倒地奖励 +':'⚡ 速通奖励 +')+e.bonus,'#ffd23f',1.2]);
+   else if(e.type==='charge172')pops.push([e.x,e.y,'⚠️ 冲锋!','#ff8fa3',.7]);
+   else if(e.type==='dashHit'&&e.seat===mySeat())pops.push([e.x,e.y,'💨 冲撞!','#bfe6ff',.6]);
+   if(e.type==='boom'||e.type==='exploder172')shake172=Math.max(shake172,5);
+   if(e.type==='hurt'&&e.seat===mySeat())shake172=Math.max(shake172,3.5);
+   if(e.type==='kill'&&e.ztype==='tank')shake172=Math.max(shake172,4);
    for(let k=0;k<(e.type==='boom'?18:e.type==='kill'?8:0)&&particles.length<90;k++){
     const a=Math.random()*6.28,sp=28+Math.random()*64;
     particles.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-24,
@@ -21825,8 +21898,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   session.start()}
  const pointers=new Map();
  let joyBase=null,joyVec=[0,0],aimBase=null,aimVec=[0,0],aimLatch170=0; // v170:短点右屏锁存开火,松手在帧前也不丢
- const BTNS165=[{id:'dash',x:350,y:164,r:15,label:'冲',icon:'💨'},
-  {id:'switch',x:314,y:170,r:13,label:'换枪',icon:'🔀'},
+ const BTNS165=[{id:'dash',x:ZOMBIE165.dashPos172.x,y:ZOMBIE165.dashPos172.y,r:ZOMBIE165.dashPos172.r,label:'冲',icon:'💨'}, // v172:冲与开火交换位置
+  {id:'switch',x:304,y:174,r:13,label:'换枪',icon:'🔀'},
   {id:'reload',x:364,y:116,r:13,label:'换弹',icon:'🔋'},
   {id:'grenade',x:328,y:126,r:13,label:'手雷',icon:'🧨'}];
  let cam167={x:192,y:120},camInit167=false; // v167:镜头平滑跟随
@@ -21912,6 +21985,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    rect(p.x-12,p.y+11,24,4,'rgba(20,20,30,.65)');
    rect(p.x-11,p.y+12,22*Math.max(0,Math.min(1,p.reviveP||0)),2,'#72f2ca');
    txt(seatName(i)+' '+Math.ceil(p.bleedT||0)+'秒',p.x,p.y+20,8.5,'#ff8fa3');return}
+  if(p.shieldT>0){ink.strokeStyle='rgba(110,210,255,.9)';ink.lineWidth=2;ink.beginPath();ink.arc(p.x,p.y-4,17,0,6.29);ink.stroke()}
+  if(p.rapidT>0||p.powerT>0){ink.strokeStyle=p.powerT>0?'rgba(255,150,60,.85)':'rgba(255,80,80,.8)';ink.lineWidth=2;ink.beginPath();ink.arc(p.x,p.y-4,14.5,0,6.29);ink.stroke()}
   blockFigure(p.x,p.y,cols[i],'#f2c49b','#2b2f3a',p.faceX,p.stepPhase,ZOMBIE165.charScale170,
    {hair:hairs[i],vest:vests[i]});
   const gx=p.x+p.aimX*8,gy=p.y-1+p.aimY*5;
@@ -21933,8 +22008,9 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   const scale=(z.type==='tank'?1.35:z.type==='fast'?.88:1)*ZOMBIE165.charScale170; // v170:僵尸同步缩小
   disk(z.x,z.y+18*scale,11*scale,'rgba(0,0,0,.30)',4);
   const body=z.type==='tank'?'#5a4a6b':z.type==='spitter'?'#7a8a3a':
-   z.type==='fast'?'#4a7a8a':'#5a7a4a';
-  const head=z.flash>0?'#e8ffd8':'#8fbf6a';
+   z.type==='fast'?'#4a7a8a':z.type==='charger'?'#8a4a3a':z.type==='exploder'?'#a85a2e':
+   z.type==='golden'?'#d8a820':'#5a7a4a';
+  const head=z.flash>0?'#e8ffd8':z.type==='golden'?'#ffe36b':'#8fbf6a';
   // v167:僵尸细节——红眼/獠牙/破衣/伤口,四种类型一眼分
   blockFigure(z.x,z.y,body,head,'#3a3f35',z.vx>=0?1:-1,z.walk,scale,
    {zombie:true,torn:true,hair:z.type==='tank'?'#2e2438':'#33452c'});
@@ -21949,6 +22025,9 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(z.type==='spitter'){disk(z.x+dir*7,z.y-7,4.5,'#b8e05a');
    disk(z.x+dir*7,z.y-7,2,'#7a9a2e')}
   if(z.type==='fast')rect(z.x-9,z.y-23,18,3,'#d84a4a');
+  if(z.type==='charger'){rect(z.x-11,z.y-24,22,4,'#5a2e22');txt(z.charging>0?'💢':'🐂',z.x,z.y-30,10,cream)}
+  if(z.type==='exploder'){disk(z.x,z.y-2,8,z.fuse>.25?'#ff5f3a':'#e8a13a');txt('💣',z.x,z.y-2,10,cream)}
+  if(z.type==='golden')txt('🪙',z.x,z.y-30,12,cream);
   if(z.type==='tank'){rect(z.x-13,z.y-32,26,6,'#3a2f4a');
    txt('👑',z.x,z.y-37,11,cream)}
   rect(z.x-11,z.y-25*scale-4,22,3.4,'rgba(20,20,30,.6)');
@@ -22012,7 +22091,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    for(let x=o.x+12;x<o.x+o.w;x+=16)rect(x,o.y,2,o.h,'rgba(0,0,0,.16)');
    line(o.x,o.y,o.x+o.w,o.y+o.h,'#6b4a2a',2);line(o.x+o.w,o.y,o.x,o.y+o.h,'#6b4a2a',2)}}
  function paint(dt){
-  dt=Math.min(.05,dt);shotSfxT-=dt;
+  dt=Math.min(.05,dt);shotSfxT-=dt;hitSfxT-=dt;shake172=Math.max(0,shake172-dt*18);
   if(mode==='solo'){acc+=dt;
    while(acc>=1/60){acc-=1/60;game.update(1/60,[readInput()]);commitQueued170()}}
   else if(mode==='host'){
@@ -22038,16 +22117,16 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(!camInit167){cam167=camT;camInit167=true}
   else{const k=1-Math.exp(-dt*7);cam167.x+=(camT.x-cam167.x)*k;cam167.y+=(camT.y-cam167.y)*k;
    if(Math.hypot(camT.x-cam167.x,camT.y-cam167.y)>260)cam167=camT}
-  ink.save();ink.translate(-Math.round(cam167.x),-Math.round(cam167.y));
+  ink.save();ink.translate(-Math.round(cam167.x)+(Math.random()-.5)*shake172,-Math.round(cam167.y)+(Math.random()-.5)*shake172); // v172:屏幕震动
   drawArena(v);
   if(v){
    const ents=[...(v.obstacles||[]).map(o=>({y:o.y+o.h,fn:()=>drawObstacle165(o)})),
     ...v.pickups.map(k=>({y:k.y,fn:()=>{const bob=Math.sin(performance.now()/260+k.x)*2;
      disk(k.x,k.y+8,10,'rgba(0,0,0,.28)',3.4);
      disk(k.x,k.y+bob,10.5,'rgba(255,255,255,.94)');
-     ink.strokeStyle=k.kind==='med'?'#e0455f':k.kind==='ammo'?'#e8a13a':'#5ab8e8';
+     ink.strokeStyle=({med:'#e0455f',ammo:'#e8a13a',grenade:'#5ab8e8',rapid:'#ff5f3a',power:'#ffb340',shield:'#5ab8e8',speed:'#37d67a'}[k.kind]||'#5ab8e8');
      ink.lineWidth=2;ink.beginPath();ink.arc(k.x,k.y+bob,10.5,0,6.29);ink.stroke();
-     txt(k.kind==='med'?'❤️':k.kind==='ammo'?'🔋':'🧨',k.x,k.y+bob,12,cream)}})),
+     txt(({med:'❤️',ammo:'🔋',grenade:'🧨',rapid:'🔥',power:'💪',shield:'🛡️',speed:'👟'}[k.kind]||'🎁'),k.x,k.y+bob,12,cream)}})),
     ...v.barrels.filter(b=>b.alive).map(b=>({y:b.y+8,fn:()=>{
      disk(b.x,b.y+8,9,'rgba(0,0,0,.3)',3.4);
      rect(b.x-7,b.y-11,14,19,'#b83a2e');rect(b.x-7,b.y-6,14,3,'#e8c25a');
@@ -22074,7 +22153,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   txt('🧟 方块僵尸',40,10,9.5,'#bfe6a8');
   txt(mode==='solo'?'单人AI小队':'房间 '+code,40,24,8,mint,'center',76);
   if(v){txt('第 '+v.wave+' / 10 波',150,10,11.5,sun);
-   txt('僵尸 '+(v.zombies.length+v.toSpawn)+' · 击杀 '+v.kills+' · '+v.score+'分',150,24,8.5,cream);
+   txt('僵尸 '+(v.zombies.length+v.toSpawn)+' · 击杀 '+v.kills+' · '+v.score+'分'+(v.event?' · '+v.event.icon+v.event.name:''),150,24,8.5,cream);
    v.players.forEach((p,i)=>{const x=222+i*29;
     disk(x,11,4.5,['#3a7bd5','#e0455f','#37a85c','#e8a13a'][i]);
     rect(x-11,18,22,4,'rgba(255,255,255,.18)');
@@ -22114,7 +22193,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     rect(6,37,108,26,'rgba(24,32,48,.66)');
     txt(w.icon+' '+w.name+' '+me.ammo+'/'+(me.weapon===0?'∞':me.reserve),
      60,45,8.5,me.ammo===0?'#ff8fa3':cream);
-    txt('🧨×'+me.grenades+' '+(me.reloadT>0?'换弹中…':'❤️'+Math.ceil(me.hp)+'/'+me.maxHp),
+    txt('🧨×'+me.grenades+' '+(me.reloadT>0?'换弹中…':'❤️'+Math.ceil(me.hp)+'/'+me.maxHp)+(me.rapidT>0?' 🔥'+Math.ceil(me.rapidT):'')+(me.powerT>0?' 💪'+Math.ceil(me.powerT):'')+(me.shieldT>0?' 🛡️'+Math.ceil(me.shieldT):''),
      60,56,8,mint);
     // 屏外队友/僵尸边缘指示,大地图不迷路
     v.players.forEach((p,i)=>{if(i===mySeat())return;
@@ -22126,6 +22205,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
      if(sx>=-8&&sx<=392&&sy>=-8&&sy<=200)continue;
      disk(Math.max(7,Math.min(377,sx)),Math.max(40,Math.min(185,sy)),3,'rgba(255,90,80,.85)')}
     if(me.downed)txt('🆘 倒地了,等队友救援!',192,82,14,'#ff8fa3');
+    if(me.combo>=2){txt('🔥 '+me.combo+'连击'+(me.combo>=12?' ×3':me.combo>=5?' ×2':''),192,48,13,'#ffb340'); // v172:连击火焰
+     rect(162,54,60,4,'rgba(255,255,255,.25)');rect(162,54,60*Math.max(0,Math.min(1,(me.comboT||0)/3.5)),4,'#ff7a3a')}
     // 双摇杆
     if(joyBase){disk(joyBase[0],joyBase[1],24,'rgba(90,150,200,.25)');
      disk(joyBase[0]+joyVec[0]*17,joyBase[1]+joyVec[1]*17,11,'rgba(255,255,255,.85)')}
@@ -22133,8 +22214,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
      rect(14,158,88,18,'rgba(24,32,48,.55)');txt('👆 左边移动',58,167,9,'#ffffff');ink.globalAlpha=1}
     if(aimBase){disk(aimBase[0],aimBase[1],24,'rgba(224,90,70,.25)');
      disk(aimBase[0]+aimVec[0]*17,aimBase[1]+aimVec[1]*17,11,'rgba(255,220,190,.92)')}
-    else{disk(268,142,23,'rgba(224,90,70,.18)');disk(268,142,10,'rgba(255,220,190,.55)');
-     txt('开火',268,142,8.5,'#ffffff')} // v170:右手开火摇杆常驻可见,不靠猜
+    else{const fp=ZOMBIE165.firePos172;disk(fp.x,fp.y,fp.r,'rgba(224,90,70,.22)');disk(fp.x,fp.y,11,'rgba(255,220,190,.6)');
+     txt('开火',fp.x,fp.y,9,'#ffffff')} // v172:开火移到右下角原冲刺位
     for(const b of BTNS165){
      const active=[...pointers.values()].includes(b.id);
      disk(b.x,b.y,b.r,active?'rgba(255,180,90,.9)':'rgba(255,255,255,.78)');
@@ -24319,5 +24400,5 @@ globalThis.__PF169={XMAS169,isChristmas169,claimChristmasGift169,
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v171')){sessionStorage.setItem('pf-reload-v171','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v171').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v172')){sessionStorage.setItem('pf-reload-v172','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v172').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
