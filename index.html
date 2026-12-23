@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v172">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v173">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -423,7 +423,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v172 · 2026-12-22';
+const VERSION='v173 · 2026-12-23';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5050,8 +5050,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v172'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v172'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v173'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v173'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -7754,7 +7754,7 @@ function decoInteract(x,y,d){
   case 3:return ['💡 路灯',()=>toggleLamp(x,y)];
   case 4:return ['🪑 长椅休息',()=>plazaRest(x,y)];
   case 5:return ['💦 洒水器',()=>{water(x+','+y);burst(x*16+8,y*16+4,'#9fe0ff');save();say('洒水器转起来，周围作物都浇透啦')}];
-  case 6:return ['🐝 蜂箱',()=>{if(!d.ready)return say('蜜蜂还在忙，过几天再来收蜜');
+  case 6:return ['🐝 蜂箱',()=>{if(!d.ready)return say('蜜蜂还在忙，过几天再来收蜜；长按蜂箱可以拾取搬家');
    d.ready=false;d.n=0;add('蜂蜜',1);save();say('收获蜂蜜')}];
   default:return [name,()=>say('这是你建的'+name)]
  }
@@ -15363,9 +15363,12 @@ globalThis.__PF43={ranchDrawBounds43,ranchLayerVisible43,roomLampOn43:()=>G.room
 // 牧场建筑,进现有幽灵预览:点/拖选新位置,绿可放红不行写明原因,圆键确认,
 // 顶部条取消回原地,全程不扣费。短按保持原交互,不触发点选移动。
 let lp58=null,lpMode58=false;
-function movableAt58(tx,ty){
+function movableAt58(tx,ty,wx,wy){
  if(open||scene||bm!==null||buildPlace||swingRide)return null;
+ if(typeof guest110==='function'&&guest110())return null; // v173:客人不能搬房主物件
  if(typeof boatRiding28==='function'&&boatRiding28())return null;
+ if(wx!=null&&typeof pickupHit173==='function'){const hit=pickupHit173(wx,wy);
+  if(hit)return{kind:'deco',tx:hit.tx,ty:hit.ty,name:DECO[hit.t][0].split('（')[0]}} // v173:按视觉热区拾取
  const k=tx+','+ty,d=deco()[k];
  if(d)return{kind:'deco',tx,ty,name:DECO[d.t][0].split('（')[0]};
  const b=built(tx,ty);
@@ -15379,7 +15382,7 @@ function lpDown58(e,wx,wy){
   lp58={id:e.pointerId,picked:true};
   lpSelect58(Math.floor(wx/16),Math.floor(wy/16));return true;
  }
- const tx=Math.floor(wx/16),ty=Math.floor(wy/16),m=movableAt58(tx,ty);
+ const tx=Math.floor(wx/16),ty=Math.floor(wy/16),m=movableAt58(tx,ty,wx,wy);
  if(!m)return false;
  lp58={id:e.pointerId,wx,wy,cx:e.clientX,cy:e.clientY,m,t0:performance.now(),picked:false,
   far:Math.hypot(tx*16+8-G.x,ty*16+8-G.y)>56};
@@ -15421,7 +15424,10 @@ function lpUp58(e){
  if(!lp58||(e&&e.pointerId!==undefined&&e.pointerId!==lp58.id))return;
  clearTimeout(lp58.timer);
  if(lp58.picked){lp58=null;return} // 已拿起,松手不放下也不取消
- const {wx,wy}=lp58;lp58=null;tapWorld(wx,wy); // 短按:原交互
+ const {wx,wy,m}=lp58;lp58=null;
+ if(m&&m.kind==='deco'&&(Math.floor(wx/16)!==m.tx||Math.floor(wy/16)!==m.ty))
+  tapWorld(m.tx*16+8,m.ty*16+8); // v173:短按物件视觉上半部也走该物件交互
+ else tapWorld(wx,wy); // 短按:原交互
 }
 function lpCancel58(e){
  if(!lp58||(e&&e.pointerId!==undefined&&e.pointerId!==lp58.id))return;
@@ -23735,8 +23741,8 @@ const bar159base=bar.onclick;
 bar.onclick=function(){if(aquaMove159)return cancelAquaMove159();return bar159base()};
 // 长按建筑搬迁(与已建物件同一套手势,短按仍进馆)
 const movableAt58base159=movableAt58;
-movableAt58=function(tx,ty){
- const m=movableAt58base159(tx,ty);if(m)return m;
+movableAt58=function(tx,ty,wx,wy){
+ const m=movableAt58base159(tx,ty,wx,wy);if(m)return m; // v173:视觉热区参数不能被包装层吞掉
  if(open||scene||bm!==null||buildPlace||swingRide||aquaMove159)return null;
  if(typeof boatRiding28==='function'&&boatRiding28())return null;
  if(typeof guest110==='function'&&guest110())return null;
@@ -24398,7 +24404,147 @@ globalThis.__PF169={XMAS169,isChristmas169,claimChristmasGift169,
  drawXmasTree169,drawString169,drawHouseXmas169,santaHat169};
 
 
+// ===== v173:蜂箱拾取 + 公园堆雪人 =====
+// 蜂箱没办法拾取:长按只认脚下格,点箱身/蜜蜂绕飞的上半部落到上一格。
+// 现按建造物视觉热区拾取(蜂箱/路灯/工具箱等高物件同类),客人不能搬房主物件。
+// 堆雪人:田园公园南边雪地区(26,60,沙坑东侧空地,不挡入口纵轴/横路/野餐垫),
+// 分步滚底座→身体→头→胡萝卜鼻→围巾→帽子,状态存档,冬季限定。
+// v173:堆雪人无长横幅——只用小牌子/圆键/面板,不弹横条。
+const SNOW173={x:26,y:60};
+const PICK_BOUNDS173={0:[9,10,2],1:[8,8,8],2:[9,9,5],3:[7,14,-4],4:[10,9,6],5:[8,11,4],6:[11,14,2],7:[9,11,4],8:[11,12,5]};
+function pickupHit173(wx,wy,forceGuest){
+ if(forceGuest||(typeof guest110==='function'&&guest110()))return null;
+ let best=null,bd=1e9;
+ for(const [k,d] of Object.entries(deco())){
+  const [tx,ty]=k.split(',').map(Number),b=PICK_BOUNDS173[d.t]||[8,8,8];
+  const cx=tx*16+8,cy=ty*16+8+b[2],dx=Math.abs(wx-cx),dy=Math.abs(wy-cy);
+  if(dx<=b[0]&&dy<=b[1]&&dx+dy<bd){bd=dx+dy;best={tx,ty,t:d.t}}}
+ return best}
+function snowman173(){
+ const s=G.snowman173||(G.snowman173={stage:0,nose:false,scarf:-1,hat:-1});
+ s.stage=Math.max(0,Math.min(4,s.stage|0));return s}
+function snowmanVisible173(){return season()===3}
+function nearestNpc173(){
+ let bi=-1,bd=1e9;
+ NPC.forEach((_,i)=>{if(npcHome(i))return;const [x,y]=where(i);
+  const d=Math.hypot(x*16+8-SNOW173.x*16-8,y*16+8-SNOW173.y*16-8);
+  if(d<bd){bd=d;bi=i}});
+ return bd<110?bi:-1}
+function advanceSnowman173(action){
+ if(season()!==3)return false;
+ const s=snowman173();
+ const done=(msg)=>{burst(SNOW173.x*16+8,SNOW173.y*16+2,'#eaf6ff');
+  chime(659,880);save();if(msg)say(msg);hud();return true};
+ if(action==='base'&&s.stage===0){s.stage=1;return done('滚了个大雪球当底座，拍结实啦')}
+ if(action==='body'&&s.stage===1){s.stage=2;
+  const i=nearestNpc173();return done('雪人身体堆好啦'+(i>=0?'，'+who(i)+'在旁边帮你扶了一把':''))}
+ if(action==='head'&&s.stage===2){s.stage=3;return done('雪人头放上去啦，圆滚滚的')}
+ if(action==='nose'&&s.stage>=3&&!s.nose){
+  if(!(G.bag['胡萝卜']>0)){say('需要一根胡萝卜当鼻子，背包里没有');return false}
+  G.bag['胡萝卜']--;s.nose=true;return done('插上胡萝卜鼻子，雪人有模样啦')}
+ if(action.startsWith('scarf:')&&s.stage>=3&&s.nose){
+  s.scarf=+action.split(':')[1];
+  if(s.hat>=0)s.stage=4;
+  return done('围巾系好啦')}
+ if(action.startsWith('hat:')&&s.stage>=3&&s.nose&&s.scarf>=0){
+  s.hat=+action.split(':')[1];s.stage=4;
+  return done('帽子戴好，雪人完成啦！请村民来看看')}
+ if(action==='reset'&&s.stage>0){G.snowman173={stage:0,nose:false,scarf:-1,hat:-1};
+  return done('推倒重堆，雪地又平整啦')}
+ return false}
+function snowmanPanel173(){
+ if(season()!==3)return say('堆雪人要等冬天，公园南边雪地区');
+ if(typeof guest110==='function'&&guest110()){
+  const s=snowman173();
+  return say(s.stage>=4?'朋友堆的雪人真可爱，围巾帽子都齐啦':'这是朋友的雪人，看看就好')}
+ const s=snowman173(),items=[];
+ const step=(label,action)=>items.push([label,()=>{advanceSnowman173(action);snowmanPanel173()}]);
+ if(s.stage===0)step('⛄ 滚一个大雪球当底座','base');
+ else if(s.stage===1)step('⛄ 堆上雪人身体','body');
+ else if(s.stage===2)step('⛄ 放上雪人头','head');
+ else{
+  if(!s.nose)step('🥕 插胡萝卜鼻子（有'+(G.bag['胡萝卜']||0)+'）','nose');
+  else if(s.scarf<0)['红围巾','青围巾','蓝围巾','粉围巾'].forEach((n,i)=>step('🧣 '+n,'scarf:'+i));
+  else if(s.hat<0)['🪣 小铁桶帽','🎅 圣诞帽','🎧 耳罩','不戴帽子'].forEach((n,i)=>step(n,'hat:'+i));
+  else{
+   items.push(['👀 请村民来看看',()=>{
+    const i=nearestNpc173();
+    if(i<0)return say('附近没有村民，雪人先自己站会儿');
+    if(G.snowmanAdmireDay173===G.day)return say(who(i)+'刚才夸过啦：这雪人堆得真精神');
+    G.snowmanAdmireDay173=G.day;like(npc(i),2);save();
+    say(who(i)+'绕着雪人看了一圈：围巾配得真好，好感 +2');close()}]);
+   ['红围巾','青围巾','蓝围巾','粉围巾'].forEach((n,i)=>step('🧣 换'+n,'scarf:'+i));
+   ['🪣 换小铁桶帽','🎅 换圣诞帽','🎧 换耳罩','摘掉帽子'].forEach((n,i)=>step(n,'hat:'+i));
+  }
+ }
+ if(s.stage>0)step('↩ 推倒重堆','reset');
+ const desc=['雪地平平整整，先滚个大雪球吧','底座有了，再堆身体','身体有了，就差雪人头',
+  '头有了，给它打扮一下','雪人完成啦，站在公园南边'][s.stage];
+ panel('⛄ 堆雪人 · 公园雪地区<br>'+desc,items)}
+const solid173base=solid;
+solid=(x,y)=>solid173base(x,y)||(snowmanVisible173()&&snowman173().stage>=1&&x===SNOW173.x&&y===SNOW173.y);
+const interactAt173base=interactAt;
+interactAt=function(x,y){
+ if(snowmanVisible173()&&x===SNOW173.x&&y===SNOW173.y)
+  return ['⛄ 堆雪人',snowmanPanel173];
+ return interactAt173base(x,y)};
+const act173base=act;
+act=function(){
+ if(!open&&!scene&&bm===null&&!buildPlace){
+  const [tx,ty]=target();
+  if(snowmanVisible173()&&tx===SNOW173.x&&ty===SNOW173.y)return snowmanPanel173()}
+ return act173base()};
+const hud173base=hud;
+hud=function(){hud173base();
+ if(open||scene||bm!==null)return;
+ const [tx,ty]=target(),d=deco()[tx+','+ty];
+ if(snowmanVisible173()&&tx===SNOW173.x&&ty===SNOW173.y)
+  A.textContent=snowman173().stage>=4?'⛄ 看雪人':'⛄ 堆雪人';
+ else if(d&&d.t===6)A.textContent=d.ready?'🐝 收蜂蜜':'🐝 蜂箱·长按拾取'};
+function drawSnowman173(x,y){
+ const s=snowman173(),t=performance.now()/1000;
+ x=Math.round(x*2)/2;y=Math.round(y*2)/2; // 半像素吸附,不颤
+ oval('#00000030',x,y+13,13,3);
+ if(s.stage===0){ // 雪堆+小牌子
+  oval('#eef7ff',x,y+10,12,4);oval('#fff',x-3,y+8,7,3);
+  R2('#6b4423',x+9,y+2,1.6,9);R2('#8a5a30',x+4,y-3,11,6);
+  ctx.fillStyle='#fff2cc';ctx.font='600 5px '+FONT_STACK;ctx.textAlign='center';
+  ctx.fillText('堆雪人',x+9.5,y+1.6);return}
+ oval('#eef7ff',x,y+8,11,7.6);oval('#fff',x-2.4,y+5.6,8,5.6); // 底座
+ if(s.stage>=2){oval('#f3fbff',x,y-2,8.2,6.6);oval('#fff',x-1.8,y-4,5.8,4.8);
+  oval('#333',x,y-3.4,1,1);oval('#333',x,y+.6,1,1)} // 身体+纽扣
+ if(s.stage>=3){oval('#fff',x,y-11,6,5.6);oval('#f3fbff',x-1.6,y-12.6,4,3.8);
+  R2('#333',x-2.8,y-12.4,1.2,1.2);R2('#333',x+1.6,y-12.4,1.2,1.2);
+  if(s.nose){ctx.fillStyle='#e8912f';ctx.beginPath();
+   ctx.moveTo(x+.4,y-10.6);ctx.lineTo(x+7.4,y-9.8);ctx.lineTo(x+.4,y-8.8);
+   ctx.closePath();ctx.fill()}
+  R2('#6b4423',x-13,y-5,6,1.5);R2('#6b4423',x+7,y-7,6,1.5)} // 树枝手
+ if(s.scarf>=0){const c=['#c0392b','#2e7d5b','#3a6ad8','#e0457a'][s.scarf];
+  R2(c,x-5.6,y-6.4,11.2,2.6);R2(c,x+2.8,y-4,3.2,6.4);R2('#fff',x+2.8,y+1.2,3.2,1.2)}
+ if(s.hat===0){R2('#8a8f99',x-4.6,y-19,9.2,4.6);R2('#6f747d',x-5.4,y-14.8,10.8,1.6)}
+ else if(s.hat===1){for(let j=0;j<3;j++)R2('#c0392b',x-5+j*1.4,y-17-j*2.2,10-j*2.8,2.6);
+  R2('#fff',x-5.6,y-15.4,11.2,2.4);oval('#fff',x+4.6,y-20.4,1.8,1.8)}
+ else if(s.hat===2){ctx.strokeStyle='#3a6ad8';ctx.lineWidth=1.6;ctx.beginPath();
+  ctx.arc(x,y-11.6,6.4,Math.PI,0);ctx.stroke();
+  oval('#3a6ad8',x-6.4,y-10.6,2.2,3);oval('#3a6ad8',x+6.4,y-10.6,2.2,3)}
+ if(s.stage>=4&&Math.sin(t*2)>.6)oval('#ffffffcc',x-7,y-16,1.2,1.2)}
+const draw173base=draw;
+draw=function(){
+ if(snowmanVisible173()){
+  const [cx,cy]=cam(),x=SNOW173.x*16+8-cx,y=SNOW173.y*16+8-cy;
+  if(x>-70&&x<VW+70&&y>-70&&y<VH+50){
+   gnd(()=>{ // 雪地区地面:压实雪面+脚印,不挡路
+    oval('#e8f3fd',x,y+9,34,11);oval('#f7fcff',x,y+8,30,9.4);
+    for(let i=0;i<6;i++)oval('#d7e8f6',x-24+i*9,y+13+(i%2)*3,2.6,1.2)});
+   yjob(SNOW173.y*16+14,()=>drawSnowman173(x,y)); // v173:雪人按脚底深度,不盖人
+  }}
+ draw173base()};
+if(globalThis.__PF58){globalThis.__PF58.movableAt58=movableAt58;globalThis.__PF58.lpFire58=lpFire58}
+globalThis.__PF173={SNOW173,pickupHit173,snowman173,advanceSnowman173,
+ snowmanPanel173,snowmanVisible173,drawSnowman173};
+
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v172')){sessionStorage.setItem('pf-reload-v172','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v172').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v173')){sessionStorage.setItem('pf-reload-v173','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v173').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
