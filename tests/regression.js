@@ -1227,7 +1227,7 @@ console.log('== NPC愿望触发完成 v65 ==');
     ok('点愿望气泡命中NPC',F.wishAt65(px65,py65-26)===4);
     ok('点远处不误命中愿望',F.wishAt65(px65+60,py65-26)===-1);
     // 聊天触发:talk直接进愿望对话,有接下追踪+一起玩+去聊天
-    sandbox.talk(4);
+    sandbox.talk(4);click65(/^其他$/); // v187:追踪收进其他
     ok('聊天框有愿望入口与追踪',btns65().some(b=>/接下并追踪/.test(b.textContent))&&btns65().some(b=>/听听.*愿望/.test(b.textContent)),
       btns65().map(b=>b.textContent).join('/'));
     ok('接下追踪按钮可点',click65(/接下并追踪/));
@@ -2676,6 +2676,7 @@ console.log('== 愿望框干净/聊天框专管 v94 ==');
  T.close();if(T.scene)T.exitScene();
  // 点NPC进专门聊天框:愿望入口/追踪/送礼/委托/讨鱼饵/村庄生活/去找都在这
  sandbox.talk(9);
+ {const o94=btns94().find(b=>b.textContent==='其他');if(o94)o94.click()} // v187:追踪/送礼/委托在其他里
  const cl=labels94();
  ok('聊天框有愿望入口',cl.some(l=>/愿望/.test(l)),cl.join(','));
  ok('聊天框有追踪/送礼/委托',cl.some(l=>/追踪/.test(l))&&cl.some(l=>/送礼/.test(l))&&cl.some(l=>/委托/.test(l)),cl.join(','));
@@ -3353,7 +3354,7 @@ console.log('== NPC聊天框/面板来源 v105 ==');
  sandbox.talk(9);
  const wishBtn105=find105(/听听.*愿望/);
  if(wishBtn105){wishBtn105.click();T.panelBack();
-  ok('愿望子面板✕回聊天框',labels105().some(l=>/闲聊/.test(l))&&labels105().some(l=>/送礼物/.test(l)),labels105().join(','));
+  ok('愿望子面板✕回聊天框',labels105().some(l=>/任务/.test(l))&&labels105().some(l=>/其他/.test(l)),labels105().join(',')); // v187:回任务首屏
   T.panelBack();
   ok('回聊天后✕回世界',P.style.display==='none'&&!T.open,'display='+P.style.display);
  }else{ok('愿望子面板✕回聊天框',false,'no wish btn '+cl105.join(','));T.close()}
@@ -3525,6 +3526,7 @@ console.log('== 客人参观中卡住/游戏机/输码入口 v110 ==');
   ok('客人商店仍保护',/参观/.test((F110.interactAt(26,8)||[])[0]||''),
    JSON.stringify((F110.interactAt(26,8)||[])[0]));
   sandbox.npcChatPanel94(0);
+  {const o110=P.children.find(c=>c.tagName==='BUTTON'&&c.textContent==='其他');if(o110)o110.click()} // v187:有任务时送礼在其他里
   const chat110=P.children.map(c=>c._html||c.textContent||'').join('|');
   ok('客人聊天可送礼',/送礼/.test(chat110),chat110.slice(0,160));
   T.close();F110.setGuest110(null);
@@ -4567,7 +4569,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v186'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v187'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4914,7 +4916,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v186');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v187');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x>=8&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
@@ -4922,15 +4924,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h<=47&&t.h===0,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v186')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v186')")&&sw.includes('pixel-farm:v186:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v187')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v187')")&&sw.includes('pixel-farm:v187:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v186');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v187');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=44),JSON.stringify(r));
   ok('v160地标无三角箭头:'+d.sign,!(/[◀▶▲]/.test(l.text))&&l.text.includes(r.name),JSON.stringify(r));
@@ -4938,7 +4940,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w<=294&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h<=47&&l.x+l.w/2===150&&t.h===0,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v186')")&&src.includes("register('sw.js?v=v186')")&&sw.includes('pixel-farm:v186:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v187')")&&src.includes("register('sw.js?v=v187')")&&sw.includes('pixel-farm:v187:'));
 }
 
 {
@@ -5150,7 +5152,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v186"));
+ ok('v152版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5182,7 +5184,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v154版本徽标',src.includes("const VERSION='v186"));
+ ok('v154版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5198,7 +5200,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v154版本徽标',src.includes("const VERSION='v186"));
+ ok('v154版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5217,7 +5219,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
  ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
- ok('v154版本徽标',src.includes("const VERSION='v186"));
+ ok('v154版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5237,7 +5239,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v156牌心画水果不画数字',src.includes('v156:牌心水果')&&!src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX'));
  ok('v156角标点数花色保留',src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX')&&src.includes('ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX'));
- ok('v156版本徽标',src.includes("const VERSION='v186"));
+ ok('v156版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5259,7 +5261,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v155站台先入队同帧',src.includes('v155:站台先入队'));
  ok('v155站台相机半像素吸附',src.includes('v155:站台相机吸附'));
- ok('v155版本徽标',src.includes("const VERSION='v186")); // v155随v156合并发布
+ ok('v155版本徽标',src.includes("const VERSION='v187")); // v155随v156合并发布
 }
 
 {
@@ -5298,7 +5300,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v157无滚按键',!src.includes("id:'roll'")&&!src.includes('按住「滚」'));
  ok('v157菜单说明走动自动滚',src.includes('走动就会自动滚雪球'));
- ok('v157版本徽标',src.includes("const VERSION='v186"));
+ ok('v157版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5338,7 +5340,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v159馆内搬迁入口',src.includes('📦 搬迁水族馆'));
  ok('v159建造管理搬迁入口',src.includes('📦 搬迁水族馆（4×3，免费）'));
  ok('v159水族馆外观精致化',src.includes('v160:水族馆建筑精致化')&&src.includes('v160:水族馆馆内精致化'));
- ok('v159版本徽标',src.includes("const VERSION='v186"));
+ ok('v159版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5363,7 +5365,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.FURN_ICON160)ok('v160家具图标放大',F.FURN_ICON160.scale>=.44&&F.FURN_ICON160.slot>=13,JSON.stringify(F.FURN_ICON160));
  ok('v160摆放有效无效预览',src.includes('v160:摆放格有效无效预览'));
  ok('v160地标牌框内无三角',src.includes('v160:地标牌框内无三角'));
- ok('v160版本徽标',src.includes("const VERSION='v186"));
+ ok('v160版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5390,7 +5392,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v162移动模式可换设施',src.includes('v162:移动卫浴设施'));
  ok('v162摆放页可放回设施',src.includes('v162:卫浴设施摆放页'));
  ok('v162卫浴精致化绘制',src.includes('v162:卫浴设施精致化'));
- ok('v162版本徽标',src.includes("const VERSION='v186"));
+ ok('v162版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5404,7 +5406,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v163干湿土区分',src.includes('v163:干土裂纹湿土水洼'));
  ok('v163阿梅田同步造型',src.includes('v163:阿梅田分种类'));
  ok('v163成熟闪烁提示',src.includes('v163:成熟闪烁'));
- ok('v163版本徽标',src.includes("const VERSION='v186"));
+ ok('v163版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5436,7 +5438,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v164雪天不当雨天',src.includes('v164:雪天不躲雨'));
  ok('v164动物身体描边绘制',src.includes('v164:动物身体描边'));
- ok('v164版本徽标',src.includes("const VERSION='v186"));
+ ok('v164版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5535,7 +5537,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v165原创方块幸存者绘制',src.includes('v165:方块僵尸幸存者'));
  ok('v165双摇杆瞄准射击',src.includes('v165:右摇杆瞄准射击'));
  ok('v165无长横幅提示',!src.includes('zombieBanner165'));
- ok('v165版本徽标',src.includes("const VERSION='v186"));
+ ok('v165版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5565,7 +5567,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v166圆键显示阿梅的田',src.includes('v166:阿梅的田圆键'));
  ok('v166水壶旧版全处统一',!!F.oldWateringCan166&&src.includes('v166:水壶旧版全处'));
  ok('v166水壶动画不用新版花洒头',!src.includes("drawTool115('水壶'")||src.includes('v166:浇水动画旧水壶'));
- ok('v166版本徽标',src.includes("const VERSION='v186"));
+ ok('v166版本徽标',src.includes("const VERSION='v187"));
 }
 
 {
@@ -5592,7 +5594,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v167右手按住自动瞄准开火',src.includes('v167:右手按住开火'));
  ok('v167点右屏朝点射击',src.includes('v167:点右屏定向'));
  ok('v167强化卡画布直触',src.includes('v167:强化卡直触'));
- ok('v167版本徽标',src.includes("const VERSION='v186"));
+ ok('v167版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5629,7 +5631,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v168 HUD工具旧图标',hudIcons.length>=1&&hudIcons.every(e=>e.dataset.style==='v44'),hudIcons.map(e=>e.dataset.tool+'/'+e.dataset.style).join(','));}
  ok('v168使用动画旧工具',src.includes('v168:使用动画旧工具'));
  ok('v168无升级外观预览',!src.includes('v168:升级外观预览')&&src.includes('v168:去掉升级外观预览'));
- ok('v168版本徽标',src.includes("const VERSION='v186"));
+ ok('v168版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5665,7 +5667,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v169房屋花环屋檐灯',src.includes('v169:房屋圣诞花环'));
  ok('v169 NPC圣诞帽围巾',src.includes('v169:NPC圣诞装扮'));
  ok('v169礼物堆绘制',src.includes('v169:圣诞礼物堆'));
- ok('v169版本徽标',src.includes("const VERSION='v186"));
+ ok('v169版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5714,7 +5716,7 @@ console.log('== 滚雪球大战 v116 ==');
    if(handle.leave)handle.leave();
   }
  }
- ok('v170版本徽标',src.includes("const VERSION='v186"));
+ ok('v170版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -5753,7 +5755,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v171摆放圆键不写睡觉',src.includes('v171:整理模式圆键文案'));
  ok('v171窗户避开顶部HUD',src.includes('v171:窗户避开顶部HUD'));
  ok('v171地标牌写去向',src.includes('v171:地标牌写明去向'));
- ok('v171版本徽标',src.includes("const VERSION='v186"));
+ ok('v171版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -6241,7 +6243,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
  }
  has('v179武器朝左不倒置','knightSwordPose179');
  has('v179装备页与战斗同武器绘制','drawKnightSword179');
- ok('v179版本徽标',src.includes("const VERSION='v186"));
+ ok('v179版本徽标',src.includes("const VERSION='v187"));
 }
 
 // ===== v180:番茄骑士敌人不是僵尸换皮——田园奇幻怪种/行为/弱点/关卡主题 =====
@@ -6327,7 +6329,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
    const g=F.modeGeom178(w,h),[a,b]=g.cards;
    ok('v181开局两卡完整不裁'+w+'x'+h,g.panelW<=680&&(w-g.panelW)/2>=40&&
     a.y>=40&&a.y+a.h<=h-16&&b.y+b.h<=h-16&&a.x>=24&&b.x+b.w<=w-24,JSON.stringify(g));}}
- ok('v181版本徽标',src.includes("const VERSION='v186"));
+ ok('v181版本徽标',src.includes("const VERSION='v187"));
 }
 
 // ===== v182:番茄骑士手感+同预算取舍平衡+装备后才揭示升级路线 =====
@@ -6390,7 +6392,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
  }
  has('v182轮盘死区曲线漂移接管','knightJoy182');
  has('v182装备页剪影问号','knightSilhouette182');
- ok('v182版本徽标',src.includes("const VERSION='v186"));
+ ok('v182版本徽标',src.includes("const VERSION='v187"));
 }
 
 // ===== v183:番茄骑士关卡节奏——波次/小目标/事件,普通关2-3分钟Boss更长,不拖沓 =====
@@ -6479,7 +6481,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
    const r=F.knightReward179({won:true,stage:5,gold:100,xp:0,mat:0,choice:null},prof2);
    ok('v183胜利掉落装备入库存',!!r.loot&&prof2.owned.includes(r.loot.id)&&prof2.gold183>0,
     JSON.stringify([r.loot&&r.loot.id,prof2.owned,prof2.gold183]));}
- ok('v183版本徽标',src.includes("const VERSION='v186"));
+ ok('v183版本徽标',src.includes("const VERSION='v187"));
 }
 
 
@@ -6574,7 +6576,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
  ok('v184营地场景绘制',src.includes('knightCampArt184'));
  ok('v184关卡插画绘制',src.includes('knightStageArt184'));
  ok('v184联机开局两大卡',src.includes('knightModePage184'));
- ok('v184版本徽标',src.includes("const VERSION='v186"));
+ ok('v184版本徽标',src.includes("const VERSION='v187"));
 }
 
 // ===== v185:营地做减法——只留本体+核心入口,换装全在装备页,六件本体可辨 =====
@@ -6667,7 +6669,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
  T.panelBack();
  ok('v185选武器X回装备页',title185().includes('🎒 装备')&&!title185().includes('现在用'),title185().slice(0,120));
  T.close();
- ok('v185版本徽标',src.includes("const VERSION='v186"));
+ ok('v185版本徽标',src.includes("const VERSION='v187"));
  T.close();
 }
 
@@ -6735,7 +6737,7 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
  ok('v186技能满级不假选',sim186f.state.phase==='levelup'&&sim186f.state.choices.length===3&&
   sim186f.state.choices.every(c=>F.KNIGHT179.build179.some(b=>b.id===c.id)||(c.special186&&!c.for186)),
   JSON.stringify(sim186f.state.choices.map(c=>c.id)));
- ok('v186版本徽标',src.includes("const VERSION='v186"));
+ ok('v186版本徽标',src.includes("const VERSION='v187"));
 }
 
 // ===== v186b:特殊强化池+技能专属分支(学了才出现)混入每级三选一 =====
@@ -6843,6 +6845,34 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
  ok('v186地图去棋盘格',!src.includes("if((tx+ty)%2)"));
  ok('v186地图光影远景',src.includes('knightBackdrop186')&&src.includes('createRadialGradient'));
  ok('v186地图主题氛围粒子',src.includes('knightAmbient186'));
+}
+
+// ===== v187:做任务找NPC只突出一个任务对话 =====
+console.log('== NPC任务对话减法 v187 ==');
+{
+ const G=T.G;T.close();if(T.scene)T.exitScene();
+ const btns187=()=>P.children.filter(c=>c.tagName==='BUTTON'&&!(c.className||'').includes('x'));
+ const labels187=()=>btns187().map(b=>b.textContent);
+ const saved187=JSON.stringify({npc:G.npc,wishDone:G.wishDone,wishTrack:G.wishTrack,day:G.day,min:G.min,bag:G.bag});
+ G.min=600;G.wishDone={};G.wishTrack=null;
+ if(G.npc&&G.npc[0]){G.npc[0].introDone=1;G.npc[0].quest={item:'草莓',qty:2};G.npc[0].done=0}
+ G.bag['草莓']=2;
+ sandbox.npcChatPanel94(0);
+ ok('v187有任务首屏只有任务加其他',btns187().length===2,labels187().join('/'));
+ ok('v187任务主选项突出交付',/任务/.test(labels187()[0]||'')&&/交付|草莓/.test(labels187()[0]||''),labels187().join('/'));
+ ok('v187首屏不堆闲聊送礼委托',!/闲聊|送礼|一起玩/.test(labels187().join('/')),labels187().join('/'));
+ const other187=btns187().find(b=>/其他/.test(b.textContent));
+ ok('v187有其他入口',!!other187);
+ if(other187)other187.click();
+ ok('v187其他里才有闲聊送礼',/闲聊/.test(labels187().join('/'))&&/送礼/.test(labels187().join('/')),labels187().join('/'));
+ T.close();
+ // 无任务保持简洁:不出现任务主按钮
+ if(G.npc&&G.npc[0]){G.npc[0].quest=null;G.npc[0].done=G.day}
+ G.wishDone={0:G.day};
+ sandbox.npcChatPanel94(0);
+ ok('v187无任务不假造任务选项',!/📜 任务/.test(labels187().join('/')),labels187().join('/'));
+ T.close();
+ const r187=JSON.parse(saved187);Object.assign(G,r187);
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
