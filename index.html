@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v184">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v185">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -221,6 +221,10 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .knightStageCard183 small{display:block;color:#7a5a34;line-height:1.4}
 @media (orientation:portrait){#P .knightStageGrid183{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #P .knightGrid179{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
+#P .knightGearGrid185{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:540px;margin:0 auto}
+#P .knightGearGrid185 button.knightStageCard183{padding:6px 4px}
+#P .knightGearGrid185 .knightStageCard183 canvas{width:min(88px,100%)}
+@media (orientation:portrait){#P .knightGearGrid185{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}}
 #P button.knightCard179{margin:0;padding:10px 8px;text-align:center;background:#fff8ec;color:#4a3520;border:2px solid #c99a5a;border-radius:16px}
 #P button.knightCard179.cur179{border-color:#ffcf3f;box-shadow:0 0 0 3px #ffd16688}
 #P .knightCard179 canvas{position:static;display:block;width:min(150px,100%);height:auto;margin:0 auto 4px}
@@ -427,7 +431,14 @@ function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相�
   ['🛒 杂货商店',()=>shop()],['购买',()=>buyMenu()],['出售',()=>sellMenu()],
   ['🍳 小厨房',()=>kitchen()],['🧺 餐篮',()=>eat()],['🎁 礼物工坊',()=>workshop()],
   ['⚒️ 铁匠铺',()=>smith()],['🔨 木匠',()=>carpenter()],['🌱 种子商店',()=>buySeeds()],
-  ['🌾 饲料制作',()=>feedCraft44()],['🎮 杂货店街机',()=>arcadeMenu100()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['🐔 鸡舍',()=>buildingPanel37('coop')],['🐄 畜棚',()=>buildingPanel37('barn')],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
+  ['🌾 饲料制作',()=>feedCraft44()],['🎮 杂货店街机',()=>arcadeMenu100()],
+  ['🏕️ 番茄骑士营地',()=>knightCamp183()],['🎒 装备',()=>knightGearPage184()],
+  ['🍅 番茄骑士 · 装备',()=>knightEquip179(knightGearPage184)],
+  ['🍅 番茄骑士 · 选关',()=>knightStagePage179()],['✨ 属性加点',()=>knightPointsPage183()],
+  ['⬆️ 升级头盔',()=>knightUpgradeSlot184('helmet')],['⬆️ 升级胸甲',()=>knightUpgradeSlot184('chest')],
+  ['⬆️ 升级鞋子',()=>knightUpgradeSlot184('boots')],['⬆️ 升级项链',()=>knightUpgradeSlot184('necklace')],
+  ['⬆️ 升级手套',()=>knightUpgradeSlot184('gloves')],['👫 双人合作',()=>knightModePage184()],
+  ['🔑 加入番茄骑士合作',()=>knightJoin179()],['🍅 番茄骑士',()=>knightModePage184()],['🃏 斗地主',()=>ddzMenu47()],['📖 斗地主规则',()=>ddzRules47()],['🏡 牧场小屋',()=>hutPanel37()],['🐔 鸡舍',()=>buildingPanel37('coop')],['🐄 畜棚',()=>buildingPanel37('barn')],['⛏️ 矿物与木材',()=>buyOre()]]; // v42/v44:卡片面板同key,切页签不叠栈
  for(const [k,fn] of M)if(norm.startsWith(k))return [fn,k];
  if(creator&&creator.name)return [creator,creator.name];
  return [null,null]}
@@ -491,7 +502,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v184 · 2026-12-27';
+const VERSION='v185 · 2026-12-27';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5123,8 +5134,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v184'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v184'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v185'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v185'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -25374,6 +25385,14 @@ function knightGearStats184(prof){let hp=0,block=0,speed=0,crit=0,dmg=0;
  return{hp,block,speed,crit,dmg}}
 function knightGearCost184(prof,slot){const it=knightGearItem184(prof,slot);
  return it.star>=5?null:35+it.star*30+it.tier*10}
+function knightSwapGear185(prof,slot,idx){ // 装备页换六件:备选件与身上件互换,星级留槽位(营地永久)
+ const alt=(prof.gearAlt185||{})[slot];if(!alt||!alt[idx])return false;
+ prof.gear184=prof.gear184||knightGearDefault184();
+ const cur=prof.gear184[slot]||{set:'field',tier:0,star:0};
+ const pick=alt[idx];
+ alt[idx]={set:cur.set||'field',tier:cur.tier|0};
+ prof.gear184[slot]={set:pick.set,tier:pick.tier|0,star:cur.star|0};
+ return true}
 function knightUpgradeGear184(prof,slot){const cost=knightGearCost184(prof,slot);
  if(cost===null||(prof.gold183|0)<cost)return false;
  prof.gold183-=cost;prof.gear184=prof.gear184||knightGearDefault184();
@@ -25432,7 +25451,7 @@ function drawKnightGearIcon184(g,slot,item,cx,cy,sc){ // 装备图标:部位造�
  g.restore()}
 function knightFresh179(){return{level:1,xp:0,mat:0,weapon:'wood',owned:['wood'],
  stage:1,cleared:{},shield:0,armor:0,skill:0,crit:0,leech:0,range:0,element:0,mech:{},wins:0,
- gold183:0,points183:{hp:0,atk:0,speed:0,crit:0},weaponLv183:{},gear184:knightGearDefault184(),gearBag184:{}}}
+ gold183:0,points183:{hp:0,atk:0,speed:0,crit:0},weaponLv183:{},gear184:knightGearDefault184(),gearBag184:{},gearAlt185:{}}}
 function knightProfile179(freshOnly){
  if(freshOnly)return knightFresh179();
  if(!G.knight179||typeof G.knight179!=='object')G.knight179=knightFresh179();
@@ -25444,6 +25463,7 @@ function knightProfile179(freshOnly){
  if(!p.gear184||typeof p.gear184!=='object')p.gear184=knightGearDefault184();
  for(const k in KNIGHT_GEAR184)if(!p.gear184[k])p.gear184[k]={set:'field',tier:0,star:0};
  if(!p.gearBag184||typeof p.gearBag184!=='object')p.gearBag184={};
+ if(!p.gearAlt185||typeof p.gearAlt185!=='object')p.gearAlt185={};
  if(!p.points183||typeof p.points183!=='object')p.points183={hp:0,atk:0,speed:0,crit:0};
  if(!p.weaponLv183||typeof p.weaponLv183!=='object')p.weaponLv183={};
  p.gold183=Math.max(0,p.gold183|0);
@@ -26216,9 +26236,14 @@ function knightReward179(state,prof){
    if(tier184>cur.tier||(tier184===cur.tier&&cur.set!==set184)){
     prof.gear184[slot]={set:set184,tier:tier184,star:cur.star|0};
     lootGear=knightGearItem184(prof,slot)}
-   else{prof.gearBag184=prof.gearBag184||{};
-    prof.gearBag184[slot]=(prof.gearBag184[slot]|0)+1;prof.mat+=2;
-    lootGear={...knightGearItem184(prof,slot),dup184:true}}}}
+   else{prof.gearAlt185=prof.gearAlt185||{};
+    const alt185=prof.gearAlt185[slot]=prof.gearAlt185[slot]||[];
+    if(alt185.length<6)alt185.push({set:set184,tier:tier184});
+    else{prof.gearBag184=prof.gearBag184||{};
+     prof.gearBag184[slot]=(prof.gearBag184[slot]|0)+1;prof.mat+=2}
+    lootGear={...knightGearItem184(prof,slot),set:set184,tier:tier184,
+     name:KNIGHT_SETS184[set184].name.replace('套','')+
+      KNIGHT_GEAR184[slot].tiers[tier184][0],dup184:true}}}}
  return{gold,leveled,loot,lootGear}}
 function knightSession179({role,id,send}){
  const state={phase:'lobby',mySeat:role==='host'?0:-1,stage:1,seed:0,
@@ -26302,7 +26327,8 @@ let knightCls179='sword';
 function knightEquip179(back){
  const prof=knightProfile179(),st=knightStats179(prof);
  panel('🍅 番茄骑士 · 装备<br><small>现在用 '+st.weapon.name+' · '+st.weapon.pros+
-  ' · 🔩'+prof.mat+'<br>装备一把武器,才开放它的后续路线;没走过的流派先只看风格</small>',[]);
+  ' · 🔩'+prof.mat+'<br>装备一把武器,才开放它的后续路线;没走过的流派先只看风格</small>',
+  [['↩ 返回',()=>{const fn=back||knightGearPage184;fn()}]]);
  const grid=document.createElement('div');grid.className='knightGrid179';
  const card=(entry)=>{
   const w=entry.weapon,b=document.createElement('button');
@@ -26344,11 +26370,15 @@ function knightEquip179(back){
    b.textContent=w.name;b.onclick=()=>{upgradeWeapon179(prof,id);save();knightEquip179(back)};
    row.appendChild(b)}
   P.appendChild(row)}
- const backBtn=document.createElement('button');
- backBtn.className='modeRow178';backBtn.textContent='↩ 返回';
- backBtn.style.cssText='display:block;margin:14px auto 0;min-width:200px';
- backBtn.onclick=()=>{const fn=back||knightMenu179;fn()};
- P.appendChild(backBtn)}
+ const upBtn=document.createElement('button');
+ upBtn.className='modeRow178';
+ const upCost=knightWeaponLvCost183(prof);
+ upBtn.textContent=upCost===null?'★ 当前武器已满级':
+  '⬆️ 升级当前武器 ★'+st.weaponLv+'→★'+(st.weaponLv+1)+' · 🪙'+upCost;
+ upBtn.style.cssText='display:block;margin:14px auto 0;min-width:min(340px,86vw);min-height:52px';
+ upBtn.onclick=()=>{if(knightUpgradeWeaponLv183(prof)){save();say(st.weapon.name+' 升级成功')}
+  else say(upCost===null?'已经满级':'营地金币不够,通关关卡赚金币');knightEquip179(back)};
+ P.appendChild(upBtn)}
 function drawKnightStage183(g,i,def){ // 每关主题插画:天空/地面/标志物/Boss剪影
  const themes=[['#a8dcff','#7fb069','🌱'],['#b8e6c8','#4a7a44','🍄'],['#ffe9a8','#d8a84e','🌾'],
   ['#d8b8ff','#5a7a6a','🌸'],['#c8b8e8','#574a68','🗿'],['#eaf6ff','#a8c2da','🐺'],
@@ -26375,7 +26405,7 @@ function drawKnightStage183(g,i,def){ // 每关主题插画:天空/地面/标志
   g.fillStyle='#ff5f6e';g.beginPath();g.arc(59,33,2.4,0,6.29);g.arc(73,33,2.4,0,6.29);g.fill()}}
 function knightStagePage179(){ // 图片卡选关:主题插画+预计时长+通关标记,整洁不密
  const prof=knightProfile179();
- panel('🍅 番茄骑士 · 选关（Lv'+prof.level+'）<br><small>小关约5-10分钟 · 大关约10-15分钟 · 时间到Boss登场 · 局内技能单局</small>',[]);
+ panel('🍅 番茄骑士 · 选关（Lv'+prof.level+'）<br><small>小关约5-10分钟 · 大关约10-15分钟 · 时间到Boss登场 · 局内技能单局</small>',[['↩ 返回',knightCamp183]]);
  const grid=document.createElement('div');grid.className='knightStageGrid183';
  for(let i=1;i<=10;i++){
   const unlocked=i<=prof.stage||prof.cleared[i],def=KNIGHT_STAGES179[i-1];
@@ -26394,13 +26424,7 @@ function knightStagePage179(){ // 图片卡选关:主题插画+预计时长+通�
    else say('先通关前面的关卡')};
   grid.appendChild(b)}
  P.appendChild(grid);
- const row=document.createElement('div');
- row.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:12px';
- const eq=document.createElement('button');eq.className='modeRow178';
- eq.textContent='🗡️ 装备 / 流派';eq.onclick=()=>knightEquip179(knightStagePage179);
- const bk=document.createElement('button');bk.className='modeRow178';
- bk.textContent='↩ 回营地';bk.onclick=knightCamp183;
- row.appendChild(eq);row.appendChild(bk);P.appendChild(row)}
+}
 function modeRows179(title,rows){ // 选关页大行按钮,两列排布不重叠
  panel(title,[]);
  const box=document.createElement('div');box.className='modeRows178';
@@ -26429,17 +26453,61 @@ function knightJoin179(prefill=''){
  wrap.appendChild(input);wrap.appendChild(btn);P.appendChild(wrap);
  setTimeout(()=>{try{input.focus()}catch(e){}},50)}
 
+function drawKnightGearOnBody185(g,prof){ // 头盔护颊+额带/胸甲正面/项链坠/手套/靴子,套装色描边
+ const helm=knightGearItem184(prof,'helmet'),chest=knightGearItem184(prof,'chest'),
+  neck=knightGearItem184(prof,'necklace'),glove=knightGearItem184(prof,'gloves'),
+  boot=knightGearItem184(prof,'boots');
+ const dom=knightDominantSet184(prof),ink='rgba(70,45,20,.85)';
+ if(dom){g.strokeStyle=KNIGHT_SETS184[dom].col;g.globalAlpha=.8;g.lineWidth=4;
+  g.beginPath();g.ellipse(0,58,54,12,0,0,6.29);g.stroke();g.globalAlpha=1}
+ // 靴子:鞋筒+鞋头+套装色鞋口,深色鞋底
+ for(const dx of[-19,19]){g.fillStyle=boot.col;g.strokeStyle=ink;g.lineWidth=2.4;
+  g.beginPath();g.moveTo(dx-11,42);g.lineTo(dx+9,42);g.lineTo(dx+9,51);
+  g.quadraticCurveTo(dx+20,53,dx+20,60);g.lineTo(dx-11,60);g.closePath();
+  g.fill();g.stroke();
+  g.fillStyle=KNIGHT_SETS184[boot.set].col;g.fillRect(dx-11,42,20,6);
+  g.fillStyle='#5a3a24';g.fillRect(dx-11,57,31,3.4)}
+ // 胸甲:正面甲身+套装色领口/下摆+中央番茄纹章
+ g.fillStyle=chest.col;g.strokeStyle=ink;g.lineWidth=2.6;
+ g.beginPath();g.moveTo(-27,19);g.quadraticCurveTo(0,29,27,19);
+ g.lineTo(23,45);g.quadraticCurveTo(0,55,-23,45);g.closePath();g.fill();g.stroke();
+ g.strokeStyle=KNIGHT_SETS184[chest.set].col;g.lineWidth=4.4;
+ g.beginPath();g.moveTo(-27,19);g.quadraticCurveTo(0,29,27,19);g.stroke();
+ g.beginPath();g.moveTo(-23,45);g.quadraticCurveTo(0,55,23,45);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;
+ g.beginPath();g.moveTo(0,27);g.lineTo(0,50);g.stroke();
+ g.fillStyle='#e0452f';g.beginPath();g.arc(0,39,7,0,6.29);g.fill();
+ g.strokeStyle=ink;g.lineWidth=1.8;g.stroke();
+ g.fillStyle='#4da653';g.beginPath();g.ellipse(0,31.5,4.6,2.4,0,0,6.29);g.fill();
+ // 项链:珠链+大吊坠压在胸甲上
+ g.fillStyle='#8a5a30';
+ for(let i=0;i<=8;i++){const a=.5+i/8*(3.14-1);
+  g.beginPath();g.arc(Math.cos(a)*23,15+Math.sin(a)*17,2.1,0,6.29);g.fill()}
+ g.fillStyle=KNIGHT_SETS184[neck.set].col;g.strokeStyle=ink;g.lineWidth=2.2;
+ g.beginPath();g.moveTo(0,44);g.lineTo(9,31);g.lineTo(0,25);g.lineTo(-9,31);
+ g.closePath();g.fill();g.stroke();
+ g.fillStyle='#fff8e8';g.beginPath();g.arc(0,34,2.8,0,6.29);g.fill();
+ // 头盔:额带(套装色)+两侧护颊,金冠保留在头顶不插图标
+ g.fillStyle=KNIGHT_SETS184[helm.set].col;g.strokeStyle=ink;g.lineWidth=2.2;
+ g.beginPath();g.moveTo(-31,-17);g.quadraticCurveTo(0,-10,31,-17);
+ g.lineTo(31,-9);g.quadraticCurveTo(0,-2,-31,-9);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#ffd166';g.beginPath();g.arc(0,-10,3.8,0,6.29);g.fill();g.stroke();
+ for(const dx of[-35,35]){g.fillStyle=helm.col;g.strokeStyle=ink;g.lineWidth=2.4;
+  g.beginPath();g.ellipse(dx,1,9,17,dx<0?.18:-.18,0,6.29);g.fill();g.stroke();
+  g.fillStyle=KNIGHT_SETS184[helm.set].col;
+  g.beginPath();g.arc(dx,6,3.4,0,6.29);g.fill()}
+ // 手套:左手扶盾内侧/右手握武器,套装色袖口+拇指
+ const mitt=(x,y,flip)=>{g.fillStyle=glove.col;g.strokeStyle=ink;g.lineWidth=2.4;
+  g.beginPath();g.ellipse(x,y,11,13,flip*.3,0,6.29);g.fill();g.stroke();
+  g.beginPath();g.ellipse(x+flip*10,y+3,5,7,flip*.7,0,6.29);g.fill();g.stroke();
+  g.fillStyle=KNIGHT_SETS184[glove.set].col;
+  g.fillRect(x-10,y+8,20,6);g.strokeRect(x-10,y+8,20,6)};
+ mitt(-27,33,-1);mitt(33,15,1)}
 function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:武器/盾/盔甲外观随装备立刻变化
  const st=knightStats179(prof),w=st.weapon;
  g.save();g.translate(cx,cy);g.scale(sc,sc);
  g.fillStyle='rgba(40,70,30,.3)';g.beginPath();g.ellipse(0,52,44,10,0,0,6.29);g.fill();
  g.fillStyle='rgba(255,236,170,.45)';g.beginPath();g.arc(0,0,58,0,6.29);g.fill();
- // 盔甲:护甲等级越高甲片越亮越多
- const armorCol=knightGearItem184(prof,'chest').col; // 胸甲外观随装备/套装变
- g.fillStyle=armorCol;g.beginPath();g.ellipse(0,34,30,20,0,0,6.29);g.fill();
- g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;
- for(let i=0;i<Math.min(4,prof.armor|0);i++){g.beginPath();
-  g.arc(0,30,24-i*5,.3,2.85);g.stroke()}
  // 盾牌:盾等级决定颜色/宝石
  const shieldCol=['#8a94a2','#3a7bd5','#2f6fd0','#7a4ad6','#e8a13a'][Math.min(4,prof.shield|0)];
  g.fillStyle=shieldCol;g.beginPath();g.moveTo(-52,-8);g.lineTo(-26,-8);g.lineTo(-26,24);
@@ -26462,24 +26530,7 @@ function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:武器/盾/�
  g.beginPath();g.ellipse(-21,11,6.4,3.6,0,0,6.29);g.ellipse(23,11,6.4,3.6,0,0,6.29);g.fill();
  g.strokeStyle='#7a241c';g.lineWidth=3.4;g.lineCap='round';
  g.beginPath();g.arc(1,9,10,.3,2.85);g.stroke();
- // 六装备位本体:头盔带/项链坠/手套/鞋子,套装色一眼可辨
- {const helm=knightGearItem184(prof,'helmet'),neck=knightGearItem184(prof,'necklace'),
-   glove=knightGearItem184(prof,'gloves'),boot=knightGearItem184(prof,'boots');
-  const dom=knightDominantSet184(prof);
-  if(dom){g.strokeStyle=KNIGHT_SETS184[dom].col;g.globalAlpha=.75;g.lineWidth=4;
-   g.beginPath();g.ellipse(0,50,52,13,0,0,6.29);g.stroke();g.globalAlpha=1;
-   g.font='17px serif';g.textAlign='center';
-   g.fillText(KNIGHT_SETS184[dom].icon,0,-66)}
-  g.fillStyle=helm.col;g.beginPath();g.arc(0,-4,37,3.35,6.08);
-  g.lineTo(34,-16);g.quadraticCurveTo(0,-30,-34,-16);g.closePath();g.fill();
-  g.fillStyle=KNIGHT_SETS184[helm.set].col;g.fillRect(-36,-19,72,6);
-  g.strokeStyle='#8a5a30';g.lineWidth=3;g.beginPath();g.arc(0,16,22,.45,2.69);g.stroke();
-  g.fillStyle=KNIGHT_SETS184[neck.set].col;g.beginPath();
-  g.moveTo(0,40);g.lineTo(8,28);g.lineTo(0,22);g.lineTo(-8,28);g.closePath();g.fill();
-  g.fillStyle=glove.col;g.beginPath();g.ellipse(-34,30,10,13,-.3,0,6.29);g.fill();
-  g.beginPath();g.ellipse(34,24,10,13,.3,0,6.29);g.fill();
-  g.fillStyle=boot.col;g.beginPath();g.ellipse(-17,54,15,7,0,0,6.29);g.fill();
-  g.beginPath();g.ellipse(17,54,15,7,0,0,6.29);g.fill()}
+ drawKnightGearOnBody185(g,prof); // 六件装备真穿身上,逐件可辨
  // 当前武器(与战斗同一绘制)+强化星级光晕
  if(st.weaponLv>0){g.strokeStyle='rgba(255,210,63,.85)';g.lineWidth=3;
   g.beginPath();g.arc(38,2,30+st.weaponLv*3,-1.1,.7);g.stroke()}
@@ -26560,39 +26611,31 @@ function knightCampArt184(g,w,h,prof){ // 营地场景:黄昏/帐篷/篝火/旗�
  g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=5;
  g.fillText('大番茄1号 · '+st.weapon.name+(st.weaponLv?' ★'+st.weaponLv:''),w/2,h-12);
  g.shadowBlur=0}
-function knightGearPage184(){ // 六装备位+套装件数/激活效果,永久存档
+function knightGearPage184(){ // 装备页减法:六件一屏网格小卡,点任意件进单件放大换装/升级,X回营地
  const prof=knightProfile179(),st=knightStats179(prof);
- panel('🎒 装备 · 六件套<br><small>营地升级永久 · 武器+头盔+胸甲+鞋子+项链+手套 · 🪙'+
-  prof.gold183+'<br>'+knightSetSummary184(prof)+'</small>',[]);
- const grid=document.createElement('div');grid.className='knightGrid179';
- const card=(slot,label,sub,draw)=>{const b=document.createElement('button');
+ panel('🎒 装备<br><small>🪙'+prof.gold183+'</small>',[['↩ 返回',knightCamp183]]);
+ const pill=document.createElement('div');
+ pill.style.cssText='display:table;margin:0 auto 12px;background:#fff3d6;color:#5a3418;'+
+  'border:2px solid #c99a5a;border-radius:999px;padding:5px 18px;font-size:14px;font-weight:bold';
+ pill.textContent=knightSetSummary184(prof);P.appendChild(pill);
+ const grid=document.createElement('div');grid.className='knightGearGrid185';
+ const card=(slot,label,star,draw)=>{const b=document.createElement('button');
   b.className='knightStageCard183';
-  const cv=document.createElement('canvas');cv.width=110;cv.height=82;
-  cv.style.cssText='position:static;width:110px;height:82px';
+  const cv=document.createElement('canvas');cv.width=96;cv.height=72;
+  cv.style.cssText='position:static;width:96px;height:72px';
   draw(cv.getContext('2d'));b.appendChild(cv);
   const t=document.createElement('b');t.textContent=label;b.appendChild(t);
-  const d=document.createElement('small');d.textContent=sub;b.appendChild(d);
-  b.onclick=()=>knightUpgradeSlot184(slot);grid.appendChild(b)};
- const wSet=KNIGHT_SETS184[knightWeaponSet184(st.weapon)];
- card('weapon','⚔️ 武器 '+st.weapon.name,wSet.icon+wSet.name+' · ★'+st.weaponLv+'/5',
-  g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,110,82);
-   drawKnightSword179(g,18,44,-.5,st.weapon,2.2)});
+  const d=document.createElement('small');d.textContent='★'+star+'/5';b.appendChild(d);
+  b.onclick=knightNav185(()=>slot==='weapon'?knightEquip179(knightGearPage184):knightUpgradeSlot184(slot));
+  grid.appendChild(b)};
+ card('weapon',st.weapon.name,st.weaponLv,
+  g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,96,72);
+   drawKnightSword179(g,14,40,-.5,st.weapon,1.9)});
  for(const slot in KNIGHT_GEAR184){const it=knightGearItem184(prof,slot);
-  const set=KNIGHT_SETS184[it.set];
-  card(slot,it.icon+' '+it.slotName+' '+it.name,
-   set.icon+set.name+' · ★'+it.star+'/5'+((prof.gearBag184||{})[slot]?
-    ' · 库存'+prof.gearBag184[slot]:''),
-   g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,110,82);
-    drawKnightGearIcon184(g,slot,it,55,41,1.05)})}
- P.appendChild(grid);
- const row=document.createElement('div');
- row.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:12px';
- const eq=document.createElement('button');eq.className='modeRow178';
- eq.textContent='🗡️ 换武器(流派路线)';
- eq.onclick=()=>knightEquip179(knightGearPage184);
- const bk=document.createElement('button');bk.className='modeRow178';
- bk.textContent='↩ 回营地';bk.onclick=knightCamp183;
- row.appendChild(eq);row.appendChild(bk);P.appendChild(row)}
+  card(slot,it.name,it.star,
+   g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,96,72);
+    drawKnightGearIcon184(g,slot,it,48,36,.92)})}
+ P.appendChild(grid)}
 function knightUpgradeSlot184(slot){ // 单件放大+唯一升级选项,极简
  const prof=knightProfile179(),st=knightStats179(prof);
  const isW=slot==='weapon';
@@ -26606,8 +26649,8 @@ function knightUpgradeSlot184(slot){ // 单件放大+唯一升级选项,极简
    it.speed?'移速'+(it.speed>0?'+':'')+it.speed+'%':'',
    it.crit?'暴击+'+(it.crit*100).toFixed(1)+'%':'',
    it.dmg?'攻击+'+it.dmg+'%':''].filter(Boolean).join(' · ');
- panel('⬆️ 升级'+(isW?'武器':it.slotName)+'<br><small>营地升级永久 · 🪙营地金币 '+
-  prof.gold183+'</small>',[]);
+ panel('⬆️ 升级'+(isW?'武器':it.slotName)+'<br><small>🪙'+prof.gold183+'</small>',
+  [['↩ 返回',knightGearPage184]]);
  const cv=document.createElement('canvas');cv.width=300;cv.height=190;
  cv.style.cssText='position:static;display:block;margin:0 auto;width:min(300px,78vw);height:auto';
  const g=cv.getContext('2d');
@@ -26632,12 +26675,24 @@ function knightUpgradeSlot184(slot){ // 单件放大+唯一升级选项,极简
   else say(cost===null?'已经满级':'营地金币不够,通关关卡赚金币');
   knightUpgradeSlot184(slot)};
  P.appendChild(b);
- const bk=document.createElement('button');bk.className='modeRow178';
- bk.style.cssText='display:block;margin:0 auto;min-width:200px';
- bk.textContent='↩ 回装备';bk.onclick=knightGearPage184;P.appendChild(bk)}
+ const alts185=isW?[]:((prof.gearAlt185||{})[slot]||[]);
+ if(alts185.length){const lab=document.createElement('div');
+  lab.style.cssText='text-align:center;color:#ffe9c4;font-size:14px;margin:4px 0 8px';
+  lab.textContent='换上备选'+it.slotName+':';P.appendChild(lab);
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px';
+  alts185.forEach((a,idx)=>{const ab=document.createElement('button');
+   ab.className='modeRow178';ab.style.minHeight='48px';
+   ab.textContent=KNIGHT_SETS184[a.set].icon+' '+
+    KNIGHT_SETS184[a.set].name.replace('套','')+KNIGHT_GEAR184[slot].tiers[a.tier][0];
+   ab.onclick=()=>{if(knightSwapGear185(prof,slot,idx)){save();
+     say('已换上,本体已变化')}knightUpgradeSlot184(slot)};
+   row.appendChild(ab)});
+  P.appendChild(row)}
+}
 function knightModePage184(){ // 联机开局两大卡:单人/双人合作,整洁稀疏
  const prof=knightProfile179();
- panel('🍅 番茄骑士<br><small>只靠走位:自动攻击/技能,闪避躲预警 · 局内技能单局</small>',[]);
+ panel('🍅 番茄骑士<br><small>只靠走位:自动攻击/技能,闪避躲预警 · 局内技能单局</small>',[['↩ 返回',knightCamp183]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px';
  const card=(title,sub,draw,fn)=>{const b=document.createElement('button');
@@ -26661,7 +26716,7 @@ function knightModePage184(){ // 联机开局两大卡:单人/双人合作,整�
    drawKnightHero183(g,p2,176,82,.72)}};
  card('🏠 单人闯关','营地升级永久 · 10关图片卡',g=>scene(g,false),knightStagePage179);
  card('👫 双人合作','房间码同局 · 各自成长结算',g=>scene(g,true),()=>{
-  panel('👫 双人合作<br><small>创建房间把6位房间码发给朋友,或输入朋友的房间码</small>',[]);
+  panel('👫 双人合作<br><small>创建房间把6位房间码发给朋友,或输入朋友的房间码</small>',[['↩ 返回',knightModePage184]]);
   const box=document.createElement('div');box.className='modeRows178';
   box.style.maxWidth='520px';
   const mk=(label,fn)=>{const b=document.createElement('button');
@@ -26670,48 +26725,44 @@ function knightModePage184(){ // 联机开局两大卡:单人/双人合作,整�
   mk('🏠 创建合作房间(房间码)',
    ()=>knightScene179({mode:'host',code:makeCode45(),stage:prof.stage}));
   mk('🔑 输入房间码加入',knightJoin179);
-  mk('↩ 返回',knightModePage184);
   P.appendChild(box)});
- P.appendChild(wrap);
- const bk=document.createElement('button');bk.className='modeRow178';
- bk.style.cssText='display:block;margin:14px auto 0;min-width:200px';
- bk.textContent='↩ 回营地';bk.onclick=knightCamp183;P.appendChild(bk)}
+ P.appendChild(wrap)}
 function knightStageArt184(g,i,def){ // 关卡插画卡:主题场景+标志物+骑士/Boss剪影
  drawKnightStage183(g,i,def);
  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=3;g.strokeRect(2,2,128,72);
  if(def.boss){g.fillStyle='#e0452f';g.beginPath();g.arc(116,14,11,0,6.29);g.fill();
   g.font='12px serif';g.textAlign='center';g.textBaseline='middle';
   g.fillText('👑',116,15)}}
-function knightCamp183(){ // 营地:场景感+本体展示+套装/永久单局标清,整洁稀疏
- const prof=knightProfile179(),st=knightStats179(prof);
- panel('🏕️ 番茄骑士营地<br><small>Lv'+prof.level+' · 🪙营地金币 '+prof.gold183+
-  ' · 🔩材料 '+prof.mat+' · 生命 '+Math.round(st.maxHp)+' · 攻击 '+st.dmg.toFixed(0)+
-  '<br>营地升级永久 · 局内技能单局(结算清空,下一局重新学)</small>',[]);
+function knightNav185(fn){return()=>{panelPending=panelFrame;panelCreator=fn;fn();
+ queueMicrotask(()=>{panelPending=null})}}
+function knightCamp183(){ // 营地做减法:只留英雄本体+套装药丸+四个核心入口,按钮少而大无副说明
+ const prof=knightProfile179();
+ panel('🏕️ 番茄骑士营地<br><small>Lv'+prof.level+' · 🪙'+prof.gold183+'</small>',[['↩ 返回',arcadeMenu100]]);
  const cv=document.createElement('canvas');cv.width=560;cv.height=250;
  cv.style.cssText='position:static;display:block;margin:0 auto;width:min(560px,92vw);height:auto;border-radius:14px';
  knightCampArt184(cv.getContext('2d'),560,250,prof);P.appendChild(cv);
  const info=document.createElement('div');
- info.style.cssText='text-align:center;margin:8px 4px 2px;font-size:14px;color:#5a3418';
- info.textContent='🎒 '+knightSetSummary184(prof);
+ info.style.cssText='display:table;margin:10px auto 2px;background:#fff3d6;color:#5a3418;'+
+  'border:2px solid #c99a5a;border-radius:999px;padding:5px 18px;font-size:14px;font-weight:bold';
+ info.textContent=knightSetSummary184(prof);
  P.appendChild(info);
  const col=document.createElement('div');
- col.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:640px;margin:10px auto 0';
- const btn=(label,sub,fn)=>{const b=document.createElement('button');
-  b.className='knightStageCard183';b.style.minHeight='62px';
-  const t=document.createElement('b');t.textContent=label;b.appendChild(t);
-  const d=document.createElement('small');d.textContent=sub;b.appendChild(d);
-  b.onclick=fn;col.appendChild(b)};
- btn('⚔️ 出发闯关','关卡图片卡 · 第'+prof.stage+'关',knightStagePage179);
- btn('🎒 装备六件套','头盔胸甲鞋项链手套 · 套装2/4/6',knightGearPage184);
- btn('🗡️ 换武器','流派路线 · 本体立刻变化',()=>knightEquip179(knightCamp183));
- btn('✨ 属性加点','永久 · 生命/攻击/移速/暴击',knightPointsPage183);
- btn('👫 联机合作','单人/双人两大卡 · 房间码',knightModePage184);
- btn('↩ 回街机','',arcadeMenu100);
+ col.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:560px;margin:14px auto 0';
+ const btn=(label,fn,big)=>{const b=document.createElement('button');
+  b.className='knightStageCard183';
+  b.style.cssText='min-height:'+(big?66:58)+'px;font-size:'+(big?21:17)+'px;font-weight:bold'+
+   (big?';grid-column:1/-1;background:linear-gradient(180deg,#ffe9a8,#ffc95e);border-color:#e8a13a':'');
+  const t=document.createElement('b');t.style.fontSize='1em';t.textContent=label;
+  b.appendChild(t);b.onclick=knightNav185(fn);col.appendChild(b)};
+ btn('⚔️ 出发闯关',knightStagePage179,true);
+ btn('🎒 装备',knightGearPage184);
+ btn('✨ 加点',knightPointsPage183);
+ btn('👫 联机',knightModePage184);
  P.appendChild(col)}
 function knightUpgradePage183(){knightGearPage184()} // 旧入口并入装备页
 function knightPointsPage183(){
  const prof=knightProfile179();
- panel('✨ 属性加点(永久)<br><small>营地升级永久 · 🪙营地金币 '+prof.gold183+' · 每项最多10点,成本递增,不数值膨胀</small>',[]);
+ panel('✨ 属性加点(永久)<br><small>营地升级永久 · 🪙营地金币 '+prof.gold183+' · 每项最多10点,成本递增,不数值膨胀</small>',[['↩ 返回',knightCamp183]]);
  const grid=document.createElement('div');grid.className='knightGrid179';
  for(const pt of KNIGHT_POINTS183){
   const lv=(prof.points183||{})[pt.id]|0,cost=knightPointCost183(prof,pt.id);
@@ -26723,9 +26774,7 @@ function knightPointsPage183(){
    else say(cost===null?'这一项已满':'营地金币不够,通关关卡赚金币');knightPointsPage183()};
   grid.appendChild(b)}
  P.appendChild(grid);
- const bk=document.createElement('button');bk.className='modeRow178';
- bk.style.cssText='display:block;margin:12px auto 0;min-width:200px';
- bk.textContent='↩ 回营地';bk.onclick=knightCamp183;P.appendChild(bk)}
+}
 function knightMenu179(){
  if(typeof coopLive95!=='undefined'&&coopLive95)
   return invitePanel176('knight',knightMenu179base);
@@ -27302,10 +27351,11 @@ globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightStagePlan183,knightCheckpoint183,knightResume183,knightCamp183,
  knightAddPoint183,knightPointCost183,knightUpgradeWeaponLv183,knightWeaponLvCost183,
  drawKnightHero183,KNIGHT_POINTS183,ARCADE_GAMES154,KNIGHT_GEAR184,KNIGHT_SETS184,
- knightSetBonus184,knightGearItem184,knightUpgradeGear184,knightGearCost184};
+ knightSetBonus184,knightGearItem184,knightUpgradeGear184,knightGearCost184,knightSwapGear185,
+ knightGearPage184,knightUpgradeSlot184,knightStagePage179,knightPointsPage183,knightModePage184};
 
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v184')){sessionStorage.setItem('pf-reload-v184','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v184').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v185')){sessionStorage.setItem('pf-reload-v185','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v185').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
