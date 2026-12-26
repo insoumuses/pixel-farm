@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v187">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v188">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -502,7 +502,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v187 · 2026-12-27';
+const VERSION='v188 · 2026-12-27';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5134,8 +5134,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v187'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v187'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v188'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v188'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -25330,7 +25330,8 @@ const KNIGHT_SPECIAL186=[ // v186通用特殊强化:混入每级三选一,单局
  {id:'sp_range',icon:'📏',name:'范围强化',desc:'攻击范围+15%',rare186:'稀有',special186:1,max186:3},
  {id:'sp_crit',icon:'🎯',name:'暴击强化',desc:'暴击率+6%',rare186:'稀有',special186:1,max186:3},
  {id:'sp_swift',icon:'💨',name:'疾风步',desc:'移动速度+8%',rare186:'稀有',special186:1,max186:3},
- {id:'sp_wisdom',icon:'⭐',name:'经验涌泉',desc:'局内经验+20%',rare186:'稀有',special186:1,max186:3}];
+ {id:'sp_wisdom',icon:'⭐',name:'经验涌泉',desc:'局内经验+20%',rare186:'稀有',special186:1,max186:3},
+ {id:'sp_magnet',icon:'🧲',name:'吸附强化',desc:'经验球/金币/材料吸附范围大涨',rare186:'稀有',special186:1,max186:3}];
 const KNIGHT_SKILL_SPECIAL186={ // v186超级进化:技能满级(3级)+对应通用强化,双条件缺一不可
  swordwave:[{id:'spx_swordwave_giant',icon:'🌊',name:'剑气巨大化',desc:'剑气变巨大,伤害大涨'},
   {id:'spx_swordwave_double',icon:'🌊',name:'双道剑气',desc:'每次挥剑放出两道剑气'},
@@ -25354,7 +25355,7 @@ const KNIGHT_SKILL_SPECIAL186={ // v186超级进化:技能满级(3级)+对应通
  burn:[{id:'spx_burn_hot',icon:'🔥',name:'烈焰燃烧',desc:'燃烧伤害大涨'}]};
 const KNIGHT_EVO_REQ186={swordwave:'sp_power',whirl2:'sp_range',quake:'sp_giant',
  armorbreak:'sp_power',pierce:'sp_range',backthrust:'sp_swift',split:'sp_crit',
- explodearrow:'sp_giant',chain:'sp_wisdom',meteor2:'sp_giant',clone2:'sp_regen',
+ explodearrow:'sp_giant',chain:'sp_magnet',meteor2:'sp_giant',clone2:'sp_regen',
  backstab:'sp_crit',leech:'sp_regen',shieldring:'sp_guard',dodgecd:'sp_swift',
  killexplode:'sp_giant',freeze:'sp_wisdom',burn:'sp_power'};
 for(const[forId,list]of Object.entries(KNIGHT_SKILL_SPECIAL186))
@@ -25670,6 +25671,7 @@ function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记
 function knightResume183(prof,stage){
  const r=prof&&prof.run183;
  return r&&r.stage===stage&&r.wave>0?r:null}
+function knightXpNeed188(level){return Math.round(8+2.2*Math.pow(Math.max(1,level),1.65))} // v188前快后慢:1级10/3级22/10级106/20级323
 function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,carry=null,buffs=null}={}){
  const rng=rng45(seed),def=KNIGHT_STAGES179[Math.max(0,Math.min(9,stage-1))];
  const players=profiles.map((prof,i)=>{
@@ -25689,7 +25691,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    build:{...(carry.runSkills186.build||{})},
    special:{...(carry.runSkills186.special||{})}}:{mech:{},build:{},special:{}},
   specialPity186:0,
-  xpNeed:40+((carry&&carry.runLevel||1))*28,
+  xpNeed:knightXpNeed188(carry&&carry.runLevel||1),
   players,enemies:[],projectiles:[],drops:[],particles:[],zones:[],
   events:[],phase:'fight',over:false,won:false,choice:null,choices:[],
   kills:carry?carry.kills|0:0,gold:carry?carry.gold|0:0,xp:carry?carry.xp|0:0,
@@ -25729,12 +25731,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
  state.events.push({type:'wave183',wave:state.waveIdx+1,waves:state.waves,
   objective:state.objective,event:state.waveEvent})
  function dropLoot(e){
-  const add=(kind,val)=>{if(state.drops.length<KNIGHT179.maxDrops)
-   state.drops.push({id:state.nextId++,kind,val,x:e.x+(rng()-.5)*16,y:e.y+(rng()-.5)*12,t:20})};
-  if(e.boss){add('gold',60+stage*5);add('xp',40);for(let i=0;i<4;i++)add('mat',1);add('heal',40)}
-  else if(e.elite){add('gold',8+stage);add('xp',8);add('mat',2);add('heal',40)}
+  const add=(kind,val,big)=>{if(state.drops.length<KNIGHT179.maxDrops)
+   state.drops.push({id:state.nextId++,kind,val,big:big||0,x:e.x+(rng()-.5)*16,y:e.y+(rng()-.5)*12,t:30})}; // v188经验球落地等吸附,远处不自动加
+  if(e.boss){add('gold',60+stage*5);add('xp',40,1);for(let i=0;i<4;i++)add('mat',1);add('heal',40)}
+  else if(e.elite){add('gold',8+stage);add('xp',8,1);add('mat',2);add('heal',40)}
   else{if(state.kills<=1)add('gold',2);else if(rng()<.07)add('gold',Math.round((1+rng()*2)*(1+stage*.1)));
-   if(state.kills<=1)add('xp',2);else if(rng()<.45)add('xp',rng()<.25?2:1);
+   if(state.kills<=1)add('xp',2);else if(rng()<.65)add('xp',rng()<.25?2:1);
    if(rng()<.05)add('heal',15);
    if(state.kills<=1||rng()<.012)add('mat',1)}}
  function damageEnemy(e,amt,p,opts={}){
@@ -25997,6 +25999,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='sp_crit')p.stats.crit+=.06;
   else if(id==='sp_swift')p.stats.speed*=1.08;
   else if(id==='sp_wisdom')p.xpMul186=(p.xpMul186||1)+.2;
+  else if(id==='sp_magnet')p.magnet188=Math.min(135,(p.magnet188||0)+45);
   else if(id==='spx_leech_double')p.stats.leech+=.7;
   else if(id==='spx_dodgecd_long')p.stats.dodgeCd*=.75}
  function applyRunChoice183(id){ // 局内升级学技能:只在本局生效,局外永久成长另算
@@ -26053,7 +26056,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    const inp=inputs.find(q=>q&&q.choose!==undefined)||{}; // v186双人谁点卡谁选,先到先得
    if(inp.choose!==undefined&&state.choices[inp.choose]){
     applyRunChoice183(state.choices[inp.choose].id);
-    state.runXp-=state.xpNeed;state.runLevel++;state.xpNeed=40+state.runLevel*28;
+    state.runXp-=state.xpNeed;state.runLevel++;state.xpNeed=knightXpNeed188(state.runLevel);
     if(state.runXp>=state.xpNeed){ // v186连升多级逐次选:立刻再出三选一,不回战斗不吞
      state.choices=genChoices();
      state.events.push({type:'levelupChoice183',runLevel:state.runLevel+1})}
@@ -26288,7 +26291,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     .sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
    if(!p)continue;
    const dist=Math.hypot(p.x-d.x,p.y-d.y);
-   const magnet184=p.stats.sets&&p.stats.sets.active.field>=4?190:112;
+   const magnet184=(p.stats.sets&&p.stats.sets.active.field>=4?190:140)+(p.magnet188||0); // v188吸附强化真变大
    if(dist<magnet184){d.x+=(p.x-d.x)*dt*10;d.y+=(p.y-4-d.y)*dt*10}
    if(dist<15){d.t=0;
     if(d.kind==='gold')state.gold+=Math.round(d.val*(p.stats.sets&&p.stats.sets.active.field>=6?1.3:1));
@@ -26375,7 +26378,7 @@ function knightSession179({role,id,send}){
     name:e.name,weakName:e.weakName,stateT:e.stateT})),
    projectiles:s.projectiles.map(pr=>({kind:pr.kind,x:pr.x,y:pr.y,angle:pr.angle,
     hostile:pr.hostile,col:pr.col})),
-   drops:s.drops.map(d=>({kind:d.kind,val:d.val,x:d.x,y:d.y})),
+   drops:s.drops.map(d=>({kind:d.kind,val:d.val,big:d.big||0,x:d.x,y:d.y})),
    zones:s.zones.map(z=>({x:z.x,y:z.y,r:z.r,t:z.t,hostile:z.hostile,poison:z.poison,meteor:z.meteor})),
    particles:s.particles.slice(0,60),events:s.events.splice(0)}}
  const api={state,snapshot,
@@ -27329,7 +27332,10 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     txt(z.poison?'☠️':'☄️',z.x,z.y-30-(z.t*18),16,cream)}
    for(const d of v.drops||[]){if(!inView184(d.x,d.y))continue;
     const bob=Math.sin(performance.now()/240+d.x)*1.8;
-    txt(({gold:'🪙',xp:'⭐',mat:'🔩',heal:'🍅',power:'🔥'}[d.kind]||'🎁'),d.x,d.y+bob,14,cream)}
+    if(d.kind==='xp'){const r188=d.big?9:4.5+Math.min(2,d.val); // xpOrb188经验球:发光球体,精英/Boss大球
+     disk(d.x,d.y+bob,r188+3,'rgba(80,220,255,.28)');disk(d.x,d.y+bob,r188,'#37c8ff');
+     disk(d.x-r188*.35,d.y+bob-r188*.35,r188*.42,'#e8fbff')}
+    else txt(({gold:'🪙',mat:'🔩',heal:'🍅',power:'🔥'}[d.kind]||'🎁'),d.x,d.y+bob,14,cream)}
    const ents=[...(v.enemies||[]).filter(e=>inView184(e.x,e.y)).map(e=>({y:e.y,fn:()=>drawEnemy(e)})),
     ...(v.players||[]).map((p,i)=>({y:p.y+8,fn:()=>drawKnight(p,i)}))]
     .sort((a,b)=>a.y-b.y);
@@ -27491,7 +27497,7 @@ globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightAddPoint183,knightPointCost183,knightUpgradeWeaponLv183,knightWeaponLvCost183,
  drawKnightHero183,KNIGHT_POINTS183,ARCADE_GAMES154,KNIGHT_GEAR184,KNIGHT_SETS184,
  knightSetBonus184,knightGearItem184,knightUpgradeGear184,knightGearCost184,knightSwapGear185,
- knightGearPage184,knightUpgradeSlot184,knightStagePage179,knightPointsPage183,knightModePage184};
+ knightGearPage184,knightUpgradeSlot184,knightStagePage179,knightPointsPage183,knightModePage184,knightXpNeed188};
 
 
 // ===== v187:做任务找NPC只突出一个任务对话 =====
@@ -27534,5 +27540,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v187')){sessionStorage.setItem('pf-reload-v187','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v187').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v188')){sessionStorage.setItem('pf-reload-v188','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v188').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
