@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v175">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v176">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -41,7 +41,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #msg{white-space:normal;text-align:center;transform:translate(-50%,-50%)}
 #P{padding:8px;touch-action:pan-y;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 #P textarea{font-size:16px;touch-action:manipulation}
-#P canvas{max-width:100%}
+#P canvas{position:static;max-width:100%}
 .stage{padding:0;display:flex;align-items:center;justify-content:center}
 .stage canvas{width:var(--stage-width);height:var(--stage-height)}
 .v{line-height:min(32px,16vh)!important}
@@ -113,14 +113,18 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 
 /* v98:二维码左右分栏——左码右文,横屏文字/按钮/输入框不与二维码重叠 */
 #P .qrLayout97{display:flex;gap:16px;align-items:flex-start}
-#P .qrSide97{flex:0 0 min(330px,46%);text-align:center}
-#P .qrSide97 canvas{display:block;width:100%!important;height:auto!important;max-width:330px;margin:0 auto;background:#fff;border-radius:8px;image-rendering:pixelated}
+#P .qrSide97{flex:0 0 min(248px,38%);text-align:center}
+.qrCode176{font-size:30px;font-weight:900;letter-spacing:4px;color:#7a3b12;background:#fff3cf;border:2px dashed #c99a5a;border-radius:12px;padding:5px 4px;margin:2px 0 6px;text-align:center}
+#invite176{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:13;background:#fff8e6f2;border:2px solid #c99a5a;border-radius:14px;padding:8px 10px;display:none;gap:8px;align-items:center;box-shadow:0 6px 18px #0006;font:600 13px system-ui;color:#4a2f1c;max-width:min(92vw,430px)}
+#invite176 button{border:0;border-radius:10px;padding:7px 12px;font-weight:800;background:#5da85c;color:#fff}
+#invite176 button.ghost176{background:#e8dcc4;color:#6b4423}
+#P .qrSide97 canvas{display:block;width:100%!important;height:auto!important;max-width:100%;margin:0 auto;background:#fff;border-radius:8px;image-rendering:pixelated}
 #P .qrSide97 .qrCap97{margin-top:6px;font-size:.92em;color:#ffe9b8}
 #P .qrMain97{flex:1 1 auto;min-width:0}
 #P .qrMain97 button{display:block;width:100%;margin:6px 0;text-align:left}
 #P .qrMain97 textarea{width:100%!important;box-sizing:border-box}
 @media (orientation:portrait){#P .qrLayout97{flex-direction:column;align-items:center}
- #P .qrSide97{flex:none;width:min(82vw,330px)}#P .qrMain97{width:100%}}
+ #P .qrSide97{flex:none;width:min(64vw,250px)}#P .qrMain97{width:100%}}
 
 /* v110:Safari网页版——动态视口跟随地址栏伸缩,安全区内布局,
    主屏幕引导横幅不挡游戏;房间码入口避免扫码进网页版 */
@@ -437,7 +441,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v175 · 2026-12-26';
+const VERSION='v176 · 2026-12-26';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -474,8 +478,8 @@ function hudLayout(w,h){
  put('L',pad+menuW+4,pad,stats,top); // v69:地图按钮在菜单正下方
  put('R',w-pad-energy,pad,energy,top);
  const gap=free-stats-energy,center=pad+menuW+stats+8;
- if(gap>=122){const qw=Math.min(gap-8,330);put('Q',center+(gap-qw)/2,pad+(top-36)/2,qw,36)} // v32:任务条36高且与体力框留间隙
- else{const avail=w-2*pad-menuW-4,qw=Math.min(avail,296);put('Q',pad+menuW+4+(avail-qw)/2,pad+top+4,qw,32)} // v118:竖屏任务横幅收窄收矮,不横贯遮建筑
+ if(gap>=122){const qw=Math.min(gap-8,216);put('Q',center+(gap-qw)/2,pad+(top-36)/2,qw,36)} // v32:任务条36高且与体力框留间隙
+ else{const avail=w-2*pad-menuW-4,qw=Math.min(avail,216);put('Q',pad+menuW+4+(avail-qw)/2,pad+top+4,qw,32)} // v118:竖屏任务横幅收窄收矮,不横贯遮建筑
  const toolH=short?44:54; // v32:底部药丸内钮达44px
  const joy=Math.floor(Math.min(wide?120:104,h*.45,wide?w*.16:w*.28)); // v15:竖屏摇杆略收小,仍远大于44px触摸下限
  const act=Math.floor(Math.min(wide?82:72,joy*.85)),seed=Math.min(81,Math.floor(w*.15));
@@ -5064,8 +5068,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v175'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v175'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v176'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v176'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -10456,7 +10460,7 @@ L.title='点开切换四季';Q.title='点开任务提示';
 const hud24base=hud;
 hud=function(){hud24base();
  const ready32=(G.npc||[]).findIndex(n=>n&&n.quest&&(G.bag[n.quest.item]||0)>=n.quest.qty);
- if(ready32>=0)Q.innerHTML='✅ 委托可交付：'+G.npc[ready32].quest.item+'×'+G.npc[ready32].quest.qty+'（点看详情）';
+ if(ready32>=0)Q.innerHTML='✅ '+G.npc[ready32].quest.item+'×'+G.npc[ready32].quest.qty+' 可交付';
  else if(Q.innerHTML.includes('<br>'))Q.innerHTML=Q.innerHTML.split('<br>')[0]; // v32:任务条只显示一行摘要,详情在弹窗
  Q.style.display=Q.textContent.trim()?'':'none'};
 globalThis.__PF24={seasonHudPanel24,questHudPanel24,questInfo24,setSeason24,clearHudPop24};
@@ -18320,6 +18324,7 @@ function guestBlockedLabel95(x,y){
 let coopLive95=null; // {role,adapter,coop,timer}
 function coopLocalState95(){
  return{x:Math.round(G.x*10)/10,y:Math.round(G.y*10)/10,face,activity:coopActivity110(),
+  ...(typeof coopExtra176==='function'?coopExtra176():{}),
   ride:parkRide66?{kind:parkRide66.kind,seat:parkRide66.seat,
    phase:+parkRide66.phase.toFixed(2),amp:+parkRide66.amp.toFixed(2),
    tx:parkRide66.tx,ty:parkRide66.ty}:null}}
@@ -18340,7 +18345,10 @@ function coopStart95(role,adapter){
   const cur149=coopLocalState95(),now149=Date.now();
   const changed149=!lastSent149||Math.hypot(cur149.x-lastSent149.x,cur149.y-lastSent149.y)>.4
    ||String(cur149.face)!==String(lastSent149.face)||cur149.activity!==lastSent149.activity
-   ||JSON.stringify(cur149.ride)!==JSON.stringify(lastSent149.ride);
+   ||JSON.stringify(cur149.ride)!==JSON.stringify(lastSent149.ride)
+   ||JSON.stringify(cur149.time176)!==JSON.stringify(lastSent149.time176)
+   ||JSON.stringify(cur149.boat176)!==JSON.stringify(lastSent149.boat176)
+   ||cur149.act176!==lastSent149.act176;
   if(changed149||now149-lastSentAt149>=600){
    coop.sendState(cur149);lastSent149=cur149;lastSentAt149=now149}
   // 跷跷板同坐:朋友坐另一头时以房主相位为准,两边一起起伏
@@ -18382,8 +18390,11 @@ draw=function(){
   const walk149=rp149.moving?(coopLive95.walk149||0):0;
   if(px>-30&&px<VW+30&&py>-40&&py<VH+30)
    yjob(rp149.y+6,()=>{
+    if(r.boat176&&r.boat176.riding&&typeof drawRemoteBoat176==='function'){
+     drawRemoteBoat176(px,py,r);
+    }else{
     shadow40(px,py+6,7,2);
-    avatar(ctx,px,py-1,.57,r.look||defaultLook,rp149.face||r.face||[0,1],walk149);
+    avatar(ctx,px,py-1,.57,r.look||defaultLook,rp149.face||r.face||[0,1],walk149);}
     ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
     const tag110='朋友·'+(r.name||'')+(r.activity?' '+r.activity:'');
     const tw110=Math.min(86,Math.max(34,tag110.length*7+8));
@@ -19669,6 +19680,8 @@ function qrPanel101(title,code,link,statusText,buttons){
   cap.textContent='也可以扫码加入(次要方式)';
   side.appendChild(cap)}
  const main=document.createElement('div');main.className='qrMain97';
+ const cd176=document.createElement('div');cd176.className='qrCode176';
+ cd176.textContent=code;main.appendChild(cd176);
  const st=document.createElement('div');
  st.style.cssText='margin:4px 0 10px;line-height:1.6';
  st.textContent=statusText;main.appendChild(st);
@@ -19681,11 +19694,10 @@ function qrHost101({game,title,guests=1,back,onReady,clientFactory}){
  const code=makeCode45(),link=qrLink101(game,code);
  let ui=null;
  const room=room101({game,role:'host',code,guests,clientFactory,
-  onStatus:s=>ui&&ui.setStatus('房间码 '+code+' · '+s+
-   '\n把房间码告诉朋友,在游戏里输入就能加入;扫码也可以。'),
+  onStatus:s=>ui&&ui.setStatus(s+'\n把上方6位房间码告诉朋友,输入就能加入;扫码也可以。'),
   onReady:a=>{a.role95='host';onReady(a)}});
  ui=qrPanel101(title+' · 房间码加入',code,link,
-  '房间码 '+code+' · 把这6位告诉朋友\n朋友打开游戏→联机→输入房间码,就能加入(主屏幕版也一样)。二维码在左边,扫码也可以,但iPhone扫码只进Safari、不进主屏幕版。',
+  '把上方6位房间码告诉朋友\n朋友打开游戏→联机→输入房间码就能加入。二维码在左边,扫码也可以(iPhone扫码只进Safari)。',
   [['🔑 复制房间码 '+code,()=>copyText95(code,'房间码已复制,朋友在游戏里输入就能加入')],
    ['📋 复制邀请链接(次要)',()=>copyText95(link,'邀请链接已复制,发给朋友点开自动加入')],
    ['⚙️ 高级:局域网直连(没网时)',()=>{room.close();
@@ -19695,7 +19707,7 @@ function qrGuest101({game,title,back,onReady,code:joinCode,clientFactory}){
  const join=code=>{
   let ui=null;
   const room=room101({game,role:'guest',code,clientFactory,
-   onStatus:s=>ui&&ui.setStatus('房间码 '+code+' · '+s),
+   onStatus:s=>ui&&ui.setStatus(s),
    onReady:a=>{a.role95='guest';onReady(a)}});
   ui=qrPanel101(title+' · 加入中',code,null,
    '房间码 '+code+' · 正在加入朋友的房间…',
@@ -20909,7 +20921,7 @@ function snowSfx116(type,big){
  else if(type==='dodge')toneSoft(900,1400,.1,.025,0,'sine',null,1800);
  else if(type==='dodged')toneSoft(1200,1800,.12,.035,0,'sine');
  else if(type==='pickup')[880,1174,1568].forEach((f,i)=>toneSoft(f,f*1.1,.14,.04,i*.06,'triangle'))}
-function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa'}={}){
+function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',client176=null}={}){
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
  let status=mode==='solo'?'单人AI局':'连接中…',closed=false,rewarded=false;
  let game=null,session=null,client=null,snapDisp=null;
@@ -20920,7 +20932,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa'}={}
   game=snow116({seed:1+Math.floor(Math.random()*1e9),humans:1,mode:gameMode});
  }else{
   session=snowSession116({role:mode,id:myId,send:m=>client&&client.send(m)});
-  client=mqttClient45('SNOW116'+code,m=>session.onMessage(m),s=>{status=s});
+  client=client176?client176(m=>session.onMessage(m),s=>{status=s}):mqttClient45('SNOW116'+code,m=>session.onMessage(m),s=>{status=s});
  }
  const mySeat=()=>mode==='solo'?0:Math.max(0,session.state.mySeat);
  function view(){ // 统一视图:单人/房主读本地模拟,客人读快照(位置平滑)
@@ -21837,7 +21849,7 @@ function zombieSfx165(type){
  else if(type==='power')[720,960,1280].forEach((f,i)=>toneSoft(f,f*1.05,.1,.035,i*.045,'triangle'));
  else if(type==='upgrade')[659,880,1174].forEach((f,i)=>toneSoft(f,f*1.08,.15,.04,i*.07,'triangle'))}
 function zombieScene165({mode='solo',code='',back=arcadeMenu100,
- difficulty='normal',map='farm'}={}){
+ difficulty='normal',map='farm',client176=null}={}){
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
  let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false;
  let game=null,session=null,client=null,snapDisp=null;
@@ -21847,7 +21859,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   humans:1,difficulty,map});
  else{session=zombieSession165({role:mode,id:myId,send:m=>client&&client.send(m)});
   if(mode==='host'){session.state.difficulty=difficulty;session.state.map=map}
-  client=mqttClient45('ZOMBIE165'+code,m=>session.onMessage(m),s=>{status=s})}
+  client=client176?client176(m=>session.onMessage(m),s=>{status=s}):mqttClient45('ZOMBIE165'+code,m=>session.onMessage(m),s=>{status=s})}
  const mySeat=()=>mode==='solo'?0:Math.max(0,session.state.mySeat);
  function view(){
   if(mode!=='guest'){
@@ -24690,7 +24702,202 @@ paintScene=function(dt){paintScene175base(dt);
 globalThis.__PF175={NB175,init175,check175,step175,target175,grantKit175,nbActive175};
 
 
+
+// ===== v176:QR不覆盖选项 + HUD精简 + 村庄联机小游戏联动 + 时间同步 + 划船同步 =====
+// ①QR根源:全局 canvas{position:fixed;inset:0} 让面板内二维码脱离分栏居中
+//   覆盖标题/文字/按钮。已全局 #P canvas{position:static},侧栏收窄248px,
+//   房间码独立大字 .qrCode176。委托长条收紧为216px小卡。
+// ②联动:已在同一村庄房间时,进支持的小游戏先问「和朋友一起玩」,
+//   对方收到不遮挡选项的邀请条一键加入同一局,不用再输房间码;
+//   游戏消息复用村庄连接多路复用({t:'game176'}),退出只关虚拟适配器,
+//   不断村庄联机、不动位置。单人模式明确提示会暂时分开。
+// ③时间:房主为准同步日期/季节/时钟/天气/昼夜;客人本地时间快照,
+//   存档时换回本地时间写盘,离开恢复,不永久改写客人存档。
+// ④划船:同步船体/朝向/桨频/上下船,对方可见船+坐姿+桨+尾迹。
+const GAME176={merge:'🍉 合成大西瓜',ddz:'🃏 斗地主',snow:'⛄ 滚雪球大战',
+ zombie:'🧟 方块僵尸幸存者',balloon:'🎈 气球摊'};
+let gameHandlers176={},currentGame176=null,pendingInvite176=null;
+let guestTime176=null; // 客人本地时间快照{day,min,w,seasonChoice}
+function timeState176(){return{day:G.day,min:Math.round(G.min),w:G.w,
+ seasonChoice:G.seasonChoice??null}}
+function beginGuest176(){if(!guestTime176)guestTime176=timeState176()}
+function applyHostTime176(t){if(!t)return;beginGuest176();
+ G.day=t.day;G.min=t.min;G.w=t.w;
+ if(t.seasonChoice==null)delete G.seasonChoice;else G.seasonChoice=t.seasonChoice;
+ hud()}
+function endGuest176(){if(!guestTime176)return;
+ G.day=guestTime176.day;G.min=guestTime176.min;G.w=guestTime176.w;
+ if(guestTime176.seasonChoice==null)delete G.seasonChoice;
+ else G.seasonChoice=guestTime176.seasonChoice;
+ guestTime176=null;hud()}
+// 存档守卫:客人联机期间写盘用本地时间,房主时间只显示不落盘
+const save176base=save;
+save=function(){if(!guestTime176)return save176base();
+ const host=timeState176();
+ G.day=guestTime176.day;G.min=guestTime176.min;G.w=guestTime176.w;
+ if(guestTime176.seasonChoice==null)delete G.seasonChoice;
+ else G.seasonChoice=guestTime176.seasonChoice;
+ try{save176base()}finally{
+  G.day=host.day;G.min=host.min;G.w=host.w;
+  if(host.seasonChoice==null)delete G.seasonChoice;
+  else G.seasonChoice=host.seasonChoice}};
+function boatState176(){
+ if(typeof boatRiding28==='function'&&boatRiding28()&&G.boat)
+  return{riding:true,x:Math.round(G.boat.x),y:Math.round(G.boat.y),
+   heading:+boatHeading31.toFixed(2),row:+boatRow31.toFixed(2)};
+ return{riding:false}}
+function coopExtra176(){
+ return{time176:timeState176(),boat176:boatState176(),
+  act176:currentGame176?('🎮 '+GAME176[currentGame176]):
+   (typeof boatRiding28==='function'&&boatRiding28()?'⛵ 划船中':
+   parkRide66?'🎡 公园设施':scene?'🎮 游戏中':'')}}
+// 虚拟适配器:游戏消息套进村庄连接;close只注销自己,不断村庄联机
+function gameAdapter176(game){
+ return{send(m){if(coopLive95)coopLive95.adapter.send({t:'game176',game,msg:m})},
+  setHandler(fn){gameHandlers176[game]=fn},
+  close(){delete gameHandlers176[game];
+   if(currentGame176===game)currentGame176=null}}}
+function joinRole176(inv){return inv&&inv.from==='host'?'guest':'host'}
+const PF176={onInvite176:null};
+function route176(m){
+ if(!m)return false;
+ if(m.t==='game176'){const h=gameHandlers176[m.game];
+  if(h)h(m.msg);return true}
+ if(m.t==='invite176'){pendingInvite176=m;
+  if(PF176.onInvite176)PF176.onInvite176(m);
+  showInvite176(m);return true}
+ return false}
+function startCoopGame176(game,code,role,invite=true){
+ if(!coopLive95)return false;
+ currentGame176=game;close();
+ if(invite)coopLive95.adapter.send({t:'invite176',game,code,from:coopLive95.role});
+ const ad=gameAdapter176(game);
+ if(game==='merge')suikaBattle45(role,code,ad);
+ else if(game==='ddz')(role==='host'?ddzHostLobby48:ddzGuestLobby48)(code,ad);
+ else if(game==='snow')snowScene116({mode:role,code,
+  client176:(h,st)=>{ad.setHandler(h);st&&st('和朋友同局');return ad}});
+ else if(game==='zombie')zombieScene165({mode:role,code,
+  client176:(h,st)=>{ad.setHandler(h);st&&st('和朋友同局');return ad}});
+ else if(game==='balloon'){currentGame176='balloon';balloonStall95()}
+ return true}
+function invitePanel176(game,soloFn,backFn){
+ if(!coopLive95)return soloFn();
+ panel(GAME176[game]+'<br>你们已经在同一个村庄里啦,不用再输房间码。',
+  [['👫 和朋友一起玩(自动同局)',()=>{
+     startCoopGame176(game,makeCode45(),coopLive95.role)}],
+   ['🧍 单人玩(会和朋友暂时分开,村庄联机不断)',()=>{say('单人模式:和朋友暂时分开玩,退出后回到村庄继续同游');soloFn()}],
+   ['↩ 返回',backFn||arcadeMenu100]])}
+// 邀请条:底部小卡,不盖选项;面板/场景打开时先排队,关掉再显示
+let inviteEl176=null,inviteTimer176=null;
+function showInvite176(inv){
+ if(typeof document==='undefined'||!document.body)return;
+ if(open||scene){say('👫 朋友邀请你一起玩'+GAME176[inv.game]+',关掉当前页面就能加入');
+  clearInterval(inviteTimer176);
+  inviteTimer176=setInterval(()=>{if(!open&&!scene){
+   clearInterval(inviteTimer176);showInvite176(inv)}},800);return}
+ if(!inviteEl176){inviteEl176=document.createElement('div');
+  inviteEl176.id='invite176';document.body.appendChild(inviteEl176)}
+ inviteEl176.innerHTML='';
+ const tx=document.createElement('span');
+ tx.textContent='👫 朋友在玩'+GAME176[inv.game]+',一起吗?';
+ const yes=document.createElement('button');yes.textContent='一键加入';
+ yes.onclick=()=>{inviteEl176.style.display='none';pendingInvite176=null;
+  startCoopGame176(inv.game,inv.code,joinRole176(inv),false)};
+ const no=document.createElement('button');no.textContent='先逛逛';
+ no.className='ghost176';
+ no.onclick=()=>{inviteEl176.style.display='none';pendingInvite176=null};
+ inviteEl176.append(tx,yes,no);inviteEl176.style.display='flex';
+ clearTimeout(inviteEl176._t);
+ inviteEl176._t=setTimeout(()=>{inviteEl176.style.display='none'},30000)}
+// 入口拦截:联机中进支持的小游戏先给联动选择
+const suikaMenu176base=suikaMenu45;
+suikaMenu45=function(){if(coopLive95)
+ return invitePanel176('merge',suikaMenu176base);return suikaMenu176base()};
+const ddzMenu176base=ddzMenu47;
+ddzMenu47=function(){if(coopLive95)
+ return invitePanel176('ddz',ddzMenu176base);return ddzMenu176base()};
+if(typeof snowMenu116==='function'){const snowMenu176base=snowMenu116;
+ snowMenu116=function(){if(coopLive95)
+  return invitePanel176('snow',snowMenu176base);return snowMenu176base()}}
+if(typeof zombieMenu165==='function'){const zombieMenu176base=zombieMenu165;
+ zombieMenu165=function(){if(coopLive95)
+  return invitePanel176('zombie',zombieMenu176base);return zombieMenu176base()}}
+// 联机启停:客人对时/恢复,消息路由 game/invite,房主时间随状态广播
+const coopStart176base=coopStart95;
+coopStart95=function(role,adapter){
+ if(role==='guest')beginGuest176();
+ coopStart176base(role,adapter);
+ if(!coopLive95)return;
+ const coop=coopLive95.coop;
+ adapter.setHandler(m=>{
+  if(route176(m))return;
+  if(m&&m.t==='coopPos'){coop.onMessage(m);
+   if(role==='guest'&&m.time176)applyHostTime176(m.time176)}
+  else balloonNet95(m,role)})};
+const coopStop176base=coopStop95;
+coopStop95=function(){coopStop176base();endGuest176();
+ gameHandlers176={};currentGame176=null;pendingInvite176=null;
+ if(inviteEl176)inviteEl176.style.display='none'};
+// 远程划船:尾迹+船体(朝向)+坐姿+双桨+近侧船舷,层序恒定
+function drawRemoteBoat176(px,py,r){
+ const b=r.boat176,t=performance.now()/1000,h=b.heading||0;
+ const bob=Math.sin(t*2.2)*1.1,row=b.row||0;
+ const stroke=Math.sin(t*3.4)*(.25+.55*row);
+ // 尾迹:船尾后方扩散涟漪
+ ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.2;
+ for(let i=1;i<=3;i++){const d=14+i*7-row*4;
+  ctx.beginPath();ctx.ellipse(px-Math.cos(h)*d,py+5-Math.sin(h)*d*.6,
+   5+i*3.4,2+i*1.3,0,0,6.2832);ctx.stroke()}
+ ctx.save();ctx.translate(px,py+6.5);ctx.rotate(h);
+ ctx.fillStyle='rgba(10,30,50,.22)';ctx.beginPath();
+ ctx.ellipse(0,0,17.5,7,0,0,6.2832);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(px,py+bob);ctx.rotate(h);
+ for(const sd of[-1,1]){const tx=-7-stroke*4.5,ty=sd*15.5;
+  ctx.strokeStyle='#6b4423';ctx.lineWidth=2.2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-2,sd*4.5);ctx.lineTo(tx,ty);ctx.stroke();
+  ctx.save();ctx.translate(tx,ty);ctx.rotate(sd*.5+stroke*.3);
+  ctx.fillStyle='#8a5a30';ctx.beginPath();
+  ctx.ellipse(0,sd*2.2,2.1,3.6,0,0,6.2832);ctx.fill();ctx.restore()}
+ const hullPath=k=>{ctx.beginPath();
+  ctx.moveTo(-15*k,-6*k);ctx.lineTo(5*k,-8*k);
+  ctx.quadraticCurveTo(14*k,-6.4*k,18*k,0);
+  ctx.quadraticCurveTo(14*k,6.4*k,5*k,8*k);
+  ctx.lineTo(-15*k,6*k);ctx.quadraticCurveTo(-17*k,0,-15*k,-6*k);ctx.closePath()};
+ hullPath(1);ctx.fillStyle='#8a5a30';ctx.fill();
+ ctx.strokeStyle='#4a2f1c';ctx.lineWidth=1.7;ctx.stroke();
+ hullPath(.82);ctx.fillStyle='#6b4423';ctx.fill();
+ for(const sx of[-9.5,3.5]){ctx.fillStyle='#a8763f';
+  ctx.fillRect(sx,-6,4.4,12);ctx.strokeStyle='#4a2f1c';ctx.lineWidth=.8;
+  ctx.strokeRect(sx,-6,4.4,12)}
+ ctx.fillStyle='#5a3a1a';ctx.fillRect(-15.6,-5,2.6,10);
+ ctx.strokeStyle='#4a2f1c';ctx.lineWidth=1.3;ctx.beginPath();
+ ctx.moveTo(-14.4,0);ctx.lineTo(-14.4,-9.5);ctx.stroke();
+ ctx.fillStyle='#e0455f';ctx.beginPath();ctx.moveTo(-14.4,-9.5);
+ ctx.lineTo(-19,-7.6);ctx.lineTo(-14.4,-5.8);ctx.closePath();ctx.fill();
+ ctx.restore();
+ // 坐姿骑手(船体之后,下半身被船舷遮住)
+ const c=Math.cos(h),sn=Math.sin(h);
+ const f=Math.abs(c)>Math.abs(sn)?[Math.sign(c)||1,0]:[0,Math.sign(sn)||1];
+ ctx.save();ctx.beginPath();ctx.rect(px-16,py-36,32,41+bob);ctx.clip();
+ avatar(ctx,px,py+1+bob,.64,r.look||defaultLook,f,0);ctx.restore();
+ ctx.strokeStyle='#8a5a3a';ctx.lineWidth=2.4;ctx.lineCap='round';
+ for(const sd of[-1,1]){ctx.beginPath();
+  ctx.moveTo(px+sd*4.4,py-3+bob);
+  ctx.lineTo(px+sd*9.5,py+1.5+bob+Math.sin(t*3.4)*1.6*row);ctx.stroke()}
+ const hw=12*Math.abs(c)+8*Math.abs(sn);
+ ctx.strokeStyle='#5a3a1a';ctx.lineWidth=3;ctx.beginPath();
+ ctx.ellipse(px,py+2.6+bob,hw,4.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+ ctx.strokeStyle='#c99a5a';ctx.lineWidth=1.2;ctx.beginPath();
+ ctx.ellipse(px,py+1.8+bob,hw,4.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke()}
+Object.assign(PF176,{beginGuest176,applyHostTime176,endGuest176,
+ gameAdapter176,route176,joinRole176,startCoopGame176,boatState176,
+ coopExtra176,drawRemoteBoat176,
+ setCoop176:v=>{coopLive95=v},
+ get guestTime176(){return guestTime176},
+ get currentGame176(){return currentGame176}});
+globalThis.__PF176=PF176;
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v175')){sessionStorage.setItem('pf-reload-v175','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v175').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v176')){sessionStorage.setItem('pf-reload-v176','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v176').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
