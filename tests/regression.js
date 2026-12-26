@@ -4567,7 +4567,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v133爱心阶段有爱心',p3.hearts>=5&&p0.hearts===0,JSON.stringify(p3));
   ok('v133亲密度增益分档',F.intimacyGain133('intimate')===3&&F.intimacyGain133('cuddle')===1&&F.intimacyGain133('sleep')===0);
  }
- ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v176'),sandbox.__PF14.VERSION);
+ ok('v137版本字符串',(sandbox.__PF14.VERSION||'').includes('v177'),sandbox.__PF14.VERSION);
 }
 
 
@@ -4914,7 +4914,7 @@ console.log('== 滚雪球大战 v116 ==');
  has('v144墙内嵌地标牌标记','v144:墙内嵌地标牌');
  has('v144每版本刷新标记','v144:每版本自动刷新');
  const F=sandbox.__PF144||{};
- ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v176');
+ ok('v144模块导出',typeof F.landmark144==='function'&&typeof F.drawLandmark144==='function'&&F.RELOAD_KEY144==='pf-reload-v177');
  if(F.landmark144)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark144(d),l=r.label,t=r.threshold;
   ok('v145小牌取代大竖牌:'+d.sign,(d.side==='north'?l.h<=11:l.w<=16)&&r.icon&&r.name,JSON.stringify(r));
   if(d.side==='left')ok('v145左牌贴墙:'+d.sign,l.x>=8&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
@@ -4922,15 +4922,15 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='north')ok('v145北牌贴顶墙:'+d.sign,l.x+l.w/2===150&&l.y+l.h<=47&&t.h===0,JSON.stringify(r));}
  ok('v144无突出墙湾只留地标',sandbox.__PF132.WALLS132.length===0&&!src.includes('for(const w of WALLS132'),JSON.stringify(sandbox.__PF132.WALLS132));
  has('v144只留地标标记','v144:只留地标无突出墙湾');
- ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v176')")&&!src.includes("sessionStorage.getItem('pf131r')"));
- ok('v144 SW注册带版本',src.includes("register('sw.js?v=v176')")&&sw.includes('pixel-farm:v176:'));
+ ok('v144刷新键带版本不再同会话只刷一次',src.includes("sessionStorage.getItem('pf-reload-v177')")&&!src.includes("sessionStorage.getItem('pf131r')"));
+ ok('v144 SW注册带版本',src.includes("register('sw.js?v=v177')")&&sw.includes('pixel-farm:v177:'));
 }
 
 {
  // v145 地标小横牌:像底部房门一样小而横,贴墙不突兀(v144竖牌太大)
  has('v145地标小横牌标记','v145:地标小横牌贴墙');
  const F=sandbox.__PF145||{};
- ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v176');
+ ok('v145模块导出',typeof F.landmark145==='function'&&typeof F.drawLandmark145==='function'&&F.RELOAD_KEY145==='pf-reload-v177');
  if(F.landmark145)for(const d of sandbox.__PF132.DOORS132){const r=F.landmark145(d),l=r.label,t=r.threshold;
   ok('v145地标小牌:'+d.sign,d.side==='north'?(l.w>=40&&l.h<=11):(l.w<=16&&l.h>=28&&l.h<=44),JSON.stringify(r));
   ok('v160地标无三角箭头:'+d.sign,!(/[◀▶▲]/.test(l.text))&&l.text.includes(r.name),JSON.stringify(r));
@@ -4938,7 +4938,7 @@ console.log('== 滚雪球大战 v116 ==');
   if(d.side==='right')ok('v145右牌贴右墙:'+d.sign,l.x+l.w<=294&&l.y+l.h/2===96&&t.w===0,JSON.stringify(r));
   if(d.side==='north')ok('v145北牌贴顶墙下缘:'+d.sign,l.y+l.h<=47&&l.x+l.w/2===150&&t.h===0,JSON.stringify(r));}
  ok('v145房门同款样式',src.includes("rect(l.x,l.y,l.w,l.h,'#8c2c54')"));
- ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v176')")&&src.includes("register('sw.js?v=v176')")&&sw.includes('pixel-farm:v176:'));
+ ok('v145刷新键带版本',src.includes("sessionStorage.getItem('pf-reload-v177')")&&src.includes("register('sw.js?v=v177')")&&sw.includes('pixel-farm:v177:'));
 }
 
 {
@@ -5150,7 +5150,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v152闪避冷却灰色扫过',src.includes('v152:闪避冷却灰色扫过'));
  ok('v152瞄准虚线',src.includes('v152:瞄准虚线'));
  ok('v152雪原围栏彩旗落雪',src.includes('v152:雪原围栏彩旗')&&src.includes('v152:落雪'));
- ok('v152版本徽标',src.includes("const VERSION='v176"));
+ ok('v152版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5182,7 +5182,7 @@ console.log('== 滚雪球大战 v116 ==');
    ok('v153开局广播模式',msgs.some(m=>m.t==='start'&&m.mode==='2v2'),JSON.stringify(msgs))}
  }
  ok('v153大厅模式选择',src.includes('v153:房主选模式')&&src.includes('2v2组队'));
- ok('v154版本徽标',src.includes("const VERSION='v176"));
+ ok('v154版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5198,7 +5198,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v153角标10不被下一张盖住',m.cornerX+m.rankSize*.36*m.rankScaleX<=g20.step,JSON.stringify(m));
  }
  ok('v153大小王角标可见',src.includes('v153:大小王角标'));
- ok('v154版本徽标',src.includes("const VERSION='v176"));
+ ok('v154版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5217,7 +5217,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v154卡片插画绘制',src.includes('v154:街机图片卡片')&&src.includes('arcadeArt154'));
  ok('v154紧凑面板类',src.includes('arcade154')&&src.includes('#P.arcade154'));
- ok('v154版本徽标',src.includes("const VERSION='v176"));
+ ok('v154版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5237,7 +5237,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v156牌心画水果不画数字',src.includes('v156:牌心水果')&&!src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.centerX'));
  ok('v156角标点数花色保留',src.includes('ddzCardTxt53(DDZ_RANKS47[rank],x+m.cornerX')&&src.includes('ddzCardTxt53(DDZ_SUITS47[suit],x+m.cornerX'));
- ok('v156版本徽标',src.includes("const VERSION='v176"));
+ ok('v156版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5259,7 +5259,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v155站台先入队同帧',src.includes('v155:站台先入队'));
  ok('v155站台相机半像素吸附',src.includes('v155:站台相机吸附'));
- ok('v155版本徽标',src.includes("const VERSION='v176")); // v155随v156合并发布
+ ok('v155版本徽标',src.includes("const VERSION='v177")); // v155随v156合并发布
 }
 
 {
@@ -5298,7 +5298,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v157无滚按键',!src.includes("id:'roll'")&&!src.includes('按住「滚」'));
  ok('v157菜单说明走动自动滚',src.includes('走动就会自动滚雪球'));
- ok('v157版本徽标',src.includes("const VERSION='v176"));
+ ok('v157版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5338,7 +5338,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v159馆内搬迁入口',src.includes('📦 搬迁水族馆'));
  ok('v159建造管理搬迁入口',src.includes('📦 搬迁水族馆（4×3，免费）'));
  ok('v159水族馆外观精致化',src.includes('v160:水族馆建筑精致化')&&src.includes('v160:水族馆馆内精致化'));
- ok('v159版本徽标',src.includes("const VERSION='v176"));
+ ok('v159版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5363,7 +5363,7 @@ console.log('== 滚雪球大战 v116 ==');
  if(F.FURN_ICON160)ok('v160家具图标放大',F.FURN_ICON160.scale>=.44&&F.FURN_ICON160.slot>=13,JSON.stringify(F.FURN_ICON160));
  ok('v160摆放有效无效预览',src.includes('v160:摆放格有效无效预览'));
  ok('v160地标牌框内无三角',src.includes('v160:地标牌框内无三角'));
- ok('v160版本徽标',src.includes("const VERSION='v176"));
+ ok('v160版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5390,7 +5390,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v162移动模式可换设施',src.includes('v162:移动卫浴设施'));
  ok('v162摆放页可放回设施',src.includes('v162:卫浴设施摆放页'));
  ok('v162卫浴精致化绘制',src.includes('v162:卫浴设施精致化'));
- ok('v162版本徽标',src.includes("const VERSION='v176"));
+ ok('v162版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5404,7 +5404,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v163干湿土区分',src.includes('v163:干土裂纹湿土水洼'));
  ok('v163阿梅田同步造型',src.includes('v163:阿梅田分种类'));
  ok('v163成熟闪烁提示',src.includes('v163:成熟闪烁'));
- ok('v163版本徽标',src.includes("const VERSION='v176"));
+ ok('v163版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5436,7 +5436,7 @@ console.log('== 滚雪球大战 v116 ==');
  }
  ok('v164雪天不当雨天',src.includes('v164:雪天不躲雨'));
  ok('v164动物身体描边绘制',src.includes('v164:动物身体描边'));
- ok('v164版本徽标',src.includes("const VERSION='v176"));
+ ok('v164版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5535,7 +5535,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v165原创方块幸存者绘制',src.includes('v165:方块僵尸幸存者'));
  ok('v165双摇杆瞄准射击',src.includes('v165:右摇杆瞄准射击'));
  ok('v165无长横幅提示',!src.includes('zombieBanner165'));
- ok('v165版本徽标',src.includes("const VERSION='v176"));
+ ok('v165版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5565,7 +5565,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v166圆键显示阿梅的田',src.includes('v166:阿梅的田圆键'));
  ok('v166水壶旧版全处统一',!!F.oldWateringCan166&&src.includes('v166:水壶旧版全处'));
  ok('v166水壶动画不用新版花洒头',!src.includes("drawTool115('水壶'")||src.includes('v166:浇水动画旧水壶'));
- ok('v166版本徽标',src.includes("const VERSION='v176"));
+ ok('v166版本徽标',src.includes("const VERSION='v177"));
 }
 
 {
@@ -5592,7 +5592,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v167右手按住自动瞄准开火',src.includes('v167:右手按住开火'));
  ok('v167点右屏朝点射击',src.includes('v167:点右屏定向'));
  ok('v167强化卡画布直触',src.includes('v167:强化卡直触'));
- ok('v167版本徽标',src.includes("const VERSION='v176"));
+ ok('v167版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5629,7 +5629,7 @@ console.log('== 滚雪球大战 v116 ==');
   ok('v168 HUD工具旧图标',hudIcons.length>=1&&hudIcons.every(e=>e.dataset.style==='v44'),hudIcons.map(e=>e.dataset.tool+'/'+e.dataset.style).join(','));}
  ok('v168使用动画旧工具',src.includes('v168:使用动画旧工具'));
  ok('v168无升级外观预览',!src.includes('v168:升级外观预览')&&src.includes('v168:去掉升级外观预览'));
- ok('v168版本徽标',src.includes("const VERSION='v176"));
+ ok('v168版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5665,7 +5665,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v169房屋花环屋檐灯',src.includes('v169:房屋圣诞花环'));
  ok('v169 NPC圣诞帽围巾',src.includes('v169:NPC圣诞装扮'));
  ok('v169礼物堆绘制',src.includes('v169:圣诞礼物堆'));
- ok('v169版本徽标',src.includes("const VERSION='v176"));
+ ok('v169版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5714,7 +5714,7 @@ console.log('== 滚雪球大战 v116 ==');
    if(handle.leave)handle.leave();
   }
  }
- ok('v170版本徽标',src.includes("const VERSION='v176"));
+ ok('v170版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5753,7 +5753,7 @@ console.log('== 滚雪球大战 v116 ==');
  ok('v171摆放圆键不写睡觉',src.includes('v171:整理模式圆键文案'));
  ok('v171窗户避开顶部HUD',src.includes('v171:窗户避开顶部HUD'));
  ok('v171地标牌写去向',src.includes('v171:地标牌写明去向'));
- ok('v171版本徽标',src.includes("const VERSION='v176"));
+ ok('v171版本徽标',src.includes("const VERSION='v177"));
 }
 
 
@@ -5988,6 +5988,78 @@ console.log('== 蜂箱拾取/堆雪人 v174 ==');
   has('v176活动状态同步','act176');
  has('v176邀请提示不遮挡','invite176');
  has('v176单人分开提示','暂时分开');
+}
+
+// ===== v177:移动方式三选一(轮盘/点击/两者都用)+防冲突 =====
+{
+ const F=sandbox.__PF177||{};
+ ok('v177移动方式模块存在',typeof F.setMode177==='function'&&typeof F.tapWorld177==='function');
+ has('v177点击模式隐藏轮盘','body.moveTap177 #J');
+ has('v177设置图片卡片','moveCard177');
+ if(F.setMode177){
+  const walk177=els=>{const out=[];const rec=e=>{out.push(e);(e.children||[]).forEach(rec)};rec(els);return out};
+  try{T.close();if(T.scene)T.exitScene()}catch(e){}
+  sandbox.__PF137.debugReset137();T.homeCtx=null;
+  T.G.x=8*16+8;T.G.y=12*16+8;if(T.G.boat)T.G.boat.riding=false;
+  F.setMode177('both');
+  ok('v177默认两者都用不突变老手感',F.mode177()==='both'&&store.pixelfarmMoveMode177==='both');
+  F.tapWorld177(22*16+8,12*16+8);
+  ok('v177两者都用点地面寻路',!!F.state177().autoWalk,JSON.stringify(F.state177()));
+  els.J.onpointerdown({pointerId:71,clientX:700,clientY:300,preventDefault(){}});
+  ok('v177轮盘输入立即取消点击寻路',!F.state177().autoWalk&&F.state177().joyId===71,JSON.stringify(F.state177()));
+  sandbox.__PF22.resetInput22();
+  F.setMode177('joy');
+  ok('v177轮盘模式保存本地',store.pixelfarmMoveMode177==='joy'&&!sandbox.document.body.classList.contains('moveTap177'));
+  F.tapWorld177(22*16+8,12*16+8);
+  ok('v177轮盘模式点地面不寻路',!F.state177().autoWalk,JSON.stringify(F.state177()));
+  F.tapWorld177(8*16+8,16*16+8);
+  ok('v177轮盘模式点田地设施仍走过去互动',!!F.state177().autoWalk,JSON.stringify(F.state177()));
+  F.setMode177('tap');
+  ok('v177切换清旧寻路并隐藏轮盘',!F.state177().autoWalk&&sandbox.document.body.classList.contains('moveTap177'));
+  els.J.onpointerdown({pointerId:72,clientX:700,clientY:300,preventDefault(){}});
+  ok('v177点击模式轮盘禁用',F.state177().joyId===null&&!F.state177().joyTX&&!F.state177().joyTY);
+  F.tapWorld177(22*16+8,12*16+8);
+  ok('v177点击模式点地面寻路',!!F.state177().autoWalk);
+  F.tapWorld177(18*16+8,12*16+8);
+  ok('v177点击寻路中再点改目标',F.state177().autoWalk&&F.state177().autoWalk.x===18,JSON.stringify(F.state177().autoWalk));
+  // 设置页三张图片卡,选项不重叠由网格布局保证,点击不触发移动
+  F.setMode177('both');T.close();sandbox.settings15();
+  const entry177=walk177(P).find(e=>e.tagName==='BUTTON'&&/移动方式/.test(e.textContent||''));
+  ok('v177设置有移动方式入口',!!entry177);
+  if(entry177)entry177.click();
+  const cards177=walk177(P).filter(e=>(e.className||'').split(' ').includes('moveCard177'));
+  ok('v177三张移动方式卡片',cards177.length===3&&cards177.map(c=>c.dataset.mode).join(',')==='joy,tap,both',
+     cards177.map(c=>c.dataset.mode).join(','));
+  const joyCard177=cards177.find(c=>c.dataset.mode==='joy');
+  if(joyCard177)joyCard177.click();
+  ok('v177点设置卡片只切换不移动',F.mode177()==='joy'&&!F.state177().autoWalk);
+  const cards177b=walk177(P).filter(e=>(e.className||'').split(' ').includes('moveCard177'));
+  ok('v177当前选项有选中标记',cards177b.some(c=>c.dataset.mode==='joy'&&/cur177/.test(c.className||'')));
+  T.close();
+  // 房间:轮盘模式点空地不走,点击模式点空地走
+  F.setMode177('joy');sandbox.room(-1);T.paintScene(0);
+  const room0={...sandbox.__PF72.last};T.scene.tap(258,116);
+  for(let i=0;i<8;i++)T.paintScene(.05);
+  ok('v177房间轮盘模式点空地不走',Math.hypot(sandbox.__PF72.last.px-room0.px,sandbox.__PF72.last.py-room0.py)<2,
+     JSON.stringify(sandbox.__PF72.last));
+  F.setMode177('tap');T.scene.tap(258,116);
+  for(let i=0;i<8;i++)T.paintScene(.05);
+  ok('v177房间点击模式点空地走',Math.hypot(sandbox.__PF72.last.px-room0.px,sandbox.__PF72.last.py-room0.py)>8,
+     JSON.stringify(sandbox.__PF72.last));
+  T.homeCtx=null;try{T.exitScene()}catch(e){}
+  // 船:轮盘模式点水面不自动划,点击模式点水面划过去
+  T.G.x=29*16+8;T.G.y=40*16+8;T.G.boat={x:T.G.x,y:T.G.y,riding:true};
+  F.setMode177('joy');F.tapWorld177(29*16+8,44*16+8);
+  ok('v177船上轮盘模式点水不自动划',!F.state177().sail,JSON.stringify(F.state177()));
+  F.setMode177('tap');F.tapWorld177(29*16+8,44*16+8);
+  ok('v177船上点击模式点水划过去',!!F.state177().sail,JSON.stringify(F.state177()));
+  T.G.boat.riding=false;F.setMode177('both');
+  // 公园:点击模式点远处地面先下设施再寻路,不被泵动锁住
+  sandbox.__PF66.startPark66('roundabout',30,52,0);
+  F.setMode177('tap');F.tapWorld177(22*16+8,55*16+8);
+  ok('v177公园点击模式可下设施并寻路',!sandbox.__PF66.parkRide66()&&!!F.state177().autoWalk);
+  F.setMode177('both');sandbox.__PF137.debugReset137();T.close();
+ }
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));

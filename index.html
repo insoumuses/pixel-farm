@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v176">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v177">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -181,6 +181,16 @@ body.zombie170 #J,body.zombie170 #A,body.zombie170 #install110,body.zombie170 #h
 .card41{content-visibility:auto;contain-intrinsic-size:auto 110px}
 button{touch-action:manipulation}
 #P .grid41{grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr))}
+/* v177:移动方式三选一——点击模式隐藏/禁用世界轮盘(小游戏自有控件不受影响),设置三卡网格不重叠 */
+body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
+#P .moveGrid177{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+#P button.moveCard177{margin:0;min-height:132px;padding:10px 8px;text-align:center;background:#fff8ec;color:#4a3520;border:2px solid #c99a5a;border-radius:14px;box-shadow:0 3px 8px #0004}
+#P button.moveCard177.cur177{background:#ffe9a0;border-color:#ffcf3f;box-shadow:0 0 0 3px #ffd16688,0 3px 0 #0006}
+#P .moveCard177 canvas{position:static;display:block;width:min(112px,100%);height:auto;margin:0 auto 6px}
+#P .moveCard177 b{display:block;font-size:1.05em;color:#5a3418;padding:0}
+#P .moveCard177 small{display:block;color:#7a5a34;line-height:1.4;margin-top:3px}
+#P .moveCard177 .curTag177{display:inline-block;margin-top:6px;padding:1px 9px;border-radius:999px;background:#5da85c;color:#fff;font-weight:700;font-size:.85em}
+@media (orientation:portrait){#P .moveGrid177{grid-template-columns:1fr}#P button.moveCard177{min-height:0}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -441,7 +451,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v176 · 2026-12-26';
+const VERSION='v177 · 2026-12-26';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5068,8 +5078,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v176'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v176'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v177'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v177'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -5727,6 +5737,7 @@ function room(host=-1,startRoom126,startPos147){
     return;
    }
    selCell=-1;
+   if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){note='轮盘移动中：推左下轮盘走路，点家具/房门仍可互动';return} // v177:轮盘模式点房间空地不寻路
    if(!walkTo(i,-1))note='那里走不过去，换个位置试试';
    else note='走过去…';
    return;
@@ -6487,7 +6498,7 @@ function tutorial(){
    [0,1,2,3,4].forEach((i,j)=>portrait(i,64+j*64,88,1.7));
    title='村民们围了过来';
    lines=[reply||'大家七嘴八舌地介绍自己。',
-    '左下轮盘走路，右下圆键干活。',
+    '左下轮盘或点地面走路，右下圆键干活（设置里可改移动方式）。',
     '第一步：去南边田里开垦、播种、浇水。'];
    nextLabel='开始种田 ▶';
   }else if(page===3){ // 在故事里学会操作
@@ -24897,7 +24908,144 @@ Object.assign(PF176,{beginGuest176,applyHostTime176,endGuest176,
  get currentGame176(){return currentGame176}});
 globalThis.__PF176=PF176;
 
+// ===== v177:移动方式三选一(轮盘移动/点击移动/两者都用)+防冲突 =====
+// 默认「两者都用」=v176以前的手感,老玩家不突变。防冲突规则:
+// ①轮盘/键盘一输入立刻取消点击寻路与自动划船,轮盘永远优先不锁死;
+// ②点击寻路中在轮盘区域外再点地面只改目标;面板/按钮/小游戏点击走DOM/hot层,不触发移动;
+// ③轮盘模式点空地不寻路,但点村民/动物/设施/田地/房门仍走过去互动;
+// ④点击模式隐藏并禁用世界轮盘,公园设施点远处地面先下来再寻路,不被泵动锁住;
+// ⑤切换立即生效并清旧寻路/自动划船/轮盘残留,选择保存在本机。
+const MOVE_MODES177={
+ joy:{label:'轮盘移动',icon:'🕹️',desc:'左下轮盘走路，点地面不会走过去；点村民、设施仍可互动'},
+ tap:{label:'点击移动',icon:'👆',desc:'点哪里走哪里，左下轮盘隐藏，画面更干净'},
+ both:{label:'两者都用',icon:'🕹️👆',desc:'轮盘和点击都能走；一推轮盘立刻接管，不打架'}};
+let moveMode177='both';
+try{const m177=localStorage.getItem('pixelfarmMoveMode177');
+ if(MOVE_MODES177[m177])moveMode177=m177}catch(e){}
+function applyMoveMode177(){
+ if(document.body&&document.body.classList)
+  document.body.classList.toggle('moveTap177',moveMode177==='tap');
+ if(moveMode177==='tap'){J.style.visibility='hidden';J.style.pointerEvents='none'}}
+function cancelClickPath177(){autoWalk=null;hintSel=null;
+ if(typeof sail29!=='undefined'&&sail29)sail29=null;
+ if(typeof sailMarker31!=='undefined')sailMarker31=null}
+function setMode177(mode){
+ moveMode177=MOVE_MODES177[mode]?mode:'both';
+ cancelClickPath177();tapSel=null;stop(); // 清旧寻路/自动划船/轮盘与键盘残留
+ try{localStorage.setItem('pixelfarmMoveMode177',moveMode177)}catch(e){}
+ applyMoveMode177();hud();return moveMode177}
+function plainGround177(wx,wy){
+ if(open||scene||bm!==null||buildPlace||swingRide||parkRide66)return false;
+ if(typeof aquaMove159!=='undefined'&&aquaMove159)return false;
+ if(typeof lpMode58!=='undefined'&&lpMode58)return false;
+ const tx=Math.floor(wx/16),ty=Math.floor(wy/16);
+ if(tx<0||ty<0||tx>=W||ty>=H)return false;
+ if(typeof houseAtPoint==='function'&&houseAtPoint(wx,wy))return false;
+ if(NPC.some((_,i)=>!npcHome(i)&&Math.hypot(where(i)[0]*16+8-wx,where(i)[1]*16+8-wy)<15))return false;
+ if(typeof wishAt65==='function'&&wishAt65(wx,wy)>=0)return false;
+ if(animals().some(a=>a.x&&Math.hypot(a.x-wx,a.y-wy)<14))return false;
+ if(typeof gateMap5==='function'&&gateMap5().map.has(tx+','+ty))return false;
+ return PLAIN_TILE.includes(tileAction(tx,ty))}
+const tapWorld177base=tapWorld;
+tapWorld=function(wx,wy){
+ if(open||scene)return tapWorld177base(wx,wy); // 面板/小游戏点击不触发世界移动
+ if(parkRide66||swingRide){
+  if(moveMode177==='tap'){ // 点击模式:点设施附近泵动,点远处地面先下来再寻路
+   const cx177=parkRide66?parkRide66.tx*16+8:SWING_X,
+         cy177=parkRide66?parkRide66.ty*16+8:SWING_Y;
+   if(Math.hypot(wx-cx177,wy-cy177)>56){dismountRide();return tapWorld177base(wx,wy)}}
+  return tapWorld177base(wx,wy)}
+ if(moveMode177==='joy'&&typeof boatRiding28==='function'&&boatRiding28()){
+  if(typeof boatFish78!=='undefined'&&boatFish78)return tapWorld177base(wx,wy); // 船钓提竿点击保留
+  say('轮盘移动中：推左下轮盘划船，靠岸按右下圆键上岸');return}
+ if(moveMode177==='joy'&&plainGround177(wx,wy)){
+  const tx=Math.floor(wx/16),ty=Math.floor(wy/16),label=tileAction(tx,ty);
+  if(restPose)dismountRide(); // 点空地先站起来,但不自动走过去
+  hintSel={x:tx,y:ty,label,at:performance.now()};
+  if(Math.hypot(tx*16+8-G.x,ty*16+8-G.y)<30){
+   faceTile(tx,ty);if(typeof plainInteract14==='function')plainInteract14(tx,ty)}
+  else say('轮盘移动中：推左下轮盘走路，点村民/设施仍可互动');
+  hud();return}
+ return tapWorld177base(wx,wy)};
+// 轮盘输入立即接管:取消点击寻路/自动划船;点击模式轮盘禁用
+const joyDown177=J.onpointerdown;
+J.onpointerdown=e=>{
+ if(moveMode177==='tap')return;
+ cancelClickPath177();
+ return joyDown177&&joyDown177(e)};
+const keys177base=keysToJoy15;
+keysToJoy15=function(){
+ if(moveMode177==='tap'){keys15.clear();
+  if(joyId===null)joyTX=joyTY=0;return}
+ if(keys15.size)cancelClickPath177();
+ return keys177base()};
+// 房间/面板刷新后仍按模式显示轮盘(房间同步不把点击模式的轮盘复活)
+const syncRoom177base=syncRoomControls;
+syncRoomControls=function(){syncRoom177base();applyMoveMode177()};
+const hud177base=hud;
+hud=function(){hud177base();applyMoveMode177()};
+// 设置页:三张图片卡(轮盘图/点击图/两者图),网格排布选项不重叠
+function drawMoveIcon177(cv,mode){
+ const g=cv.getContext('2d');cv.width=112;cv.height=64;
+ g.fillStyle='#bfe3ea';g.fillRect(0,0,112,64);
+ g.fillStyle='#7fb069';g.fillRect(0,44,112,20);
+ g.fillStyle='#cdb079';g.fillRect(0,50,112,6);
+ const joyIcon=(cx)=>{g.beginPath();g.arc(cx,34,17,0,7);
+  g.fillStyle='rgba(20,20,30,.45)';g.fill();
+  g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+  g.beginPath();g.arc(cx+7,27,8,0,7);g.fillStyle='#fff';g.fill();
+  g.fillStyle='#5a3418';g.font='700 10px sans-serif';g.textAlign='center';
+  g.fillText('↗',cx+7,31)};
+ const tapIcon=(cx)=>{g.strokeStyle='#ffcf3f';g.lineWidth=3;
+  for(const r of[13,8]){g.beginPath();g.arc(cx,38,r,0,7);g.stroke()}
+  g.beginPath();g.arc(cx,38,3.4,0,7);g.fillStyle='#e0455f';g.fill();
+  g.fillStyle='#ffc29a';g.beginPath();g.ellipse(cx+9,24,6,11,-.5,0,7);g.fill();
+  g.strokeStyle='#c98a5a';g.lineWidth=1.4;g.stroke();
+  g.fillStyle='#fff';for(let i=0;i<4;i++){g.beginPath();
+   g.arc(cx-24+i*8,52-i*3,1.8,0,7);g.fill()}};
+ if(mode==='joy')joyIcon(56);
+ else if(mode==='tap')tapIcon(56);
+ else{joyIcon(30);g.fillStyle='#5a3418';g.font='900 16px sans-serif';
+  g.textAlign='center';g.fillText('+',56,40);tapIcon(84)}}
+function moveModePanel177(){
+ panel('🕹️ 移动方式 · 现在：'+MOVE_MODES177[moveMode177].label+
+  '<br><small>默认「两者都用」和以前一样；切换立即生效，保存在本机。面板和小游戏里的点击不会触发移动。</small>',[]);
+ const grid=document.createElement('div');grid.className='moveGrid177';
+ for(const mode of['joy','tap','both']){
+  const info=MOVE_MODES177[mode],b=document.createElement('button');
+  b.className='moveCard177'+(mode===moveMode177?' cur177':'');
+  b.dataset.mode=mode;b.setAttribute('aria-pressed',mode===moveMode177?'true':'false');
+  b.setAttribute('aria-label',info.label);
+  const cv=document.createElement('canvas');drawMoveIcon177(cv,mode);b.appendChild(cv);
+  const t=document.createElement('b');t.textContent=info.icon+' '+info.label;b.appendChild(t);
+  const d=document.createElement('small');d.textContent=info.desc;b.appendChild(d);
+  if(mode===moveMode177){const tag=document.createElement('span');
+   tag.className='curTag177';tag.textContent='✓ 正在用';b.appendChild(tag)}
+  b.onclick=()=>{setMode177(mode);moveModePanel177();
+   say('移动方式：'+info.label)};
+  grid.appendChild(b)}
+ P.appendChild(grid)}
+const settings177base=settings15;
+settings15=function(){
+ panel('⚙️ 设置 · 像素小田园 '+VERSION,
+  [['🕹️ 移动方式：'+MOVE_MODES177[moveMode177].label,moveModePanel177],
+   ['🎵 音乐与音效',audioSettings],
+   ['🎮 画质：'+qualityLabel(),qualityPanel],
+   ['🌦 自由选择四季（现在'+SE[season()]+'季）',seasonPanel],
+   ['✏️ 修改名字',names],
+   ['📖 新手指引',tutorial],
+   ['💾 存档 / 备份 / 注意事项',notesBackup],
+   ['🏠 回家睡觉（脱困）',()=>panel('确定回家睡觉到明天？（卡住时用）',[['确定，回家睡觉',()=>{clearTransient87();homeCtx=null;close();G.x=7*16+8;G.y=6*16+8;face=[0,-1];camX=null;nextDay()}],['取消',settings15]])],
+   ['🆕 重新开始（清除进度）',()=>panel('确定清除全部进度重新开始？此操作不可恢复！',[['确定清除',()=>{G=fresh();canSave=true;homeCtx=null;save();close();tutorial()}],['取消，保留进度',settings15]])],
+   ['↩ 返回菜单',menu]])};
+applyMoveMode177();
+globalThis.__PF177={MOVE_MODES177,setMode177,moveModePanel177,cancelClickPath177,
+ plainGround177,applyMoveMode177,
+ mode177:()=>moveMode177,tapWorld177:(x,y)=>tapWorld(x,y),
+ state177:()=>({mode:moveMode177,autoWalk,sail:typeof sail29!=='undefined'?sail29:null,
+  joyId,joyTX,joyTY,keys:keys15.size})};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v176')){sessionStorage.setItem('pf-reload-v176','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v176').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v177')){sessionStorage.setItem('pf-reload-v177','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v177').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
