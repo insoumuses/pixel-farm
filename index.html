@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v180">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v181">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -157,13 +157,17 @@ canvas{width:100dvw;height:100dvh}
 #A.hold137{background:conic-gradient(#ffe36b calc(var(--hold137)*1turn),#0000 0),radial-gradient(circle at 35% 30%,#e59a55,#a5522d 68%,#7e3a1e);transform:scale(.96);box-shadow:0 0 0 3px #ffe36b88,0 4px 0 #0007,0 6px 14px #0006}
 body.inputLocked137 #J,body.inputLocked137 #A{pointer-events:none!important}
 #P.wishResult137{height:auto!important;max-height:62dvh;padding:12px 16px;line-height:1.5}
-/* v154:街机图片卡片紧凑菜单——面板随内容高,4x2插画卡不再大面板文字堆 */
-#P.arcade154{height:auto!important;max-height:94dvh;padding:10px;line-height:1.4}
-.arcadeGrid154{display:grid;gap:7px;margin:6px 0 2px}
+/* v181:街机一排三个——面板收窄居中左右留村庄背景,3列大卡纵向滚动,滚动条+底部提示明确 */
+#P.arcade154{padding:12px;line-height:1.4;overflow-y:auto;overflow-x:hidden;scrollbar-width:auto;scrollbar-color:#e8c77a #2b2118;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#P.arcade154::-webkit-scrollbar{width:10px}
+#P.arcade154::-webkit-scrollbar-track{background:#2b2118;border-radius:5px}
+#P.arcade154::-webkit-scrollbar-thumb{background:#e8c77a;border-radius:5px;border:2px solid #2b2118}
+.arcadeGrid154{display:grid;gap:10px;margin:6px 0 2px}
+.arcadeScrollHint181{position:sticky;bottom:2px;z-index:3;margin:10px auto 0;width:fit-content;max-width:92%;padding:6px 16px;border-radius:999px;background:#171008e6;border:2px solid #e8c77a;color:#ffe9b8;font-size:14px;font-weight:700;text-align:center;pointer-events:none;box-shadow:0 4px 12px #000a}
 .arcadeCard154{background:#fff8ec;border:2px solid #e8c77a;border-radius:14px;overflow:hidden;cursor:pointer;color:#4a3520;text-align:center;box-shadow:0 3px 8px #0004}
 .arcadeCard154 canvas{position:static;display:block;width:100%;height:auto}
-.arcadeCard154 .nm{font-size:clamp(12px,2.1vw,15px);font-weight:700;line-height:1.25;padding:4px 2px 0;white-space:nowrap}
-.arcadeCard154 .tg{font-size:clamp(10px,1.7vw,11.5px);color:#8a5f14;line-height:1.25;padding:0 2px 6px;white-space:nowrap}
+.arcadeCard154 .nm{font-size:clamp(15px,2.4vw,18px);font-weight:700;line-height:1.25;padding:5px 2px 0;white-space:nowrap}
+.arcadeCard154 .tg{font-size:clamp(12px,1.9vw,13.5px);color:#8a5f14;line-height:1.25;padding:0 2px 7px;white-space:nowrap}
 .arcadeCard154:active{transform:scale(.96)}
 /* v170:僵尸双摇杆场景置顶,世界摇杆/圆键/安装提示/遮罩不许盖住右手开火与强化卡 */
 body.zombie170 #J,body.zombie170 #A,body.zombie170 #install110,body.zombie170 #hudScrim{visibility:hidden!important;pointer-events:none!important}
@@ -192,9 +196,10 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .moveCard177 .curTag177{display:inline-block;margin-top:6px;padding:1px 9px;border-radius:999px;background:#5da85c;color:#fff;font-weight:700;font-size:.85em}
 @media (orientation:portrait){#P .moveGrid177{grid-template-columns:1fr}#P button.moveCard177{min-height:0}}
 /* v179:开局单机/联机——只留标题+两张大卡+每卡一句,留白充足不堆小字 */
-#P:has(.modeGrid178)>b,#P:has(.modeRows178)>b{display:block;text-align:center;font-size:1.35em;margin:4px 54px 14px}
+#P:has(.modeGrid178)>b,#P:has(.modeRows178)>b{display:block;text-align:center;font-size:1.35em;margin:2px 54px 10px}
 #P .modeTitle178{text-align:center;font-size:1.35em;margin:6px 54px 14px;color:#ffe9b8;font-weight:800}
-#P .modeGrid178{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:780px;margin:0 auto}
+#P.modePanel181{padding:12px;overflow-y:auto;overflow-x:hidden}
+#P .modeGrid178{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:656px;margin:0 auto}
 #P button.modeCard178{position:relative;margin:0;padding:0 0 14px;overflow:hidden;text-align:center;background:#fff8ec;color:#4a3520;border:3px solid #e8c77a;border-radius:20px;box-shadow:0 6px 16px #0005;transition:transform .12s ease}
 #P button.modeCard178:active{transform:scale(.97)}
 #P .modeCard178 canvas{position:static;display:block;width:100%;height:auto}
@@ -415,7 +420,7 @@ function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相�
  for(const [k,fn] of M)if(norm.startsWith(k))return [fn,k];
  if(creator&&creator.name)return [creator,creator.name];
  return [null,null]}
-function panel(title,list){open=true;stop();document.body.classList.add('panelOpen');const keepScroll32=P.style.display==='block'?P.scrollTop:0;const prevNorm49=panelCurrentNorm49;J.style.pointerEvents='none';A.style.pointerEvents='none';J.style.visibility='hidden';A.style.visibility='hidden';P.style.display='block';P.innerHTML=''; // 摇杆层级高于面板,开面板藏起免遮挡;第十二批修复注释吞掉面板显示/清空语句
+function panel(title,list){open=true;stop();document.body.classList.add('panelOpen');const keepScroll32=P.style.display==='block'?P.scrollTop:0;const prevNorm49=panelCurrentNorm49;J.style.pointerEvents='none';A.style.pointerEvents='none';J.style.visibility='hidden';A.style.visibility='hidden';P.style.display='block';P.innerHTML='';if(P.classList)P.classList.remove('arcade154','modePanel181');P.onscroll=null; // 摇杆层级高于面板,开面板藏起免遮挡;第十二批修复注释吞掉面板显示/清空语句
  let explicit=null;const items=[];
  // v105:「返回菜单」不再写死为✕目标——从菜单打开时栈里已有菜单,从世界打开就该回世界
  for(const it of list||[]){if(/返回菜单/.test(it[0]))continue;
@@ -475,7 +480,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v180 · 2026-12-26';
+const VERSION='v181 · 2026-12-26';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -543,9 +548,14 @@ function fitHUD(){
  place(bar,boxes.Q[0],boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(Math.max(boxes.Q[2],210),w-20),44); // v32:建造条44高不裁字
  place(msg,w/2,Math.max(76,h-(w>h?118:176)),msgWidth121(msg.textContent||'',w),0); // v121:提示条小msg.style.height='auto'; // v15:提示条靠下,不盖住角色
  const px=Math.min(150,w*.055),py=short?4:h*.055;
- if(P.classList&&P.classList.contains('arcade154')){ // v154:街机卡片菜单紧凑居中,高度随内容
-  const pw=Math.min(820,w-16);place(P,(w-pw)/2,h/2,pw,0);
-  P.style.height='auto';P.style.maxHeight='94dvh';P.style.transform='translateY(-50%)';
+ if(P.classList&&P.classList.contains('modePanel181')){ // v181:开局两卡面板收窄居中不靠下,完整在安全区
+  const pw=w>=h?Math.min(680,w-96):Math.min(560,w-16),ph=h-20;
+  place(P,(w-pw)/2,10,pw,ph);
+  P.style.maxHeight='none';P.style.transform='';
+ }else if(P.classList&&P.classList.contains('arcade154')){ // v181:街机面板收窄居中(横屏<=640左右留背景),定高纵向滚动
+  const pw=w>=h?Math.min(640,w-96):Math.min(560,w-16),ph=h-20;
+  place(P,(w-pw)/2,10,pw,ph);
+  P.style.maxHeight='none';P.style.transform='';
  }else if(P.classList&&P.classList.contains('wishResult137')){ // v137:愿望结果紧凑居中,高度随内容
   const pw=Math.min(560,w-24);place(P,(w-pw)/2,h/2,pw,0);
   P.style.height='auto';P.style.maxHeight='62dvh';P.style.transform='translateY(-50%)';
@@ -5102,8 +5112,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v180'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v180'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v181'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v181'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -19044,13 +19054,14 @@ const ARCADE_GAMES154=[
  {id:'link',art:'link',name:'🐟 鱼塘连连看',tag:'连线消同款鱼'},
  {id:'zombie',art:'zombie',name:'🧟 方块僵尸幸存者',tag:'单人AI · 四人合作'},
  {id:'knight',art:'knight',name:'🍅 番茄骑士',tag:'闯关 · 六流派变强'}];
-function arcadeGeom154(w,h){ // v165:九卡紧凑几何——横屏5列2行,竖屏3列3行
- const cols=w>=h?5:3,rows=Math.ceil(ARCADE_GAMES154.length/cols);
- const panelW=Math.min(820,w-16);
- const cardW=(panelW-20-(cols-1)*7)/cols;
- const cardH=cardW*176/288+44;
- const panelH=34+rows*cardH+(rows-1)*7+22;
- return {cols,rows,panelW,cardW,cardH,panelH}}
+function arcadeGeom154(w,h){ // v181:一排三个——面板收窄居中,3列大卡纵向滚动(旧5列太宽第二排被切)
+ const cols=3,rows=Math.ceil(ARCADE_GAMES154.length/cols);
+ const panelW=w>=h?Math.min(640,w-96):Math.min(560,w-16);
+ const cardW=(panelW-24-(cols-1)*10)/cols;
+ const cardH=cardW*176/288+52;
+ const panelH=h-20;
+ const contentH=44+rows*cardH+(rows-1)*10+46;
+ return {cols,rows,panelW,cardW,cardH,panelH,contentH,scrollable:contentH>panelH}}
 function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不靠emoji
  const cv=document.createElement('canvas');cv.width=288;cv.height=176;
  const g=cv.getContext('2d');
@@ -19199,8 +19210,13 @@ function arcadeMenu100(){
   el.onclick=()=>{panelPending=panelFrame;panelCreator=fns[gm.id];fns[gm.id]();
    queueMicrotask(()=>{panelPending=null})}; // v154:卡片点击进导航栈,✕回街机/世界不变
   grid.appendChild(el)}
- P.appendChild(grid);fitHUD();
- P.style.height='auto';P.style.maxHeight='94dvh'}
+ P.appendChild(grid);
+ const hint181=document.createElement('div');hint181.className='arcadeScrollHint181';
+ hint181.textContent='⬇ 向下滑动看更多游戏 · 共10个';
+ P.appendChild(hint181); // v181:明确滚动提示,滑到底变已到底
+ P.onscroll=()=>{const end=P.scrollTop+P.clientHeight>=P.scrollHeight-24;
+  hint181.textContent=end?'⬆ 已经到底啦 · 向上滑回顶部':'⬇ 向下滑动看更多游戏 · 共10个'};
+ fitHUD();P.scrollTop=0}
 globalThis.__PF154={games154:ARCADE_GAMES154,arcadeGeom154,arcadeArt154};
 // v100:切水果——滑动切半/汁液/连击/炸弹/3命/60秒/大番茄特殊果。
 // 性能:实体与粒子全有上限,无shadowBlur/逐帧渐变,背景纯色块。
@@ -25097,10 +25113,13 @@ globalThis.__PF177={MOVE_MODES177,setMode177,moveModePanel177,cancelClickPath177
 // ===== v179:开局单机/联机选择页重做——标题+两张大卡+每卡一句,不堆小字 =====
 // 原有开局/联机逻辑全保留:单机直达原单人入口,联机进二级稀疏页(创建/加入/线下),
 // 难度/战场/规则等子选项收进二级页;同村联机中仍先问一起玩/单人玩(v176联动不变)。
-function modeGeom178(w,h){ // 两卡几何:安全区内、间距>=16、互不重叠(三尺寸断言)
- const gap=18,panelW=Math.min(780,w-48,(h-172)*288/176+gap),cardW=(panelW-gap)/2;
- const cardH=Math.round(cardW*176/288)+92,y=64,x=(w-panelW)/2;
- return {panelW,gap,cards:[{x,y,w:cardW,h:cardH},{x:x+cardW+gap,y,w:cardW,h:cardH}]}}
+function modeGeom178(w,h){ // v181:两卡几何与DOM一致——面板<=680收窄居中,卡图完整+卡名说明全在安全区
+ const gap=18,panelW=w>=h?Math.min(680,w-96):Math.min(560,w-16),panelH=h-20;
+ const gridW=panelW-24,cardW=w>=h?(gridW-gap)/2:gridW;
+ const cardH=Math.round(cardW*176/288)+92,y=70,x=(w-panelW)/2+12;
+ const cards=w>=h?[{x,y,w:cardW,h:cardH},{x:x+cardW+gap,y,w:cardW,h:cardH}]
+  :[{x,y,w:cardW,h:cardH},{x,y:y+cardH+14,w:cardW,h:cardH}];
+ return {panelW,panelH,gridW,gap,cards}}
 function modeCard178(mode,art,badge,name,desc,fn){
  const b=document.createElement('button');b.className='modeCard178';b.dataset.mode=mode;
  b.setAttribute('aria-label',name+' '+desc);
@@ -25113,19 +25132,22 @@ function modeCard178(mode,art,badge,name,desc,fn){
  return b}
 function modePage178(title,art,solo,online){ // solo/online:[徽记,卡名,一句说明,动作]
  panel(title,[]);
+ if(P.classList)P.classList.add('modePanel181');
  const grid=document.createElement('div');grid.className='modeGrid178';
+ grid.style.maxWidth=modeGeom178(innerWidth||956,innerHeight||440).gridW+'px'; // v181:几何真落到DOM,不再只算不用
  grid.appendChild(modeCard178('solo',art,solo[0],solo[1],solo[2],solo[3]));
  grid.appendChild(modeCard178('online',art,online[0],online[1],online[2],online[3]));
- P.appendChild(grid)}
+ P.appendChild(grid);fitHUD()}
 function modeRows178(title,rows){ // 二级页:大行按钮,同样不堆字
  panel(title,[]);
+ if(P.classList)P.classList.add('modePanel181');
  const box=document.createElement('div');box.className='modeRows178';
  for(const [label,fn] of rows){const b=document.createElement('button');
   b.className='modeRow178';b.textContent=label;
   b.onclick=()=>{panelPending=panelFrame;panelCreator=fn;fn();
    queueMicrotask(()=>{panelPending=null})};
   box.appendChild(b)}
- P.appendChild(box)}
+ P.appendChild(box);fitHUD()}
 // 同村联机中:一起玩/单人玩也用两张大卡
 invitePanel176=function(game,soloFn,backFn){
  if(!coopLive95)return soloFn();
@@ -26382,5 +26404,5 @@ globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v180')){sessionStorage.setItem('pf-reload-v180','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v180').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v181')){sessionStorage.setItem('pf-reload-v181','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v181').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
