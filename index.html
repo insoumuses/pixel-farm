@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v177">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v178">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -191,6 +191,19 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .moveCard177 small{display:block;color:#7a5a34;line-height:1.4;margin-top:3px}
 #P .moveCard177 .curTag177{display:inline-block;margin-top:6px;padding:1px 9px;border-radius:999px;background:#5da85c;color:#fff;font-weight:700;font-size:.85em}
 @media (orientation:portrait){#P .moveGrid177{grid-template-columns:1fr}#P button.moveCard177{min-height:0}}
+/* v178:开局单机/联机——只留标题+两张大卡+每卡一句,留白充足不堆小字 */
+#P:has(.modeGrid178)>b,#P:has(.modeRows178)>b{display:block;text-align:center;font-size:1.35em;margin:4px 54px 14px}
+#P .modeTitle178{text-align:center;font-size:1.35em;margin:6px 54px 14px;color:#ffe9b8;font-weight:800}
+#P .modeGrid178{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:780px;margin:0 auto}
+#P button.modeCard178{position:relative;margin:0;padding:0 0 14px;overflow:hidden;text-align:center;background:#fff8ec;color:#4a3520;border:3px solid #e8c77a;border-radius:20px;box-shadow:0 6px 16px #0005;transition:transform .12s ease}
+#P button.modeCard178:active{transform:scale(.97)}
+#P .modeCard178 canvas{position:static;display:block;width:100%;height:auto}
+#P .modeCard178 .badge178{position:absolute;top:10px;left:10px;padding:3px 12px;border-radius:999px;background:#2b2118d9;color:#ffe9b8;font-weight:800;font-size:.95em}
+#P .modeCard178 b{display:block;font-size:1.5em;color:#5a3418;padding:10px 8px 2px}
+#P .modeCard178 small{display:block;color:#7a5a34;font-size:1em;line-height:1.4;padding:0 12px}
+#P .modeRows178{display:grid;gap:14px;max-width:560px;margin:8px auto 0}
+#P button.modeRow178{margin:0;min-height:64px;font-size:1.15em;font-weight:700;border-radius:16px}
+@media (orientation:portrait){#P .modeGrid178{grid-template-columns:1fr;gap:14px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -451,7 +464,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v177 · 2026-12-26';
+const VERSION='v178 · 2026-12-26';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5078,8 +5091,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v177'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v177'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v178'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v178'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -25045,7 +25058,99 @@ globalThis.__PF177={MOVE_MODES177,setMode177,moveModePanel177,cancelClickPath177
  state177:()=>({mode:moveMode177,autoWalk,sail:typeof sail29!=='undefined'?sail29:null,
   joyId,joyTX,joyTY,keys:keys15.size})};
 
+// ===== v178:开局单机/联机选择页重做——标题+两张大卡+每卡一句,不堆小字 =====
+// 原有开局/联机逻辑全保留:单机直达原单人入口,联机进二级稀疏页(创建/加入/线下),
+// 难度/战场/规则等子选项收进二级页;同村联机中仍先问一起玩/单人玩(v176联动不变)。
+function modeGeom178(w,h){ // 两卡几何:安全区内、间距>=16、互不重叠(三尺寸断言)
+ const gap=18,panelW=Math.min(780,w-48,(h-172)*288/176+gap),cardW=(panelW-gap)/2;
+ const cardH=Math.round(cardW*176/288)+92,y=64,x=(w-panelW)/2;
+ return {panelW,gap,cards:[{x,y,w:cardW,h:cardH},{x:x+cardW+gap,y,w:cardW,h:cardH}]}}
+function modeCard178(mode,art,badge,name,desc,fn){
+ const b=document.createElement('button');b.className='modeCard178';b.dataset.mode=mode;
+ b.setAttribute('aria-label',name+' '+desc);
+ b.appendChild(arcadeArt154(art));
+ const bd=document.createElement('span');bd.className='badge178';bd.textContent=badge;b.appendChild(bd);
+ const t=document.createElement('b');t.textContent=name;b.appendChild(t);
+ const d=document.createElement('small');d.textContent=desc;b.appendChild(d);
+ b.onclick=()=>{panelPending=panelFrame;panelCreator=fn;fn();
+  queueMicrotask(()=>{panelPending=null})};
+ return b}
+function modePage178(title,art,solo,online){ // solo/online:[徽记,卡名,一句说明,动作]
+ panel(title,[]);
+ const grid=document.createElement('div');grid.className='modeGrid178';
+ grid.appendChild(modeCard178('solo',art,solo[0],solo[1],solo[2],solo[3]));
+ grid.appendChild(modeCard178('online',art,online[0],online[1],online[2],online[3]));
+ P.appendChild(grid)}
+function modeRows178(title,rows){ // 二级页:大行按钮,同样不堆字
+ panel(title,[]);
+ const box=document.createElement('div');box.className='modeRows178';
+ for(const [label,fn] of rows){const b=document.createElement('button');
+  b.className='modeRow178';b.textContent=label;
+  b.onclick=()=>{panelPending=panelFrame;panelCreator=fn;fn();
+   queueMicrotask(()=>{panelPending=null})};
+  box.appendChild(b)}
+ P.appendChild(box)}
+// 同村联机中:一起玩/单人玩也用两张大卡
+invitePanel176=function(game,soloFn,backFn){
+ if(!coopLive95)return soloFn();
+ const art={merge:'merge',ddz:'ddz',snow:'snow',zombie:'zombie'}[game]||'merge';
+ modePage178(GAME176[game],art,
+  ['🧍','单人玩','和朋友暂时分开，村庄联机不断',
+   ()=>{say('单人模式:和朋友暂时分开玩,退出后回到村庄继续同游');soloFn()}],
+  ['👫','和朋友一起','不用输房间码，直接进同一局',
+   ()=>startCoopGame176(game,makeCode45(),coopLive95.role)])};
+// 各游戏开局页:单机直达,联机二级页
+const suikaMenu45178=function(){
+ modePage178('🍉 合成大西瓜','merge',
+  ['🏠','单机','自己练手，合成大西瓜',suika],
+  ['👫','联机','房间码和朋友同种子对战',()=>modeRows178('🍉 合成大西瓜 · 联机',
+   [['🏠 创建房间（生成房间码）',()=>suikaLobby45('host',makeCode45())],
+    ['🔑 输入房间码加入',suikaJoin45],
+    ['📷 线下扫码联机（面对面）',()=>localMenu95(1,'合成大西瓜',suikaMenu45,
+      adapter=>suikaBattle45(adapter.role95||'host','线下',adapter))]])])};
+const ddzMenu47178=function(){
+ modePage178('🃏 斗地主','ddz',
+  ['🏠','单机','村民随机陪打，赢金币',ddzSolo47],
+  ['👫','联机','房间码三人PK',()=>modeRows178('🃏 斗地主 · 联机',
+   [['🌐 三人PK联机（房间码）',ddzOnlineMenu48],
+    ['📷 线下扫码PK（面对面）',()=>localMenu95(2,'斗地主三人PK',ddzMenu47,
+      adapter=>{if(adapter.role95==='host')ddzHostLobby48('线下',adapter);
+       else ddzGuestLobby48('线下',adapter)},2)],
+    ['📖 规则说明',ddzRules47]])])};
+const snowMenu116178=function(){
+ modePage178('❄️ 滚雪球大战','snow',
+  ['🏠','单机','AI陪打，滚雪球砸人',()=>modeRows178('❄️ 滚雪球大战 · 单机',
+   [['🎮 单人混战（AI补满4人）',()=>snowScene116({mode:'solo',gameMode:'ffa'})],
+    ['👥 单人2v2组队',()=>snowScene116({mode:'solo',gameMode:'2v2'})]])],
+  ['👫','联机','房间码最多4人，不满AI补位',()=>modeRows178('❄️ 滚雪球大战 · 联机',
+   [['🏠 创建房间（生成房间码）',()=>snowLobby116('host',makeCode45())],
+    ['🔑 输入房间码加入',snowJoin116]])])};
+const zombieMenu165178=function(){
+ const d=ZOMBIE165.difficulties[zombieSel165.difficulty],
+  m=ZOMBIE165.maps[zombieSel165.map];
+ const diffRow178=back=>['⚙️ 难度：'+d.name+'（点按切换）',()=>{
+   const keys=Object.keys(ZOMBIE165.difficulties);
+   zombieSel165.difficulty=keys[(keys.indexOf(zombieSel165.difficulty)+1)%keys.length];
+   back()}];
+ const mapRow178=back=>['🗺️ 战场：'+m.name+'（点按切换）',()=>{
+   zombieSel165.map=zombieSel165.map==='farm'?'station':'farm';back()}];
+ const soloPage178=()=>modeRows178('🧟 方块僵尸幸存者 · 单机',
+  [['🎮 单人开打（AI队友）',()=>zombieScene165({mode:'solo',...zombieSel165})],
+   diffRow178(soloPage178),mapRow178(soloPage178)]);
+ const onlinePage178=()=>modeRows178('🧟 方块僵尸幸存者 · 联机',
+  [['🏠 创建合作房间（房间码）',()=>zombieLobby165('host',makeCode45())],
+   ['🔑 输入房间码加入',zombieJoin165],
+   diffRow178(onlinePage178),mapRow178(onlinePage178)]);
+ modePage178('🧟 方块僵尸幸存者','zombie',
+  ['🏠','单机','3名AI队友，守满10波',soloPage178],
+  ['👫','联机','房间码2-4人合作守尸潮',onlinePage178])};
+suikaMenu45=function(){if(coopLive95)return invitePanel176('merge',suikaMenu45178);suikaMenu45178()};
+ddzMenu47=function(){if(coopLive95)return invitePanel176('ddz',ddzMenu47178);ddzMenu47178()};
+snowMenu116=function(){if(coopLive95)return invitePanel176('snow',snowMenu116178);snowMenu116178()};
+zombieMenu165=function(){if(coopLive95)return invitePanel176('zombie',zombieMenu165178);zombieMenu165178()};
+globalThis.__PF178={modeGeom178,modePage178,modeRows178};
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v177')){sessionStorage.setItem('pf-reload-v177','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v177').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v178')){sessionStorage.setItem('pf-reload-v178','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v178').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
