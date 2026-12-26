@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v182">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v183">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -213,6 +213,13 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .knightTabs179{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
 #P button.knightTab179{margin:0;padding:8px 16px;border-radius:999px;font-weight:800}
 #P button.knightTab179.cur179{background:#ffd166;color:#5a3418}
+#P .knightStageGrid183{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:760px;margin:0 auto}
+#P button.knightStageCard183{margin:0;padding:8px 6px;text-align:center;background:#fff8ec;color:#4a3520;border:2px solid #c99a5a;border-radius:14px}
+#P button.knightStageCard183.locked183{opacity:.55;filter:grayscale(.6)}
+#P .knightStageCard183 canvas{position:static;display:block;width:min(132px,100%);height:auto;margin:0 auto 4px;border-radius:10px}
+#P .knightStageCard183 b{display:block;font-size:.98em;color:#5a3418}
+#P .knightStageCard183 small{display:block;color:#7a5a34;line-height:1.4}
+@media (orientation:portrait){#P .knightStageGrid183{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #P .knightGrid179{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
 #P button.knightCard179{margin:0;padding:10px 8px;text-align:center;background:#fff8ec;color:#4a3520;border:2px solid #c99a5a;border-radius:16px}
 #P button.knightCard179.cur179{border-color:#ffcf3f;box-shadow:0 0 0 3px #ffd16688}
@@ -484,7 +491,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v182 · 2026-12-27';
+const VERSION='v183 · 2026-12-27';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5116,8 +5123,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v182'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v182'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v183'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v183'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -19047,7 +19054,8 @@ globalThis.__PF97={PARK_SIGN97,localHub97,qrSide97,islandCat97,catPet97,catFeed9
 // v100:街机菜单气球钢琴+切水果
 // 气球摊/钢琴进街机菜单,复用公园/音乐屋同一套逻辑,关闭回街机。
 // v154:街机图片卡片——每游戏一张手绘插画卡,紧凑4x2(竖屏2x4),不再大面板文字按钮堆
-const ARCADE_GAMES154=[
+const ARCADE_GAMES154=[ // v183:番茄骑士排第一张,其余顺延
+ {id:'knight',art:'knight',name:'🍅 番茄骑士',tag:'营地 · 走位闯关变强'},
  {id:'match',art:'match',name:'🍎 果园消消乐',tag:'闯关 · 无尽 · 限时'},
  {id:'merge',art:'merge',name:'🍉 合成大西瓜',tag:'单人 · 联机对战'},
  {id:'ddz',art:'ddz',name:'🃏 斗地主',tag:'单机 · 三人PK'},
@@ -19056,8 +19064,7 @@ const ARCADE_GAMES154=[
  {id:'piano',art:'piano',name:'🎹 钢琴演奏',tag:'点琴键自己弹'},
  {id:'ninja',art:'ninja',name:'🍉 切水果',tag:'滑动切果别切炸弹'},
  {id:'link',art:'link',name:'🐟 鱼塘连连看',tag:'连线消同款鱼'},
- {id:'zombie',art:'zombie',name:'🧟 方块僵尸幸存者',tag:'单人AI · 四人合作'},
- {id:'knight',art:'knight',name:'🍅 番茄骑士',tag:'闯关 · 六流派变强'}];
+ {id:'zombie',art:'zombie',name:'🧟 方块僵尸幸存者',tag:'单人AI · 四人合作'}];
 function arcadeGeom154(w,h){ // v181:一排三个——面板收窄居中,3列大卡纵向滚动(旧5列太宽第二排被切)
  const cols=3,rows=Math.ceil(ARCADE_GAMES154.length/cols);
  const panelW=w>=h?Math.min(640,w-96):Math.min(560,w-16);
@@ -19159,28 +19166,46 @@ function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不�
   block(262,110,'#6b5a7a','#7fae62',-20,1.05);
   R(212,72,4,4,'#ffdf6b');R(256,94,4,4,'#ffdf6b');
   R(200,80,16,4,'#3d5a34');R(244,100,15,4,'#3d5a34')}
- else if(id==='knight'){ // v179:大番茄1号骑士——金冠长剑盾牌无披风,砍史莱姆闯关
-  R(0,0,288,176,'#2b2340');C(248,30,16,'#ffe9b8');R(0,126,288,50,'#4a5a3a');R(0,140,288,36,'#5d7042');
-  R(14,58,44,70,'#5a4a6b');R(230,48,44,80,'#5a4a6b');
-  g.fillStyle='#8f3b34';g.beginPath();g.moveTo(8,62);g.lineTo(36,34);g.lineTo(64,62);g.closePath();g.fill();
-  g.beginPath();g.moveTo(224,52);g.lineTo(252,24);g.lineTo(280,52);g.closePath();g.fill();
-  R(30,86,12,18,'#ffd98a');R(246,78,12,18,'#ffd98a');
-  // 番茄骑士
-  C(128,104,34,'#e0452f');C(116,92,11,'#ff8a6c');
-  g.fillStyle='#ffd166';g.beginPath();g.moveTo(104,78);g.lineTo(110,54);g.lineTo(128,70);
-  g.lineTo(146,54);g.lineTo(152,78);g.closePath();g.fill();R(104,76,48,7,'#e8a13a');
-  C(116,102,4,'#222');C(140,102,4,'#222');
-  g.strokeStyle='#7a241c';g.lineWidth=4;g.beginPath();g.arc(128,112,10,.25,2.9);g.stroke();
-  // 盾牌(左)
-  g.fillStyle='#3a7bd5';g.beginPath();g.moveTo(78,92);g.lineTo(104,92);g.lineTo(104,122);
-  g.quadraticCurveTo(104,140,91,148);g.quadraticCurveTo(78,140,78,122);g.closePath();g.fill();
-  g.strokeStyle='#ffd166';g.lineWidth=4;g.stroke();C(91,114,8,'#e0452f');
-  // 长剑(右上挥砍+轨迹)
-  g.strokeStyle='rgba(255,233,168,.75)';g.lineWidth=9;g.beginPath();g.arc(128,104,62,-1.15,-.15);g.stroke();
-  L(158,96,214,52,'#dfe8f2',9);L(158,96,214,52,'#ffffff',3);L(150,104,166,88,'#e8a13a',7);
-  // 史莱姆怪
-  E(226,138,24,17,'#5ad67a');E(218,132,7,5,'#b8f0c8');C(218,136,3,'#1d3a24');C(234,136,3,'#1d3a24');
-  E(62,146,17,12,'#8a6ae0');C(56,144,2.6,'#fff');C(68,144,2.6,'#fff')}
+ else if(id==='knight'){ // v183精修:金冠长剑盾牌大番茄1号,田园奇幻,缩略图可辨
+  const sky=g.createLinearGradient(0,0,0,176);
+  sky.addColorStop(0,'#7ec8f7');sky.addColorStop(.55,'#c8ecff');sky.addColorStop(1,'#e8f7d8');
+  g.fillStyle=sky;g.fillRect(0,0,288,176);
+  C(250,30,17,'#fff3b0');C(250,30,24,'rgba(255,224,130,.35)');
+  E(52,34,30,11,'#ffffff');E(196,24,24,9,'#ffffff');
+  E(30,150,110,44,'#7fb069');E(262,156,120,48,'#5d9a4e');R(0,148,288,28,'#6aa856');
+  // 小屋与树
+  R(16,92,40,38,'#fff2d8');g.fillStyle='#c25a3a';g.beginPath();
+  g.moveTo(10,94);g.lineTo(36,70);g.lineTo(62,94);g.closePath();g.fill();
+  R(30,108,13,22,'#8a5a30');R(20,100,9,9,'#ffd98a');
+  R(240,104,7,26,'#7a4a28');C(243,92,21,'#3e8a4a');C(230,102,14,'#4da653');C(256,102,14,'#4da653');
+  // 英雄光晕+影子
+  C(132,98,58,'rgba(255,236,170,.5)');E(132,152,46,10,'rgba(40,70,30,.35)');
+  // 盾牌(左,蓝金)
+  g.fillStyle='#2f6fd0';g.beginPath();g.moveTo(76,86);g.lineTo(106,86);g.lineTo(106,120);
+  g.quadraticCurveTo(106,142,91,152);g.quadraticCurveTo(76,142,76,120);g.closePath();g.fill();
+  g.strokeStyle='#ffd166';g.lineWidth=5;g.stroke();C(91,112,10,'#e0452f');C(88,108,3.4,'#ff9a7a');
+  // 番茄本体
+  C(134,102,38,'#e0452f');C(120,88,13,'#ff8a6c');C(152,122,9,'rgba(160,30,20,.35)');
+  // 金冠(醒目)
+  g.fillStyle='#ffd166';g.beginPath();g.moveTo(106,80);g.lineTo(112,48);g.lineTo(128,66);
+  g.lineTo(140,44);g.lineTo(152,66);g.lineTo(164,48);g.lineTo(166,80);g.closePath();g.fill();
+  g.strokeStyle='#e8a13a';g.lineWidth=3;g.stroke();R(104,78,64,9,'#f2b83a');
+  C(120,82,4,'#ff5f6e');C(136,82,4,'#5ad6ff');C(152,82,4,'#7be495');
+  // 脸:大眼+笑+腮红
+  C(122,102,4.6,'#26202a');C(148,102,4.6,'#26202a');
+  C(123.6,100.4,1.6,'#fff');C(149.6,100.4,1.6,'#fff');
+  E(112,114,7,4,'rgba(255,150,150,.75)');E(158,114,7,4,'rgba(255,150,150,.75)');
+  g.strokeStyle='#7a241c';g.lineWidth=4;g.lineCap='round';
+  g.beginPath();g.arc(135,112,11,.3,2.85);g.stroke();
+  // 长剑(右上,大而亮)+挥砍轨迹
+  g.strokeStyle='rgba(255,220,120,.8)';g.lineWidth=11;
+  g.beginPath();g.arc(134,102,66,-1.25,-.1);g.stroke();
+  L(164,94,226,40,'#eaf4ff',11);L(164,94,226,40,'#ffffff',4);
+  L(154,104,174,84,'#e8a13a',8);C(152,108,6,'#e0455f');
+  // 史莱姆小怪
+  E(232,146,23,16,'#5ad67a');E(224,139,7,5,'#c8f7d4');
+  C(224,144,3,'#1d3a24');C(240,144,3,'#1d3a24');
+  E(58,154,15,10,'#b45ad6');C(52,152,2.4,'#fff');C(64,152,2.4,'#fff')}
  else{ // link 鱼塘连连看
   R(0,0,288,176,'#7fc8e8');E(144,96,150,86,'#9adcf2');
   [[52,44],[236,40],[70,140],[224,142]].forEach(([x,y])=>{E(x,y,26,10,'#4da653');C(x+8,y-6,7,'#ff8fab')});
@@ -20723,6 +20748,7 @@ function snow116({seed=1,humans=1,aiFlags=null,names=null,time=SNOW116.time,mode
    p.ball=SNOW116.minBall+rng()*2; // 下一颗重新滚(投掷时还会重置,此处防连扔)
   }
   return input}
+
  function update(dt,inputs=[]){
   dt=Math.min(.05,dt);if(state.over)return;
   state.t+=dt;state.timeLeft-=dt;
@@ -21184,7 +21210,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
    else if(game)game.state.events.length=0}
   if(session&&session.state.seed&&session.state.seed!==lastSeed116){
    lastSeed116=session.state.seed;rewarded=false;pops=[]} // 客人跟随房主重开,奖励重置
-  if(v&&v.over)finish(v);
+  if(v&&v.over){finish(v);if(v.restart183&&mode!=='guest')restart(v.stage)}
   // --- 雪原背景 v152:远山松林/围栏彩旗/深雪冰面/落雪 ---
   rect(0,0,384,192,'#b9dcf5');rect(0,26,384,20,'#d6ecfb');
   ink.fillStyle='#8fb8d8';ink.beginPath(); // 远山
@@ -25227,7 +25253,7 @@ const KNIGHT_CLASSES179={
  staff:{name:'🪄 法杖',desc:'范围爆发'},
  dagger:{name:'🗡️ 匕首',desc:'攻速暴击'}};
 const KNIGHT_WEAPONS179=[
- // v182同预算取舍:价格=解锁/外观/机制稀有度,不是全面更强。快必低伤,附加必让移速/范围/防御。
+ // v183同预算取舍:价格=解锁/外观/机制稀有度,不是全面更强。快必低伤,附加必让移速/范围/防御。
  {id:'wood',cls:'sword',name:'🪵 木剑',dmg:11,rate:.34,range:44,arc:2.0,len:22,blade:'#b08954',trail:'rgba(220,190,140,.55)',skill:'whirl',skillName:'旋风斩',cost:0,crit:.05,knock:7,move:1.04,guard:.05,elem:0,windup:.035,lunge:7,pros:'均衡·走位稳',cons:'无附加效果',next:['iron','sakura']},
  {id:'iron',cls:'sword',name:'⚔️ 铁剑',dmg:14,rate:.40,range:48,arc:1.8,len:26,blade:'#dfe8f2',trail:'rgba(255,255,255,.7)',skill:'whirl',skillName:'旋风斩',cost:8,crit:.08,knock:10,move:.98,guard:.07,elem:0,windup:.045,lunge:7,pros:'击退·格挡稳',cons:'攻速偏慢',next:['starsand']},
  {id:'sakura',cls:'sword',name:'🌸 樱花刃',dmg:9,rate:.26,range:46,arc:2.3,len:28,blade:'#ffb3cf',trail:'rgba(255,150,190,.65)',skill:'whirl',skillName:'樱花旋风',cost:20,crit:.12,knock:6,move:1.07,guard:.01,elem:.10,elemKind:'petal',fx:'petal',windup:.028,lunge:8,pros:'攻速快·花瓣附加',cons:'单下伤害低·脆',next:['tomato']},
@@ -25249,16 +25275,16 @@ const KNIGHT_WEAPONS179=[
  {id:'shadow',cls:'dagger',name:'🌑 影匕首',dmg:7,rate:.23,range:37,arc:1.6,len:18,blade:'#6a5a9a',trail:'rgba(150,120,255,.65)',skill:'clone',skillName:'双影分身',cost:24,crit:.30,knock:5,move:1.04,guard:0,elem:.08,elemKind:'shadow',windup:.024,lunge:9,pros:'暴击流',cons:'不暴击就平庸',next:['fang']},
  {id:'fang',cls:'dagger',name:'🩸 血牙匕首',dmg:10,rate:.34,range:42,arc:1.7,len:20,blade:'#ff5f6e',trail:'rgba(255,110,130,.75)',skill:'clone',skillName:'血影分身',cost:56,crit:.16,knock:6,move:.97,guard:.03,elem:.18,elemKind:'bleed',fx:'flame',windup:.034,lunge:8,pros:'流血附加·稍稳',cons:'攻速移速都让步',next:['shadow']}];
 const KNIGHT_STAGES179=[
- {name:'🌱 青青草原',theme:'草原',quota:8,hpMul:1,dmgMul:1,types:['slime']},
- {name:'🍄 蘑菇林',theme:'蘑菇林',quota:10,hpMul:1.3,dmgMul:1.1,types:['slime','shroom']},
- {name:'🌾 稻草人麦田',theme:'麦田',quota:12,hpMul:1.6,dmgMul:1.25,types:['scarecrow','crow','shroom']},
- {name:'🌸 毒雾花沼泽',theme:'花沼泽',quota:14,hpMul:2.0,dmgMul:1.4,types:['poisonflower','boar','slime']},
- {name:'🗿 石像守卫',theme:'石像庭院',quota:9,hpMul:2.5,dmgMul:1.6,types:['scarecrow','golem'],boss:true,bossMech:'chargeShield'},
- {name:'🐺 雪原狼群',theme:'雪原',quota:16,hpMul:3.0,dmgMul:1.8,types:['wolf','crow','boar']},
- {name:'🌋 熔火洞窟',theme:'熔火洞窟',quota:18,hpMul:3.6,dmgMul:2.0,types:['exploder','poisonflower','boar']},
- {name:'🌑 暗影回廊',theme:'暗影回廊',quota:20,hpMul:4.3,dmgMul:2.25,types:['assassin','crow','cultist']},
- {name:'✨ 星砂神殿',theme:'星砂神殿',quota:22,hpMul:5.1,dmgMul:2.5,types:['golem','cultist','assassin','poisonflower']},
- {name:'👑 番茄魔王',theme:'魔王菜园',quota:13,hpMul:6.0,dmgMul:2.8,types:['assassin','cultist','exploder','crow'],boss:true,bossMech:'summonMeteor'}];
+ {name:'🌱 青青草原',theme:'草原',quota:104,hpMul:4.2,dmgMul:.42,types:['slime']},
+ {name:'🍄 蘑菇林',theme:'蘑菇林',quota:108,hpMul:4.4,dmgMul:.48,types:['slime','shroom']},
+ {name:'🌾 稻草人麦田',theme:'麦田',quota:112,hpMul:4.6,dmgMul:.54,types:['scarecrow','crow','shroom']},
+ {name:'🌸 毒雾花沼泽',theme:'花沼泽',quota:116,hpMul:4.8,dmgMul:.60,types:['poisonflower','boar','slime']},
+ {name:'🗿 石像守卫',theme:'石像庭院',quota:76,hpMul:5.0,dmgMul:.52,types:['shroom','golem','slime'],boss:true,bossMech:'chargeShield'},
+ {name:'🐺 雪原狼群',theme:'雪原',quota:120,hpMul:5.4,dmgMul:.72,types:['wolf','crow','boar']},
+ {name:'🌋 熔火洞窟',theme:'熔火洞窟',quota:124,hpMul:5.8,dmgMul:.78,types:['exploder','poisonflower','boar']},
+ {name:'🌑 暗影回廊',theme:'暗影回廊',quota:128,hpMul:6.2,dmgMul:.84,types:['assassin','crow','cultist']},
+ {name:'✨ 星砂神殿',theme:'星砂神殿',quota:132,hpMul:6.6,dmgMul:.90,types:['golem','cultist','assassin','poisonflower']},
+ {name:'👑 番茄魔王',theme:'魔王菜园',quota:96,hpMul:7.0,dmgMul:.98,types:['assassin','cultist','exploder','crow'],boss:true,bossMech:'summonMeteor'}];
 const KNIGHT_CHOICES179=[
  {id:'swordwave',cls:'sword',icon:'🌊',name:'剑气纵横',desc:'每次挥剑放出一道剑气'},
  {id:'whirl2',cls:'sword',icon:'🌀',name:'旋风连斩',desc:'技能旋风多转一圈'},
@@ -25288,11 +25314,11 @@ const KNIGHT_BUILD179=[
 const KNIGHT179={weapons:KNIGHT_WEAPONS179,classes:KNIGHT_CLASSES179,
  stages:KNIGHT_STAGES179,choices179:KNIGHT_CHOICES179,build179:KNIGHT_BUILD179,
  maxEnemies:14,maxParticles:90,maxDrops:40,maxProjectiles:60,
- buttons:[{id:'atk',x:344,y:154,r:28,label:'攻击'},{id:'dodge',x:290,y:168,r:20,label:'闪避'},
-  {id:'skill',x:304,y:114,r:20,label:'技能'}]};
+ buttons:[{id:'dodge',x:340,y:152,r:27,label:'闪避'}]}; // v183自动攻击/技能自动充能,只留闪避
 function knightWeapon179(id){return KNIGHT_WEAPONS179.find(w=>w.id===id)||KNIGHT_WEAPONS179[0]}
 function knightFresh179(){return{level:1,xp:0,mat:0,weapon:'wood',owned:['wood'],
- stage:1,cleared:{},shield:0,armor:0,skill:0,crit:0,leech:0,range:0,element:0,mech:{},wins:0}}
+ stage:1,cleared:{},shield:0,armor:0,skill:0,crit:0,leech:0,range:0,element:0,mech:{},wins:0,
+ gold183:0,points183:{hp:0,atk:0,speed:0,crit:0},weaponLv183:{}}}
 function knightProfile179(freshOnly){
  if(freshOnly)return knightFresh179();
  if(!G.knight179||typeof G.knight179!=='object')G.knight179=knightFresh179();
@@ -25300,6 +25326,9 @@ function knightProfile179(freshOnly){
  for(const k in d)if(p[k]===undefined)p[k]=d[k];
  if(!Array.isArray(p.owned)||!p.owned.length)p.owned=['wood'];
  if(!p.mech||typeof p.mech!=='object')p.mech={};
+ if(!p.points183||typeof p.points183!=='object')p.points183={hp:0,atk:0,speed:0,crit:0};
+ if(!p.weaponLv183||typeof p.weaponLv183!=='object')p.weaponLv183={};
+ p.gold183=Math.max(0,p.gold183|0);
  if(!knightWeapon179(p.weapon)||!p.owned.includes(p.weapon))p.weapon=p.owned[0];
  p.level=Math.max(1,p.level|0);p.stage=Math.max(1,Math.min(10,p.stage|0||1));
  p.mat=Math.max(0,p.mat|0);p.xp=Math.max(0,p.xp|0);
@@ -25307,16 +25336,35 @@ function knightProfile179(freshOnly){
 function knightWeaponDps182(w){ // 理论单体DPS:直伤+暴击期望+附加期望;范围/移速/防御另作取舍
  return w.dmg/w.rate*(1+w.crit*.9)*(1+(w.elem||0)*.45)}
 function knightStats179(prof){
- const w=knightWeapon179(prof.weapon),mech=prof.mech||{};
- return{weapon:w,dmg:w.dmg*(1+(prof.level-1)*.09),
-  maxHp:100+prof.armor*18+(prof.level-1)*6,
+ const w=knightWeapon179(prof.weapon),mech=prof.mech||{},pts=prof.points183||{};
+ const wLv=Math.min(5,(prof.weaponLv183||{})[w.id]|0);
+ return{weapon:w,weaponLv:wLv,
+  dmg:w.dmg*(1+(prof.level-1)*.09+Math.min(10,pts.atk|0)*.02+wLv*.03),
+  maxHp:100+prof.armor*18+(prof.level-1)*6+Math.min(10,pts.hp|0)*6,
   block:Math.min(.55,(w.guard||0)+prof.shield*.08),
   skillDmg:(34+prof.skill*12)*(knightWeaponDps182(w)/36)*(1+(prof.level-1)*.05),
-  crit:w.crit+prof.crit*.04,
+  crit:w.crit+prof.crit*.04+Math.min(10,pts.crit|0)*.008,
   leech:prof.leech*.7+(mech.leech?.9:0),
   rangeMul:1+prof.range*.12,element:prof.element,
   dodgeCd:mech.dodgecd?.85:1.5,
-  speed:96*(w.move||1)}}
+  speed:96*(w.move||1)*(1+Math.min(10,pts.speed|0)*.015)}}
+const KNIGHT_POINTS183=[ // 营地加点:小幅递增有上限,不数值膨胀
+ {id:'hp',icon:'❤️',name:'基础生命',desc:'每点生命上限+6'},
+ {id:'atk',icon:'⚔️',name:'攻击力',desc:'每点攻击+2%'},
+ {id:'speed',icon:'👟',name:'移动速度',desc:'每点移速+1.5%'},
+ {id:'crit',icon:'🎯',name:'暴击率',desc:'每点暴击+0.8%'}];
+function knightPointCost183(prof,id){const lv=(prof.points183||{})[id]|0;
+ return lv>=10?null:30+lv*25}
+function knightAddPoint183(prof,id){const cost=knightPointCost183(prof,id);
+ if(cost===null||(prof.gold183|0)<cost)return false;
+ prof.gold183-=cost;prof.points183=prof.points183||{};
+ prof.points183[id]=((prof.points183[id]|0)+1);return true}
+function knightWeaponLvCost183(prof){const lv=(prof.weaponLv183||{})[prof.weapon]|0;
+ return lv>=5?null:40+lv*35}
+function knightUpgradeWeaponLv183(prof){const cost=knightWeaponLvCost183(prof);
+ if(cost===null||(prof.gold183|0)<cost)return false;
+ prof.gold183-=cost;prof.weaponLv183=prof.weaponLv183||{};
+ prof.weaponLv183[prof.weapon]=((prof.weaponLv183[prof.weapon]|0)+1);return true}
 function knightRoute182(prof){ // 装备当前武器后,才开放它的后续路线
  const cur=knightWeapon179(prof.weapon);
  return (cur.next||[]).map(id=>knightWeapon179(id)).filter(w=>w&&w.id!==cur.id)}
@@ -25418,45 +25466,88 @@ const KNIGHT_ENEMIES179={
  golem:{name:'石像',art:'stoneStatue',behavior:'armored',weak:'axe',weakName:'怕斧破甲',hp:110,speed:16,dmg:18,r:14,score:50,col:'#8a94a2',armored:true},
  boss:{name:'番茄魔王',art:'tomatoKing',behavior:'summonMeteor',weak:'tomato',weakName:'怕番茄圣剑',hp:260,speed:24,dmg:22,r:20,score:300,col:'#c22e3e'}};
 KNIGHT179.enemies180=KNIGHT_ENEMIES179;
-function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
+
+// v183:小关5-10分钟(8波区域推进),大关10-15分钟(10波精英+Boss多阶段)
+function knightStagePlan183(stage){
+ const def=KNIGHT_STAGES179[Math.max(0,Math.min(9,stage-1))];
+ const events=def.boss?['warm','surge','elite','supply','surge','elite','supply','elite','surge','final']
+  :['warm','surge','elite','supply','surge','elite','supply','final'];
+ const obj={warm:'清掉这一波',surge:'怪潮来袭,站好位',elite:'打倒精英怪',supply:'补给波,吃番茄回血',
+  final:'最后一波,全力清场',boss:'打倒Boss!'};
+ const n=events.length,base=Math.floor(def.quota/n),waves=[];let left=def.quota;
+ for(let i=0;i<n;i++){const count=i===n-1?left:base+(i%2);left-=count;
+  waves.push({count,event:events[i],objective:obj[events[i]],
+   hpMul:def.hpMul*(1+i*.06),cap:(events[i]==='surge'?12:events[i]==='supply'?7:9)-(def.boss?2:0),
+   interval:events[i]==='surge'?.35:.7,elites:events[i]==='elite'?1:events[i]==='final'?2:0})}
+ return{stage,def,waves,total:def.quota,boss:!!def.boss,estMin:def.boss?'10-15分钟':'5-10分钟'}}
+function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记到当前波
+ if(!prof||!state)return null;
+ if(state.over){delete prof.run183;return null}
+ prof.run183={stage:state.stage,wave:state.waveIdx||0,gold:state.gold|0,xp:state.xp|0,
+  mat:state.mat|0,kills:state.kills|0,buffs:{...(state.buffs183||{})},
+  runLevel:state.runLevel||1,runXp:state.runXp||0,time:state.time||0};
+ return prof.run183}
+function knightResume183(prof,stage){
+ const r=prof&&prof.run183;
+ return r&&r.stage===stage&&r.wave>0?r:null}
+function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,carry=null,buffs=null}={}){
  const rng=rng45(seed),def=KNIGHT_STAGES179[Math.max(0,Math.min(9,stage-1))];
  const players=profiles.map((prof,i)=>{
   const st=knightStats179(prof);
-  return{seat:i,prof,stats:st,x:64,y:i?138:96,vx:0,vy:0,face:0,hp:st.maxHp,maxHp:st.maxHp,
+  return{seat:i,prof:{...prof,mech:{...(prof.mech||{})}},stats:st,x:64,y:i?138:96,vx:0,vy:0,face:0,hp:st.maxHp,maxHp:st.maxHp,
    atkCd:0,dodgeCd:0,skillCd:0,iframes:0,swingT:0,swingDir:1,combo:0,shieldT:0,shieldCd:4,
    atkBuffer:0,dodgeBuffer:0,skillBuffer:0,atkPhase:0,atkWindup:0,dodgeT:0,dodgeVx:0,dodgeVy:0,
-   cloneT:0,cloneX:0,cloneY:0,backthrust:0,dead:false,step:0,slowT:0}});
- const state={stage,def,players,enemies:[],projectiles:[],drops:[],particles:[],zones:[],
+   cloneT:0,cloneX:0,cloneY:0,backthrust:0,dead:false,step:0,slowT:0,reviveLeft:1,reviveT:0}});
+ const plan183=knightStagePlan183(stage);
+ const waveIdx0=Math.max(0,Math.min(plan183.waves.length-1,startWave|0));
+ const state={stage,def,plan183,waveIdx:waveIdx0,waves:plan183.waves.length,
+  objective:plan183.waves[waveIdx0].objective,waveEvent:plan183.waves[waveIdx0].event,
+  waveToSpawn:plan183.waves[waveIdx0].count,interT:0,elitesLeft:plan183.waves[waveIdx0].elites,
+  buffs183:{dmg:1,speed:1,...(buffs||{})},powerT:0,
+  runLevel:carry&&carry.runLevel||1,runXp:carry&&carry.runXp||0,
+  xpNeed:18+((carry&&carry.runLevel||1))*10,
+  players,enemies:[],projectiles:[],drops:[],particles:[],zones:[],
   events:[],phase:'fight',over:false,won:false,choice:null,choices:[],
-  kills:0,gold:0,xp:0,mat:0,time:0,toSpawn:def.quota,spawnT:0,hitstop:0,nextId:1,
-  bossSpawned:false,score:0};
+  kills:carry?carry.kills|0:0,gold:carry?carry.gold|0:0,xp:carry?carry.xp|0:0,
+  mat:carry?carry.mat|0:0,time:carry&&carry.time||0,bossAt:def.boss?600:360,bossDefeated:false,bossAddT:18,
+  toSpawn:plan183.waves.slice(waveIdx0).reduce((a,w)=>a+w.count,0),
+  spawnT:0,hitstop:0,nextId:1,bossSpawned:false,score:0};
  function burst(x,y,n,col,spd=60){for(let i=0;i<n&&state.particles.length<KNIGHT179.maxParticles;i++){
   const a=rng()*6.283,sp=spd*(.35+rng());
   state.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-14,life:.3+rng()*.4,r:1.2+rng()*2,col})}}
- function spawnEnemy(boss=false){
+ function spawnEnemy(boss=false,elite=false){
   const type=boss?'boss':def.types[Math.floor(rng()*def.types.length)];
   const base=KNIGHT_ENEMIES179[type]||KNIGHT_ENEMIES179.slime;
   const side=rng();
   const x=boss?300:side<.6?352+rng()*16:60+rng()*300;
   const y=boss?104:52+rng()*118;
-  state.enemies.push({id:state.nextId++,type,boss,x,y,vx:0,vy:0,
-   hp:Math.round(base.hp*def.hpMul*(boss?1:.9+rng()*.25)),
-   maxHp:Math.round(base.hp*def.hpMul),speed:base.speed*(0.9+rng()*.25),
-   dmg:base.dmg*def.dmgMul,r:base.r,score:base.score,col:base.col,
+  const wv=plan183.waves[state.waveIdx];
+  const hpMul183=boss?def.hpMul*(def.boss?2.6:1.6):wv.hpMul*(elite?4.2:1);
+  state.enemies.push({id:state.nextId++,type,boss,elite,x,y,vx:0,vy:0,
+   hp:Math.round(base.hp*hpMul183*(boss?1:.9+rng()*.25)),
+   maxHp:Math.round(base.hp*hpMul183),speed:base.speed*(0.9+rng()*.25)*(elite?.88:1),
+   dmg:base.dmg*def.dmgMul*(elite?1.5:1),r:base.r+(elite?4:0),
+   score:base.score*(elite?4:1),col:base.col,
    name:base.name,art:base.art,behavior:base.behavior,weak:base.weak,weakName:base.weakName,
    ranged:!!base.ranged,armored:!!base.armored,blink:!!base.blink,rooted:!!base.rooted,flying:!!base.flying,
    atkCd:rng()*.5,shootCd:1+rng(),blinkCd:2+rng()*2,flash:0,walk:rng()*6.28,
    freezeT:0,burnT:0,burnDps:0,brokenT:0,shieldT:0,chargeT:3,summonT:6,meteorT:4,
    telegraph:0,fuse:0,face:-1,chargeCd:1.2+rng(),diveCd:1+rng(),sporeCd:.7+rng(),stateT:0,slowT:0})}
- const initial=Math.min(def.quota,4+stage);
- for(let i=0;i<initial;i++){spawnEnemy(false);state.toSpawn--}
- if(def.boss){spawnEnemy(true);state.bossSpawned=true}
+ const initial=Math.min(state.waveToSpawn,5);
+ for(let i=0;i<initial;i++){const el=state.elitesLeft>0;if(el)state.elitesLeft--;
+  spawnEnemy(false,el);state.toSpawn--;state.waveToSpawn--}
+ if(plan183.waves[state.waveIdx].event==='boss'){spawnEnemy(true);state.bossSpawned=true}
+ state.events.push({type:'wave183',wave:state.waveIdx+1,waves:state.waves,
+  objective:state.objective,event:state.waveEvent})
  function dropLoot(e){
   const add=(kind,val)=>{if(state.drops.length<KNIGHT179.maxDrops)
    state.drops.push({id:state.nextId++,kind,val,x:e.x+(rng()-.5)*16,y:e.y+(rng()-.5)*12,t:20})};
-  add('gold',Math.round((4+rng()*6)*stage*(e.boss?12:1)));
-  add('xp',Math.round((5+rng()*5)*stage*(e.boss?10:1)));
-  if(e.boss){for(let i=0;i<6;i++)add('mat',2)}else if(rng()<.5||state.kills%2===1)add('mat',1)}
+  if(e.boss){add('gold',60+stage*5);add('xp',40);for(let i=0;i<4;i++)add('mat',1);add('heal',40)}
+  else if(e.elite){add('gold',12+stage);add('xp',8);add('mat',2);add('heal',40)}
+  else{if(rng()<.3)add('gold',Math.round((1+rng()*2)*(1+stage*.1)));
+   if(rng()<.85)add('xp',rng()<.3?2:1);
+   if(rng()<.05)add('heal',15);
+   if(state.kills<=1||rng()<.04)add('mat',1)}}
  function damageEnemy(e,amt,p,opts={}){
   if(e.hp<=0||state.over)return;
   let dmg=amt;
@@ -25496,7 +25587,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
     .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
    if(near){state.events.push({type:'mech179',kind:'chain',x:e.x,y:e.y-12,x2:near.x,y2:near.y-12});
     damageEnemy(near,dmg*.55,p,{chained:true,angle:Math.atan2(near.y-e.y,near.x-e.x),knock:3})}}
-  if(e.hp<=0){state.kills++;state.score+=e.score;
+  if(e.hp<=0){state.kills++;state.score+=e.score;if(e.boss)state.bossDefeated=true;
    burst(e.x,e.y-6,e.boss?34:14,e.col,86);
    state.events.push({type:'kill179',x:e.x,y:e.y-18,score:e.score,boss:!!e.boss});
    dropLoot(e);
@@ -25511,6 +25602,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
   p.hp-=real;p.iframes=.55;burst(p.x,p.y-8,6,'#ff8fa3',52);
   state.events.push({type:'hurt179',x:p.x,y:p.y-20,amt:Math.round(real),seat:p.seat});
   if(p.hp<=0){p.hp=0;p.dead=true;
+   if(p.reviveLeft>0){state.phase='deadchoice';state.deadSeat=p.seat;
+    state.choices=[{id:'restart',icon:'↻',name:'重新开始',desc:'重开本关,经验材料保留'},
+     {id:'revive',icon:'✨',name:'原地复活',desc:'只有一次 · 原地站起短无敌'}];
+    state.events.push({type:'deadchoice183',seat:p.seat,x:p.x,y:p.y-24});return}
+   // 复活后第二次死亡直接输
    if(players.every(q=>q.dead)){state.over=true;state.won=false;state.phase='over';
     state.events.push({type:'over179',won:false})}}}
  function fireProjectile(p,kind,angle,dmg,opts={}){
@@ -25537,12 +25633,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
    (near.face||0)*(near.x-p.x)>0;
   if(w.proj==='arrow'){
    const n=mech.split?3:1;
-   for(let i=0;i<n;i++)fireProjectile(p,'arrow',p.face+(i-(n-1)/2)*.13,p.stats.dmg,
+   for(let i=0;i<n;i++)fireProjectile(p,'arrow',p.face+(i-(n-1)/2)*.13,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),
     {splash:mech.explodearrow?34:0});
    if(mech.split)state.events.push({type:'mech179',kind:'split',x:p.x,y:p.y-18});
    return}
   if(w.proj==='orb'){
-   fireProjectile(p,'orb',p.face,p.stats.dmg,{splash:30+w.arc*8});return}
+   fireProjectile(p,'orb',p.face,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),{splash:30+w.arc*8});return}
   const range=w.range*p.stats.rangeMul;
   let hitAny=false;
   for(const e of[...state.enemies]){
@@ -25555,7 +25651,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
    hitAny=true;
    if(mech.armorbreak&&w.cls==='axe'){e.brokenT=4;
     state.events.push({type:'mech179',kind:'armorbreak',x:e.x,y:e.y-22})}
-   damageEnemy(e,p.stats.dmg*(p.backthrust?1.7:1),p,
+   damageEnemy(e,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1)*(p.backthrust?1.7:1),p,
     {angle:p.face,heavy:w.cls==='axe',crit:backstabBonus});
    if(w.cls==='spear'&&!mech.pierce&&p.combo%1===0){/* 枪默认窄长,贯穿强化打满一排 */}
   }
@@ -25584,7 +25680,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
   state.events.push({type:'windup182',seat:p.seat,cls:w.cls,x:p.x,y:p.y,angle:p.face})}
  function playerSkill(p){
   const w=p.stats.weapon,mech=p.prof.mech||{};
-  p.skillCd=Math.max(3.2,6-p.prof.skill*.35);
+  p.skillCd=Math.max(2.6,4.6-p.prof.skill*.3);
   state.events.push({type:'skill179',seat:p.seat,skill:w.skill,name:w.skillName,x:p.x,y:p.y-22});
   const sd=p.stats.skillDmg;
   if(w.skill==='whirl'){
@@ -25634,6 +25730,28 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
   while(out.length<3){const d=pick(KNIGHT_CHOICES179.filter(x=>!out.includes(x)));
    if(!d)break;out.push(d)}
   return out.slice(0,3)}
+ function startWave183(idx){
+  state.waveIdx=idx;const w=plan183.waves[idx];
+  state.objective=w.objective;state.waveEvent=w.event;state.waveToSpawn=w.count;
+  state.elitesLeft=w.elites;state.spawnT=.4;
+  state.buffs183.dmg*=1.05; // 每推进一波星砂成长,越打越顺不拖沓
+  if(w.event==='supply'){state.drops.push({id:state.nextId++,kind:'heal',val:50,x:192,y:110,t:25},
+   {id:state.nextId++,kind:'power',val:20,x:150,y:96,t:25})}
+  if(w.event==='boss'&&!state.bossSpawned){spawnEnemy(true);state.bossSpawned=true}
+  state.events.push({type:'wave183',wave:idx+1,waves:state.waves,
+   objective:w.objective,event:w.event})}
+ function applyRunChoice183(id){ // 局内升级学技能:只在本局生效,局外永久成长另算
+  for(const p of players){
+   const mech=KNIGHT_CHOICES179.find(c=>c.id===id);
+   if(mech){p.prof.mech=p.prof.mech||{};p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+1)}
+   else if(id==='shield')p.stats.block=Math.min(.55,p.stats.block+.08);
+   else if(id==='armor'){p.maxHp+=18;p.hp=Math.min(p.maxHp,p.hp+18)}
+   else if(id==='skill')p.stats.skillDmg+=12;
+   else if(id==='crit')p.stats.crit+=.04;
+   else if(id==='range')p.stats.rangeMul+=.12;
+   else if(id==='element')p.stats.element=(p.stats.element||0)+1;
+   else if(id==='leech')p.stats.leech+=.7}
+  state.events.push({type:'levelup183',kind:id,runLevel:state.runLevel})}
  function update(dt,inputs=[]){
   dt=Math.min(.05,dt);
   if(state.over)return;
@@ -25646,10 +25764,49 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
     state.over=true;state.won=true;state.phase='over';
     state.events.push({type:'over179',won:true,choice:state.choice})}
    return}
-  // 刷怪
-  if(state.toSpawn>0){state.spawnT-=dt;
-   if(state.spawnT<=0&&state.enemies.filter(e=>e.hp>0).length<KNIGHT179.maxEnemies){
-    spawnEnemy(false);state.toSpawn--;state.spawnT=Math.max(.5,1.5-stage*.07)}}
+  if(state.phase==='deadchoice'){ // 死亡弹窗:重新开始 / 原地复活(只有一次)
+   const inp=inputs.find(q=>q&&q.choose!==undefined)||{};
+   if(inp.choose!==undefined&&state.choices[inp.choose]){
+    const p=players[state.deadSeat||0];
+    if(state.choices[inp.choose].id==='revive'&&p&&p.reviveLeft>0){
+     p.reviveLeft--;p.dead=false;p.hp=p.maxHp*.5;p.iframes=3;
+     state.projectiles=state.projectiles.filter(pr=>!pr.hostile);
+     state.zones=state.zones.filter(z=>!z.hostile);
+     for(const e of state.enemies)if(!e.boss&&Math.hypot(e.x-p.x,e.y-p.y)<76){
+      const a=Math.atan2(e.y-p.y,e.x-p.x);e.kx=(e.kx||0)+Math.cos(a)*260;e.ky=(e.ky||0)+Math.sin(a)*190}
+     burst(p.x,p.y-8,28,'#ffd23f',104);state.phase='fight';
+     state.events.push({type:'revived183',seat:p.seat,x:p.x,y:p.y-24})}
+    else{state.over=true;state.won=false;state.phase='over';state.restart183=true;
+     state.events.push({type:'over179',won:false,restart:true})}}
+   return}
+  if(state.phase==='levelup'){ // 局内升级暂停三选一,当前武器流派机制优先(genChoices)
+   const inp=inputs[0]||{};
+   if(inp.choose!==undefined&&state.choices[inp.choose]){
+    applyRunChoice183(state.choices[inp.choose].id);
+    state.runXp-=state.xpNeed;state.runLevel++;state.xpNeed=18+state.runLevel*10;
+    state.phase='fight'}
+   return}
+  state.powerT=Math.max(0,state.powerT-dt);
+  if(!state.bossSpawned&&state.time>=state.bossAt){ // 时间到Boss登场,清小怪保留精英
+   state.enemies=state.enemies.filter(e=>e.elite).slice(0,2);
+   state.toSpawn=0;state.waveToSpawn=0;state.objective='打倒Boss!';
+   spawnEnemy(true);state.bossSpawned=true;
+   state.events.push({type:'bossTime183',x:192,y:64})}
+  if(state.bossSpawned&&!state.bossDefeated){state.bossAddT-=dt;
+   if(state.bossAddT<=0){state.bossAddT=18;
+    if(state.enemies.length<6){spawnEnemy(false);spawnEnemy(false)}}}
+  if(state.phase==='fight'&&!state.bossSpawned&&state.interT<=0&&
+   state.waveToSpawn<=0&&state.enemies.length===0&&state.waveIdx<plan183.waves.length-1)
+   state.interT=2.2; // 本波清完,短暂喘息进下一波
+  if(state.interT>0){state.interT-=dt;
+   if(state.interT<=0&&state.waveIdx<plan183.waves.length-1&&
+    state.waveToSpawn<=0&&state.enemies.length===0)startWave183(state.waveIdx+1)}
+  // 刷怪:按波次节奏,同屏上限防发热
+  if(state.waveToSpawn>0&&state.interT<=0){state.spawnT-=dt;
+   const wv=plan183.waves[state.waveIdx];
+   if(state.spawnT<=0&&state.enemies.filter(e=>e.hp>0).length<Math.min(KNIGHT179.maxEnemies,wv.cap)){
+    const el=state.elitesLeft>0;if(el)state.elitesLeft--;
+    spawnEnemy(false,el);state.toSpawn--;state.waveToSpawn--;state.spawnT=wv.interval}}
   // 玩家
   players.forEach((p,i)=>{
    if(p.dead)return;
@@ -25658,16 +25815,14 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
    p.atkBuffer=Math.max(0,(p.atkBuffer||0)-dt);
    p.dodgeBuffer=Math.max(0,(p.dodgeBuffer||0)-dt);
    p.skillBuffer=Math.max(0,(p.skillBuffer||0)-dt);
-   if(inp.atk)p.atkBuffer=.18; // 短点/连点进缓冲,不吞输入
-   if(inp.dodge)p.dodgeBuffer=.16;
-   if(inp.skill)p.skillBuffer=.18;
+   if(inp.dodge)p.dodgeBuffer=.16; // v183只靠走位+闪避,攻击技能自动
    if(mech.shieldring){p.shieldCd-=dt;
     if(p.shieldCd<=0){p.shieldCd=7;p.shieldT=99;
      state.events.push({type:'mech179',kind:'shieldring',x:p.x,y:p.y-18})}}
    let mx=inp.mx||0,my=inp.my||0;const ml=Math.hypot(mx,my);
    if(ml>1){mx/=ml;my/=ml}
    p.slowT=Math.max(0,(p.slowT||0)-dt);
-   const spd=p.stats.speed*(p.slowT>0?.55:1);
+   const spd=p.stats.speed*state.buffs183.speed*(p.slowT>0?.55:1);
    // 闪避:速度爆发而非瞬移,可取消攻击前摇/后摇
    if(p.dodgeBuffer>0&&p.dodgeCd<=0){
     p.dodgeBuffer=0;p.dodgeCd=p.stats.dodgeCd;p.dodgeT=.19;
@@ -25699,10 +25854,15 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
    if(p.atkPhase===1){p.atkWindup-=dt;
     if(p.atkWindup<=0){p.atkPhase=2;playerAttackHit182(p)}}
    if(p.atkPhase===2&&p.atkCd<=0)p.atkPhase=0;
-   if(p.skillBuffer>0&&p.skillCd<=0){p.skillBuffer=0;
+   const nearE=state.enemies.filter(e=>e.hp>0)
+    .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+   const nearD=nearE?Math.hypot(nearE.x-p.x,nearE.y-p.y):1e9;
+   const inRange=state.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<96).length;
+   if(p.skillCd<=0&&(inRange>=2||(nearE&&(nearE.boss||nearE.elite)&&nearD<124))){
     if(p.atkPhase===2){p.atkPhase=0;p.atkCd=Math.min(p.atkCd,.05)}
-    playerSkill(p)}
-   else if(p.atkBuffer>0&&p.atkCd<=0&&p.dodgeT<=0)playerAttack(p)});
+    playerSkill(p)} // 技能充能好且时机合适自动释放
+   else if(p.atkCd<=0&&p.dodgeT<=0&&nearE&&
+    nearD<=Math.max(42,p.stats.weapon.range*p.stats.rangeMul*1.12))playerAttack(p)});
   // 敌人
   for(const e of state.enemies){
    if(e.hp<=0)continue;
@@ -25836,22 +25996,35 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()]}={}){
     .sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0];
    if(!p)continue;
    const dist=Math.hypot(p.x-d.x,p.y-d.y);
-   if(dist<76){d.x+=(p.x-d.x)*dt*8;d.y+=(p.y-4-d.y)*dt*8}
+   if(dist<112){d.x+=(p.x-d.x)*dt*10;d.y+=(p.y-4-d.y)*dt*10}
    if(dist<15){d.t=0;
     if(d.kind==='gold')state.gold+=d.val;
-    else if(d.kind==='xp')state.xp+=d.val;
+    else if(d.kind==='xp'){state.xp+=d.val;state.runXp+=d.val} // 经验球:局内升级+局外成长
+    else if(d.kind==='heal')p.hp=Math.min(p.maxHp,p.hp+p.maxHp*d.val/100);
+    else if(d.kind==='power')state.powerT=d.val;
     else state.mat+=d.val;
     state.events.push({type:'pickup179',kind:d.kind,val:d.val,x:p.x,y:p.y-20,seat:p.seat})}}
   state.drops=state.drops.filter(d=>d.t>0);
   for(const q of state.particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=140*dt}
   state.particles=state.particles.filter(q=>q.life>0);
-  // 通关
-  if(!state.over&&state.phase==='fight'&&state.toSpawn<=0&&state.enemies.length===0){
-   const frontier=stage>=Math.max(...profiles.map(p=>p.stage||1));
-   if(frontier){state.phase='choice';state.choices=genChoices();
-    state.events.push({type:'choice179',stage})}
-   else{state.over=true;state.won=true;state.phase='over';
-    state.events.push({type:'over179',won:true})}}}
+  if(!state.over&&state.phase==='fight'&&state.runXp>=state.xpNeed){
+   state.phase='levelup';state.choices=genChoices();
+   state.events.push({type:'levelupChoice183',runLevel:state.runLevel+1});return}
+  if(!state.over&&state.phase==='fight'&&!state.bossSpawned&&
+   state.waveToSpawn<=0&&state.enemies.length===0&&state.toSpawn<=0&&state.time<state.bossAt){
+   state.waveToSpawn=8;state.toSpawn=8;state.elitesLeft=1; // 提前清完:怪潮坚持到Boss登场
+   state.objective='坚持到Boss登场';state.spawnT=.6;
+   state.events.push({type:'wave183',wave:state.waveIdx+1,waves:state.waves,
+    objective:state.objective,event:'surge'})}
+  // 波次推进/通关
+  if(!state.over&&state.phase==='fight'&&state.bossDefeated){
+   state.enemies=[];
+   {
+    const frontier=stage>=Math.max(...profiles.map(p=>p.stage||1));
+    if(frontier){state.phase='choice';state.choices=genChoices();
+     state.events.push({type:'choice179',stage})}
+    else{state.over=true;state.won=true;state.phase='over';
+     state.events.push({type:'over179',won:true})}}}}
  return{state,update}}
 function knightReward179(state,prof){
  prof.xp+=state.xp;prof.mat+=state.mat;
@@ -25863,7 +26036,16 @@ function knightReward179(state,prof){
   prof.wins=(prof.wins||0)+1}
  const bonus=state.won?20+state.stage*12:0;
  const gold=arcadeGold32(state.gold+bonus);
- return{gold,leveled}}
+ prof.gold183=(prof.gold183|0)+gold; // 营地金币:升级装备/属性加点
+ let loot=null;
+ if(state.won){ // 胜利掉落装备:真入库存可装备;Boss关必掉,普通关约1/3
+  const def=KNIGHT_STAGES179[state.stage-1];
+  const cands=[...knightRoute182(prof),
+   ...KNIGHT_WEAPONS179.filter(w=>!KNIGHT_WEAPONS179.some(o=>(o.next||[]).includes(w.id)))]
+   .filter((w,i,a)=>w&&!prof.owned.includes(w.id)&&a.findIndex(x=>x.id===w.id)===i);
+  if(cands.length&&(def.boss||((state.stage*7+(prof.wins||0)*3)%3===0))){
+   loot=cands[0];prof.owned.push(loot.id)}}
+ return{gold,leveled,loot}}
 function knightSession179({role,id,send}){
  const state={phase:'lobby',mySeat:role==='host'?0:-1,stage:1,seed:0,
   seats:[{kind:'human',id:role==='host'?id:null,name:'房主',prof:null},
@@ -25872,8 +26054,9 @@ function knightSession179({role,id,send}){
  function snapshot(){
   if(!state.game)return null;const s=state.game.state;
   return{stage:s.stage,phase:s.phase,over:s.over,won:s.won,choice:s.choice,
-   choices:s.choices,kills:s.kills,gold:s.gold,xp:s.xp,mat:s.mat,score:s.score,
-   toSpawn:s.toSpawn,time:s.time,
+   choices:s.choices,restart183:s.restart183,deadSeat:s.deadSeat,kills:s.kills,gold:s.gold,xp:s.xp,mat:s.mat,score:s.score,
+   toSpawn:s.toSpawn,time:s.time,waveIdx:s.waveIdx,waves:s.waves,objective:s.objective,
+   runLevel:s.runLevel,runXp:s.runXp,xpNeed:s.xpNeed,bossAt:s.bossAt,bossSpawned:s.bossSpawned,
    players:s.players.map(p=>({x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,face:p.face,
     dead:p.dead,atkCd:p.atkCd,dodgeCd:p.dodgeCd,skillCd:p.skillCd,swingT:p.swingT,
     swingDir:p.swingDir,cloneT:p.cloneT,cloneX:p.cloneX,cloneY:p.cloneY,
@@ -25992,17 +26175,58 @@ function knightEquip179(back){
  backBtn.style.cssText='display:block;margin:14px auto 0;min-width:200px';
  backBtn.onclick=()=>{const fn=back||knightMenu179;fn()};
  P.appendChild(backBtn)}
-function knightStagePage179(){
+function drawKnightStage183(g,i,def){ // 每关主题插画:天空/地面/标志物/Boss剪影
+ const themes=[['#a8dcff','#7fb069','🌱'],['#b8e6c8','#4a7a44','🍄'],['#ffe9a8','#d8a84e','🌾'],
+  ['#d8b8ff','#5a7a6a','🌸'],['#c8b8e8','#574a68','🗿'],['#eaf6ff','#a8c2da','🐺'],
+  ['#ffb38a','#6e3a2e','🌋'],['#5a4a8a','#282240','🌑'],['#ffe9a8','#8a7a4a','✨'],
+  ['#8a4a5e','#3e1e2c','👑']];
+ const[sky,ground,icon]=themes[i-1]||themes[0];
+ const gr=g.createLinearGradient(0,0,0,76);gr.addColorStop(0,sky);gr.addColorStop(1,ground);
+ g.fillStyle=gr;g.fillRect(0,0,132,76);
+ g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(108,16,9,0,6.29);g.fill(); // 太阳/月亮
+ g.fillStyle=ground;g.beginPath();g.ellipse(30,84,58,24,0,0,6.29);g.fill();
+ g.beginPath();g.ellipse(106,88,62,28,0,0,6.29);g.fill();
+ g.font='30px serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillText(icon,42,42);
+ // 番茄骑士小身影
+ g.fillStyle='#e0452f';g.beginPath();g.arc(88,52,11,0,6.29);g.fill();
+ g.fillStyle='#ffd166';g.beginPath();g.moveTo(80,44);g.lineTo(84,36);g.lineTo(88,42);
+ g.lineTo(92,36);g.lineTo(96,44);g.closePath();g.fill();
+ g.strokeStyle='#dfe8f2';g.lineWidth=3;g.lineCap='round';
+ g.beginPath();g.moveTo(97,54);g.lineTo(112,42);g.stroke();
+ if(def.boss){ // Boss剪影压场
+  g.fillStyle='rgba(30,16,28,.82)';g.beginPath();g.arc(66,34,20,0,6.29);g.fill();
+  g.fillStyle='#ffd166';g.beginPath();g.moveTo(54,20);g.lineTo(60,10);g.lineTo(66,17);
+  g.lineTo(72,10);g.lineTo(78,20);g.closePath();g.fill();
+  g.fillStyle='#ff5f6e';g.beginPath();g.arc(59,33,2.4,0,6.29);g.arc(73,33,2.4,0,6.29);g.fill()}}
+function knightStagePage179(){ // 图片卡选关:主题插画+预计时长+通关标记,整洁不密
  const prof=knightProfile179();
- const rows=[];
+ panel('🍅 番茄骑士 · 选关（Lv'+prof.level+'）<br><small>小关约5-10分钟 · 大关约10-15分钟 · 时间到Boss登场</small>',[]);
+ const grid=document.createElement('div');grid.className='knightStageGrid183';
  for(let i=1;i<=10;i++){
-  const unlocked=i<=prof.stage||prof.cleared[i];
-  const def=KNIGHT_STAGES179[i-1];
-  rows.push([(unlocked?'':'🔒 ')+'第'+i+'关 '+def.name+(def.boss?' · BOSS':'')+
-    (prof.cleared[i]?' ✓':''),
-   unlocked?()=>knightScene179({mode:'solo',stage:i}):()=>say('先通关前面的关卡')])}
- rows.push(['🗡️ 装备 / 流派',()=>knightEquip179(knightStagePage179)]);
- modeRows179('🍅 番茄骑士 · 选关（Lv'+prof.level+'）',rows)}
+  const unlocked=i<=prof.stage||prof.cleared[i],def=KNIGHT_STAGES179[i-1];
+  const b=document.createElement('button');
+  b.className='knightStageCard183'+(unlocked?'':' locked183');
+  const cv=document.createElement('canvas');cv.width=132;cv.height=76;
+  drawKnightStage183(cv.getContext('2d'),i,def);b.appendChild(cv);
+  const t=document.createElement('b');
+  t.textContent=(unlocked?'':'🔒 ')+'第'+i+'关 '+def.name;b.appendChild(t);
+  const d=document.createElement('small');
+  d.textContent=(def.boss?'👑 大关 · 约10-15分钟':'约5-10分钟')+
+   (prof.cleared[i]?' · ⭐已通关':'')+
+   (knightResume183(prof,i)?' · ▶继续第'+(prof.run183.wave+1)+'波':'');
+  b.appendChild(d);
+  b.onclick=()=>{if(unlocked)knightScene179({mode:'solo',stage:i});
+   else say('先通关前面的关卡')};
+  grid.appendChild(b)}
+ P.appendChild(grid);
+ const row=document.createElement('div');
+ row.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:12px';
+ const eq=document.createElement('button');eq.className='modeRow178';
+ eq.textContent='🗡️ 装备 / 流派';eq.onclick=()=>knightEquip179(knightStagePage179);
+ const bk=document.createElement('button');bk.className='modeRow178';
+ bk.textContent='↩ 回营地';bk.onclick=knightCamp183;
+ row.appendChild(eq);row.appendChild(bk);P.appendChild(row)}
 function modeRows179(title,rows){ // 选关页大行按钮,两列排布不重叠
  panel(title,[]);
  const box=document.createElement('div');box.className='modeRows178';
@@ -26030,26 +26254,133 @@ function knightJoin179(prefill=''){
   knightScene179({mode:'guest',code})};
  wrap.appendChild(input);wrap.appendChild(btn);P.appendChild(wrap);
  setTimeout(()=>{try{input.focus()}catch(e){}},50)}
+
+function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:武器/盾/盔甲外观随装备立刻变化
+ const st=knightStats179(prof),w=st.weapon;
+ g.save();g.translate(cx,cy);g.scale(sc,sc);
+ g.fillStyle='rgba(40,70,30,.3)';g.beginPath();g.ellipse(0,52,44,10,0,0,6.29);g.fill();
+ g.fillStyle='rgba(255,236,170,.45)';g.beginPath();g.arc(0,0,58,0,6.29);g.fill();
+ // 盔甲:护甲等级越高甲片越亮越多
+ const armorCol=['#b8c4d4','#9fc0e8','#7aa8e0','#5a8ad6','#ffd166'][Math.min(4,prof.armor|0)];
+ g.fillStyle=armorCol;g.beginPath();g.ellipse(0,34,30,20,0,0,6.29);g.fill();
+ g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;
+ for(let i=0;i<Math.min(4,prof.armor|0);i++){g.beginPath();
+  g.arc(0,30,24-i*5,.3,2.85);g.stroke()}
+ // 盾牌:盾等级决定颜色/宝石
+ const shieldCol=['#8a94a2','#3a7bd5','#2f6fd0','#7a4ad6','#e8a13a'][Math.min(4,prof.shield|0)];
+ g.fillStyle=shieldCol;g.beginPath();g.moveTo(-52,-8);g.lineTo(-26,-8);g.lineTo(-26,24);
+ g.quadraticCurveTo(-26,44,-39,54);g.quadraticCurveTo(-52,44,-52,24);g.closePath();g.fill();
+ g.strokeStyle='#ffd166';g.lineWidth=3.4;g.stroke();
+ g.fillStyle='#e0452f';g.beginPath();g.arc(-39,14,8,0,6.29);g.fill();
+ if((prof.shield|0)>=2){g.fillStyle='#5ad6ff';g.beginPath();g.arc(-39,-1,4,0,6.29);g.fill()}
+ // 番茄本体+金冠(无披风)
+ g.fillStyle='#e0452f';g.beginPath();g.arc(0,0,36,0,6.29);g.fill();
+ g.fillStyle='#ff8a6c';g.beginPath();g.arc(-13,-13,12,0,6.29);g.fill();
+ g.fillStyle='#ffd166';g.beginPath();g.moveTo(-26,-24);g.lineTo(-20,-54);g.lineTo(-7,-38);
+ g.lineTo(3,-58);g.lineTo(13,-38);g.lineTo(24,-54);g.lineTo(27,-24);g.closePath();g.fill();
+ g.strokeStyle='#e8a13a';g.lineWidth=2.6;g.stroke();g.fillStyle='#f2b83a';g.fillRect(-28,-26,56,8);
+ g.fillStyle='#ff5f6e';g.beginPath();g.arc(-14,-22,3.6,0,6.29);g.fill();
+ g.fillStyle='#5ad6ff';g.beginPath();g.arc(0,-22,3.6,0,6.29);g.fill();
+ g.fillStyle='#7be495';g.beginPath();g.arc(14,-22,3.6,0,6.29);g.fill();
+ g.fillStyle='#26202a';g.beginPath();g.arc(-11,0,4.2,0,6.29);g.arc(13,0,4.2,0,6.29);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(-9.6,-1.4,1.5,0,6.29);g.arc(14.4,-1.4,1.5,0,6.29);g.fill();
+ g.fillStyle='rgba(255,150,150,.75)';
+ g.beginPath();g.ellipse(-21,11,6.4,3.6,0,0,6.29);g.ellipse(23,11,6.4,3.6,0,0,6.29);g.fill();
+ g.strokeStyle='#7a241c';g.lineWidth=3.4;g.lineCap='round';
+ g.beginPath();g.arc(1,9,10,.3,2.85);g.stroke();
+ // 当前武器(与战斗同一绘制)+强化星级光晕
+ if(st.weaponLv>0){g.strokeStyle='rgba(255,210,63,.85)';g.lineWidth=3;
+  g.beginPath();g.arc(38,2,30+st.weaponLv*3,-1.1,.7);g.stroke()}
+ drawKnightSword179(g,30,8,-.5,w,1.5);
+ g.restore();
+ if(st.weaponLv>0){g.font='bold 15px sans-serif';g.textAlign='center';
+  g.fillStyle='#e8a13a';g.fillText('★'.repeat(st.weaponLv),cx,cy+72*sc)}}
+function knightCamp183(){ // 营地:英雄本体中央展示,功能图片化入口,整洁稀疏
+ const prof=knightProfile179(),st=knightStats179(prof);
+ panel('🏕️ 番茄骑士营地<br><small>Lv'+prof.level+' · 🪙营地金币 '+prof.gold183+
+  ' · 🔩材料 '+prof.mat+' · 生命 '+Math.round(st.maxHp)+' · 攻击 '+st.dmg.toFixed(0)+
+  '<br>只靠走位闯关:自动攻击/技能,闪避躲预警</small>',[]);
+ const wrap=document.createElement('div');
+ wrap.style.cssText='display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap';
+ const cv=document.createElement('canvas');cv.width=240;cv.height=190;
+ cv.style.cssText='position:static;width:min(240px,60vw);height:auto';
+ const g=cv.getContext('2d');
+ const sky=g.createLinearGradient(0,0,0,190);
+ sky.addColorStop(0,'#a8dcff');sky.addColorStop(.6,'#e8f7d8');sky.addColorStop(1,'#7fb069');
+ g.fillStyle=sky;g.fillRect(0,0,240,190);
+ g.fillStyle='#fff3b0';g.beginPath();g.arc(208,30,16,0,6.29);g.fill();
+ g.fillStyle='#5d9a4e';g.beginPath();g.ellipse(20,196,90,42,0,0,6.29);g.fill();
+ g.beginPath();g.ellipse(224,200,96,46,0,0,6.29);g.fill();
+ g.font='26px serif';g.textAlign='center';g.fillText('⛺',34,58);g.fillText('🌳',206,84);
+ drawKnightHero183(g,prof,120,96,1.05);
+ g.font='bold 15px sans-serif';g.fillStyle='#5a3418';
+ g.fillText('大番茄1号 · '+st.weapon.name+(st.weaponLv?' ★'+st.weaponLv:''),120,182);
+ wrap.appendChild(cv);
+ const col=document.createElement('div');
+ col.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:250px';
+ const btn=(label,sub,fn)=>{const b=document.createElement('button');
+  b.className='knightStageCard183';b.style.minHeight='64px';
+  const t=document.createElement('b');t.textContent=label;b.appendChild(t);
+  const d=document.createElement('small');d.textContent=sub;b.appendChild(d);
+  b.onclick=fn;col.appendChild(b)};
+ btn('⚔️ 出发闯关','关卡图片卡 · 第'+prof.stage+'关',knightStagePage179);
+ btn('🗡️ 换武器','流派路线 · 本体立刻变化',()=>knightEquip179(knightCamp183));
+ btn('⬆️ 升级装备','当前武器 ★'+st.weaponLv+'/5',knightUpgradePage183);
+ btn('✨ 属性加点','生命/攻击/移速/暴击',knightPointsPage183);
+ btn('👫 联机合作','房间码双人闯关',()=>modeRows178('🍅 番茄骑士 · 联机',
+  [['🏠 创建合作房间（房间码）',()=>knightScene179({mode:'host',code:makeCode45(),stage:prof.stage})],
+   ['🔑 输入房间码加入',knightJoin179]]));
+ btn('↩ 回街机','',arcadeMenu100);
+ wrap.appendChild(col);P.appendChild(wrap)}
+function knightUpgradePage183(){
+ const prof=knightProfile179(),st=knightStats179(prof),cost=knightWeaponLvCost183(prof);
+ panel('⬆️ 升级装备<br><small>🪙营地金币 '+prof.gold183+' · 小幅强化有上限,不数值膨胀</small>',[]);
+ const cv=document.createElement('canvas');cv.width=240;cv.height=170;
+ cv.style.cssText='position:static;display:block;margin:0 auto;width:min(240px,60vw);height:auto';
+ const g=cv.getContext('2d');g.fillStyle='#e8f7d8';g.fillRect(0,0,240,170);
+ drawKnightHero183(g,prof,120,84,.95);P.appendChild(cv);
+ const b=document.createElement('button');b.className='modeRow178';
+ b.style.cssText='display:block;margin:10px auto;min-width:260px';
+ b.textContent=cost===null?'★ 已满级 '+st.weapon.name:
+  '⬆️ '+st.weapon.name+' ★'+st.weaponLv+'→★'+(st.weaponLv+1)+' · 🪙'+cost+'(攻击+3%)';
+ b.onclick=()=>{if(knightUpgradeWeaponLv183(prof)){save();say('装备升级成功,本体已变化')}
+  else say(cost===null?'已经满级':'营地金币不够,通关关卡赚金币');knightUpgradePage183()};
+ P.appendChild(b);
+ const bk=document.createElement('button');bk.className='modeRow178';
+ bk.style.cssText='display:block;margin:0 auto;min-width:200px';
+ bk.textContent='↩ 回营地';bk.onclick=knightCamp183;P.appendChild(bk)}
+function knightPointsPage183(){
+ const prof=knightProfile179();
+ panel('✨ 属性加点<br><small>🪙营地金币 '+prof.gold183+' · 每项最多10点,成本递增,不数值膨胀</small>',[]);
+ const grid=document.createElement('div');grid.className='knightGrid179';
+ for(const pt of KNIGHT_POINTS183){
+  const lv=(prof.points183||{})[pt.id]|0,cost=knightPointCost183(prof,pt.id);
+  const b=document.createElement('button');b.className='knightStageCard183';
+  const t=document.createElement('b');t.textContent=pt.icon+' '+pt.name+' · '+lv+'/10';b.appendChild(t);
+  const d=document.createElement('small');
+  d.textContent=pt.desc+(cost===null?' · 已满':' · 🪙'+cost);b.appendChild(d);
+  b.onclick=()=>{if(knightAddPoint183(prof,pt.id)){save();say(pt.name+' +1,已生效')}
+   else say(cost===null?'这一项已满':'营地金币不够,通关关卡赚金币');knightPointsPage183()};
+  grid.appendChild(b)}
+ P.appendChild(grid);
+ const bk=document.createElement('button');bk.className='modeRow178';
+ bk.style.cssText='display:block;margin:12px auto 0;min-width:200px';
+ bk.textContent='↩ 回营地';bk.onclick=knightCamp183;P.appendChild(bk)}
 function knightMenu179(){
  if(typeof coopLive95!=='undefined'&&coopLive95)
   return invitePanel176('knight',knightMenu179base);
  knightMenu179base()}
-function knightMenu179base(){
- const prof=knightProfile179();
- modePage178('🍅 番茄骑士','knight',
-  ['🏠','单机','Lv'+prof.level+' · 第'+prof.stage+'关,砍怪变强',knightStagePage179],
-  ['👫','联机','房间码双人合作闯关',()=>modeRows178('🍅 番茄骑士 · 联机',
-   [['🏠 创建合作房间（房间码）',()=>knightScene179({mode:'host',code:makeCode45(),stage:prof.stage})],
-    ['🔑 输入房间码加入',knightJoin179],
-    ['🗡️ 装备 / 流派',()=>knightEquip179(knightMenu179)]])])}
+function knightMenu179base(){knightCamp183()} // v183:入口先到营地
 function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client176=null}={}){
  const prof=knightProfile179();
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
  let status=mode==='solo'?'':mode==='host'?'等朋友加入…':'连接中…';
- let closed=false,rewarded=false,pops=[],shake=0,acc=0,helloT=0,snapT=0,inputT=0;
+ let closed=false,rewarded=false,pops=[],shake=0,acc=0,helloT=0,snapT=0,inputT=0,paused183=false,lastWave183=-1;
  let sim=null,session=null,client=null,snapDisp=null;
  const queued={atk:false,dodge:false,skill:false,choose:undefined};
- if(mode==='solo')sim=knightSim179({stage,seed:1+Math.floor(Math.random()*1e9),profiles:[prof]});
+ if(mode==='solo'){const run183=knightResume183(prof,stage);
+  sim=knightSim179({stage,seed:1+Math.floor(Math.random()*1e9),profiles:[prof],
+   startWave:run183?run183.wave:0,carry:run183,buffs:run183&&run183.buffs})}
  else{session=knightSession179({role:mode,id:myId,send:m=>client&&client.send(m)});
   client=client176?client176(m=>session.onMessage(m),s=>{status=s})
    :mqttClient45('KNIGHT179'+code,m=>session.onMessage(m),s=>{status=s});
@@ -26066,8 +26397,10 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   snapDisp.enemies=snap.enemies.map(e=>{const o=oldE.get(e.id);
    if(o){e.x=o.x+(e.x-o.x)*.55;e.y=o.y+(e.y-o.y)*.55}return e});
   Object.assign(snapDisp,{stage:snap.stage,phase:snap.phase,over:snap.over,won:snap.won,
-   choice:snap.choice,choices:snap.choices,kills:snap.kills,gold:snap.gold,xp:snap.xp,
+   choice:snap.choice,choices:snap.choices,restart183:snap.restart183,deadSeat:snap.deadSeat,kills:snap.kills,gold:snap.gold,xp:snap.xp,
    mat:snap.mat,score:snap.score,toSpawn:snap.toSpawn,time:snap.time,
+   waveIdx:snap.waveIdx,waves:snap.waves,objective:snap.objective,
+   runLevel:snap.runLevel,runXp:snap.runXp,xpNeed:snap.xpNeed,bossAt:snap.bossAt,bossSpawned:snap.bossSpawned,
    projectiles:snap.projectiles,drops:snap.drops,zones:snap.zones,
    particles:snap.particles||[],events:snap.events||[],
    def:KNIGHT_STAGES179[snap.stage-1]});
@@ -26084,29 +26417,34 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    else if(e.type==='skill179')knightSfx179('skill');
    else if(e.type==='boom179'){knightSfx179('boom');shake=Math.max(shake,4)}
    else if(e.type==='pickup179'&&e.seat===mySeat()){
-    pops.push([e.x,e.y,({gold:'🪙+',xp:'⭐+',mat:'🔩+'}[e.kind]||'+')+e.val,cream,.7]);
+    pops.push([e.x,e.y,({gold:'🪙+',xp:'⭐+',mat:'🔩+',heal:'🍅回血',power:'🔥星砂爆发'}[e.kind]||'+')+(e.kind==='heal'||e.kind==='power'?'':e.val),cream,.7]);
     knightSfx179('pickup')}
    else if(e.type==='mech179')pops.push([e.x,e.y,
     ({swordwave:'🌊剑气',quake:'💥震地',armorbreak:'🪓破甲',split:'🏹分裂',chain:'⚡连锁',
       meteor2:'☄️陨石',clone:'👥分身',backthrust:'↩️回马枪',killexplode:'🎆爆炸',
       freeze:'❄️冰冻',burn:'🔥燃烧',shieldring:'🛡️护盾'}[e.kind]||'✨'),'#ffe9a0',.85]);
    else if(e.type==='enemy180')pops.push([e.x,e.y,({boarTelegraph:'🐗 刨地!',boarCharge:'🐗 冲锋!',crowDive:'🐦‍⬛ 俯冲!',spore:'🌸 毒孢子',shroomSpore:'🍄 孢子'})[e.kind]||'', '#ffe9a8',.75]);
-  else if(e.type==='boss179')pops.push([e.x,e.y,
+  else if(e.type==='wave183')pops.push([192,64,'🌊 第'+e.wave+'/'+e.waves+'波 · '+e.objective,'#ffe9a0',1.6]);
+   else if(e.type==='bossTime183')pops.push([192,64,'👑 Boss登场!打倒它就胜利','#ff8fa3',2]);
+   else if(e.type==='revived183')pops.push([e.x,e.y,'✨ 原地复活!只剩这一次','#ffd23f',1.4]);
+   else if(e.type==='boss179')pops.push([e.x,e.y,
     ({telegraph:'⚠️要冲锋了!',charge:'💨冲锋!',summon:'👹召唤小怪',meteor:'☄️陨石雨'}[e.kind]||'👑'),'#ff8fa3',1.1])}}
  function finish(v){
-  if(rewarded||!v||!v.over)return;rewarded=true;
+  if(rewarded||!v||!v.over)return;rewarded=true;delete prof.run183;
   const r=knightReward179(v,prof);save();
   say('🍅 番茄骑士第'+v.stage+'关'+(v.won?'通关!':'失败,经验材料保留')+
-   ',金币 +'+r.gold+(r.leveled?' · 升级到 Lv'+prof.level+'!':''))}
+   ',营地金币 +'+r.gold+(r.loot?' · 🎁掉落装备 '+r.loot.name+'(营地可装备)':'')+
+   (r.leveled?' · 升级到 Lv'+prof.level+'!':''))}
  function leave(){
   if(closed)return;closed=true;
+  if(mode==='solo'&&sim&&!sim.state.over){knightCheckpoint183(prof,sim.state);save()}
   try{session&&session.bye()}catch(e){}
   try{client&&client.close()}catch(e){}
   removeKeys();homeCtx=null;
   document.body.classList.remove('arcadeOpen','zombie170');
   exitScene();hud();if(back)back()}
  function restart(nextStage){
-  rewarded=false;pops=[];
+  rewarded=false;pops=[];delete prof.run183;
   const st=nextStage||stage;
   if(mode==='solo'){stage=st;sim=knightSim179({stage:st,
    seed:1+Math.floor(Math.random()*1e9),profiles:[prof]});return}
@@ -26301,6 +26639,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   else{disk(e.x,e.y-6,e.r,col);eye(e.x-4,e.y-8,2,'#c22e2e');eye(e.x+4,e.y-8,2,'#c22e2e')}
   if(e.freezeT>0)txt('❄️',e.x,e.y-e.r-15,11,cream);
   if(e.burnT>0)txt('🔥',e.x+10,e.y-e.r-13,10,cream);
+  if(e.elite)txt('👑',e.x,e.y-e.r-20,12,cream);
   if(e.boss){rect(e.x-27,e.y-e.r-25,54,10,'rgba(24,32,48,.62)');
    txt(e.name,e.x,e.y-e.r-20,8,'#ffe9c9','center',52)}
   rect(e.x-13,e.y-e.r-14,26,3.6,'rgba(20,20,30,.6)');
@@ -26308,7 +26647,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  function drawEnemy(e){drawKnightEnemy180(e)}
  function paint(dt){
   dt=Math.min(.05,dt);shake=Math.max(0,shake-dt*16);
-  if(mode==='solo'){acc+=dt;
+  if(paused183){/* 暂停:不推进模拟,进度已存档 */}
+  else if(mode==='solo'){acc+=dt;
    while(acc>=1/60){acc-=1/60;sim.update(1/60,[readInput()]);commitQueued()}}
   else if(mode==='host'){
    acc+=dt;
@@ -26320,6 +26660,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    inputT-=dt;
    if(inputT<=0){inputT=.06;session.sendInput({...readInput()});commitQueued()}}
   const v=view();
+  if(v&&mode==='solo'&&v.waveIdx!==lastWave183){lastWave183=v.waveIdx;
+   knightCheckpoint183(prof,v);save()}
   if(v){handleEvents(v.events);
    if(mode==='solo')sim.state.events.length=0;
    else if(mode==='host'&&session.state.game)session.state.game.state.events.length=0;
@@ -26345,7 +26687,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     ink.beginPath();ink.ellipse(z.x,z.y,z.r,z.r*.42,0,0,6.29);ink.stroke();
     txt(z.poison?'☠️':'☄️',z.x,z.y-26-(z.t*18),13,cream)}
    for(const d of v.drops||[]){const bob=Math.sin(performance.now()/240+d.x)*1.6;
-    txt(({gold:'🪙',xp:'⭐',mat:'🔩'}[d.kind]||'🎁'),d.x,d.y+bob,11,cream)}
+    txt(({gold:'🪙',xp:'⭐',mat:'🔩',heal:'🍅',power:'🔥'}[d.kind]||'🎁'),d.x,d.y+bob,11,cream)}
    const ents=[...(v.enemies||[]).map(e=>({y:e.y,fn:()=>drawEnemy(e)})),
     ...(v.players||[]).map((p,i)=>({y:p.y+8,fn:()=>drawKnight(p,i)}))]
     .sort((a,b)=>a.y-b.y);
@@ -26367,15 +26709,26 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   // HUD只留必要:关卡/剩余怪/血条,金币经验材料结算再看
   rect(0,0,384,28,'rgba(24,32,48,.88)');
   if(v){const def=v.def||KNIGHT_STAGES179[v.stage-1],me=v.players[mySeat()];
-   txt('第'+v.stage+'关 '+def.name,150,14,10.5,sun,'center',180);
-   txt('怪 '+(v.enemies.length+v.toSpawn),262,14,10,cream);
-   if(me){rect(10,9,92,10,'rgba(255,255,255,.16)');
-    rect(11,10,90*Math.max(0,me.hp)/me.maxHp,8,me.hp>me.maxHp*.45?'#5ad67a':me.hp>me.maxHp*.22?'#ffb340':'#ff5f6e');
-    txt('❤️ '+Math.max(0,Math.ceil(me.hp)),56,14,9,'#ffffff')}
+   txt('第'+v.stage+'关 '+def.name+' · '+((v.waveIdx||0)+1)+'/'+(v.waves||8)+'波',168,11,10,sun,'center',190);
+   txt(v.bossSpawned?'👑 打倒Boss!':(v.objective||'')+' · Boss '+Math.max(0,Math.ceil((v.bossAt||360)-v.time))+'秒',168,23,8.5,mint,'center',200);
+   txt('怪 '+(v.enemies.length+v.toSpawn),282,14,10,cream);
+   if(me){rect(10,6,92,10,'rgba(255,255,255,.16)');
+    rect(11,7,90*Math.max(0,me.hp)/me.maxHp,8,me.hp>me.maxHp*.45?'#5ad67a':me.hp>me.maxHp*.22?'#ffb340':'#ff5f6e');
+    txt('❤️ '+Math.max(0,Math.ceil(me.hp)),56,11,9,'#ffffff');
+    rect(10,19,92,5,'rgba(255,255,255,.16)');
+    rect(11,20,90*Math.min(1,(v.runXp||0)/(v.xpNeed||28)),3,'#ffd23f');
+    txt('Lv'+(v.runLevel||1),112,14,8.5,'#ffd23f')}
    const friend=v.players.find((p,i)=>i!==mySeat());
-   if(friend)txt(friend.dead?'朋友💀':'朋友❤️'+Math.max(0,Math.ceil(friend.hp)),322,14,8.5,mint)}
+   if(friend)txt(friend.dead?'朋友💀':'朋友❤️'+Math.max(0,Math.ceil(friend.hp)),300,14,8.5,mint)}
   else txt('🍅 番茄骑士',192,14,11,'#ffb3a0');
+  keycap(324,4,24,24,paused183?'▶':'⏸',()=>{paused183=!paused183;
+   if(paused183&&mode==='solo'&&sim){knightCheckpoint183(prof,sim.state);save()}},cream);
   keycap(356,4,24,24,'✕',leave,cream);
+  if(paused183){rect(92,56,200,86,'rgba(24,32,48,.96)');
+   txt('⏸ 已暂停 · 进度已保存',192,76,13,sun);
+   txt('退出后可从当前波继续',192,92,9.5,mint);
+   keycap(112,104,72,26,'▶ 继续',()=>paused183=false,mint);
+   keycap(200,104,72,26,'✕ 退出保留',leave,cream)}
   if(!v){ // 合作大厅
    rect(52,52,280,112,'rgba(244,250,255,.96)');
    if(mode==='guest'&&session.state.full){
@@ -26393,7 +26746,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   if(v&&v.phase==='fight'&&!v.over){
    const me=v.players[mySeat()];
    if(me&&v.time<7){ink.globalAlpha=Math.max(0,Math.min(1,(7-v.time)/2));
-    rect(12,158,104,18,'rgba(24,32,48,.55)');txt('👆 左边轮盘移动',64,167,9,'#ffffff');
+    rect(8,158,112,18,'rgba(24,32,48,.55)');txt('👆 轮盘走位 · 自动攻击',64,167,9,'#ffffff');
     ink.globalAlpha=1}
    if(joyBase){disk(joyBase[0],joyBase[1],24,'rgba(90,150,200,.25)');
     disk(joyBase[0]+joyVec[0]*17,joyBase[1]+joyVec[1]*17,11,'rgba(255,255,255,.85)')}
@@ -26410,11 +26763,11 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      ink.moveTo(b.x,b.y);ink.arc(b.x,b.y,b.r,-1.57,-1.57+6.29*Math.min(1,cd/total));
      ink.closePath();ink.fill();
      txt(cd.toFixed(1),b.x,b.y+2,9.5,'#ffffff')}}}
-  if(v&&v.phase==='choice'){
+  if(v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice')){
    rect(32,44,320,128,'rgba(24,32,48,.96)');
-   txt('🎉 第 '+v.stage+' 关通关!选一个强化',192,60,14,sun);
-   txt('机制改变打法,不是单纯加数值',192,76,9.5,mint);
-   (v.choices||[]).forEach((c,i)=>{const x=44+i*104;
+   txt(v.phase==='deadchoice'?'🍅 倒下了!':v.phase==='levelup'?'⭐ 局内升级 Lv'+((v.runLevel||1)+1)+'!学一个技能':'🎉 第 '+v.stage+' 关通关!选一个强化',192,60,14,sun);
+   txt(v.phase==='deadchoice'?'原地复活只有一次,再死就输':'当前武器流派机制优先 · 机制改变打法',192,76,9.5,mint);
+   (v.choices||[]).forEach((c,i)=>{const x=(v.choices.length===2?96:44)+i*104;
     rect(x,86,96,62,'#fff8ec');
     txt(c.icon,x+48,102,20,cream);
     txt(c.name,x+48,121,11,'#4a3520','center',92);
@@ -26448,8 +26801,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   wake();const[x,y]=toLocal(e);
   if(x>=350&&y<=32){pressAt(x,y);return}
   const v=view();
-  if(v&&v.phase==='choice'){ // 强化卡直触
-   for(let i=0;i<3;i++){const cx=44+i*104;
+  if(v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice')){ // 强化卡直触
+   for(let i=0;i<3;i++){const cx=((v.choices||[]).length===2?96:44)+i*104;
     if(x>=cx&&x<cx+96&&y>=86&&y<148){queued.choose=i;inputT=0;e.preventDefault();return}}
    pressAt(x,y);return}
   if(!v||v.over){pressAt(x,y);return}
@@ -26478,10 +26831,13 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
 globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightSession179,knightMenu179,knightScene179,knightEquip179,upgradeWeapon179,
  applyChoice179,knightReward179,knightWeapon179,knightSwordPose179,drawKnightSword179,
- knightWeaponDps182,knightRoute182,knightVisibleWeapons182};
+ knightWeaponDps182,knightRoute182,knightVisibleWeapons182,
+ knightStagePlan183,knightCheckpoint183,knightResume183,knightCamp183,
+ knightAddPoint183,knightPointCost183,knightUpgradeWeaponLv183,knightWeaponLvCost183,
+ drawKnightHero183,KNIGHT_POINTS183,ARCADE_GAMES154};
 
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v182')){sessionStorage.setItem('pf-reload-v182','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v182').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v183')){sessionStorage.setItem('pf-reload-v183','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v183').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
