@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v193">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v194">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -502,7 +502,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v193 · 2026-12-27';
+const VERSION='v194 · 2026-12-27';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1069,7 +1069,8 @@ function setSfxVol51(v){sfxVol51=Math.min(1,Math.max(0,+v||0));
  try{localStorage.setItem('pixelfarmSfxVol',String(sfxVol51))}catch(e){}applyAudio51()}
 const TUNE=[0,4,7,9,7,null,4,null,2,4,7,4,2,null,0,null,4,7,9,12,9,null,7,null,9,7,4,2,0,null,null,null],BASS=[0,-3,5,-5,0,-3,-5,0];
 function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(bgmBus);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
-function music(){if(!au||mute||bgOff||au.state!='running'||(globalThis.__m3Until||0)>performance.now())return; // v16:消消乐专属音乐期间主BGM让位
+function music(){if(typeof knightBgm194!=='undefined'&&knightBgm194.mode){knightMusic194();return} // v194番茄骑士BGM期间主BGM让位
+ if(!au||mute||bgOff||au.state!='running'||(globalThis.__m3Until||0)>performance.now())return; // v16:消消乐专属音乐期间主BGM让位
  const night=daylight().dark>.4,key=[0,2,-3,-5][season()];if(next<au.currentTime)next=au.currentTime+.05; // v32:修复注释吞代码,主BGM恢复
  while(next<au.currentTime+.4){const n=TUNE[beat%32];if(n!=null)note(n+key,next,.6,'triangle',night?.10:.17);if(beat%4==0)note(BASS[(beat>>2)%8]+key-12,next,1.2,'sine',.15);beat++;next+=night?.42:.3}}
 function wake(){if(mute)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -5134,8 +5135,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v193'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v193'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v194'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v194'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -19248,7 +19249,7 @@ function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不�
   g.moveTo(112,66);g.lineTo(144,66);g.lineTo(144,40);g.lineTo(176,40);g.lineTo(176,66);g.stroke();
   C(112,66,6,'#ffd166');C(176,66,6,'#ffd166')}
  return cv}
-function arcadeMenu100(){
+function arcadeMenu100(){if(typeof knightBgmStop194==='function')knightBgmStop194(); // v194回街机停骑士乐
  const fns={match:orchard,merge:suikaMenu45,ddz:ddzMenu47,
   balloon:()=>balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100}),
   snow:snowMenu116,piano:()=>pianoScene96(arcadeMenu100),
@@ -25802,7 +25803,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   kills:carry?carry.kills|0:0,gold:carry?carry.gold|0:0,xp:carry?carry.xp|0:0,
   mat:carry?carry.mat|0:0,time:carry&&carry.time||0,bossAt:def.boss?600:360,bossDefeated:false,bossAddT:18,treasureT189:38,
   toSpawn:plan183.waves.slice(waveIdx0).reduce((a,w)=>a+w.count,0),
-  spawnT:0,hitstop:0,nextId:1,bossSpawned:false,score:0};
+  spawnT:0,hitstop:0,nextId:1,bossSpawned:false,score:0,arena194:null};
  function burst(x,y,n,col,spd=60){for(let i=0;i<n&&state.particles.length<KNIGHT179.maxParticles;i++){
   const a=rng()*6.283,sp=spd*(.35+rng());
   state.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-14,life:.3+rng()*.4,r:1.2+rng()*2,col})}}
@@ -25829,10 +25830,31 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    atkCd:rng()*.5,shootCd:1+rng(),blinkCd:2+rng()*2,flash:0,walk:rng()*6.28,
    freezeT:0,burnT:0,burnDps:0,brokenT:0,shieldT:0,chargeT:3,summonT:6,meteorT:4,
    telegraph:0,fuse:0,face:-1,chargeCd:1.2+rng(),diveCd:1+rng(),sporeCd:.7+rng(),stateT:0,slowT:0})}
+
+ function clampArena194(ent,pad=14){ // v194主角与Boss钳制在结界内
+  const a=state.arena194;if(!a||!ent)return;
+  if(a.shape==='circle'){const dx=ent.x-a.x,dy=ent.y-a.y,d=Math.hypot(dx,dy),max=a.r-pad;
+   if(d>max&&d>0){ent.x=a.x+dx/d*max;ent.y=a.y+dy/d*max}}
+  else{ent.x=Math.max(a.x-a.r+pad,Math.min(a.x+a.r-pad,ent.x));
+   ent.y=Math.max(a.y-a.r+pad,Math.min(a.y+a.r-pad,ent.y))}}
+ function spawnBoss194(){ // v194 Boss竞技场:结界生成+小怪全清+经验球保留
+  if(state.bossSpawned)return;
+  const alive=players.filter(q=>!q.dead);
+  const cx=alive.length?alive.reduce((t,q)=>t+q.x,0)/alive.length:players[0].x;
+  const cy=alive.length?alive.reduce((t,q)=>t+q.y,0)/alive.length:players[0].y;
+  state.arena194={shape:stage%2?'circle':'square',x:cx,y:cy,r:330}; // 约一屏多一点
+  state.enemies=[]; // 所有小怪含精英/宝箱全部消失,掉落经验球保留可吸
+  state.toSpawn=0;state.waveToSpawn=0;state.objective='打倒Boss!';
+  spawnEnemy(true);state.bossSpawned=true;
+  const boss=state.enemies.find(e=>e.boss);
+  if(boss){boss.x=cx+215;boss.y=cy-46;clampArena194(boss,26)} // Boss在圈内对侧登场
+  for(const q of players)clampArena194(q);
+  burst(cx,cy-10,30,'#ffd23f',120);
+  state.events.push({type:'bossTime183',x:cx,y:cy-86})}
  const initial=Math.min(state.waveToSpawn,plan183.waves[state.waveIdx].cap); // v184开局满场
  for(let i=0;i<initial;i++){const el=state.elitesLeft>0;if(el)state.elitesLeft--;
   spawnEnemy(false,el);state.toSpawn--;state.waveToSpawn--}
- if(plan183.waves[state.waveIdx].event==='boss'){spawnEnemy(true);state.bossSpawned=true}
+ if(plan183.waves[state.waveIdx].event==='boss')spawnBoss194()
  state.events.push({type:'wave183',wave:state.waveIdx+1,waves:state.waves,
   objective:state.objective,event:state.waveEvent})
  function dropLoot(e){
@@ -26188,7 +26210,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   state.buffs183.dmg*=1.05; // 每推进一波星砂成长,越打越顺不拖沓
   if(w.event==='supply'){const ap=players[0];state.drops.push({id:state.nextId++,kind:'heal',val:50,x:ap.x+36,y:ap.y-24,t:25},
    {id:state.nextId++,kind:'power',val:20,x:ap.x-42,y:ap.y+18,t:25})}
-  if(w.event==='boss'&&!state.bossSpawned){spawnEnemy(true);state.bossSpawned=true}
+  if(w.event==='boss')spawnBoss194()
   state.events.push({type:'wave183',wave:idx+1,waves:state.waves,
    objective:w.objective,event:w.event})}
  function applyBuild186(p,id){ // 局内构筑强化效果(学时与续局重放共用)
@@ -26273,15 +26295,9 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     else state.phase='fight'}
    return}
   state.powerT=Math.max(0,state.powerT-dt);
-  if(!state.bossSpawned&&state.time>=state.bossAt){ // 时间到Boss登场,清小怪保留精英
-   state.enemies=state.enemies.filter(e=>e.elite).slice(0,2);
-   state.toSpawn=0;state.waveToSpawn=0;state.objective='打倒Boss!';
-   spawnEnemy(true);state.bossSpawned=true;
-   state.events.push({type:'bossTime183',x:192,y:64})}
-  if(state.bossSpawned&&!state.bossDefeated){state.bossAddT-=dt;
-   if(state.bossAddT<=0){state.bossAddT=11;
-    if(state.enemies.length<26)for(let bi190=0;bi190<7;bi190++)spawnEnemy(false)}} // v190Boss战也有怪潮
-  if(state.phase==='fight'){state.treasureT189-=dt; // v189随机宝箱/番茄怪:静止一击碎,不刷脸
+  if(!state.bossSpawned&&state.time>=state.bossAt)spawnBoss194(); // v194时间到Boss+结界,小怪全清
+  // v194 Boss竞技场内不再刷小怪,专心走位打Boss
+  if(state.phase==='fight'&&!state.bossSpawned){state.treasureT189-=dt; // v194Boss圈内不刷宝箱怪 // v189随机宝箱/番茄怪:静止一击碎,不刷脸
    for(const e of state.enemies)if(e.treasure189){e.lifeT189-=dt;if(e.lifeT189<=0)e.hp=0}
    if(state.treasureT189<=0){state.treasureT189=50+rng()*30;
     if(!state.enemies.some(e=>e.treasure189&&e.hp>0)){
@@ -26412,9 +26428,10 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
       if(dist<e.r+12&&e.atkCd<=0){e.atkCd=1;hurtPlayer(t,e.dmg*1.3)}continue}}
     else if(def.bossMech==='summonMeteor'){
      e.summonT-=dt;e.meteorT-=dt;
-     if(e.summonT<=0&&state.enemies.length<KNIGHT179.maxEnemies){
-      e.summonT=7;for(let k=0;k<3;k++)spawnEnemy(false);
-      state.events.push({type:'boss179',kind:'summon',x:e.x,y:e.y-26})}
+     if(e.summonT<=0){e.summonT=7; // v194结界内不召唤小怪,改陨石压迫
+      for(let k=0;k<3;k++)state.zones.push({x:t.x+(rng()-.5)*150,y:t.y+(rng()-.5)*80,
+       r:28,t:.8,dmg:e.dmg,hostile:true,meteor:true});
+      state.events.push({type:'boss179',kind:'meteor',x:e.x,y:e.y-26})}
      if(e.meteorT<=0){e.meteorT=4.5;
       for(let k=0;k<4;k++)state.zones.push({x:t.x+(rng()-.5)*130,y:t.y+(rng()-.5)*70,
        r:28,t:.8,dmg:e.dmg,hostile:true,meteor:true});
@@ -26493,6 +26510,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      const wA=A.boss?0:B.boss?1:.5,wB=B.boss?0:A.boss?1:.5;
      A.x-=ux*push191*wA*2*.5;A.y-=uy*push191*wA*2*.5;
      B.x+=ux*push191*wB*2*.5;B.y+=uy*push191*wB*2*.5}}}
+  if(state.arena194){for(const q of players)clampArena194(q);
+   for(const e of state.enemies)clampArena194(e,e.boss?24:14)} // v194结界钳制
   state.enemies=state.enemies.filter(e=>e.hp>0);
   // 投射物
   for(const pr of state.projectiles){
@@ -26622,7 +26641,7 @@ function knightSession179({role,id,send}){
   return{stage:s.stage,phase:s.phase,over:s.over,won:s.won,choice:s.choice,
    choices:s.choices,restart183:s.restart183,deadSeat:s.deadSeat,kills:s.kills,gold:s.gold,xp:s.xp,mat:s.mat,score:s.score,
    toSpawn:s.toSpawn,time:s.time,waveIdx:s.waveIdx,waves:s.waves,objective:s.objective,
-   runLevel:s.runLevel,runXp:s.runXp,xpNeed:s.xpNeed,bossAt:s.bossAt,bossSpawned:s.bossSpawned,
+   runLevel:s.runLevel,runXp:s.runXp,xpNeed:s.xpNeed,bossAt:s.bossAt,bossSpawned:s.bossSpawned,arena194:s.arena194,
    players:s.players.map(p=>({x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,face:p.face,
     dead:p.dead,atkCd:p.atkCd,dodgeCd:p.dodgeCd,skillCd:p.skillCd,swingT:p.swingT,fxMul186:p.fxMul186||1,
     swingDir:p.swingDir,cloneT:p.cloneT,cloneX:p.cloneX,cloneY:p.cloneY,
@@ -26681,6 +26700,53 @@ function knightSession179({role,id,send}){
      if(m.snap&&m.snap.over)state.phase='over'}
     else if(m.t==='bye179')state.phase='hostleft'}}};
  return api}
+
+// ===== v194:番茄骑士战斗音乐(原创合成,营地/战斗/Boss三氛围) =====
+// 走音乐总线跟随音乐音量/BGM开关/静音;增益低于音效不盖挥砍命中;步长调度防发热
+const knightBgm194={mode:null,beat:0,next:0};
+function knightBgmStep194(m){return m==='camp'?.38:m==='boss'?.17:.21} // 营地慢/战斗驱动/Boss加速
+function knightBgmMode194(){return knightBgm194.mode}
+function knightBgmSet194(m){if(!m){knightBgmStop194();return}if(knightBgm194.mode===m)return;
+ knightBgm194.mode=m;knightBgm194.beat=0;knightBgm194.next=0}
+function knightBgmStop194(){knightBgm194.mode=null;globalThis.__m3Until=0} // 停乐后主BGM恢复
+function knightMusic194(){
+ if(!knightBgm194.mode)return;
+ if(knightBgm194.mode==='camp'&&typeof open!=='undefined'&&!open&&
+  !(typeof scene!=='undefined'&&scene)){knightBgmStop194();return} // 关营地回世界停营地乐
+ globalThis.__m3Until=performance.now()+700; // 主BGM让位
+ if(!live()||bgOff)return; // 静音/BGM关/未解锁不响,音量走bgmBus跟随设置
+ const mode=knightBgm194.mode,step=knightBgmStep194(mode);
+ if(knightBgm194.next<au.currentTime)knightBgm194.next=au.currentTime+.04;
+ // 原创旋律32步循环:营地田园五声/战斗上行驱动/Boss小调压迫
+ const mel=mode==='camp'
+  ?[0,null,4,null,7,null,9,null,7,null,4,null,2,null,0,null,
+    4,null,7,null,9,null,12,null,9,null,7,4,2,null,null,null]
+  :mode==='boss'
+  ?[0,0,3,0,0,6,5,3,0,0,3,0,10,8,6,5,0,0,3,0,0,6,5,3,8,6,5,3,1,null,0,null]
+  :[0,null,7,null,12,null,10,7,9,null,7,null,5,7,null,null,
+    0,null,7,null,12,null,14,12,10,9,7,5,7,null,null,null];
+ const bass=mode==='camp'?[0,-5,-3,-5,0,-5,-3,0]
+  :mode==='boss'?[0,0,-2,0,0,0,3,1]:[0,7,-3,4,-5,2,-3,5];
+ const root=mode==='camp'?262:mode==='boss'?196:220;
+ while(knightBgm194.next<au.currentTime+.35){
+  const wait=knightBgm194.next-au.currentTime,b=knightBgm194.beat%32,n=mel[b];
+  if(n!=null){const f=root*2*Math.pow(2,n/12);
+   if(mode==='camp')toneSoft(f,f,.34,.024,wait,'triangle','music');
+   else if(mode==='boss')toneSoft(f,f,.15,.020,wait,'sawtooth','music',1500);
+   else toneSoft(f,f,.17,.027,wait,'triangle','music');
+   if(mode==='battle'&&b%8===6){const f2=f*2;toneSoft(f2,f2,.09,.009,wait,'sine','music')}}
+  if(mode==='camp'){
+   if(b%8===0){const f=root/2*Math.pow(2,bass[(b>>3)%8]/12);
+    toneSoft(f,f,.9,.036,wait,'sine','music')}
+   if(b%16===12)toneSoft(1318,1318,.22,.007,wait,'sine','music')} // 篝火星点
+  else{
+   if(b%2===0){const f=root/2*Math.pow(2,bass[(b>>2)%8]/12);
+    toneSoft(f,f,.19,mode==='boss'?.052:.044,wait,'triangle','music')}
+   if(b%8===0)toneSoft(92,58,.16,.055,wait,'sine','music'); // 鼓点
+   if(b%8===4)toneSoft(180,120,.07,.026,wait,'square','music',900); // 军鼓感
+   if(b%2===1)toneSoft(1568,1568,.035,.005,wait,'square','music')} // 轻踩镲
+  knightBgm194.beat++;knightBgm194.next+=step}}
+globalThis.__PF194={knightBgmStep194,knightBgmSet194,knightBgmStop194,knightBgmMode194};
 function knightSfx179(type){
  if(typeof toneSoft!=='function')return;
  try{
@@ -27131,7 +27197,8 @@ function knightStageArt184(g,i,def){ // 关卡插画卡:主题场景+标志物+�
   g.fillText('👑',116,15)}}
 function knightNav186(fn){return()=>{panelPending=panelFrame;panelCreator=fn;fn();
  queueMicrotask(()=>{panelPending=null})}}
-function knightCamp183(){ // 营地做减法:只留英雄本体+套装药丸+四个核心入口,按钮少而大无副说明
+function knightCamp183(){knightBgmSet194('camp'); // v194营地舒缓乐(布局不变等确认)
+ // 营地做减法:只留英雄本体+套装药丸+四个核心入口,按钮少而大无副说明
  const prof=knightProfile179();
  panel('🏕️ 番茄骑士营地<br><small>Lv'+prof.level+' · 🪙'+prof.gold183+'</small>',[['↩ 返回',arcadeMenu100]]);
  const cv=document.createElement('canvas');cv.width=560;cv.height=250;
@@ -27450,7 +27517,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    choice:snap.choice,choices:snap.choices,restart183:snap.restart183,deadSeat:snap.deadSeat,kills:snap.kills,gold:snap.gold,xp:snap.xp,
    mat:snap.mat,score:snap.score,toSpawn:snap.toSpawn,time:snap.time,
    waveIdx:snap.waveIdx,waves:snap.waves,objective:snap.objective,
-   runLevel:snap.runLevel,runXp:snap.runXp,xpNeed:snap.xpNeed,bossAt:snap.bossAt,bossSpawned:snap.bossSpawned,
+   runLevel:snap.runLevel,runXp:snap.runXp,xpNeed:snap.xpNeed,bossAt:snap.bossAt,bossSpawned:snap.bossSpawned,arena194:snap.arena194,
    projectiles:snap.projectiles,drops:snap.drops,zones:snap.zones,
    particles:snap.particles||[],events:snap.events||[],
    def:KNIGHT_STAGES179[snap.stage-1]});
@@ -27490,7 +27557,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     r.lootGear.slotName+' '+r.lootGear.name+'(已装备)'):'')+
    ' · 局内技能已清空'+(r.leveled?' · 升级到 Lv'+prof.level+'!':''))}
  function leave(){
-  if(closed)return;closed=true;
+  if(closed)return;closed=true;knightBgmStop194(); // v194退出停战斗乐
   if(mode==='solo'&&sim&&!sim.state.over){knightCheckpoint183(prof,sim.state);save()}
   try{session&&session.bye()}catch(e){}
   try{client&&client.close()}catch(e){}
@@ -27744,6 +27811,28 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   rect(e.x-13,e.y-e.r-14,26,3.6,'rgba(20,20,30,.6)');
   rect(e.x-12,e.y-e.r-13.2,24*Math.max(0,e.hp)/e.maxHp,2,e.boss?'#ff5f6e':'#9ed07a')}
  function drawEnemy(e){drawKnightEnemy180(e)}
+
+ function drawKnightArena194(a){ // v194 Boss结界:金色双线+符文/立柱,圈外压暗
+  const t=performance.now()/1000,pulse=.75+Math.sin(t*3)*.25;
+  ink.save();
+  ink.fillStyle='rgba(255,190,60,.05)';
+  ink.strokeStyle='rgba(255,209,102,'+pulse+')';ink.lineWidth=3.4;
+  ink.beginPath();
+  if(a.shape==='circle')ink.arc(a.x,a.y,a.r,0,6.29);else ink.rect(a.x-a.r,a.y-a.r,a.r*2,a.r*2);
+  ink.fill();ink.stroke();
+  ink.strokeStyle='rgba(255,120,90,.65)';ink.lineWidth=1.6;
+  ink.beginPath();
+  if(a.shape==='circle')ink.arc(a.x,a.y,a.r-9,0,6.29);
+  else ink.rect(a.x-a.r+9,a.y-a.r+9,(a.r-9)*2,(a.r-9)*2);
+  ink.stroke();
+  const n=a.shape==='circle'?16:4; // 符文点/四角立柱
+  for(let i=0;i<n;i++){let x,y;
+   if(a.shape==='circle'){const ang=i/n*6.283+t*.12;x=a.x+Math.cos(ang)*a.r;y=a.y+Math.sin(ang)*a.r}
+   else{x=a.x+(i%2?1:-1)*a.r;y=a.y+(i<2?-1:1)*a.r}
+   disk(x,y,a.shape==='circle'?4.5:8,'rgba(255,209,102,.95)');
+   disk(x,y-3,a.shape==='circle'?2:3.6,'#fff3cf')}
+  txt('👑',a.x,a.y-a.r-14,13,cream);
+  ink.restore()}
  function paint(dt){
   dt=Math.min(.05,dt);shake=Math.max(0,shake-dt*16);
   if(paused183){/* 暂停:不推进模拟,进度已存档 */}
@@ -27759,6 +27848,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    inputT-=dt;
    if(inputT<=0){inputT=.06;session.sendInput({...readInput()});commitQueued()}}
   const v=view();
+  knightBgmSet194(!v||paused183?'camp':v.over?null:(v.bossSpawned?'boss':'battle')); // v194战斗/Boss音乐,暂停转营地舒缓
   if(v&&mode==='solo'&&v.waveIdx!==lastWave183){lastWave183=v.waveIdx;
    knightCheckpoint183(prof,v);save()}
   if(v){handleEvents(v.events);
@@ -27785,6 +27875,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const decor190=knightDecor190(ink,stg,camX,camY,view184.w+90,view184.h+90); // v190装饰物进深度排序
   const inView184=(x,y,m=70)=>Math.abs(x-camX)<view184.w/2+m&&Math.abs(y-camY)<view184.h/2+m;
   if(v){
+   if(v.arena194)drawKnightArena194(v.arena194); // v194结界可见
    for(const z of v.zones||[]){if(!inView184(z.x,z.y))continue;
     if(z.poison){ // poisonZone192无骷髅:预警淡圈收拢填充,成型全颜色毒圈
      const warn192=z.warn192>0,prog192=warn192?1-Math.max(0,z.warn192)/.85:1;
@@ -28028,5 +28119,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v193')){sessionStorage.setItem('pf-reload-v193','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v193').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v194')){sessionStorage.setItem('pf-reload-v194','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v194').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
