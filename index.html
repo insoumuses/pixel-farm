@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v197">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v198">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -225,6 +225,16 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .knightGearGrid185 button.knightStageCard183{padding:6px 4px}
 #P .knightGearGrid185 .knightStageCard183 canvas{width:min(88px,100%)}
 @media (orientation:portrait){#P .knightGearGrid185{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}}
+/* v198:属性加点四卡2x2均衡铺满+点数圆点 */
+#P .knightPointsGrid198{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:14px;max-width:640px;height:min(56dvh,520px);margin:10px auto 0}
+#P button.pointCard198{margin:0;min-height:124px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff8ec;color:#4a3520;border:2px solid #c99a5a;border-radius:16px}
+#P .pointCard198 .ptIcon198{display:block;font-size:28px;line-height:1.1}
+#P .pointCard198 b{display:block;font-size:18px;line-height:1.3;color:#5a3418}
+#P .pointCard198 .pointPips198{display:block;font-size:14px;letter-spacing:3px;color:#e8a13a;margin:3px 0;line-height:1.3}
+#P .pointCard198 small{display:block;color:#7a5a34;font-size:12.5px;line-height:1.35}
+#P .pointCard198 .ptCost198{display:inline-block;margin-top:5px;padding:2px 14px;border-radius:999px;background:#ffe9a8;border:1.5px solid #e8a13a;font-weight:800;color:#7a4a12}
+#P .pointCard198.cant198 .ptCost198{background:#eee;color:#999;border-color:#ccc}
+@media (orientation:portrait){#P .knightPointsGrid198{max-width:420px;height:auto}#P button.pointCard198{min-height:150px}}
 #P button.knightCard179{margin:0;padding:10px 8px;text-align:center;background:#fff8ec;color:#4a3520;border:2px solid #c99a5a;border-radius:16px}
 #P button.knightCard179.cur179{border-color:#ffcf3f;box-shadow:0 0 0 3px #ffd16688}
 #P .knightCard179 canvas{position:static;display:block;width:min(150px,100%);height:auto;margin:0 auto 4px}
@@ -502,7 +512,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v197 · 2026-12-29';
+const VERSION='v198 · 2026-12-29';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5135,8 +5145,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v197'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v197'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v198'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v198'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -9346,7 +9356,7 @@ draw=function(){drawFinal10(); // v35:相机已在 frame() 里更新,不再中�
 // ===== 第十一批：画质选择 + 版本号（菜单可见，确认不是旧缓存）=====
 function qualityPanel(){
  const mark=q=>(quality===q?'● ':'○ ');
- panel('🎮 画质设置 · 现在：'+qualityLabel()+'<br><small>自动：清晰优先，持续卡顿时自动降低分辨率与粒子，流畅后慢慢恢复<br>流畅：分辨率与粒子更低，老手机更稳、更省电<br>高清：最高清晰度，不自动降级（更耗电）<br>选择保存在本机，不影响游戏存档<br>v14：静态地面缓存+光晕贴图+视口剔除，自动档卡顿时反应更快</small>',
+ panel('🎮 画质设置 · 现在：'+qualityLabel()+'<br><small>自动：卡顿时自动变流畅<br>流畅：更稳更省电<br>高清：最清晰，更耗电</small>',
   [[mark('auto')+'自动（推荐）',()=>{setQuality('auto');qualityPanel()}],
    [mark('smooth')+'流畅',()=>{setQuality('smooth');qualityPanel()}],
    [mark('hd')+'高清',()=>{setQuality('hd');qualityPanel()}],
@@ -22455,9 +22465,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     const chosen=v.chosen&&v.chosen[mySeat()]!==undefined;
     (v.choices||[]).forEach((c,i)=>{const x=56+i*96;
      rect(x,94,86,52,chosen&&v.chosen[mySeat()]===i?'#3a6b4a':'#fff8ec');
-     txt(c.icon,x+43,108,20,cream);
-     txt(c.name,x+43,126,10.5,chosen&&v.chosen[mySeat()]===i?'#ffffff':'#4a3520');
-     txt(c.desc,x+43,139,8.5,chosen&&v.chosen[mySeat()]===i?'#dff5e2':'#8a5f14','center',82);
+     txt(c.icon,x+43,112,26,cream); // v198只留图标+名字
+     txt(c.name,x+43,136,12,chosen&&v.chosen[mySeat()]===i?'#ffffff':'#4a3520','center',82);
      if(!chosen)hot.push({x,y:94,w:86,h:52,label:c.name,
       fn:()=>{queued.choose=i}})}); // v165:波后三选一真生效
     if(chosen)txt('已选,等队友…',192,158,10,mint)}
@@ -26227,6 +26236,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const reqName=id=>(KNIGHT_SPECIAL186.find(c=>c.id===id)||{}).name||id;
   const mechName=id=>(KNIGHT_CHOICES179.find(c=>c.id===id)||{}).name||id;
   return out.slice(0,3).map(c=>{const card={...c};
+   card.lv198=(KNIGHT_CHOICES179.some(m=>m.id===c.id)?mechLv(c.id):
+    c.special186?spCount(c.id):(state.runSkills186.build[c.id]||0))+1; // v198卡面只留图标+名字+等级
    if(c.for186)card.evo186='条件已满足:'+mechName(c.for186)+'满级✓+'+reqName(c.req186)+'✓';
    else if(KNIGHT_EVO_REQ186[c.id]){const req=KNIGHT_EVO_REQ186[c.id];
     card.evo186='进化进度 '+mechName(c.id)+' '+mechLv(c.id)+'/3级·'+
@@ -26909,7 +26920,7 @@ function drawKnightStage183(g,i,def){ // 每关主题插画:天空/地面/标志
   g.fillStyle='#ff5f6e';g.beginPath();g.arc(59,33,2.4,0,6.29);g.arc(73,33,2.4,0,6.29);g.fill()}}
 function knightStagePage179(){ // 图片卡选关:主题插画+预计时长+通关标记,整洁不密
  const prof=knightProfile179();
- panel('🍅 番茄骑士 · 选关（Lv'+prof.level+'）<br><small>小关约5-10分钟 · 大关约10-15分钟 · 时间到Boss登场 · 局内技能单局</small>',[['↩ 返回',knightCamp183]]);
+ panel('🍅 番茄骑士 · 选关（Lv'+prof.level+'）',[['↩ 返回',knightCamp183]]);
  const grid=document.createElement('div');grid.className='knightStageGrid183';
  for(let i=1;i<=10;i++){
   const unlocked=i<=prof.stage||prof.cleared[i],def=KNIGHT_STAGES179[i-1];
@@ -27207,7 +27218,7 @@ function knightUpgradeSlot184(slot){ // 单件放大+唯一升级选项,极简
 }
 function knightModePage184(){ // 联机开局两大卡:单人/双人合作,整洁稀疏
  const prof=knightProfile179();
- panel('🍅 番茄骑士<br><small>只靠走位:自动攻击/技能,闪避躲预警 · 局内技能单局</small>',[['↩ 返回',knightCamp183]]);
+ panel('🍅 番茄骑士',[['↩ 返回',knightCamp183]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px';
  const card=(title,sub,draw,fn)=>{const b=document.createElement('button');
@@ -27229,8 +27240,8 @@ function knightModePage184(){ // 联机开局两大卡:单人/双人合作,整�
   drawKnightHero183(g,prof,two?96:130,76,.82);
   if(two){const p2=JSON.parse(JSON.stringify(prof));p2.weapon='woodbow';
    drawKnightHero183(g,p2,176,82,.72)}};
- card('🏠 单人闯关','营地升级永久 · 10关图片卡',g=>scene(g,false),knightStagePage179);
- card('👫 双人合作','房间码同局 · 各自成长结算',g=>scene(g,true),()=>{
+ card('🏠 单人闯关','10关',g=>scene(g,false),knightStagePage179);
+ card('👫 双人合作','房间码一起打',g=>scene(g,true),()=>{
   panel('👫 双人合作<br><small>创建房间把6位房间码发给朋友,或输入朋友的房间码</small>',[['↩ 返回',knightModePage184]]);
   const box=document.createElement('div');box.className='modeRows178';
   box.style.maxWidth='520px';
@@ -27276,18 +27287,26 @@ function knightCamp183(){knightBgmSet194('camp'); // v194营地舒缓乐(布局�
  btn('👫 联机',knightModePage184);
  P.appendChild(col)}
 function knightUpgradePage183(){knightGearPage184()} // 旧入口并入装备页
-function knightPointsPage183(){
+function knightPointsPage183(){ // v198:四卡2x2铺满,标题只留金币,点数圆点可视化
  const prof=knightProfile179();
- panel('✨ 属性加点(永久)<br><small>营地升级永久 · 🪙营地金币 '+prof.gold183+' · 每项最多10点,成本递增,不数值膨胀</small>',[['↩ 返回',knightCamp183]]);
- const grid=document.createElement('div');grid.className='knightGrid179';
+ panel('✨ 属性加点<br><small>🪙'+prof.gold183+'</small>',[['↩ 返回',knightCamp183]]);
+ const grid=document.createElement('div');grid.className='knightPointsGrid198';
+ const total198={hp:lv=>'生命上限+'+lv*6,atk:lv=>'攻击+'+lv*2+'%',
+  speed:lv=>'移速+'+(lv*1.5)+'%',crit:lv=>'暴击+'+(lv*.8).toFixed(1)+'%'};
  for(const pt of KNIGHT_POINTS183){
   const lv=(prof.points183||{})[pt.id]|0,cost=knightPointCost183(prof,pt.id);
-  const b=document.createElement('button');b.className='knightStageCard183';
-  const t=document.createElement('b');t.textContent=pt.icon+' '+pt.name+' · '+lv+'/10';b.appendChild(t);
+  const b=document.createElement('button');
+  b.className='pointCard198'+(cost!==null&&(prof.gold183|0)<cost?' cant198':'');
+  const ic=document.createElement('span');ic.className='ptIcon198';ic.textContent=pt.icon;b.appendChild(ic);
+  const t=document.createElement('b');t.textContent=pt.name;b.appendChild(t);
+  const pips=document.createElement('span');pips.className='pointPips198';
+  pips.textContent='●'.repeat(lv)+'○'.repeat(10-lv);b.appendChild(pips);
   const d=document.createElement('small');
-  d.textContent=pt.desc+(cost===null?' · 已满':' · 🪙'+cost);b.appendChild(d);
-  b.onclick=()=>{if(knightAddPoint183(prof,pt.id)){save();say(pt.name+' +1,已生效')}
-   else say(cost===null?'这一项已满':'营地金币不够,通关关卡赚金币');knightPointsPage183()};
+  d.textContent=pt.desc+(lv?' · 现在'+total198[pt.id](lv):'');b.appendChild(d);
+  const c=document.createElement('span');c.className='ptCost198';
+  c.textContent=cost===null?'已满':'🪙 '+cost;b.appendChild(c);
+  b.onclick=()=>{if(knightAddPoint183(prof,pt.id)){save();say(pt.name+' +1')}
+   else say(cost===null?'这一项已满':'金币不够,通关关卡赚金币');knightPointsPage183()};
   grid.appendChild(b)}
  P.appendChild(grid);
 }
@@ -28151,16 +28170,15 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      txt(cd.toFixed(1),b.x,b.y+2,9.5,'#ffffff')}}}
   if(v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice')){
    rect(32,44,320,128,'rgba(24,32,48,.96)');
-   txt(v.phase==='deadchoice'?'🍅 倒下了!':v.phase==='levelup'?'⭐ 单局技能 Lv'+((v.runLevel||1)+1)+'!学一个(本局有效)':'🎉 第 '+v.stage+' 关通关!选一个强化',192,60,14,sun);
-   txt(v.phase==='deadchoice'?'原地复活只有一次,再死就输':'当前武器流派机制优先 · 机制改变打法',192,76,9.5,mint);
+   txt(v.phase==='deadchoice'?'🍅 倒下了!':v.phase==='levelup'?'⭐ 升级!选一个':'🎉 第 '+v.stage+' 关通关!选一个强化',192,62,14,sun);
+   if(v.phase==='deadchoice')txt('原地复活只有一次,再死就输',192,78,9.5,mint);
    (v.choices||[]).forEach((c,i)=>{const x=(v.choices.length===2?96:44)+i*104;
     if(c.special186)rect(x-2,84,100,66,c.for186?'#c084fc':'#f5b942'); // v186特殊/进化金紫边
     rect(x,86,96,62,c.special186?'#fff3cf':'#fff8ec');
-    txt(c.icon,x+48,100,18,cream);
-    if(c.rare186)txt('★'+c.rare186,x+48,112,8,c.for186?'#7c3aed':'#b45309');
-    txt(c.name,x+48,124,11,'#4a3520','center',92);
-    txt(c.desc,x+48,136,8.5,'#8a5f14','center',92);
-    if(c.evo186)txt(c.evo186,x+48,146,7.5,c.for186?'#7c3aed':'#64748b','center',94);
+    txt(c.icon,x+48,106,26,cream); // v198只留图标+名字+等级,不写长描述
+    txt(c.name,x+48,128,12.5,'#4a3520','center',92);
+    if(c.for186)txt('★超级进化',x+48,142,9,'#7c3aed');
+    else if(c.lv198)txt('Lv'+c.lv198,x+48,142,9.5,'#b45309');
     hot.push({x,y:86,w:96,h:62,label:c.name,fn:()=>{queued.choose=i;inputT=0}})})}
   if(v&&v.over){
    rect(62,46,260,126,'rgba(24,32,48,.96)');
@@ -28268,5 +28286,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v197')){sessionStorage.setItem('pf-reload-v197','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v197').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v198')){sessionStorage.setItem('pf-reload-v198','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v198').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
