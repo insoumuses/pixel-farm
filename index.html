@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v195">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v196">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -502,7 +502,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v195 · 2026-12-28';
+const VERSION='v196 · 2026-12-29';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5135,8 +5135,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v195'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v195'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v196'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v196'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -5746,8 +5746,11 @@ function room(host=-1,startRoom126,startPos147){
   return false}
  function touch(x,y){
   if(!guest&&mode==='walk'){const d=DOORS128.find(d=>d.from===curRoom126&&Math.abs(x-d.x)<26&&Math.abs(y-d.y)<36); // v132:点墙上门牌/门扇都进房
-   if(d)return goRoom126(d)} // v126:点门进独立房间场景
-  if(mode==='walk'&&(guest||curRoom126==='living')&&y>=148&&y<172&&x>=118&&x<=182)return exitHome(); // 点房门地垫直接出门
+   if(d){if(typeof moveMode177!=='undefined'&&moveMode177==='joy'&&Math.hypot(px-d.x,py-d.y)>44){note='轮盘移动中：推轮盘走到门边，按右下圆键进房';return} // v196:远点门不传送/不自动走
+    return goRoom126(d)}} // v126:点门进独立房间场景
+  if(mode==='walk'&&(guest||curRoom126==='living')&&y>=148&&y<172&&x>=118&&x<=182){
+   if(typeof moveMode177!=='undefined'&&moveMode177==='joy'&&!(py>146&&Math.abs(px-150)<34)){note='轮盘移动中：推轮盘走到南边房门，按右下圆键出门';return} // v196
+   return exitHome()} // 点房门地垫直接出门
   if(mode==='walk'&&y<44&&x>=7&&x<roomRight-1&&(guest||(x>=206&&x<=256))){ // v14:窗户/墙饰也有反馈;v129:自家只拦真窗户,顶排家具能点
    if(guest&&x>=92&&x<=156)showNote(int72.title+'的牌子擦得亮亮的');
    else showNote(windowNote14());return}
@@ -5756,6 +5759,7 @@ function room(host=-1,startRoom126,startPos147){
   if(!guest){const fj=freeAt171(x,y);
    if(mode==='walk'&&fj>=0){const f=free171()[fj];selCell=-1;
     if(Math.hypot(px-f.x,py-f.y)<42)return interactFree171(fj);
+    if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){note='轮盘移动中：推轮盘走近家具，按右下圆键互动';return} // v196:远点家具不自动走
     const a=Math.atan2(py-f.y,px-f.x);dest=[f.x+Math.cos(a)*30,f.y+Math.sin(a)*30];pathQ=[];pending=-1;pendingFree171=fj;
     note='走过去'+furniture[f.id]+'…';return}
    if(mode==='pack'&&fj>=0){const f=free171()[fj];free171().splice(fj,1);
@@ -5779,11 +5783,13 @@ function room(host=-1,startRoom126,startPos147){
    if(!guest&&fixture162(r,i)&&curRoom126==='bathroom'){ // v146:浴室点设施走站位 v162:站位跟随设施新址
     const st=bathStance146(i,r);selCell=st.i;
     if(Math.hypot(px-st.x,py-st.y)<20)return interact(st.i);
+    if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){note='轮盘移动中：推轮盘走近设施，按右下圆键互动';return} // v196
     pathQ=(Math.abs(py-147)>18||Math.abs(px-st.x)>24)?[[px,147],[st.x,147],[st.x,st.y]]:[[st.x,st.y]]; // 先下南侧走道再横移,不穿设施
     dest=pathQ.shift();pending=st.i;note='走过去'+cellLabel(st.i)+'…';return}
    if(k!=null||(!guest&&fixture162(r,i))||(guest&&i===26)){
     selCell=i;
     if(Math.hypot(px-X(i),py-Y(i))<(guest?40:grid128().cw*1.6))return interact(i);
+    if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){note='轮盘移动中：推轮盘走近，按右下圆键互动';return} // v196:远点家具/村民不自动走
     const adj=[i-cols,i+cols,i-1,i+1].filter(a=>a>=0&&a<cols*5&&r.items[a]==null&&(guest||(visible128(curRoom126,a)&&!fixture162(r,a)))&&!(present&&a===26)&&Math.abs(a%cols-i%cols)+Math.abs((a/cols|0)-(i/cols|0))===1)
      .sort((a,b)=>Math.hypot(px-X(a),py-Y(a))-Math.hypot(px-X(b),py-Y(b)));
     let went=false;
@@ -5794,7 +5800,7 @@ function room(host=-1,startRoom126,startPos147){
     return;
    }
    selCell=-1;
-   if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){note='轮盘移动中：推左下轮盘走路，点家具/房门仍可互动';return} // v177:轮盘模式点房间空地不寻路
+   if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){note='轮盘移动中：推左下轮盘走路，走近后按右下圆键互动';return} // v196:轮盘模式点房间任何位置不寻路
    if(!walkTo(i,-1))note='那里走不过去，换个位置试试';
    else note='走过去…';
    return;
@@ -7902,6 +7908,7 @@ function standTile(x,y){
  return cands[0]||null
 }
 function walkToTile(x,y,label,sel){
+ if(typeof moveMode177!=='undefined'&&moveMode177==='joy')return false; // v196:轮盘模式任何点击都不自动寻路,走近按圆键
  // 远处点目标：自动走过去执行（经栅栏门由 updateAutoWalk 的 via 路由处理）
  const direct=!(sel&&sel.build)&&(sel&&(sel.npc!=null||sel.animal)||PLAZA[x+','+y]||RANCH_FAC[x+','+y]||
   interactAt(x,y)||deco()[x+','+y]);
@@ -7918,7 +7925,8 @@ function executeTile(x,y,sel){
  if(sel&&sel.build){ // 建造选中：显示名称/预览，按右下圆键放下
   const [gx,gy]=target();
   if(gx!==x||gy!==y){const st=standTile(x,y);
-   if(st){autoWalk={x:st[0],y:st[1],label:'放置',sel,then:{x,y,sel},until:performance.now()+12000};return}
+   if(st&&!(typeof moveMode177!=='undefined'&&moveMode177==='joy')){autoWalk={x:st[0],y:st[1],label:'放置',sel,then:{x,y,sel},until:performance.now()+12000};return}
+   if(typeof moveMode177!=='undefined'&&moveMode177==='joy'){say('轮盘移动中：走近要放的位置，面对它再点选');return}
    say('这里选不了，换一块空地');return}
   tapSel={x,y,label:buildPlace?'放这里':'放置',at:performance.now()};
   say('已选这里，按右下圆键'+(buildPlace?'放下建筑':'放置'));hud();return
@@ -25036,11 +25044,11 @@ globalThis.__PF176=PF176;
 // 默认「两者都用」=v176以前的手感,老玩家不突变。防冲突规则:
 // ①轮盘/键盘一输入立刻取消点击寻路与自动划船,轮盘永远优先不锁死;
 // ②点击寻路中在轮盘区域外再点地面只改目标;面板/按钮/小游戏点击走DOM/hot层,不触发移动;
-// ③轮盘模式点空地不寻路,但点村民/动物/设施/田地/房门仍走过去互动;
+// ③v196:轮盘模式点世界任何位置(门/河流/村民/设施/田地/地面)都不自动寻路,走近按圆键互动;
 // ④点击模式隐藏并禁用世界轮盘,公园设施点远处地面先下来再寻路,不被泵动锁住;
 // ⑤切换立即生效并清旧寻路/自动划船/轮盘残留,选择保存在本机。
 const MOVE_MODES177={
- joy:{label:'轮盘移动',icon:'🕹️',desc:'左下轮盘走路，点地面不会走过去；点村民、设施仍可互动'},
+ joy:{label:'轮盘移动',icon:'🕹️',desc:'只用左下轮盘走路，点哪里都不会自动走；走近后按右下圆键互动'},
  tap:{label:'点击移动',icon:'👆',desc:'点哪里走哪里，左下轮盘隐藏，画面更干净'},
  both:{label:'两者都用',icon:'🕹️👆',desc:'轮盘和点击都能走；一推轮盘立刻接管，不打架'}};
 let moveMode177='both';
@@ -25079,16 +25087,17 @@ tapWorld=function(wx,wy){
          cy177=parkRide66?parkRide66.ty*16+8:SWING_Y;
    if(Math.hypot(wx-cx177,wy-cy177)>56){dismountRide();return tapWorld177base(wx,wy)}}
   return tapWorld177base(wx,wy)}
- if(moveMode177==='joy'&&typeof boatRiding28==='function'&&boatRiding28()){
-  if(typeof boatFish78!=='undefined'&&boatFish78)return tapWorld177base(wx,wy); // 船钓提竿点击保留
-  say('轮盘移动中：推左下轮盘划船，靠岸按右下圆键上岸');return}
- if(moveMode177==='joy'&&plainGround177(wx,wy)){
-  const tx=Math.floor(wx/16),ty=Math.floor(wy/16),label=tileAction(tx,ty);
-  if(restPose)dismountRide(); // 点空地先站起来,但不自动走过去
-  hintSel={x:tx,y:ty,label,at:performance.now()};
-  if(Math.hypot(tx*16+8-G.x,ty*16+8-G.y)<30){
-   faceTile(tx,ty);if(typeof plainInteract14==='function')plainInteract14(tx,ty)}
-  else say('轮盘移动中：推左下轮盘走路，点村民/设施仍可互动');
+ if(moveMode177==='joy'){ // v196:取消点击移动后,点门/河流/设施/NPC/地面任何位置都不自动走
+  if(typeof boatFish78!=='undefined'&&boatFish78)return tapWorld177base(wx,wy); // 船钓提竿点击保留(不走路)
+  if(typeof aquaMove159!=='undefined'&&aquaMove159)return tapWorld177base(wx,wy); // 水族馆搬迁点选位置(不走路)
+  if(buildPlace||bm!==null){ // 建造点选:只选面对的格子,远处不自动走过去选
+   const tx=Math.floor(wx/16),ty=Math.floor(wy/16),[gx,gy]=target();
+   if(gx===tx&&gy===ty)return tapWorld177base(wx,wy);
+   say('轮盘移动中：走近要放的位置，面对它再点选，按右下圆键放下');return}
+  if(restPose)dismountRide(); // 点一下先站起来,但不自动走过去
+  if(typeof boatRiding28==='function'&&boatRiding28())
+   say('轮盘移动中：推左下轮盘划船，靠岸按右下圆键上岸');
+  else say('轮盘移动中：推左下轮盘走路，走近后按右下圆键互动');
   hud();return}
  return tapWorld177base(wx,wy)};
 // 轮盘输入立即接管:取消点击寻路/自动划船;点击模式轮盘禁用
@@ -28190,5 +28199,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v195')){sessionStorage.setItem('pf-reload-v195','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v195').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v196')){sessionStorage.setItem('pf-reload-v196','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v196').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
