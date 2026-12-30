@@ -344,3 +344,4 @@
 | v235 | 村庄世界状态overlay同步:客人看房主作物/装饰/动物/建筑,存档不污染,离开恢复 | worldSnap235/guestWorld235 |
 | v236 | 存档结构清洗npc/animals/gone/bag;雪灯谷去横条;刷物每日上限;围栏签名节流 | unpackStruct236/plainCap236 |
 | v237 | 房主家只读参观+NPC同步+堵绕过:客人进不了自己家改家具,旅行改参观朋友家/找NPC只户外;home237快照钳制单独存不污染G.room/背包,屋内rev刷新保留位置;只读点家具/change零变更右侧只出门;presence室内space/sub+当前name/look,远程室内隐藏户外分身;NPC房主权威overlay插值不写G.npc,断开恢复,社交只读 | guestHomeBlock237/homeSnap237/presence237/npc237 |
+| v238 | 四局快照gid+seq+from绑定+queue230解包+钳制:骑士/合成/雪球/僵尸房主start生成gid,快照{gid,seq++}客人只收匹配递增,旧终局迟到不重复发奖/乱序不回退;start{gid,hostSeq}拒倒退同gid不重置新gid清snapDisp/inputs/lastOneShot/pendingChoose,双向全带gid房主校验input客人绑房主from,骑士choose重发到快照确认,中途加入同gid,合成startGame清prop;queue230解包game176取msg.t白名单补snap179/input179实时TTL500同key(game+gid+from)只最新;snapClamp数组上限players4/zombies40/enemies48/drops90/events40/choices3+数值枚举字符串钳制,合成bodies tier0..10,inputClamp finite[-1,1]choose整数NaN不软锁,MQTT payload>64KB/topic过长丢弃 | gidSeq238/snapClamp238/inputClamp238/pendingChoose238 |

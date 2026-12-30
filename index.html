@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v237">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v238">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -590,7 +590,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v237 · 2026-12-31';
+const VERSION='v238 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5272,8 +5272,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v237'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v237'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v238'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v238'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13419,14 +13419,107 @@ function mqttDecode45(bytes){
  while(i<b.length){const x=b[i++];len|=(x&127)<<shift;shift+=7;if(!(x&128))break}
  const type=b[0]>>4,body=b.slice(i,i+len);
  if(type!==3)return{type};
+ if(body.length<2)return null; // payload238畸形包丢弃
  const tl=(body[0]<<8)|body[1];
+ if(tl>128||2+tl>body.length)return null; // payload238 topic长度校验
+ if(body.length-(2+tl)>65536)return null; // payload238 payload>64KB丢弃防冻结
  const topic=new TextDecoder().decode(body.slice(2,2+tl));
  const payload=new TextDecoder().decode(body.slice(2+tl));
  return{type,topic,payload}}
+
+// ===== v238 四局快照gid+seq+from绑定+钳制(gidSeq238/snapClamp238/inputClamp238) =====
+// 范式同气球balloonGid228:房主start生成gid,快照{gid,seq++},客人只收gid匹配且seq递增;
+// start{gid,hostSeq}拒绝倒退,同gid重复start不重置(不重复发奖),新gid才复位;
+// 双向消息全带gid,房主校验input gid,客人绑定房主from不符丢弃。
+function gid238(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
+function num238(v,lo,hi,d=0){v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d}
+function int238(v,lo,hi,d=0){return Math.round(num238(v,lo,hi,d))}
+function str238(v,n=40){return typeof v==='string'?v.slice(0,n):''}
+function startGate238(state,m){ // 返回'new'|'same'|null(拒绝)
+ if(!m||typeof m.gid!=='string'||!m.gid||m.gid.length>64)return null;
+ const hs=int238(m.hostSeq,0,1e9,0);
+ if(state.gid238===m.gid)return'same'; // 同gid重复start:不重置rewarded/snap
+ if(hs<=(state.hostSeq238||0))return null; // 旧hostSeq重放拒绝
+ state.gid238=m.gid;state.hostSeq238=hs;state.snapSeq238=0;state.lastSnapSeq238=0;
+ return'new'}
+function hostStart238(state){state.gid238=gid238();state.hostSeq238=(state.hostSeq238||0)+1;
+ state.snapSeq238=0;state.lastSnapSeq238=0;return{gid:state.gid238,hostSeq:state.hostSeq238}}
+function snapGate238(state,m){ // 快照:gid匹配+seq>last才接受
+ if(!m||!state.gid238||m.gid!==state.gid238)return false;
+ const seq=int238(m.seq,0,1e12,0);
+ if(seq<=(state.lastSnapSeq238||0))return false;
+ state.lastSnapSeq238=seq;return true}
+function inputClamp238(inp){ // inputClamp238 finite[-1,1]+choose整数,NaN不软锁
+ const o=inp&&typeof inp==='object'?inp:{};
+ const out={mx:num238(o.mx,-1,1),my:num238(o.my,-1,1),
+  aimX:num238(o.aimX,-1,1),aimY:num238(o.aimY,-1,1)};
+ for(const k of['fire','throw','dodge','dash','switch','reload','grenade','atk','skill','autoAim','roll'])
+  if(o[k])out[k]=true;
+ if(Number.isInteger(o.choose)&&o.choose>=0&&o.choose<=2)out.choose=o.choose;
+ if(Number.isInteger(o.seq217)&&o.seq217>=0)out.seq217=o.seq217;
+ return out}
+const SNAP_ARR238={players:4,zombies:40,enemies:48,drops:90,events:40,choices:3,shots:60,
+ bullets:90,pickups:40,projectiles:90,zones:40,particles:60,grenades:20,barrels:20,
+ teamScores:4,fly190:8,bodies:90,unlocked:4};
+function snapWalk238(v,key,depth){
+ if(v===null||typeof v==='boolean')return v;
+ if(typeof v==='number')return Number.isFinite(v)?
+  Math.max(-1e6,Math.min(1e6,(key==='x'||key==='y')?Math.max(-20000,Math.min(20000,v)):v)):0;
+ if(typeof v==='string')return v.slice(0,key==='desc'||key==='name'||key==='objective'?80:40);
+ if(Array.isArray(v)){if(depth>4)return[];
+  const cap=SNAP_ARR238[key]||40;
+  return v.slice(0,cap).map(e=>snapWalk238(e,'',depth+1))}
+ if(v&&typeof v==='object'){if(depth>4)return{};
+  const out={};let n=0;
+  for(const k of Object.keys(v)){if(n++>=64)break;
+   if(k==='__proto__'||k==='constructor'||k==='prototype')continue;
+   const val=snapWalk238(v[k],k,depth+1);if(val!==undefined)out[k]=val}
+  return out}
+ return undefined}
+function snapClamp238(kind,snap){ // snapClamp238客人快照零校验修复:畸形包不冻结paint
+ if(!snap||typeof snap!=='object'||Array.isArray(snap))return null;
+ const s=snapWalk238(snap,'',0);
+ const arr=k=>{if(!Array.isArray(s[k]))s[k]=[];s[k]=s[k].filter(e=>e&&typeof e==='object')};
+ arr('players');arr('events');
+ if(kind==='snow'){arr('shots');arr('pickups');arr('teamScores');
+  s.mode=s.mode==='2v2'?'2v2':'ffa';s.timeLeft=num238(s.timeLeft,0,1000);s.over=!!s.over;
+  for(const p of s.players){p.hp=num238(p.hp,0,1000);p.score=int238(p.score,0,1e7);
+   p.ball=num238(p.ball,0,100);p.team=p.team?1:0}}
+ else if(kind==='zombie'){arr('zombies');arr('bullets');arr('grenades');arr('pickups');
+  arr('barrels');arr('choices');
+  s.map=s.map==='station'?'station':'farm';
+  s.difficulty=['easy','normal','hard'].includes(s.difficulty)?s.difficulty:'normal';
+  s.phase=['fight','upgrade','over'].includes(s.phase)?s.phase:'fight';
+  s.wave=int238(s.wave,0,99);s.score=int238(s.score,0,1e7);s.kills=int238(s.kills,0,1e7);
+  s.over=!!s.over;s.won=!!s.won;
+  if(!s.chosen||typeof s.chosen!=='object'||Array.isArray(s.chosen))s.chosen={};
+  for(const k of Object.keys(s.chosen))s.chosen[k]=int238(s.chosen[k],0,2);
+  if(!s.event||typeof s.event!=='object')s.event=null;
+  for(const p of s.players){p.hp=num238(p.hp,0,1e6);p.maxHp=num238(p.maxHp,1,1e6,100);
+   p.weapon=int238(p.weapon,0,3);p.score=int238(p.score,0,1e7);p.kills=int238(p.kills,0,1e7)}}
+ else if(kind==='knight'){arr('enemies');arr('drops');arr('projectiles');arr('zones');
+  arr('particles');arr('choices');s.players=s.players.slice(0,2);
+  s.stage=int238(s.stage,1,10,1);
+  s.phase=['fight','choice','deadchoice','levelup','over'].includes(s.phase)?s.phase:'fight';
+  s.over=!!s.over;s.won=!!s.won;s.kills=int238(s.kills,0,1e7);s.score=int238(s.score,0,1e7);
+  if(s.arena194&&!['circle','square'].includes(s.arena194.shape))s.arena194=null;
+  for(const p of s.players){p.hp=num238(p.hp,0,1e6);p.maxHp=num238(p.maxHp,1,1e6,100);
+   if(!Array.isArray(p.fly190))p.fly190=[]}
+  for(const e of s.enemies)e.r=num238(e.r,1,200,14)}
+ if(kind==='snow'||kind==='zombie')while(s.players.length<4)
+  s.players.push({x:0,y:0,hp:0,maxHp:100,score:0,kills:0,ball:0,alive:false,team:s.players.length%2,weapon:0});
+ return s}
+function bodiesClamp238(bodies){ // 合成bodies tier0..10坐标半径钳制
+ if(!Array.isArray(bodies))return[];
+ return bodies.slice(0,90).filter(b=>Array.isArray(b)).map(b=>
+  [int238(b[0],0,10),num238(b[1],-1000,1000,192),num238(b[2],-1000,1000,100),
+   num238(b[3],2,80,10),num238(b[4],-100,100)])}
 function queue230(q,obj,pkt,now){ // queue230离线队列:实时包TTL500ms同类只留最新,hello3秒,事件10秒;满时淘汰最旧实时包不丢新事件
- const t=obj&&obj.t||'',rt=['coopPos','state','input','snap','snapshot','pos'].includes(t);
- const ttl=rt?500:(t==='hello'||t==='welcome')?3000:10000;
- const key=rt||t==='hello'||t==='welcome'?t+':'+(obj.from||''):null;
+ const inner238=obj&&obj.t==='game176'&&obj.msg&&typeof obj.msg==='object'?obj.msg:obj; // queue230分类前解包game176取msg.t,村庄四局快照不进10秒事件队列重放
+ const t=inner238&&inner238.t||'',
+  rt=['coopPos','state','input','snap','snapshot','pos','snap179','input179'].includes(t); // queue230白名单补snap179/input179及各局变体,实时TTL500同key只最新(choose靠重发)
+ const ttl=rt?500:(t==='hello'||t==='welcome'||t==='hello179'||t==='welcome179')?3000:10000;
+ const key=rt||ttl===3000?(obj&&obj.game||'')+':'+t+':'+(inner238.gid||'')+':'+(inner238.from||''):null; // key含game+gid+from
  let out=q.filter(e=>now-e.at<=e.ttl&&(!key||e.key!==key));
  out.push({pkt,at:now,ttl,key,rt});
  while(out.length>20){const i=out.findIndex(e=>e.rt);out.splice(i>=0?i:0,1)}
@@ -13594,34 +13687,47 @@ function propSfx57(id){if(typeof softTone14!=='function')return;
  else if(id==='flower'||id==='tea'){softTone14(880);setTimeout(()=>softTone14(1175),80)}
  else{softTone14(520);setTimeout(()=>softTone14(300),70)}} // 溅落/送花音
 // --- 对战会话逻辑(纯逻辑,回环测试与真机共用) ---
-function session45({role,id,send,now=()=>Date.now()}){
+function session45({role,id,send,now=()=>Date.now()}){ // gidSeq238合成对称gid
  const state={phase:'lobby',seed:0,myScore:0,oppScore:0,oppBodies:[],
-  pendingAttack:0,lastSeen:0,rematchMe:false,rematchOpp:false,oppOver:false,propEvents:[],propIds:new Set()};
+  pendingAttack:0,lastSeen:0,rematchMe:false,rematchOpp:false,oppOver:false,propEvents:[],propIds:new Set(),
+  gid238:null,hostSeq238:0,snapSeq238:0,lastSnapSeq238:0,peer238:null};
  function startGame(seed){
-  state.seed=seed;state.phase='playing';state.myScore=0;state.oppScore=0;
+  state.seed=int238(seed,1,2147483646,1);state.phase='playing';state.myScore=0;state.oppScore=0;
   state.oppBodies=[];state.pendingAttack=0;state.rematchMe=false;state.startedAt226=now();
-  state.rematchOpp=false;state.oppOver=false;state.lastSeen=now()}
+  state.rematchOpp=false;state.oppOver=false;state.lastSeen=now();
+  state.propIds=new Set();state.propEvents=[];state.snapSeq238=0} // startGame清propIds/propEvents
+ function hostBegin238(){const g=hostStart238(state);
+  const seed=1+Math.floor(Math.random()*2147483646);
+  startGame(seed);send({t:'start',from:id,seed,...g})}
  const api={
   state,
-  hello(){if(role==='guest')send({t:'hello',from:id})},
+  hello(){if(role==='guest')send({t:'hello',from:id,gid:state.gid238})},
   onMessage(m){
    if(!m||m.from===id)return;
+   if(m.t==='hello'&&role==='host'){
+    if(state.peer238&&m.from!==state.peer238)return; // from绑定:只认已绑客人
+    if(state.phase!=='lobby')return;
+    state.peer238=m.from;state.lastSeen=now();hostBegin238();return}
+   if(m.t==='start'&&role==='guest'){
+    if(state.peer238&&m.from!==state.peer238)return; // 绑定房主from不符丢弃
+    const gate=startGate238(state,m);if(!gate)return; // 旧hostSeq拒绝
+    state.peer238=m.from;state.lastSeen=now();
+    if(gate==='same')return; // mergeStartSeq226同gid重复start不重置rewarded/分数
+    startGame(m.seed);return}
+   // 其余双向消息全带gid+from绑定,旧gid全丢
+   if(!state.peer238||m.from!==state.peer238)return;
+   if(!state.gid238||m.gid!==state.gid238)return;
    state.lastSeen=now();
-   if(m.t==='hello'&&role==='host'&&state.phase==='lobby'){
-    const seed=1+Math.floor(Math.random()*2147483646);
-    startGame(seed);send({t:'start',from:id,seed});
-   }else if(m.t==='start'&&role==='guest'){
-    if(state.phase==='playing'&&m.seed===state.seed)return; // mergeStartSeq226旧start包不重置整局
-    startGame(m.seed);
-   }else if(m.t==='state'){
-    state.oppScore=m.score||0;state.oppBodies=Array.isArray(m.bodies)?m.bodies.slice(0,90):[]; // mergeCap232
+   if(m.t==='state'){
+    if(!snapGate238(state,m))return; // seq乱序/重复不回退
+    state.oppScore=int238(m.score,0,1e7);state.oppBodies=bodiesClamp238(m.bodies);
    }else if(m.t==='prop'){ // v57:互动道具同步去重
     if(propById57(m.prop)&&m.id&&!state.propIds.has(m.id)){
-     state.propIds.add(m.id);state.propEvents.push({prop:m.prop,id:m.id})}
+     state.propIds.add(str238(m.id,64));state.propEvents.push({prop:m.prop,id:m.id})}
    }else if(m.t==='attack'){
-    if(state.phase==='playing')state.pendingAttack=Math.min(5,state.pendingAttack+Math.max(0,Math.min(5,m.n||0))); // mergeCap232攻击总量封顶
+    if(state.phase==='playing')state.pendingAttack=Math.min(5,state.pendingAttack+Math.max(0,Math.min(5,int238(m.n,0,5)))); // mergeCap232攻击总量封顶
    }else if(m.t==='over'){
-    state.oppScore=m.score||state.oppScore;state.oppOver=true;
+    state.oppScore=int238(m.score,0,1e7)||state.oppScore;state.oppOver=true;
     if(state.phase==='playing')state.phase='won';
    }else if(m.t==='rematch'){
     state.rematchOpp=true;api.checkRematch();
@@ -13629,26 +13735,24 @@ function session45({role,id,send,now=()=>Date.now()}){
     if(state.phase==='playing')state.phase=(now()-(state.startedAt226||0)>20000)?'won':'draw'; // mergeByeGate226开局20秒内离开不判胜防刷
    }},
   checkRematch(){
-   if(state.rematchMe&&state.rematchOpp&&role==='host'){
-    const seed=1+Math.floor(Math.random()*2147483646);
-    startGame(seed);send({t:'start',from:id,seed});
-   }},
+   if(state.rematchMe&&state.rematchOpp&&role==='host')hostBegin238()},
   sendState(score,bodies){
-   state.myScore=score;
-   send({t:'state',from:id,score,bodies})},
-  sendAttack(n){if(n>0)send({t:'attack',from:id,n})},
-  sendProp(prop){if(propById57(prop))send({t:'prop',from:id,prop,id:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)})},
+   state.myScore=int238(score,0,1e7);
+   send({t:'state',from:id,gid:state.gid238,seq:++state.snapSeq238,
+    score:state.myScore,bodies:bodiesClamp238(bodies)})},
+  sendAttack(n){if(n>0)send({t:'attack',from:id,gid:state.gid238,n:int238(n,0,5)})},
+  sendProp(prop){if(propById57(prop))send({t:'prop',from:id,gid:state.gid238,prop,id:id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)})},
   sendOver(score){
    if(state.phase!=='playing')return;
-   state.myScore=score;state.phase='lost';
-   send({t:'over',from:id,score})},
+   state.myScore=int238(score,0,1e7);state.phase='lost';
+   send({t:'over',from:id,gid:state.gid238,score:state.myScore})},
   timeout(){
    if(state.phase!=='playing')return;
    state.phase=state.myScore>state.oppScore?'won':
     state.myScore<state.oppScore?'lost':'draw'},
   rematch(){
-   state.rematchMe=true;send({t:'rematch',from:id});api.checkRematch()},
-  bye(){send({t:'bye',from:id})},
+   state.rematchMe=true;send({t:'rematch',from:id,gid:state.gid238});api.checkRematch()},
+  bye(){send({t:'bye',from:id,gid:state.gid238})},
   isStale(nowMs){return state.phase==='playing'&&state.lastSeen>0&&
    nowMs-state.lastSeen>8000},
  };
@@ -13700,10 +13804,13 @@ function suikaBattle45(role,code,client95){
  let activePtr=null,aiming=false,rewarded=false,staleWarned=false;
  let propFly57=[],propCd57=0,propSel60=null; // v57:互动道具 v60:选中态
  const session=session45({role,id:myId,send:m=>client.send(m)});
+ let lastGid238=null;
  const onMsg95=m=>{
    const before=session.state.phase;
    session.onMessage(m);
-   if(session.state.phase==='playing'&&before!=='playing')beginRound();
+   if(session.state.phase==='playing'&&session.state.gid238!==lastGid238){
+    lastGid238=session.state.gid238;beginRound()} // gidSeq238新gid才复位,同gid重复start不重复发奖
+   else if(session.state.phase==='playing'&&before!=='playing')beginRound();
    if(session.state.phase==='won'&&before==='playing')finish('won');
  };
  const client=client95||mqttClient45(code,onMsg95,s=>{status=s});
@@ -13897,7 +14004,7 @@ function suikaBattle45(role,code,client95){
  save();
 }
 globalThis.__PF45={BROKERS45,makeCode45,brokerFor45,rng45,tierSeq45,attackFor45,
- mqttConnect45,mqttSubscribe45,mqttPublish45,mqttDecode45,session45,suikaMenu45,queue230};
+ mqttConnect45,mqttSubscribe45,mqttPublish45,mqttDecode45,session45,suikaMenu45,queue230,snapClamp238,inputClamp238,bodiesClamp238};
 // 邀请链接 ?room=CODE:打开直接进加入页
 try{
  const roomParam=new URLSearchParams(location.search).get('room');
@@ -18443,7 +18550,7 @@ function peer95({game=0,onStatus=()=>{}}={}){
    try{pc&&pc.close()}catch(e){}}};
  function wire(ch){chan=ch;ch.onopen=()=>{api.connected=true;
    onStatus('已直连');const now230=Date.now();for(const q of queue)if(now230-q.at<=q.ttl)try{ch.send(q.pkt)}catch(e){}queue=[]};
-  ch.onmessage=e=>{try{handler&&handler(JSON.parse(e.data))}catch(err){}};
+  ch.onmessage=e=>{if(typeof e.data==='string'&&e.data.length>65536)return;try{handler&&handler(JSON.parse(e.data))}catch(err){}}; // payload238直连同样64KB上限
   ch.onclose=()=>{api.connected=false;if(!closed)onStatus('直连断开了')}}
  function makePc(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); // v99:STUN拿异地候选,同WiFi走局域网直连
   pc.onconnectionstatechange=()=>{
@@ -21320,15 +21427,19 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
   seats:[{kind:'human',id:role==='host'?id:null,name:'房主'},
    {kind:'ai',id:null,name:'阿梅'},{kind:'ai',id:null,name:'老周'},
    {kind:'ai',id:null,name:'小雪'}],
-  inputs:[{},{},{},{}],lastSeen:[0,0,0,0],snap:null,game:null,full:false};
+  inputs:[{},{},{},{}],lastSeen:[0,0,0,0],snap:null,game:null,full:false,
+  gid238:null,hostSeq238:0,snapSeq238:0,lastSnapSeq238:0,hostId238:null}; // gidSeq238
  const roster=()=>state.seats.map(s=>({kind:s.kind,name:s.name}));
+ const startMsg238=()=>({t:'start',from:id,seed:state.seed,mode:state.mode,seats:roster(),
+  gid:state.gid238,hostSeq:state.hostSeq238});
  function start(seed){
   state.seed=seed||(1+Math.floor(Math.random()*2147483646));
-  state.phase='playing';
+  state.phase='playing';state.inputs=[{},{},{},{}];state.snap=null;
+  if(role==='host')hostStart238(state); // 房主start生成gid
   state.game=snow116({seed:state.seed,mode:state.mode,
    aiFlags:state.seats.map(s=>s.kind==='ai'),
    names:state.seats.map((s,i)=>i===state.mySeat?'你':s.name)});
-  if(role==='host')send({t:'start',from:id,seed:state.seed,mode:state.mode,seats:roster()});
+  if(role==='host')send(startMsg238());
  }
  function snapshot(){
   const g=state.game;if(!g)return null;
@@ -21345,7 +21456,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     vx:Math.round(sh.vx),vy:Math.round(sh.vy),ball:sh.ball,
     r:Math.round(sh.r*10)/10,owner:sh.owner})),
    pickups:g.state.pickups.map(k=>({x:Math.round(k.x),y:Math.round(k.y),kind:k.kind,t:k.t})),
-   events:[...g.state.events]}; // eventsCopy220快照拷贝不偷房主事件
+   events:[...g.state.events],gid:state.gid238,seq:++state.snapSeq238}; // eventsCopy220+gidSeq238快照{gid,seq++}
   return snap}
  function swapTeam200(seat,team){ // setTeam200:与目标队AI座位交换,满队拒绝
   if(seat<0||seat%2===team)return seat>=0;
@@ -21354,29 +21465,29 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
   const tmp=state.seats[seat];state.seats[seat]=state.seats[tgt];state.seats[tgt]=tmp;
   state.inputs[seat]={};state.inputs[tgt]={};
   if(seat===0)state.mySeat=tgt;
-  send({t:'roster',from:id,seats:roster()});
+  send({t:'roster',from:id,gid:state.gid238,seats:roster()});
   const g=state.seats.findIndex(x=>x.kind==='human'&&x.id&&x.id!==id);
-  if(g>0)send({t:'welcome',from:id,to:state.seats[g].id,seat:g,mode:state.mode,seats:roster()});
+  if(g>0)send({t:'welcome',from:id,gid:state.gid238,to:state.seats[g].id,seat:g,mode:state.mode,seats:roster()});
   return true}
  const api={state,start,snapshot,
   setMode(m){if(role!=='host')return;state.mode=m==='2v2'?'2v2':'ffa';
-   send({t:'mode',from:id,mode:state.mode,seats:roster()})}, // v153:房主选模式
+   send({t:'mode',from:id,gid:state.gid238,mode:state.mode,seats:roster()})}, // v153:房主选模式
   setTeam200(team){ // v200:2v2玩家自己选红/蓝队
    if(state.mode!=='2v2'||state.phase==='playing')return false;
-   if(role==='guest'){send({t:'team200',from:id,team});return true}
+   if(role==='guest'){send({t:'team200',from:id,gid:state.gid238,team});return true}
    return swapTeam200(0,team)},
-  hello(){if(role==='guest')send({t:'hello',from:id})},
-  sendInput(input){send({t:'input',from:id,input})},
-  bye(){send({t:'bye',from:id})},
+  hello(){if(role==='guest')send({t:'hello',from:id,gid:state.gid238})},
+  sendInput(input){send({t:'input',from:id,gid:state.gid238,input:inputClamp238(input)})},
+  bye(){send({t:'bye',from:id,gid:state.gid238})},
   tick(dt,localInput){
    if(role!=='host'||state.phase!=='playing'||!state.game)return;
-   state.inputs[state.mySeat>=0?state.mySeat:0]=localInput||{}; // snowFix207房主蓝队输入喂自己座位
+   state.inputs[state.mySeat>=0?state.mySeat:0]=inputClamp238(localInput); // snowFix207+inputClamp238 NaN不软锁
    // 客人超时6秒:AI接管座位
    state.seats.forEach((s,i)=>{
     if(i>0&&s.kind==='human'&&state.lastSeen[i]&&now()-state.lastSeen[i]>6000){
      s.kind='ai';s.id=null;
      if(state.game)state.game.state.players[i].ai=true;
-     send({t:'roster',from:id,seats:roster()})}});
+     send({t:'roster',from:id,gid:state.gid238,seats:roster()})}});
    state.game.update(dt,state.inputs);state.inputs.forEach(q=>{if(q)q.choose=undefined}); // chooseClear220选卡消费即清,连升不被旧下标自动选
    if(state.game.state.over)state.phase='over'},
   onMessage(m){
@@ -21385,40 +21496,56 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     if(m.t==='hello'){
      const exist=state.seats.findIndex(s=>s.id===m.from);
      if(exist>0){state.lastSeen[exist]=now();
-      send({t:'welcome',from:id,to:m.from,seat:exist,mode:state.mode,seats:roster()});return}
+      send({t:'welcome',from:id,gid:state.gid238,to:m.from,seat:exist,mode:state.mode,seats:roster()});
+      if(state.phase==='playing'||state.phase==='over')send(startMsg238()); // 中途/重连同gid补start,不重置
+      return}
      const seat=state.seats.findIndex((s,i)=>i>0&&s.kind==='ai');
-     if(seat<0){send({t:'full',from:id,to:m.from});return}
+     if(seat<0){send({t:'full',from:id,gid:state.gid238,to:m.from});return}
      state.seats[seat]={kind:'human',id:m.from,name:'朋友'+(seat+1)};
      state.lastSeen[seat]=now();
-     send({t:'welcome',from:id,to:m.from,seat,mode:state.mode,seats:roster()});
-     send({t:'roster',from:id,seats:roster()});
+     send({t:'welcome',from:id,gid:state.gid238,to:m.from,seat,mode:state.mode,seats:roster()});
+     send({t:'roster',from:id,gid:state.gid238,seats:roster()});
      if(state.phase==='playing'){ // snowMidJoin229中途加入不继承AI成绩:个人字段重置回出生点
       const pl229=state.game.state.players[seat],sp229=SNOW116.spawns[seat];
       Object.assign(pl229,{ai:false,name:'朋友'+(seat+1),x:sp229[0],y:sp229[1],vx:0,vy:0,kx:0,ky:0,hp:100,score:0,ball:SNOW116.minBall,alive:true,respawnT:0,iframes:1.5,combo:0,comboT:0,shieldT:0,powerT:0,chillT:0});
-      send({t:'start',from:id,seed:state.seed,mode:state.mode,seats:roster()})}
+      send(startMsg238())} // 中途加入同gid
     }else if(m.t==='team200'){
      const seat=state.seats.findIndex(s=>s.id===m.from);
-     if(seat>0&&state.mode==='2v2'&&state.phase!=='playing')swapTeam200(seat,m.team?1:0);
+     if(seat>0&&state.mode==='2v2'&&state.phase!=='playing'&&(!state.gid238||m.gid===state.gid238))swapTeam200(seat,m.team?1:0);
     }else if(m.t==='input'){
      const seat=state.seats.findIndex(s=>s.id===m.from);
-     if(seat>0){state.inputs[seat]=m.input||{};state.lastSeen[seat]=now()}
+     if(seat>0&&state.gid238&&m.gid===state.gid238){state.inputs[seat]=inputClamp238(m.input);state.lastSeen[seat]=now()} // 房主校验input gid,旧input不污染新局
     }else if(m.t==='bye'){
      const seat=state.seats.findIndex(s=>s.id===m.from);
-     if(seat>0){state.seats[seat].kind='ai';state.seats[seat].id=null;
+     if(seat>0&&(!state.gid238||m.gid===state.gid238)){state.seats[seat].kind='ai';state.seats[seat].id=null;
       state.inputs[seat]={};
       if(state.game)state.game.state.players[seat].ai=true;
-      send({t:'roster',from:id,seats:roster()})}}
-   }else{ // guest
-    if(m.t==='welcome'&&m.to===id){state.mySeat=m.seat;state.seats=m.seats;
-     if(m.mode)state.mode=m.mode}
-    else if(m.t==='mode'){state.mode=m.mode;if(m.seats)state.seats=m.seats}
+      send({t:'roster',from:id,gid:state.gid238,seats:roster()})}}
+   }else{ // guest:绑定房主from不符丢弃
+    if(m.t==='welcome'&&m.to===id){
+     if(state.hostId238&&m.from!==state.hostId238)return;
+     state.hostId238=m.from;state.mySeat=int238(m.seat,0,3,-1);
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4);
+     if(m.mode)state.mode=m.mode==='2v2'?'2v2':'ffa'}
+    else if(state.hostId238&&m.from!==state.hostId238)return;
+    else if(m.t==='mode'){if(m.gid&&state.gid238&&m.gid!==state.gid238)return;
+     state.mode=m.mode==='2v2'?'2v2':'ffa';if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4)}
     else if(m.t==='full'&&m.to===id)state.full=true;
-    else if(m.t==='roster')state.seats=m.seats;
-    else if(m.t==='start'){state.seed=m.seed;state.seats=m.seats||state.seats;state.snap=null; // staleSnap225新局清旧终局快照
-     if(m.mode)state.mode=m.mode;state.phase='playing'}
-    else if(m.t==='snap'){state.snap=m.snap;
-     if(m.snap&&m.snap.over)state.phase='over'}
-    else if(m.t==='bye')state.phase='hostleft'}}};
+    else if(m.t==='roster'){if(m.gid&&state.gid238&&m.gid!==state.gid238)return;
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4)}
+    else if(m.t==='start'){
+     const gate=startGate238(state,m);if(!gate)return; // 旧hostSeq拒绝
+     state.hostId238=m.from;
+     if(gate==='same')return; // 同gid重复start不重置rewarded/snap
+     state.seed=int238(m.seed,1,2147483646,1);
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4);
+     state.snap=null;state.inputs=[{},{},{},{}]; // staleSnap225新gid清旧终局快照/inputs
+     if(m.mode)state.mode=m.mode==='2v2'?'2v2':'ffa';state.phase='playing'}
+    else if(m.t==='snap'){
+     if(!snapGate238(state,m))return; // gid匹配+seq递增,旧终局迟到不重复发奖
+     const snap=snapClamp238('snow',m.snap);if(!snap)return;
+     state.snap=snap;if(snap.over)state.phase='over'}
+    else if(m.t==='bye'){if(!state.gid238||m.gid===state.gid238)state.phase='hostleft'}}}};
  return api}
 function snowMenu116(){
  panel('❄️ 滚雪球大战<br>走动就会自动滚雪球,走得越快滚得越大:小球快、大球慢而重,大/满档溅射+冰冻减速,连击加分;「扔」投掷、「闪」翻滚有无敌帧。深雪区滚得更快,冰面滑;热可可回血、星星强化、雪盾挡一球。KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。',
@@ -21648,10 +21775,10 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
     while(acc>=1/60){acc-=1/60;session.tick(1/60,{...inp});
      inp.throw=false;inp.dodge=false}
     snapT-=dt;
-    if(snapT<=0){snapT=.1;client.send({t:'snap',from:myId,snap:session.snapshot()})}}
+    if(snapT<=0){snapT=.1;{const sn238=session.snapshot();if(sn238)client.send({t:'snap',from:myId,gid:sn238.gid,seq:sn238.seq,snap:sn238})}}}
    else if(session.state.phase==='over'&&(session.state.overSnap220||0)<3){ // snowOverSnap220终局补发3次客人能收到结算
     snapT-=dt;if(snapT<=0){snapT=.15;session.state.overSnap220=(session.state.overSnap220||0)+1;
-     client.send({t:'snap',from:myId,snap:session.snapshot()})}}}
+     {const sn238=session.snapshot();if(sn238)client.send({t:'snap',from:myId,gid:sn238.gid,seq:sn238.seq,snap:sn238})}}}}
   else{ // guest
    helloT-=dt;
    if(helloT<=0){helloT=1;
@@ -21663,8 +21790,8 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
    if(mode==='guest'){if(session.state.snap)session.state.snap.events=[]}
    else if(session&&session.state.game)session.state.game.state.events.length=0;
    else if(game)game.state.events.length=0}
-  if(session&&session.state.seed&&session.state.seed!==lastSeed116){
-   lastSeed116=session.state.seed;rewarded=false;pops=[]} // 客人跟随房主重开,奖励重置
+  if(session&&session.state.gid238&&session.state.gid238!==lastSeed116){
+   lastSeed116=session.state.gid238;rewarded=false;pops=[];snapDisp=null} // gidSeq238新gid才复位,gid变snapDisp=null
   if(v&&v.over){finish(v);if(v.restart183&&mode!=='guest')restart(v.stage)}
   // --- 雪原背景 v152:远山松林/围栏彩旗/深雪冰面/落雪 ---
   rect(0,0,384,192,'#b9dcf5');rect(0,26,384,20,'#d6ecfb');
@@ -22284,19 +22411,23 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
   seats:[{kind:'human',id:role==='host'?id:null,name:'房主'},
    {kind:'ai',id:null,name:'阿梅'},{kind:'ai',id:null,name:'老周'},
    {kind:'ai',id:null,name:'小雪'}],
-  inputs:[{},{},{},{}],lastSeen:[0,0,0,0],snap:null,game:null,full:false};
+  inputs:[{},{},{},{}],lastSeen:[0,0,0,0],snap:null,game:null,full:false,
+  gid238:null,hostSeq238:0,snapSeq238:0,lastSnapSeq238:0,hostId238:null,lastOneShot217:{}}; // gidSeq238
  const roster=()=>state.seats.map(s=>({kind:s.kind,name:s.name}));
+ const startMsg238=()=>({t:'start',from:id,seed:state.seed,difficulty:state.difficulty,
+  map:state.map,seats:roster(),gid:state.gid238,hostSeq:state.hostSeq238});
  function start(seed){
   state.seed=seed||(1+Math.floor(Math.random()*2147483646));
-  state.phase='playing';
+  state.phase='playing';state.inputs=[{},{},{},{}];state.snap=null;
+  state.lastOneShot217={}; // gid变清lastOneShot
+  if(role==='host')hostStart238(state);
   state.game=zombie165({seed:state.seed,difficulty:state.difficulty,map:state.map,
    aiFlags:state.seats.map(s=>s.kind==='ai'),
    names:state.seats.map((s,i)=>i===state.mySeat?'你':s.name)});
-  if(role==='host')send({t:'start',from:id,seed:state.seed,
-   difficulty:state.difficulty,map:state.map,seats:roster()})}
+  if(role==='host')send(startMsg238())}
  function snapshot(){
   const g=state.game;if(!g)return null;const s=g.state;
-  return{seed:state.seed,difficulty:s.difficulty,map:s.map,wave:s.wave,
+  return{gid:state.gid238,seq:++state.snapSeq238,seed:state.seed,difficulty:s.difficulty,map:s.map,wave:s.wave,
    phase:s.phase,toSpawn:s.toSpawn,score:s.score,kills:s.kills,time:s.time,
    over:s.over,won:s.won,upgradeT:s.upgradeT,choices:s.choices,chosen:s.chosen,event:s.event,
    players:s.players.map(p=>({x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,
@@ -22320,18 +22451,18 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
   setSettings(difficulty,map){if(role!=='host')return;
    if(ZOMBIE165.difficulties[difficulty])state.difficulty=difficulty;
    if(ZOMBIE165.maps[map])state.map=map;
-   send({t:'settings',from:id,difficulty:state.difficulty,map:state.map,seats:roster()})},
-  hello(){if(role==='guest')send({t:'hello',from:id})},
-  sendInput(input){send({t:'input',from:id,input})},
-  bye(){send({t:'bye',from:id})},
+   send({t:'settings',from:id,gid:state.gid238,difficulty:state.difficulty,map:state.map,seats:roster()})},
+  hello(){if(role==='guest')send({t:'hello',from:id,gid:state.gid238})},
+  sendInput(input){send({t:'input',from:id,gid:state.gid238,input:inputClamp238(input)})},
+  bye(){send({t:'bye',from:id,gid:state.gid238})},
   tick(dt,localInput){
    if(role!=='host'||state.phase!=='playing'||!state.game)return;
-   state.inputs[0]=localInput||{};
+   state.inputs[0]=inputClamp238(localInput); // inputClamp238 NaN不软锁
    state.seats.forEach((s,i)=>{
     if(i>0&&s.kind==='human'&&state.lastSeen[i]&&now()-state.lastSeen[i]>6000){
      s.kind='ai';s.id=null;
      if(state.game)state.game.state.players[i].ai=true;
-     send({t:'roster',from:id,seats:roster()})}});
+     send({t:'roster',from:id,gid:state.gid238,seats:roster()})}});
    state.lastOneShot217=state.lastOneShot217||{};
    state.inputs.forEach((inp,i)=>{if(inp&&inp.seq217){ // oneShot217客人重发去重:同seq只消费一次
     if(state.lastOneShot217[i]>=inp.seq217){inp.grenade=false;inp.switch=false;inp.dash=false;inp.reload=false}
@@ -22346,43 +22477,60 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
     if(m.t==='hello'){
      const exist=state.seats.findIndex(s=>s.id===m.from);
      if(exist>0){state.lastSeen[exist]=now();
-      send({t:'welcome',from:id,to:m.from,seat:exist,difficulty:state.difficulty,
-       map:state.map,seats:roster()});return}
+      send({t:'welcome',from:id,gid:state.gid238,to:m.from,seat:exist,difficulty:state.difficulty,
+       map:state.map,seats:roster()});
+      if(state.phase==='playing'||state.phase==='over')send(startMsg238());
+      return}
      const seat=state.seats.findIndex((s,i)=>i>0&&s.kind==='ai');
-     if(seat<0){send({t:'full',from:id,to:m.from});return}
+     if(seat<0){send({t:'full',from:id,gid:state.gid238,to:m.from});return}
      state.seats[seat]={kind:'human',id:m.from,name:'朋友'+(seat+1)};
      state.lastSeen[seat]=now();
-     send({t:'welcome',from:id,to:m.from,seat,difficulty:state.difficulty,
+     send({t:'welcome',from:id,gid:state.gid238,to:m.from,seat,difficulty:state.difficulty,
       map:state.map,seats:roster()});
-     send({t:'roster',from:id,seats:roster()});
+     send({t:'roster',from:id,gid:state.gid238,seats:roster()});
      if(state.phase==='playing'){ // zombieMidJoin229中途加入不继承AI成绩/强化/武器
       const pl229=state.game.state.players[seat];
       Object.assign(pl229,{ai:false,name:'朋友'+(seat+1),hp:100,maxHp:100,downed:false,dead:false,bleedT:0,reviveP:0,score:0,kills:0,weapon:0,unlocked:[true,true,false,false],mags:[12,6,30,5],reserves:[999,24,90,15],ammo:12,reserve:999,grenades:2,dmgMul:1,speedMul:1,rateMul:1,armor:0,combo:0,comboT:0,rapidT:0,powerT:0,shieldT:0,speedT:0,pierce:0,multi:0,leech:0,magnet:0,dashCdMul:1,comboWindow:3.5,iframes:1.5,joinWave229:state.game.state.wave});
       delete state.game.state.chosen[seat];
-      send({t:'start',from:id,seed:state.seed,difficulty:state.difficulty,
-       map:state.map,seats:roster()})}
+      send(startMsg238())} // 中途加入同gid
     }else if(m.t==='input'){
      const seat=state.seats.findIndex(s=>s.id===m.from);
-     if(seat>0){state.inputs[seat]=m.input||{};state.lastSeen[seat]=now()}
+     if(seat>0&&state.gid238&&m.gid===state.gid238){state.inputs[seat]=inputClamp238(m.input);state.lastSeen[seat]=now()}
     }else if(m.t==='bye'){
      const seat=state.seats.findIndex(s=>s.id===m.from);
-     if(seat>0){state.seats[seat].kind='ai';state.seats[seat].id=null;
+     if(seat>0&&(!state.gid238||m.gid===state.gid238)){state.seats[seat].kind='ai';state.seats[seat].id=null;
       state.inputs[seat]={};
       if(state.game)state.game.state.players[seat].ai=true;
-      send({t:'roster',from:id,seats:roster()})}}
-   }else{
-    if(m.t==='welcome'&&m.to===id){state.mySeat=m.seat;state.seats=m.seats;
-     state.difficulty=m.difficulty||state.difficulty;state.map=m.map||state.map}
-    else if(m.t==='settings'){state.difficulty=m.difficulty;state.map=m.map;
-     if(m.seats)state.seats=m.seats}
+      send({t:'roster',from:id,gid:state.gid238,seats:roster()})}}
+   }else{ // guest绑定房主from
+    if(m.t==='welcome'&&m.to===id){
+     if(state.hostId238&&m.from!==state.hostId238)return;
+     state.hostId238=m.from;state.mySeat=int238(m.seat,0,3,-1);
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4);
+     if(['easy','normal','hard'].includes(m.difficulty))state.difficulty=m.difficulty;
+     if(['farm','station'].includes(m.map))state.map=m.map}
+    else if(state.hostId238&&m.from!==state.hostId238)return;
+    else if(m.t==='settings'){if(m.gid&&state.gid238&&m.gid!==state.gid238)return;
+     if(['easy','normal','hard'].includes(m.difficulty))state.difficulty=m.difficulty;
+     if(['farm','station'].includes(m.map))state.map=m.map;
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4)}
     else if(m.t==='full'&&m.to===id)state.full=true;
-    else if(m.t==='roster')state.seats=m.seats;
-    else if(m.t==='start'){state.seed=m.seed;state.seats=m.seats||state.seats;state.snap=null; // staleSnap225
-     state.difficulty=m.difficulty||state.difficulty;state.map=m.map||state.map;
+    else if(m.t==='roster'){if(m.gid&&state.gid238&&m.gid!==state.gid238)return;
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4)}
+    else if(m.t==='start'){
+     const gate=startGate238(state,m);if(!gate)return;
+     state.hostId238=m.from;if(gate==='same')return; // 同gid不重置
+     state.seed=int238(m.seed,1,2147483646,1);
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4);
+     state.snap=null;state.inputs=[{},{},{},{}];state.lastOneShot217={}; // staleSnap225新gid清旧快照
+     if(['easy','normal','hard'].includes(m.difficulty))state.difficulty=m.difficulty;
+     if(['farm','station'].includes(m.map))state.map=m.map;
      state.phase='playing'}
-    else if(m.t==='snap'){state.snap=m.snap;
-     if(m.snap&&m.snap.over)state.phase='over'}
-    else if(m.t==='bye')state.phase='hostleft'}}};
+    else if(m.t==='snap'){
+     if(!snapGate238(state,m))return;
+     const snap=snapClamp238('zombie',m.snap);if(!snap)return;
+     state.snap=snap;if(snap.over)state.phase='over'}
+    else if(m.t==='bye'){if(!state.gid238||m.gid===state.gid238)state.phase='hostleft'}}}};
  return api}
 let zombieSel165={difficulty:'normal',map:'farm'};
 function zombieMenu165(){
@@ -22458,7 +22606,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    const g=mode==='solo'?game:session.state.game;if(!g)return null;
    return g.state}
   const snap=session.state.snap;if(!snap)return null;
-  if(!snapDisp||snapDisp.seed!==snap.seed)snapDisp=JSON.parse(JSON.stringify(snap));
+  if(!snapDisp||snapDisp.gid!==snap.gid)snapDisp=JSON.parse(JSON.stringify(snap)); // gidSeq238
   snap.players.forEach((p,i)=>{const d=snapDisp.players[i];
    d.x+=(p.x-d.x)*.5;d.y+=(p.y-d.y)*.5;
    Object.assign(d,p,{x:d.x,y:d.y})});
@@ -22780,7 +22928,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     snapT-=dt;
     if(snapT<=0&&(session.state.phase!=='over'||(session.state.overSnap221||0)<3)){ // zombieOverSnap221终局只补发3次不无限发
      snapT=.1;if(session.state.phase==='over')session.state.overSnap221=(session.state.overSnap221||0)+1;
-     client.send({t:'snap',from:myId,snap:session.snapshot()})}}}
+     {const sn238=session.snapshot();if(sn238)client.send({t:'snap',from:myId,gid:sn238.gid,seq:sn238.seq,snap:sn238})}}}}
   else{helloT-=dt;
    if(helloT<=0){helloT=1;session.hello()} // reHello229周期重握手,超时被AI接管后能夺回座位
    inputT-=dt;chooseResendT201-=dt;
@@ -22795,8 +22943,9 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    if(mode==='guest'){if(session.state.snap)session.state.snap.events=[]}
    else if(session&&session.state.game)session.state.game.state.events.length=0;
    else if(game)game.state.events.length=0}
-  if(session&&session.state.seed&&session.state.seed!==lastSeed165){
-   lastSeed165=session.state.seed;rewarded=false;pops=[]}
+  if(session&&session.state.gid238&&session.state.gid238!==lastSeed165){
+   lastSeed165=session.state.gid238;rewarded=false;pops=[];snapDisp=null;
+   pendingChoose201=undefined;oneShot217=null;oneShotSeq217=0;queued.choose=undefined} // gidSeq238 gid变清lastOneShot/oneShotSeq/pendingChoose
   if(v&&v.over)finish(v);
   const me0=v?v.players[mySeat()]:null;
   const camT=zombieCamera167(me0?{x:me0.x+me0.aimX*26,y:me0.y+me0.aimY*18}:null);
@@ -27291,11 +27440,15 @@ function knightSession179({role,id,send}){
   seats:[{kind:'human',id:role==='host'?id:null,name:'房主',prof:null},
          {kind:'open',id:null,name:'等朋友',prof:null}],
   inputs:[{},{}],game:null,full:false,hostProf:null,
-  startSeq213:0,clock213:0,inputAt213:-9}; // v213开局序号/客人输入超时
+  startSeq213:0,clock213:0,inputAt213:-9,
+  gid238:null,hostSeq238:0,snapSeq238:0,lastSnapSeq238:0,hostId238:null}; // v213+gidSeq238
+ const startMsg238=()=>({t:'start179',from:id,stage:state.stage,seed:state.seed,
+  seq213:state.startSeq213,gid:state.gid238,hostSeq:state.hostSeq238,
+  seats:state.seats.map(x=>({kind:x.kind,name:x.name}))});
  function snapshot(){
   if(!state.game)return null;const s=state.game.state;
   const R=v=>Math.round(v||0),R2=v=>Math.round((v||0)*100)/100; // v213坐标取整降流量
-  return{stage:s.stage,phase:s.phase,over:s.over,won:s.won,choice:s.choice,
+  return{gid:state.gid238,seq:++state.snapSeq238,stage:s.stage,phase:s.phase,over:s.over,won:s.won,choice:s.choice,
    choices:s.choices,restart183:s.restart183,deadSeat:s.deadSeat,kills:s.kills,gold:s.gold,xp:s.xp,mat:s.mat,score:s.score,
    toSpawn:s.toSpawn,time:R2(s.time),waveIdx:s.waveIdx,waves:s.waves,objective:s.objective,
    runLevel:s.runLevel,runXp:R(s.runXp),xpNeed:s.xpNeed,bossAt:s.bossAt,bossSpawned:s.bossSpawned,
@@ -27337,9 +27490,9 @@ function knightSession179({role,id,send}){
     life:R2(q.life),maxLife:q.maxLife})),
    events:[...s.events]}} /*eventsCopy220*/
  const api={state,snapshot,
-  hello(prof){if(role==='guest')send({t:'hello179',from:id,prof})},
-  sendInput(input){send({t:'input179',from:id,input})},
-  bye(){send({t:'bye179',from:id})},
+  hello(prof){if(role==='guest')send({t:'hello179',from:id,gid:state.gid238,prof})},
+  sendInput(input){send({t:'input179',from:id,gid:state.gid238,input:inputClamp238(input)})},
+  bye(){send({t:'bye179',from:id,gid:state.gid238})},
   start(stage,seed,hostProf){
    state.stage=stage||state.stage;state.seed=seed||(1+Math.floor(Math.random()*2147483646));
    if(hostProf)state.hostProf=hostProf;
@@ -27347,15 +27500,13 @@ function knightSession179({role,id,send}){
    const profs=[state.hostProf||knightFresh179()];
    if(state.seats[1].kind==='human')profs.push(state.seats[1].prof||knightFresh179());
    state.game=knightSim179({stage:state.stage,seed:state.seed,profiles:profs});
-   state.startSeq213++;state.inputs=[{},{}];state.inputAt213=state.clock213;
-   if(role==='host')send({t:'start179',from:id,stage:state.stage,seed:state.seed,
-    seq213:state.startSeq213,
-    seats:state.seats.map(s=>({kind:s.kind,name:s.name}))})},
+   state.startSeq213++;state.inputs=[{},{}];state.inputAt213=state.clock213;state.snap=null;
+   if(role==='host'){hostStart238(state);send(startMsg238())}},
   tick(dt,localInput){
    if(role!=='host'||!state.game)return;
    state.clock213+=dt;
    if(state.clock213-state.inputAt213>.5)state.inputs[1]={}; // v213客人输入超时0.5s清零,不一直走
-   state.inputs[0]=localInput||{};
+   state.inputs[0]=inputClamp238(localInput); // inputClamp238
    state.game.update(dt,state.inputs);state.inputs.forEach(q=>{if(q)q.choose=undefined}); // chooseClear223骑士选卡消费即清
    if(state.game.state.over)state.phase='over'},
   onMessage(m){
@@ -27363,45 +27514,54 @@ function knightSession179({role,id,send}){
    if(role==='host'){
     if(m.t==='hello179'){
      if(state.seats[1].kind==='human'&&state.seats[1].id!==m.from){
-      send({t:'full179',from:id,to:m.from});return}
+      send({t:'full179',from:id,gid:state.gid238,to:m.from});return}
      const wasHuman213=state.seats[1].kind==='human'&&state.seats[1].id===m.from;
      if(!wasHuman213&&state.game&&state.phase==='playing'&&state.game.state.time>20&&
       state.game.state.players.length<2){ // knightMidJoin223打到中途新客人加入不重置整局,请等下一局
-      send({t:'full179',from:id,to:m.from});return}
+      send({t:'full179',from:id,gid:state.gid238,to:m.from});return}
      state.seats[1]={kind:'human',id:m.from,name:'朋友',prof:knightProfClamp232(m.prof)};
-     send({t:'welcome179',from:id,to:m.from,seat:1,stage:state.stage,
+     send({t:'welcome179',from:id,gid:state.gid238,to:m.from,seat:1,stage:state.stage,
       seats:state.seats.map(s=>({kind:s.kind,name:s.name}))});
      if(state.phase==='playing'||state.phase==='over'){
       if(state.game&&state.game.state.players[1])state.game.state.players[1].ghost223=false; // knightByeGhost223接管化身恢复
       if(!wasHuman213&&state.game&&state.game.state.players.length>=2){
-       send({t:'start179',from:id,stage:state.stage,seed:state.seed,seq213:state.startSeq213,
-        seats:state.seats.map(s=>({kind:s.kind,name:s.name}))})}
+       send(startMsg238())} // 中途接管同gid,不重置
       else if(!wasHuman213||!state.game||state.game.state.players.length<2){
        // v213房主先开单人局客人后到:双人重建sim并广播,客人不再观战
        state.phase='playing';
        state.game=knightSim179({stage:state.stage,
         seed:state.seed||(1+Math.floor(Math.random()*2147483646)),
         profiles:[state.hostProf||knightFresh179(),state.seats[1].prof]});
-       state.startSeq213++;state.inputs=[{},{}];state.inputAt213=state.clock213}
-      send({t:'start179',from:id,stage:state.stage,
-       seed:state.seed,seq213:state.startSeq213,
-       seats:state.seats.map(s=>({kind:s.kind,name:s.name}))})}}
-    else if(m.t==='input179'&&state.seats[1].id===m.from){state.inputs[1]=m.input||{};state.inputAt213=state.clock213}
-    else if(m.t==='bye179'&&state.seats[1].id===m.from){
+       state.startSeq213++;state.inputs=[{},{}];state.inputAt213=state.clock213;
+       hostStart238(state)} // 双人重建=新gid
+      send(startMsg238())}}
+    else if(m.t==='input179'&&state.seats[1].id===m.from&&state.gid238&&m.gid===state.gid238){
+     state.inputs[1]=inputClamp238(m.input);state.inputAt213=state.clock213} // 房主校验input gid
+    else if(m.t==='bye179'&&state.seats[1].id===m.from&&(!state.gid238||m.gid===state.gid238)){
      state.seats[1]={kind:'open',id:null,name:'等朋友',prof:null};state.inputs[1]={};
      if(state.game&&state.game.state.players[1]){const gp=state.game.state.players[1];
       gp.ghost223=true;gp.dead=false;gp.hp=Math.max(gp.hp,gp.maxHp*.5)}} // knightByeGhost223离开化身无敌不触发死亡弹窗
-   }else{
-    if(m.t==='welcome179'&&m.to===id){state.mySeat=m.seat;state.stage=m.stage||state.stage;
-     if(m.seats)state.seats=m.seats}
+   }else{ // guest绑定房主from
+    if(m.t==='welcome179'&&m.to===id){
+     if(state.hostId238&&m.from!==state.hostId238)return;
+     state.hostId238=m.from;state.mySeat=int238(m.seat,0,1,-1);
+     state.stage=int238(m.stage,1,10,state.stage);
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,2)}
+    else if(state.hostId238&&m.from!==state.hostId238)return;
     else if(m.t==='full179'&&m.to===id)state.full=true;
-    else if(m.t==='start179'){state.stage=m.stage;state.seed=m.seed;state.phase='playing';
-     state.startSeq213=(m.seq213!==undefined?m.seq213:state.startSeq213+1); // v213新局序号,场景据此复位
-     state.snap=null;
-     if(m.seats)state.seats=m.seats}
-    else if(m.t==='snap179'){state.snap=m.snap;
-     if(m.snap&&m.snap.over)state.phase='over'}
-    else if(m.t==='bye179')state.phase='hostleft'}}};
+    else if(m.t==='start179'){
+     const gate=startGate238(state,m);if(!gate)return; // 旧hostSeq拒绝
+     state.hostId238=m.from;if(gate==='same')return; // 同gid重复start不重置rewarded/snap
+     state.stage=int238(m.stage,1,10,1);state.seed=int238(m.seed,1,2147483646,1);
+     state.phase='playing';
+     state.startSeq213=int238(m.seq213,0,1e9,state.startSeq213+1); // v213新局序号,场景据此复位
+     state.snap=null;state.inputs=[{},{}]; // 新gid清snap/inputs
+     if(Array.isArray(m.seats))state.seats=m.seats.slice(0,2)}
+    else if(m.t==='snap179'){
+     if(!snapGate238(state,m))return; // gid+seq,旧终局迟到不重复发奖
+     const snap=snapClamp238('knight',m.snap);if(!snap)return;
+     state.snap=snap;if(snap.over)state.phase='over'}
+    else if(m.t==='bye179'){if(!state.gid238||m.gid===state.gid238)state.phase='hostleft'}}}};
  return api}
 
 // ===== v194:番茄骑士战斗音乐(原创合成,营地/战斗/Boss三氛围) =====
@@ -28313,7 +28473,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  let now214=performance.now(); // v214每帧只取一次时间,绘制全用它
  function pushPop184(a){pops.push(a);if(pops.length>8)pops.splice(0,pops.length-8)} // pop191飘字上限8不遮主角
  let sim=null,session=null,client=null,snapDisp=null;
- let lastStartSeq213=0,overSnap213=0; // v213新局复位/结算快照降频计数
+ let lastStartSeq213=0,overSnap213=0,pendingChoose238=null,chooseResendT238=0; // v213+pendingChoose238客人choose补重发到快照确认
  const queued={atk:false,dodge:false,skill:false,choose:undefined};
  if(mode==='solo'){const run183=knightResume183(prof,stage);
   sim=knightSim179({stage,seed:1+Math.floor(Math.random()*1e9),profiles:[prof],
@@ -28766,14 +28926,23 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    if(snapT<=0){const over213=session.state.game&&session.state.game.state.over;
     snapT=over213?1:.09; // v213结算后快照降频到1s,不无限刷流量
     if(!over213||overSnap213<3){overSnap213=over213?overSnap213+1:0;
-     client.send({t:'snap179',from:myId,snap:session.snapshot()})}}}
+     {const sn238=session.snapshot();if(sn238)client.send({t:'snap179',from:myId,gid:sn238.gid,seq:sn238.seq,snap:sn238})}}}}
   else{helloT-=dt;
    if(helloT<=0){helloT=1;if(session.state.mySeat<0)session.hello(prof)}
-   inputT-=dt;
+   inputT-=dt;chooseResendT238-=dt;
+   {const snap238=session.state.snap;
+    if(queued.choose!==undefined)pendingChoose238={choose:queued.choose,
+     phase:snap238?snap238.phase:null,runLevel:snap238?snap238.runLevel:0};
+    if(pendingChoose238&&snap238&&(snap238.over||
+     snap238.phase!==pendingChoose238.phase||snap238.runLevel>pendingChoose238.runLevel))
+     pendingChoose238=null; // 快照确认已消费
+    if(pendingChoose238&&queued.choose===undefined&&chooseResendT238<=0){
+     queued.choose=pendingChoose238.choose;chooseResendT238=.5;inputT=0}} // 丢包重发
    if(inputT<=0){inputT=.06;session.sendInput({...readInput()});commitQueued()}}
   if(session&&session.state.startSeq213!==lastStartSeq213){ // v213收到start179新局复位
    lastStartSeq213=session.state.startSeq213;
-   rewarded=false;snapDisp=null;pops=[];lastWave183=-1;overSnap213=0}
+   rewarded=false;snapDisp=null;pops=[];lastWave183=-1;overSnap213=0;
+   pendingChoose238=null;queued.choose=undefined} // 新gid清pendingChoose
   const v=view();
   knightBgmSet194(!v||paused183?'camp':v.over?null:(v.bossSpawned?'boss':'battle')); // v194战斗/Boss音乐,暂停转营地舒缓
   if(v&&mode==='solo'&&v.waveIdx!==lastWave183){lastWave183=v.waveIdx;
@@ -29386,5 +29555,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v237')){sessionStorage.setItem('pf-reload-v237','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v237').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v238')){sessionStorage.setItem('pf-reload-v238','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v238').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
