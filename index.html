@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v239">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v240">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -355,6 +355,17 @@ function nearestFree218(tx,ty){ // nearestFree218休息存solid格重开找最�
  return null}
 const sum=s=>{let h=5;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const pack=()=>{const d=JSON.stringify(G);return JSON.stringify({d,s:sum(d)})};
+function bagAllow240(){ // v240背包合法名全集:售价表+制造品+料理+礼物装饰+服装+家具+杂项
+ const s=new Set(Object.keys(PRICE));
+ for(const d of DECO)s.add(d[0].split('（')[0]);
+ for(const d of dishes)s.add(d[0]);
+ for(const k of giftDecor)s.add(k);
+ for(const k of couture)s.add(k);
+ for(const k of furniture)s.add(k);
+ for(const k of ['鱼饵','肥料','炸药','蜂蜜','野花','蘑菇','松露','鸡蛋','鸭蛋','牛奶','兔毛',
+  '铁矿','银矿','金矿','星砂','铜锭','铁锭','银锭','金锭','星砂锭','古董陶罐','星砂瓶',
+  '游戏卡带','漂流瓶信','藏宝图碎片','莲蓬','星露草','水草','贝壳','优质鸡蛋','金鸡蛋','优质牛奶','金牛奶'])s.add(k);
+ return s}
 function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.parse(o.d);
  if(g.v!==1||!(g.gold>=0)||!(g.day>=1)||!Array.isArray(g.seeds)||(g.animals&&!Array.isArray(g.animals)))throw 1;
  if(g.tools===undefined){g.tools={'锄头':1,'水壶':1,'种子':1,'斧头':1,'镐子':1,'鱼竿':1};g.tutorial=1;g.basket=1;(g.npc||[]).forEach(n=>{if(n)n.introDone=1})}
@@ -401,7 +412,8 @@ function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.
   const coordOk236=k=>{const xy=String(k).split(',').map(Number);
    return xy.length===2&&xy.every(Number.isInteger)&&xy[0]>=0&&xy[1]>=0&&xy[0]<W&&xy[1]<H};
   for(const k in out.gone)if(!coordOk236(k))delete out.gone[k];
-  for(const k in out.bag)if(!(k in PRICE)||out.bag[k]<=0)delete out.bag[k];
+  {const allow240=bagAllow240(); // bagAllow240制造品/料理/装饰/服装/鱼饵读档不丢
+   for(const k in out.bag)if(!allow240.has(k)||out.bag[k]<=0)delete out.bag[k]}
   if(out.flowerDay&&typeof out.flowerDay==='object')
    for(const k in out.flowerDay)if(!coordOk236(k))delete out.flowerDay[k];
   if(out.lampState&&typeof out.lampState==='object')
@@ -427,7 +439,7 @@ if(old&&lastSave15&&old!==lastSave15){if(!saveWarn32){saveWarn32=true;try{say('�
 if(old&&old!==lastSave15)try{unpack(old);localStorage.setItem(KEY+'b',old)}catch(e){} // 备份失败不阻断主档
 localStorage.setItem(KEY,packed);lastSave15=packed;saveStats239.writes++;return true}catch(e){if(!saveWarn32){saveWarn32=true;try{say('⚠️ 存档写入失败,浏览器存储可能满了,请在设置里导出备份')}catch(_){}}return false}}
 function flushSave239(){return save(true)} // v239:切后台/退出场景强制落盘,合并窗口不丢档
-function load(){let found=false;for(const k of [KEY,KEY+'b'])try{const t=localStorage.getItem(k);if(t){found=true;G=unpack(t);return}}catch(e){}
+function load(){let found=false;for(const k of [KEY,KEY+'b'])try{const t=localStorage.getItem(k);if(t){found=true;G=unpack(t);lastSave15=t;return}}catch(e){} // v240读档即记lastSave15,多标签首次保存前不覆盖(导入/读槽均经load)
  if(found){canSave=false;say('存档损坏，未覆盖。请在菜单导入或重开')}}
 const season=()=>G.seasonChoice>=0&&G.seasonChoice<=3?G.seasonChoice:Math.floor((G.day-1)/28)%4;
 function phase118(m,s){ // v118:深夜只在22:00-04:00;黄昏贴近日落(冬季16:45日落,17:06仍是黄昏)
@@ -602,7 +614,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v239 · 2026-12-31';
+const VERSION='v240 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1113,14 +1125,14 @@ const bigShop=shop;shop=function(){bigShop();const btn=(t,fn)=>{const b=document
  btn('🔨 木匠',carpenter);btn('卖出全部货物',()=>{let n=0;for(const k in G.bag)if(G.bag[k]>0&&PRICE[k]){const q=Math.max(0,G.bag[k]-reserved(k));n+=q*PRICE[k];G.bag[k]-=q}G.gold+=n;save();shop();say('卖得 '+n+' 金')})};
 const FEST=[['花祭','胡萝卜',5,400],['夏日祭','番茄',5,700],['丰收祭','南瓜',3,900],['雪灯节','小鱼',5,300]];
 const festToday=()=>(G.day-1)%28==13;
-function festival(){const [n,item,q,g0]=FEST[season()],gold=g0+(G.village||0)*2;panel(`${n}！交 ${item}×${q} 得 ${gold}金（仅今天）`,[['参加评比',()=>{if(G.fest===G.day||!festToday())return;if((G.bag[item]||0)<q)return say('数量不够');G.bag[item]-=q;G.gold+=gold;G.fest=G.day;save();panel('🎪 '+n+'获奖啦！金币 +'+gold,[['继续逛广场',close]])}]])}
+function festival(){const [n,item,q,g0]=FEST[season()],gold=g0+(G.village||0)*2;panel(`${n}！交 ${item}×${q} 得 ${gold}金（仅今天）`,[['参加评比',()=>{if(G.fest===localDay228()||!festToday())return;if((G.bag[item]||0)<q)return say('数量不够');G.bag[item]-=q;G.gold+=gold;G.fest=localDay228();save();panel('🎪 '+n+'获奖啦！金币 +'+gold,[['继续逛广场',close]])}]])}
 const ACH=[['第一次收成',()=>G.harvest>=1,100],['勤劳农夫（收获30次）',()=>G.harvest>=30,500],['小牧场主（3只动物）',()=>animals().length>=3,400],['好邻居（好感50）',()=>(G.npc||[]).some(n=>n&&n.love>=50),500],['乔迁之喜',()=>G.home>=1,300],['满一季',()=>G.day>28,300]];
 function achieve(){const a=G.ach||(G.ach={});panel('成就',ACH.map(([n,ok,g],i)=>[a[i]?'✅ '+n:ok()?`领取 ${n} +${g}金`:'🔒 '+n,()=>{if(a[i]||!ok())return;a[i]=1;G.gold+=g;save();achieve()}]))}
 function craft(){if(pay(0,{木材:3,石头:2})){add('肥料',3);save();say('肥料 +3')}}
 const bigMenu=menu;menu=function(){bigMenu();for(const [t,fn] of [['成就',achieve],['制作肥料（木3石2）',craft]]){const b=document.createElement('button');b.textContent=t;b.onclick=fn;P.appendChild(b)}};
 const bigAct=act;act=function(){if(open)return;const [x,y,k]=target(),c=G.soil[k];
  const near=NPC.some((_,i)=>{const [a,b]=where(i);return Math.hypot(a*16+8-G.x,b*16+8-G.y)<22});
- if(festToday()&&G.fest!==G.day&&at(x,y)=='plaza'&&!near)return festival();
+ if(festToday()&&G.fest!==localDay228()&&at(x,y)=='plaza'&&!near)return festival();
  if(!npcField166(x,y)&&TOOLS[G.tool]=='种子'&&c&&c.c!=null&&!c.f&&c.g<CROPS[c.c][3]&&G.bag['肥料']>0){G.bag['肥料']--;c.f=1;return say('施肥成功，长得更快')}
  const ripe=c&&c.c!=null&&c.g>=CROPS[c.c][3],sum0=()=>['木材','石头','铜矿','小鱼','鲈鱼','金鲤'].reduce((n,i)=>n+(G.bag[i]||0),0),before=sum0(),lv0=level();
  bigAct();if(ripe&&c.c==null){G.harvest=(G.harvest||0)+1;G.xp=(G.xp||0)+10;delete c.f}else if(sum0()>before&&!open)G.xp=(G.xp||0)+4;
@@ -1135,17 +1147,17 @@ const nearNPC=()=>NPC.findIndex((_,i)=>{if(!npcOut52(i))return false;const [a,b]
 function plan(){const [x,y,k]=target(),t=at(x,y),so=G.soil[k];
  if(nearNPC()>=0)return ['聊天',0];if(animals().some(a=>a.x&&Math.hypot(a.x-G.x,a.y-G.y)<24))return ['照顾',0];
  if(built(x,y))return ['喂食',0];if(t=='home')return ['进屋',0];if(t=='shop')return ['商店',0];if(t=='house')return ['拜访',0];
- if(festToday()&&G.fest!==G.day&&t=='plaza')return ['节日',0];
+ if(festToday()&&G.fest!==localDay228()&&t=='plaza')return ['节日',0];
  if(so){if(so.c==null)return autoSeed()?['播种',3]:['缺种子',0];if(so.g>=CROPS[so.c][3])return ['收获',0];if(!so.wet)return ['浇水',2];if(!so.f&&G.bag['肥料']>0)return ['施肥',3];return ['生长中',0]}
  if(t=='field')return ['开垦',1];if(!G.gone[k]){if(t=='tree')return ['砍树',4];if(t=='rock'||t=='ore')return ['挖矿',5]}
  if(t=='water')return ['钓鱼',6];return ['使用',0]}
 const smart=act;act=function(){if(open)return;if(G.tool)return smart();G.tool=plan()[1];try{smart()}finally{G.tool=0}};
 ['✨ 自动'].forEach(t=>{const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>{G.tool=0;hud()};HB.appendChild(b)}); // v14:底部只留自动(种子袋在第十四批并入)
 function pickSeed(){const list=CROPS.map((v,i)=>[v,i]).filter(([v,i])=>usable(i)).map(([v,i])=>[`${v[0]} ×${G.seeds[i]}（${v[3]}天）`,()=>{G.seed=i;close();hud()}]);panel(list.length?'选种子':'没有本季种子，去商店买',list)}
-function reserved(k){let n=(G.npc||[]).reduce((s,v)=>s+(v&&v.quest&&v.quest.item==k?v.quest.qty:0),0);if(G.vq&&!G.vq.done&&G.vq.item===k)n+=G.vq.qty;const F=FEST[season()];if((G.day-1)%28<=13&&G.fest!==G.day&&F[1]==k&&(G.day-1)%28>=10)n+=F[2];return n}
+function reserved(k){let n=(G.npc||[]).reduce((s,v)=>s+(v&&v.quest&&v.quest.item==k?v.quest.qty:0),0);if(G.vq&&!G.vq.done&&G.vq.item===k)n+=G.vq.qty;const F=FEST[season()];if((G.day-1)%28<=13&&G.fest!==localDay228()&&F[1]==k&&(G.day-1)%28>=10)n+=F[2];return n}
 function hud(){if(HB.children)[...HB.children].forEach((b,i)=>b.className=i==G.tool?'on':'');A.textContent=plan()[0];
  const list=(G.npc||[]).map((v,i)=>v&&v.quest?`📜${who(i)}：${v.quest.item} ${Math.min(G.bag[v.quest.item]||0,v.quest.qty)}/${v.quest.qty}${(G.bag[v.quest.item]||0)>=v.quest.qty?' ✅可交':''}`:'').filter(Boolean);
- const d=(G.day-1)%28;if(d>=10&&d<=13&&G.fest!==G.day){const F=FEST[season()];list.push(`🎪${F[0]}${d==13?'今天':13-d+'天后'}：${F[1]} ${G.bag[F[1]]||0}/${F[2]}`)}Q.innerHTML=list.join('<br>')}
+ const d=(G.day-1)%28;if(d>=10&&d<=13&&G.fest!==localDay228()){const F=FEST[season()];list.push(`🎪${F[0]}${d==13?'今天':13-d+'天后'}：${F[1]} ${G.bag[F[1]]||0}/${F[2]}`)}Q.innerHTML=list.join('<br>')}
 const mill=()=>{if(pay(0,{胡萝卜:1})){G.feed=(G.feed||0)+6;save();say('饲料 +6')}};
 const linkMenu=menu;menu=function(){linkMenu();const b=document.createElement('button');b.textContent='胡萝卜做饲料×6';b.onclick=mill;P.appendChild(b)};
 const linkDay=nextDay;nextDay=function(){const n=animals().filter(a=>a.fed&&AN[a.t][2]!='pet'&&Math.random()<.3).length;linkDay();if(n){add('肥料',n);save();say('牧场堆出了肥料 +'+n)}};
@@ -5313,8 +5325,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v239'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v239'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v240'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v240'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -5367,15 +5379,16 @@ const dirName171=deg=>['朝南','朝西','朝北','朝东'][face211(deg)]; // fa
 const PLACE_DIR210={x:306,y:108,w:74,h:7}; // placeDir210方向字专属条,家具卡底107/旋转键顶116之间,不压卡不压键
 function furnGrid171(room){ // v171:收纳家具一屏看全部,卫浴另含五设施 placeDir210卡高收紧给方向条让位
  const out=[];
- if(room==='bathroom'){
-  for(let id=0;id<15;id++)out.push({id,x:306+(id%4)*19,y:18+Math.floor(id/4)*18,w:18,h:17});
-  BATH162.kinds.forEach((fixture,j)=>{const n=15+j;out.push({fixture,x:306+(n%4)*19,y:18+Math.floor(n/4)*18,w:18,h:17})});
- }else for(let id=0;id<15;id++)out.push({id,x:306+(id%3)*25,y:18+Math.floor(id/3)*18,w:24,h:17});
+ const nf240=furniture.length; // v240统一furniture.length含工具箱id15,16卡排版不重叠不压方向条(y108)
+ if(room==='bathroom'){ // 16家具+5设施=21卡,4列6行压缩行高
+  for(let id=0;id<nf240;id++)out.push({id,x:306+(id%4)*19,y:16+Math.floor(id/4)*15,w:18,h:14});
+  BATH162.kinds.forEach((fixture,j)=>{const n=nf240+j;out.push({fixture,x:306+(n%4)*19,y:16+Math.floor(n/4)*15,w:18,h:14})});
+ }else for(let id=0;id<nf240;id++)out.push({id,x:306+(id%4)*19,y:18+Math.floor(id/4)*18,w:18,h:17});
  return out}
 function normalizeFree171(r){if(!r)return r;r.items=r.items||{};
  if(r.rot)for(const k of Object.keys(r.rot)){const v=r.rot[k];if(v>0&&v<=3)r.rot[k]=v*90;else if(v)r.rot[k]=rotate171(v,0);else delete r.rot[k]} // 旧四向迁移成角度
  const rooms=['living','bedroom','kitchen','bathroom'];
- r.free171=(Array.isArray(r.free171)?r.free171:[]).filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<15&&rooms.includes(f.room)&&
+ r.free171=(Array.isArray(r.free171)?r.free171:[]).filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<furniture.length&&rooms.includes(f.room)&&
   Number.isFinite(f.x)&&Number.isFinite(f.y)&&f.x>=PLACE_RANGE171.x0&&f.x<=PLACE_RANGE171.x1&&f.y>=PLACE_RANGE171.y0&&f.y<=PLACE_RANGE171.y1&&
   !(f.id===2&&f.room!=='bedroom')).slice(0,60).map((f,i)=>({id:f.id,room:f.room,
    x:Math.round(f.x/6)*6,y:Math.round(f.y/6)*6,rot:rotate171(f.rot||0,0),u:f.u||('f171-'+i)}));
@@ -6358,17 +6371,17 @@ function room(host=-1,startRoom126,startPos147,visit237){
      if(g.fixture){const kind=g.fixture,stored=r.bath162[kind]<0,cc=chosenFixture162===kind?sun:stored?mint:'#b3a4bc';
       keycap(g.x,g.y,g.w,g.h,'',()=>{if(stored){chosenFixture162=kind;note='已选'+BATH162.names[kind]+'，点卫浴空地放回'+(kind==='tub'?'（占横向两格）':'')}
        else note=BATH162.names[kind]+'已在卫浴里，用「移动」换位或「收起」收起来'},cc);
-      rect(g.x+1,g.y+1,g.w-2,10,'#fff6e2');
+      rect(g.x+1,g.y+1,g.w-2,g.h-7,'#fff6e2');
       ink.save();ink.translate(g.x+g.w/2,g.y+6);ink.scale(kind==='tub'?.22:.3,kind==='tub'?.22:.3);
       drawFixture119(kind,0,0);ink.restore();
-      small171(BATH162.names[kind],g.x+g.w/2,g.y+14.2,6.5,cc);continue}
-     const a=g.id,v=furniture[a],short171=['橡木桌','藤木椅','软垫床','绿萝','书柜','落地灯','小沙发','壁炉','花瓶','鱼缸','矿灯','画架','抱枕','雪人','游戏机'][a];
+      small171(BATH162.names[kind],g.x+g.w/2,g.y+g.h-2.8,6.5,cc);continue}
+     const a=g.id,v=furniture[a],short171=['橡木桌','藤木椅','软垫床','绿萝','书柜','落地灯','小沙发','壁炉','花瓶','鱼缸','矿灯','画架','抱枕','雪人','游戏机','工具箱'][a];
      const cc=!chosenFixture162&&a===chosen?sun:a>=8&&!G.bag[v]?'#b3a4bc':mint;
      keycap(g.x,g.y,g.w,g.h,'',()=>{chosen=a;chosenFixture162=null;
       note='已选'+v+(a>=8?'（收纳×'+(G.bag[v]||0)+'）':'')+'，点整间地板任意空地放置'},cc);
-     rect(g.x+1,g.y+1,g.w-2,10,'#fff6e2');
+     rect(g.x+1,g.y+1,g.w-2,g.h-7,'#fff6e2');
      ink.save();ink.translate(g.x+g.w/2,g.y+6);ink.scale(.34,.34);furnishing(a,0,0,0,-1,host);ink.restore();
-     small171(short171,g.x+g.w/2,g.y+14.2,6.8,cc);
+     small171(short171,g.x+g.w/2,g.y+g.h-2.8,6.8,cc);
      if(a>=8||placed171(a))small171(a>=8?'×'+(G.bag[v]||0):'摆'+placed171(a),g.x+g.w-5,g.y+3.6,5.8,cc)}
    }else if(mode==='floor')floors.forEach(([v],j)=>btn(j,v,()=>{r.floor=j;note='换上了'+v;save()},j===r.floor?sun:mint));
    else{txt(mode==='move'?'移动家具':'收起家具',panelX+36,52,11,rose);
@@ -7285,8 +7298,8 @@ function plazaRest(tx,ty){
 }
 function topiary64(tx,ty){ // v64:摇绿植真有收获,每日一次
  G.topiaryDay=G.topiaryDay||{};const k=tx+','+ty;
- if(G.topiaryDay[k]===G.day)return say('绿植今天摇过啦，叶子沙沙响');
- G.topiaryDay[k]=G.day;burst(tx*16+8,ty*16+2,'#8fd86a');chime(659,880);
+ if(G.topiaryDay[k]===localDay228())return say('绿植今天摇过啦，叶子沙沙响');
+ G.topiaryDay[k]=localDay228();burst(tx*16+8,ty*16+2,'#8fd86a');chime(659,880);
  if(Math.random()<.5){add('野花',1);say('摇下了一朵野花，收下啦')}
  else{const g=5+Math.floor(Math.random()*11);G.gold+=g;say('树叶里掉出 '+g+' 金，大概是许愿的人丢的')}
  save()}
@@ -8054,9 +8067,9 @@ function toggleLamp(tx,ty){
 }
 function waterFlowers(tx,ty){
  G.flowerDay=G.flowerDay||{};const k=tx+','+ty;
- if(G.flowerDay[k]===G.day)return say('这片花今天浇过水啦，花瓣亮晶晶的');
- G.flowerDay[k]=G.day;burst(tx*16+8,ty*16+6,'#9fe0ff');chime(659,880);
- const fCount236=Object.values(G.flowerDay).filter(d=>d===G.day).length; // plainCap236花圃每日前8次有掉落
+ if(G.flowerDay[k]===localDay228())return say('这片花今天浇过水啦，花瓣亮晶晶的');
+ G.flowerDay[k]=localDay228();burst(tx*16+8,ty*16+6,'#9fe0ff');chime(659,880);
+ const fCount236=Object.values(G.flowerDay).filter(d=>d===localDay228()).length; // plainCap236花圃每日前8次有掉落
  if(fCount236<=8&&Math.random()<.4){add('野花',1);say('浇花时发现一朵野花，收下啦')}
  else say('给花坛浇了水，花儿精神多了');
  save()
@@ -8097,8 +8110,8 @@ function decoInteract(x,y,d){
  const name=DECO[d.t][0].split('（')[0];
  switch(d.t){
   case 0:return ['🪵 栅栏',()=>say('自己钉的栅栏，结结实实')];
-  case 1:return ['🪨 石板路',()=>{if(G.sweepDay===G.day)return say('石板路扫得干干净净');
-   G.sweepDay=G.day;const g=3+Math.floor(Math.random()*8);G.gold+=g;save();say('扫石板路时捡到 '+g+' 金')}];
+  case 1:return ['🪨 石板路',()=>{if(G.sweepDay===localDay228())return say('石板路扫得干干净净');
+   G.sweepDay=localDay228();const g=3+Math.floor(Math.random()*8);G.gold+=g;save();say('扫石板路时捡到 '+g+' 金')}];
   case 2:return ['🌸 花圃浇水',()=>waterFlowers(x,y)];
   case 3:return ['💡 路灯',()=>toggleLamp(x,y)];
   case 4:return ['🪑 长椅休息',()=>plazaRest(x,y)];
@@ -8119,7 +8132,7 @@ function tileAction(x,y){
  const d=deco()[k];if(d)return decoInteract(x,y,d)[0];
  if(built(x,y))return '🍽 喂食';
  if(t==='home')return '🏠 进屋';if(t==='shop')return '🛒 商店';if(t==='house')return '🚪 拜访';
- if(festToday()&&G.fest!==G.day&&t==='plaza')return '🎪 节日评比';
+ if(festToday()&&G.fest!==localDay228()&&t==='plaza')return '🎪 节日评比';
  if(so){if(so.c==null)return '🌱 播种';if(so.g>=CROPS[so.c][3])return '🧺 收获'+CROPS[so.c][0];
   if(!so.wet)return '💧 浇水';return '🌿 '+CROPS[so.c][0]+'生长中'}
  if(t==='field')return '⛏️ 开垦';
@@ -10338,7 +10351,7 @@ function autoPlan14(){
  if(t=='tree')return G.gone[k]?['树桩',0]:(x>0&&y>0&&x<W-1&&y<H-1)?['砍树',4]:['树荫',0];
  if(t=='rock'||t=='ore')return G.gone[k]?['碎石',0]:['挖矿',5];
  if(t=='water')return['钓鱼',6];
- if(festToday()&&G.fest!==G.day&&t=='plaza')return['节日',0];
+ if(festToday()&&G.fest!==localDay228()&&t=='plaza')return['节日',0];
  if(nearNPC()>=0)return['聊天',0];
  if(animals().some(a=>a.x&&Math.hypot(a.x-G.x,a.y-G.y)<24))return['照顾',0];
  if(t=='g')return['草丛',0];
@@ -10385,7 +10398,7 @@ decoInteract=function(x,y,d){
  return decoInteract14orig(x,y,d);
 };
 // v92:自动喂食机补充引导——光说没饲料不够,要说明怎么补充/怎么用并给直达入口
-function feederPanel92(){
+function feederPanel92(){if(typeof guest110==='function'&&guest110())return say('👀 参观中只能看看朋友的喂食机'); // guestFeeder240
  if(typeof autoFeed120==='function')autoFeed120('panel'); // v120:开面板先自动喂,有饲料不用再点现在喂饱
  const hungryList=animals().filter(a=>AN[a.t][2]!=='pet'&&!a.fed);
  const hungry=hungryList.length,needSum=hungryList.reduce((t,a)=>t+need(a),0);
@@ -10776,7 +10789,7 @@ function questInfo24(){
   if(!q.done)acts.push(['🏛 村长事务',chiefPanel]);
  }
  const d=(G.day-1)%28;
- if(d>=10&&d<=13&&G.fest!==G.day){
+ if(d>=10&&d<=13&&G.fest!==localDay228()){
   const F=FEST[season()];
   lines.push('🎪 '+F[0]+(d==13?'今天':'还有'+(13-d)+'天')+'：交 '+F[1]+' '+(G.bag[F[1]]||0)+'/'+F[2]+' 得 '+(F[3]+(G.village||0)*2)+'金（广场参加）');
  }
@@ -10796,6 +10809,7 @@ function questHudPanel24(){
 function hudTap24(el,fn){
  el.addEventListener('pointerdown',e=>{
   if(open||scene||e.isPrimary===false)return;
+  if(typeof guest110==='function'&&guest110())return say('👀 参观中不能改季节/接委托'); // guestHud240时间框/任务条不绕守卫
   e.preventDefault();e.stopPropagation();fn();
  });
 }
@@ -11208,8 +11222,8 @@ function fishBoat29(){
  fishing('深潭池塘·湖心');
 }
 function islandChest28(){
- if(G.islandChestDay===G.day)return say('宝箱今天已经开过了，明天再来看看');
- G.islandChestDay=G.day;
+ if(G.islandChestDay===localDay228())return say('宝箱今天已经开过了，明天再来看看');
+ G.islandChestDay=localDay228();
  const gold=120+Math.floor(Math.random()*141);G.gold+=gold;
  let extra='';const r=Math.random();
  if(r<.3){add('宝石',1);extra='，还有一颗宝石！'}
@@ -11218,19 +11232,19 @@ function islandChest28(){
  say('🎁 打开湖心岛宝箱：金币 +'+gold+extra);
 }
 function islandFlowers28(){
- if(G.islandFlowerDay===G.day)return say('岛上的野花今天摘过了，留几朵给蝴蝶');
- G.islandFlowerDay=G.day;add('野花',2);
+ if(G.islandFlowerDay===localDay228())return say('岛上的野花今天摘过了，留几朵给蝴蝶');
+ G.islandFlowerDay=localDay228();add('野花',2);
  let extra='';if(Math.random()<.4){add('蜂蜜',1);extra='，花丛里还藏着蜂蜜！'}
  save();chime(784,1047);say('🌸 摘了湖心岛的野花 ×2'+extra);
 }
 function islandHerb29(){
- if(G.islandHerbDay===G.day)return say('星露草今天采过了，明天清晨会再长');
- G.islandHerbDay=G.day;add('星露草',1);
+ if(G.islandHerbDay===localDay228())return say('星露草今天采过了，明天清晨会再长');
+ G.islandHerbDay=localDay228();add('星露草',1);
  save();chime(880,1175);say('✨ 采到星露草 ×1（岛上特产，卖价不错）');
 }
 function islandShells29(){
- if(G.islandShellDay===G.day)return say('岛边贝壳今天捡过了，潮水明天再送来');
- G.islandShellDay=G.day;add('贝壳',2);
+ if(G.islandShellDay===localDay228())return say('岛边贝壳今天捡过了，潮水明天再送来');
+ G.islandShellDay=localDay228();add('贝壳',2);
  save();chime(784,988);say('🐚 在岛边沙岸捡到贝壳 ×2');
 }
 function islandCatPos29(t){
@@ -11412,7 +11426,7 @@ draw=function(){
  objDraw(32,42,(x,y)=>{ // 星露草:蓝紫星形小花+闪光
   for(let i=0;i<5;i++){const fx=x-5+(i*29%11),fy=y-3+(i*17%8);
    R2('#2f7a6b',fx,fy+2,1,4);oval('#8ab8ff',fx,fy,2.2,2.2);oval('#fff',fx,fy,1,1)}
-  if(G.islandHerbDay!==G.day)R2('#fff2cc',x-1,y-11+Math.sin(t*3.4)*1.4,2,2)});
+  if(G.islandHerbDay!==localDay228())R2('#fff2cc',x-1,y-11+Math.sin(t*3.4)*1.4,2,2)});
  objDraw(37,40,(x,y)=>{ // 野餐垫
   R2('#d95f6b',x-11,y-5,22,13);R2('#fff2cc',x-11,y-1,22,2);R2('#fff2cc',x-4,y-5,2,13);
   R2('#8a5a30',x+3,y-3,6,4);oval('#ffe36b',x-6,y+1,2.4,2.4)});
@@ -16330,8 +16344,8 @@ function parkPicnic66(tx,ty){
  say(got>0?'在野餐垫上歇了会儿，体力 +'+got:'野餐垫上晒太阳真舒服，今天歇够啦');
 }
 function parkSandbox66(){
- if(G.parkSandDay===G.day)return say('沙坑今天挖过啦，沙子堆了个小城堡');
- G.parkSandDay=G.day;burst(22*16+8,59*16+6,'#e8cf96');chime(659,880);
+ if(G.parkSandDay===localDay228())return say('沙坑今天挖过啦，沙子堆了个小城堡');
+ G.parkSandDay=localDay228();burst(22*16+8,59*16+6,'#e8cf96');chime(659,880);
  const r=Math.random();
  if(r<.45){const g=8+Math.floor(Math.random()*18);G.gold+=g;say('🏖 沙坑里挖到 '+g+' 金，大概是谁掉的零钱')}
  else if(r<.75){add('贝壳',1);say('🏖 沙坑里埋着一枚贝壳，收下啦')}
@@ -23586,7 +23600,8 @@ function collectAll120(){ // v120:一键收全部——鸡舍畜棚产物一次�
  say(n?('🎁 收取 '+Object.entries(got).map(([k,v])=>k+'×'+v).join(' ')):'还没有可收取的产物');
  return{n,got};
 }
-function ranchOne120(){ // v120:养殖一个面板——自动喂/一键收/买/升级/补饲料一页办完,最少步骤
+function ranchOne120(){if(typeof guest110==='function'&&guest110())return say('👀 参观中只能看看朋友的牧场'); // guestRanch240客人只读,不扣自己金买房主overlay
+ // v120:养殖一个面板——自动喂/一键收/买/升级/补饲料一页办完,最少步骤
  migrateAnimals();autoFeed120('panel');
  const lv=ranchLv(),list=[];
  const hungry=animals().filter(a=>AN[a.t][2]!=='pet'&&!a.fed).length;
@@ -23620,7 +23635,7 @@ function ranchOne120(){ // v120:养殖一个面板——自动喂/一键收/买/
   ' · 收产物/买动物/升级都在这一页',list);
 }
 const ranchPanel120base=ranchPanel;
-ranchPanel=function(){const f=returnTo37;returnTo37=null;if(f)f();else ranchOne120()};
+ranchPanel=function(){if(typeof guest110==='function'&&guest110())return say('👀 参观中只能看看朋友的牧场');const f=returnTo37;returnTo37=null;if(f)f();else ranchOne120()}; // guestRanchPanel240
 ranch=ranchPanel;
 hutPanel37=function(){ranchOne120()}; // 小屋入口也直达一面板,不再多跳一层
 globalThis.__PF120={autoFeed120,bubbleAvoid120,animalSnow120,ranchArea120,ranchOne120,collectAll120};
@@ -25169,8 +25184,8 @@ const XMAS169={
 const XMAS_COL169=['#ff576b','#ffd23c','#35e08a','#4ab8ff','#ff9ecb','#fff3b0'];
 function isChristmas169(){return season()===3}
 function claimChristmasGift169(){
- if(!isChristmas169()||G.xmasGift169Day===G.day)return null;
- G.xmasGift169Day=G.day;
+ if(!isChristmas169()||G.xmasGift169Day===localDay228())return null;
+ G.xmasGift169Day=localDay228();
  const pool=[['蜂蜜',1],['草莓',2],['野花',3],['小鱼',2],['木材',6],['蜂蜜蛋糕',1]];
  const [item,qty]=pool[Math.floor(Math.random()*pool.length)];
  const gold=60+Math.floor(Math.random()*121);
@@ -29443,12 +29458,12 @@ function homeSnap237(){ // homeSnap237房主家快照(家具/地板/灯/鱼缸/�
 function homeClamp237(w){ // homeClamp237伪造/损坏快照钳制
  if(!w||typeof w!=='object')return null;
  const items={};for(const k in (w.items||{})){const i=+k,v=w.items[k];
-  if(Number.isInteger(i)&&i>=0&&i<60&&Number.isInteger(v)&&v>=0&&v<15)items[i]=v}
+  if(Number.isInteger(i)&&i>=0&&i<60&&Number.isInteger(v)&&v>=0&&v<furniture.length)items[i]=v}
  const rot={};for(const k in (w.rot||{})){const i=+k;if(!Number.isInteger(i)||i<0||i>=60)continue;
   let v=+w.rot[k]||0;if(v>0&&v<=3)v*=90;v=rotate171(v,0);if(v)rot[i]=v}
  const rooms237=['living','bedroom','kitchen','bathroom'];
  const free171=(Array.isArray(w.free171)?w.free171:[])
-  .filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<15&&rooms237.includes(f.room)
+  .filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<furniture.length&&rooms237.includes(f.room)
    &&Number.isFinite(f.x)&&Number.isFinite(f.y)&&!(f.id===2&&f.room!=='bedroom'))
   .slice(0,60).map((f,j)=>({id:f.id,room:f.room,
    x:Math.max(PLACE_RANGE171.x0,Math.min(PLACE_RANGE171.x1,Math.round(f.x))),
@@ -29644,5 +29659,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v239')){sessionStorage.setItem('pf-reload-v239','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v239').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v240')){sessionStorage.setItem('pf-reload-v240','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v240').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
