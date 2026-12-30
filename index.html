@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v254">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v255">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -430,7 +430,8 @@ function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.
    return xy.length===2&&xy.every(Number.isInteger)&&xy[0]>=0&&xy[1]>=0&&xy[0]<W&&xy[1]<H};
   for(const k in out.gone)if(!coordOk236(k))delete out.gone[k];
   {const allow240=bagAllow240(); // bagAllow240制造品/料理/装饰/服装/鱼饵读档不丢
-   for(const k in out.bag)if(!allow240.has(k)||out.bag[k]<=0)delete out.bag[k]}
+   for(const k in out.bag)if(!allow240.has(k)||out.bag[k]<=0)delete out.bag[k];
+   if(out.bag['鱼饵']){out.bait=(out.bait||0)+out.bag['鱼饵'];delete out.bag['鱼饵']} /*baitUnified255鱼饵单轨:背包旧饵合并入计数器*/}
   if(out.flowerDay&&typeof out.flowerDay==='object')
    for(const k in out.flowerDay)if(!coordOk236(k))delete out.flowerDay[k];
   if(out.lampState&&typeof out.lampState==='object')
@@ -631,7 +632,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v254 · 2026-12-31';
+const VERSION='v255 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1335,11 +1336,11 @@ const emote=(i,c)=>emo[i]={c,until:performance.now()+1600};
 
 const like0=like;like=function(n,v){like0(n,v);const i=(G.npc||[]).indexOf(n);if(i>=0&&v>2){emote(i,'好感 +'+v);if(live())for(let k=0;k<3;k++)tone(600+k*200,620+k*200,.12,'triangle',.1,k*.09)}};
 const emoDraw=draw;draw=function(){emoDraw();const [cx,cy]=cam(),now=performance.now();NPC.forEach((v,i)=>{if(!npcOut52(i))return;const [x,y]=where(i),px=x*16+8-cx,py=y*16+8-cy,n=npc(i),e=emo[i];
- const q=n.quest,mark=e&&e.until>now?e.c:n.since?'恋人':i<5&&n.love>=60&&partner()<0?'心意':q?((G.bag[q.item]||0)>=q.qty?'❗可交付':''):n.done!==G.day?'❓':'';if(!mark)return;const up=e&&e.until>now?(1-(e.until-now)/1600)*8:Math.sin(now/250)*1.5;ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=mark[0]=='♥'?'#ff6f91':'#ffe36b';const mk=mark,ux=px,uy=py-30-up;yjob(y*16+15,()=>{ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=mk[0]=='♥'?'#ff6f91':'#ffe36b';ctx.fillText(mk,ux,uy)})})};
+ const q=n.quest,mark=e&&e.until>now?e.c:n.since?'恋人':i!==5&&n.love>=60&&partner()<0?'心意':q?((G.bag[q.item]||0)>=q.qty?'❗可交付':''):n.done!==G.day?'❓':'';if(!mark)return;const up=e&&e.until>now?(1-(e.until-now)/1600)*8:Math.sin(now/250)*1.5;ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=mark[0]=='♥'?'#ff6f91':'#ffe36b';const mk=mark,ux=px,uy=py-30-up;yjob(y*16+15,()=>{ctx.font='600 8px '+FONT_STACK;ctx.textAlign='center';ctx.fillStyle=mk[0]=='♥'?'#ff6f91':'#ffe36b';ctx.fillText(mk,ux,uy)})})};
 // 分区商店
 Object.assign(PRICE,{蜂蜜:60,蘑菇:30,野花:15,贝壳:40});
 const gold=()=>' · 金币 '+G.gold;
-const CATS=[['🌱 植物',()=>CROPS.map(c=>c[0]).concat('蘑菇','野花')],['🐔 动物产品',()=>AN.map(a=>a[4]).filter(Boolean).concat('蜂蜜','优质鸡蛋','金鸡蛋','优质牛奶','金牛奶')] /*qualitySell225*/,['⛏️ 矿物与木材',()=>['木材','石头','铜矿','铁矿','银矿','金矿','星砂','星砂水晶','化石','宝石','铜锭','铁锭','银锭','金锭','星砂锭']],['🐟 水产',()=>FISH.flatMap(f=>[f[0],f[0]+'✨']).concat('贝壳','水草','古董陶罐','星砂瓶','藏宝图碎片','漂流瓶信','肥料')],['🌿 采集',()=>['星露草','莲蓬','草药','游戏卡带'] ]]; /*sellTreasure252宝藏采集可卖*/
+const CATS=[['🌱 植物',()=>CROPS.map(c=>c[0]).concat('蘑菇','野花')],['🐔 动物产品',()=>AN.map(a=>a[4]).filter(Boolean).concat('蜂蜜','优质鸡蛋','金鸡蛋','优质牛奶','金牛奶')] /*qualitySell225*/,['⛏️ 矿物与木材',()=>['木材','石头','铜矿','铁矿','银矿','金矿','星砂','星砂水晶','化石','宝石','铜锭','铁锭','银锭','金锭','星砂锭']],['🐟 水产',()=>FISH.flatMap(f=>[f[0],f[0]+'✨']).concat('贝壳','水草','古董陶罐','星砂瓶','藏宝图碎片','漂流瓶信') /*fertilizerNoSell255肥料不可出售防刷金环*/],['🌿 采集',()=>['星露草','莲蓬','草药','游戏卡带'] ]]; /*sellTreasure252宝藏采集可卖*/
 shop=function(){panel('杂货商店'+gold()+'<br>今天想做什么？',[['🛒 我要买',buyMenu],['💰 我要卖',sellMenu],['🔨 木匠（房屋/扩田）',carpenter],['⚒️ 铁匠（升级工具）',smith]])};
 function buyMenu(){panel('购买'+gold(),[['🌱 植物种子',buySeeds],['🐔 动物与饲料',ranch],['⛏️ 矿物与木材',buyOre],['↩ 返回',shop]])}
 function buySeeds(){panel('本季种子'+gold(),CROPS.map((c,i)=>[c,i]).filter(([c])=>c[4].includes(season())).map(([c,i])=>[`${c[0]} ${c[1]}金（有${G.seeds[i]||0}）`,()=>{if(G.gold<c[1])return say('金币不够');G.gold-=c[1];G.seeds[i]=(G.seeds[i]||0)+1;G.seed=i;save();buySeeds()}]).concat([['↩ 返回',buyMenu]]))}
@@ -1739,7 +1740,7 @@ globalThis.__fishState=()=>({state,prog,taps,fish:fish&&fish[0],pattern,shiny,sp
 const rod=lv('鱼竿'),cost=Math.ceil(8*(1-.25*rod));
 const set=s=>{state=s;t=0};
 function cast(){
-baitUsed=(G.bait||0)>0;if(baitUsed)G.bait--;
+baitUsed=(G.bait||0)>0; /*baitRefund255瞄准阶段不扣饵,抛竿才扣*/
 fish=rollFish(water,baitUsed||spot.includes('湖心')); // v28:湖心划船钓鱼稀有鱼权重↑
 pattern=fish.tier>=3?'surge':fish.tier===2?['burst','feint','rhythm'][Math.floor(Math.random()*3)]:
 fish.tier===1?(Math.random()<.5?'rhythm':'burst'):'steady';
@@ -1761,6 +1762,7 @@ function throwCast(){
  const sweet=power>=.72&&power<=.9;
  castX=onBoat76?185+power*95:205+power*105; // v76:船钓浮漂落船边水面,不按岸边距离抛
  if(sweet){wait*=.65;notice='🎯 完美抛竿！落点正中鱼窝'}else notice=power<.4?'抛得有点近…':'抛得太远了…';
+ if(baitUsed&&G.bait>0)G.bait--; /*baitRefund255抛竿才扣饵*/
  set('投');save();
  if(live()){noise(.28,900,.12);toneSoft(300,700,.3,.04,0,'triangle')}
 }
@@ -1885,7 +1887,7 @@ else if(onBoat76&&state==='咬'){rect(bx-1,by-10,3,5,'#f84d52')} // v77:咬钩�
 else{rect(bx-2,by-7+(fakeOn&&!onBoat76?3:0),5,9,cream);rect(bx-2,by-7+(fakeOn&&!onBoat76?3:0),5,5,'#f84d52')}
 if((state==='等'||lift)&&t<.5)for(let i=0;i<13;i++)rect(castX+(i-6)*t*12,122-Math.sin(t*6)*(7+i%5*3),2,2,'#adfaff')
 }
-box(5,4,150,17,nightInk,'#5586a0');txt('体力 '+G.sta+' 连钓 '+combo+' '+spot,80,13,8);
+box(5,4,150,17,nightInk,'#5586a0');txt('体力 '+G.sta+' 连钓 '+combo+' 🪱鱼饵 '+(G.bait||0)+' '+spot,80,13,8);
 if(eventNote&&state!=='获'){txt(eventNote,192,32,9,sun,'center',300)} // fishHint204无横条底
 if(state==='咬'){const bb=1+Math.sin(t*22)*.12;disk(castX,92-Math.abs(Math.sin(t*10))*4,12*bb,'#de4259');txt('!',castX,93-Math.abs(Math.sin(t*10))*4,18)}
 if(fakeOn||nibbleOn){disk(castX,96,9,'#8a7a5a');txt('?',castX,97,13)}
@@ -4915,7 +4917,7 @@ function dateArt(k,t){
 }
 function episode(i,id){
  const n=npc(i);if(!n.since)return;
- const special=id===5,letter=letters[i],k=special?[1,2,3,4,0][i]:id;
+ const special=id===5,letter=letters[i],k=special?([1,2,3,4,0][i]??i%5):id; /*loveOpen255*/
  const [title,start,phrase,a,b,left,right]=special?[letter[0],who(i)+'递来一个信封。里面写着你们初遇那天的日期。',...letter.slice(1)]:chapters[id];
  const past=n.book?.[id];let page=0,choice=past?.choice;
  function pick(j){
@@ -4951,7 +4953,7 @@ function talk(i,line){
  const n=npc(i),story=stories[i],name=who(i);
  const first=n.chat!==G.day;
  if(first){n.chat=G.day;like(n,6);save()}
- const canLove=()=>i<5&&n.love>=60&&partner()<0;
+ const canLove=()=>i!==5&&n.love>=60&&partner()<0; /*loveOpen255新村民可交往*/
  let mode='chat',night=false;
  const greeting=()=>who()+'，'+(n.since?story[5]:i===YAN?['我给今天的云取了个名字。叫「睡过头的羊」。','去河边吹吹风吗？','听见脚步声，我就猜到是你。','昨晚游戏差一点通关，今天你陪我打吗？'][G.day%4]:CHAT[i][(G.day+i)%3]);
  let words=line||greeting()+(first?'  好感 +6':'')+(!n.introDone?'  （点「委托与回忆」，有'+PROF[i].name+'专业委托等你）':'');
@@ -5390,8 +5392,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v254'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v254'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v255'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v255'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -6644,7 +6646,7 @@ function seasonSeeds(n){
 function introGrant(i){
  switch(i){
   case 0:grantTool('锄头');grantTool('水壶');grantTool('种子');return '获得锄头、水壶和种子袋！去左下农田开垦吧';
-  case 1:grantTool('鱼竿');add('鱼饵',1);G.bait=(G.bait||0)+1;return '获得鱼竿和鱼饵×1！去东边河边钓鱼吧';
+  case 1:grantTool('鱼竿');G.bait=(G.bait||0)+1; /*baitUnified255不双发*/return '获得鱼竿和鱼饵×1！去东边河边钓鱼吧';
   case 2:grantTool('镐子');return '获得镐子！东边矿区和星砂矿井都能去了';
   case 3:G.basket=1;return '获得采集篮！以后捡野花、蘑菇、贝壳有机会双倍';
   case 4:learnPattern(0);G.seeds[4]=(G.seeds[4]||0)+5;return '学会玫瑰围裙图案，草莓种子×5！厨房里能做更多好吃的了';
@@ -6835,7 +6837,7 @@ function openingChoice114(kind){
  const o=OPENING114[kind];if(!o)return false;
  G.opening114=kind;G.openingGranted114=1;
  if(kind==='farm')G.seeds[4]=(G.seeds[4]||0)+3;
- else if(kind==='fish')G.bag['鱼饵']=(G.bag['鱼饵']||0)+5;
+ else if(kind==='fish')G.bait=(G.bait||0)+5; /*baitUnified255*/
  else G.bag['野花']=(G.bag['野花']||0)+2;
  const n=npc(o.npc);if(n)n.love=Math.min(100,(n.love||0)+4);
  save();return true}
@@ -9059,7 +9061,7 @@ npcStateText=function(i){
 // 围观互动：每天第一次在 NPC 干活时搭话，帮忙小事件（小奖励+好感）
 const talkOld9=talk;
 talk=function(i,line){
- if(!line&&!npcHome(i)&&!(i<5&&npc(i).love>=60&&partner()<0&&!npc(i).story)){
+ if(!line&&!npcHome(i)&&!(i!==5&&npc(i).love>=60&&partner()<0&&!npc(i).story)){
   const a=npcActivity(i);
   let extra='';
   G.helpDay=G.helpDay||{};
@@ -9067,7 +9069,7 @@ talk=function(i,line){
    G.helpDay[i]=G.day;
    const gifts=[['肥料',1],['鱼饵',2],['石头',3],['野花',2],['草莓酱',1],null,['蜂蜜蛋糕',1],['草药',1],['蜂蜜',1],['鱼饵',2]]; // helpGift219新村民帮忙奖励对人
    const g=gifts[i];
-   if(g){add(g[0],g[1]);extra=' 顺手帮了把忙，'+who(i)+'送你'+g[0]+'×'+g[1]+'。'}
+   if(g){if(g[0]==='鱼饵')G.bait=(G.bait||0)+g[1];else add(g[0],g[1]);extra=' 顺手帮了把忙，'+who(i)+'送你'+g[0]+'×'+g[1]+'。'}
    else if(i===5){G.gold+=30;extra=' 帮村长跑了个腿，奖励 30金。'}else extra=' 顺手帮了把忙。'
    like(npc(i),2);save();
   }
@@ -9236,7 +9238,8 @@ function todaysWish(i){
  if(seed%5===4)return null; // 不是天天都有
  let type=seed%6;
  if(i===5&&type===4)type=2; // 村长不参与恋爱咨询
- const item=type===0||type===1||type===5?WISH_ITEMS[i][seed%3]:null;
+ const SWEET255=['草莓','草莓酱','蜂蜜','鸡蛋','向日葵','蘑菇']; /*wishSweet255想吃甜的只抽可食物*/
+ const item=type===0?SWEET255[(seed+i)%SWEET255.length]:type===1||type===5?WISH_ITEMS[i][seed%3]:null;
  return {type,item,icon:WISH_TYPES[type][0],color:WISH_TYPES[type][1],
   text:who(i)+WISH_TYPES[type][2]+(item?'：想要'+item+'×1':'')+'。',
   done:(G.wishDone||{})[i]===G.day};
@@ -9346,7 +9349,7 @@ function relEventPanel(){
 }
 function relationPanel(){
  const pairs=[];
- for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)pairs.push([relVal(i,j),i,j]);
+ for(let i=0;i<NPC.length;i++)for(let j=i+1;j<NPC.length;j++)pairs.push([relVal(i,j),i,j]); /*relationAll255全村民关系网*/
  pairs.sort((a,b)=>b[0]-a[0]);
  panel('💗 村民关系网<br>'+pairs.map(([v,i,j])=>who(i)+' ↔ '+who(j)+' '+relText(v)+'（'+v+'）').join('<br>')+
   '<br>关系会随每日小事和你的调解变化。',
@@ -9806,7 +9809,7 @@ function itemSource(name){
   鸡蛋:'建鸡舍养鸡，在鸡舍喂食后收集鸡蛋',鸭蛋:'建鸡舍养鸭，在鸡舍喂食后收集鸭蛋',
   牛奶:'建畜棚养牛，在畜棚喂食后收集牛奶',羊毛:'建畜棚养羊，在畜棚收集羊毛',松露:'建畜棚养猪，在畜棚收集松露',
   肥料:'背包里「制作肥料（木3石2）」，或牧场堆肥、阿梅帮忙时送（肥料不可出售）',
-  鱼饵:'完成老周的钓鱼委托/帮忙，或钓鱼连钓奖励；背包里有就直接给',
+  鱼饵:'完成老周/小李的钓鱼委托、每天讨饵，或钓鱼连钓奖励；钓鱼自动使用',
   水草:'钓鱼时有机会顺带捞起水草',
   草莓酱:'厨房用草莓做草莓酱（草莓：春季种，或背包现成的）'}[name]
   ||'看看背包里有没有；没有的话去商店、采集、钓鱼或做委托找找';
@@ -9815,7 +9818,7 @@ function wishGuide(i,w){
  if(!w)return '';
  const name=who(i);
  if(w.done)return '✅ '+name+'今天的愿望已经满足啦。';
- if(w.item){const have=G.bag[w.item]||0;
+ if(w.item){const have=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0); /*baitUnified255愿望认单轨*/
   return '🎯 想要：<b>'+w.item+' ×1</b>（背包进度 '+Math.min(have,1)+'/1'+(have?'，✅已经有了，点下面按钮交付':'，还差 1 个')+'）'
    +'<br>🧭 怎么获得：'+itemSource(w.item)
    +'<br>🎁 完成后：幸福度 +1 · 好感 +4 · 温暖值 +10 · 谢礼金币（温暖值可在广场许愿喷泉换奖励）'
@@ -9832,10 +9835,10 @@ wishPanel=function(i){
  if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。<br>'+wishGuide(i,w),
   [['💗 村庄生活',lifePanel],['关闭',close]]);
  const items=[];
- if(w.item){const have=G.bag[w.item]||0;
+ if(w.item){const have=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0); /*baitUnified255愿望认单轨*/
   items.push({icon:w.item,cls:have?'wishBtn':'',label:(have?'🎯 交付 ':'还缺 · ')+w.item+' ×1（背包有 '+have+'）'+(have?'':'，先按上面方法去拿'),
-   fn:()=>{if(!(G.bag[w.item]>0))return say('背包里还没有'+w.item+'：'+itemSource(w.item));
-    G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});
+   fn:()=>{const hv=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0);if(!(hv>0))return say('还没有'+w.item+'：'+itemSource(w.item));
+    if(w.item==='鱼饵')G.bait--;else G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});
   items.push({icon:w.item,label:'🎁 去送礼界面（'+w.item+'会标🎯排最前）',fn:()=>give(i)});}
  if(w.type===2)items.push(
   {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
@@ -9973,7 +9976,7 @@ if(typeof S!=='undefined'&&S)S.onclick=()=>pickSeed();
 // 背包：菜单里加像素图标格（数量一目了然）
 const menu12=menu;
 menu=function(){menu12();ensureSeeds();
- const entries=Object.entries(G.bag).filter(a=>a[1]>0);
+ const entries=Object.entries(G.bag).filter(a=>a[1]>0);if(G.bait>0)entries.unshift(['鱼饵',G.bait]); /*baitUnified255背包显示鱼饵数*/
  const seedEntries=CROPS.map((c,i)=>[c[0]+'种子',G.seeds[i]||0]).filter(a=>a[1]>0);
  if(!entries.length&&!seedEntries.length)return;
  const grid=document.createElement('div');grid.className='bagGrid';
@@ -16185,6 +16188,7 @@ function trackWish65(i){
 let wishSkip65=false;
 function wishChat65(i){wishSkip65=true;talk(i)}
 wishPanel=function(i){
+ if(typeof guest110==='function'&&guest110())return say('参观中不能兑换愿望，去朋友村里逛逛吧'); /*guestWish255客人气泡路径守卫*/
  if(npcAsleep(i))return sleepPanel(i,'头顶愿望气泡等'+pron218(i)+'醒来再完成，睡着时不会说话。');
  const w=todaysWish(i);
  if(!w)return panel(WISH_SCENE93[i]+'。'+who(i)+'今天没什么烦恼，心情不错，见你过来笑着打了个招呼。',
@@ -16192,10 +16196,10 @@ wishPanel=function(i){
  if(w.done)return panel(w.icon+' '+who(i)+'今天的愿望已经满足啦，幸福度 '+(npc(i).happy||0)+'。<br>'+wishStory93(i,w).close,
   [['关闭',close]]);
  const items=[];
- if(w.item){const have=G.bag[w.item]||0;
+ if(w.item){const have=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0); /*baitUnified255愿望认单轨*/
   items.push({icon:w.item,cls:have?'wishBtn':'',label:(have?'🎯 交付 ':'还缺 · ')+w.item+' ×1（背包有 '+have+'）'+(have?'，点这里完成愿望':'，先按上面方法去拿'),
-   fn:()=>{if(!(G.bag[w.item]>0))return say('背包里还没有'+w.item+'：'+itemSource(w.item));
-    G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});}
+   fn:()=>{const hv=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0);if(!(hv>0))return say('还没有'+w.item+'：'+itemSource(w.item));
+    if(w.item==='鱼饵')G.bait--;else G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});}
  if(w.type===2)items.push(
   {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
   {label:'💬 陪'+who(i)+'聊聊村里的新鲜事',fn:()=>completeWish(i,'你把村里最近的新鲜事讲给'+who(i)+'听，讲到好笑处，两个人一起笑出声来。')});
@@ -16209,6 +16213,7 @@ wishPanel=function(i){
 };
 const completeWish65base=completeWish;
 completeWish=function(i,how){
+ if(typeof guest110==='function'&&guest110())return; /*guestWish255*/
  const w=todaysWish(i);
  if(!w||w.done)return; // 防重复领奖/无愿望误调用
  if(G.wishTrack&&G.wishTrack.i===i)G.wishTrack=null;
@@ -16222,7 +16227,7 @@ completeWish=function(i,how){
 function npcChatPanel94(i){
  const w=wishActive65(i),n=npc(i),items=[];
  if(w)items.push({icon:w.item||undefined,cls:'wishBtn',
-   label:w.icon+' 听听'+who(i)+'的愿望'+(w.item?'（想要'+w.item+' ×1，背包有 '+(G.bag[w.item]||0)+'）':'（'+WISH_TYPES[w.type][2]+'）'),
+   label:w.icon+' 听听'+who(i)+'的愿望'+(w.item?'（想要'+w.item+' ×1，有 '+(w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0))+'）':'（'+WISH_TYPES[w.type][2]+'）'),
    fn:()=>wishPanel(i)});
  if(w)items.push({label:wishTracked65(i)?'📌 已追踪愿望（任务条看进度）':'📌 接下并追踪愿望（任务条显示）',
    fn:()=>{trackWish65(i);npcChatPanel94(i)}});
@@ -16235,6 +16240,7 @@ function npcChatPanel94(i){
  if(i===9)items.push({label:'🪱 讨点鱼饵心得（每天鱼饵×3）',fn:()=>{
    if(bait80()){save();say('🪱 小李分你鱼饵×3，钓鱼自动使用');npcChatPanel94(i)}
    else say('今天已经讨过鱼饵啦，明天再来')}});
+ items.push({label:'🎮 一起玩小游戏',fn:()=>miniGame(i,false)}); /*chatGame255无任务也有小游戏入口*/
  // v105:NPC聊天框清理——人就在旁边,不放去找本人;村庄生活归主菜单;关闭只留✕
  panelStack=[];panelFrame=null;panelPending=null;panelExplicitBack=null;panelSceneOrigin105=null; // 聊天以世界为根,✕回世界不回菜单
  panelItems('💬 和'+who(i)+'聊天 · '+bond(i)+' '+n.love+'/100<br>'+WISH_SCENE93[i]+'。'
@@ -17190,6 +17196,9 @@ letters.push(['烤炉边的字条','「第一盘面包总留一个给你，敲�
  ['诊所的窗','窗台上晾着草药，风一吹满屋子都是安心的味道。','点点头','送一束野花','林医生把脉的手很稳。','健康就是最好的收成。'],
  ['公园的琴声','傍晚的公园里，阿弦的琴声能让秋千慢下来。','坐在旁边','送一枚贝壳','一曲拉完，晚霞正好落下。','明天傍晚，还在这里。']);
 for(const arr252 of [EP_TITLES,EPISODES,SEASON_CHAT,letters])arr252.push(arr252.splice(6,1)[0]); // npcAlign252小李先push占6,轮转回9
+letters[9]=letters[7]; /*loveOpen255补齐新村民专属来信,防album越界*/
+letters[7]=['诊所的窗台','「窗台上的草药我多晒了一份。不是给病人，是想让你冬天也暖暖的。」','陪她晒草药','把窗台擦干净','林医生把草药束好递给你，耳尖有点红。','以后不舒服，第一时间告诉我，不许硬撑。'];
+letters[8]=['未写完的旋律','「这段旋律写了很久，结尾一直空着。直到你坐在旁边听，我才知道该怎么收。」','请她拉完','跟着哼结尾','琴声落下时，湖面正好起风，像替你们鼓掌。','以后的曲子，第一个听众都是你。'];
 DREAMS[9]=[DREAMS[9]];STAY_DREAM_TALK[9]=[STAY_DREAM_TALK[9]]; // npcAlign252梦境数组化
 function nameTag69(i){return who(i)+(GENDER69[i]||'')}
 function migrateName69(){if(G.names&&G.names[7]==='麦麦')G.names[7]=''}
@@ -17217,6 +17226,7 @@ function boatFishState78(){
 }
 function boatFishCancel78(msg){
  if(!boatFish78)return false;
+ if(boatFish78.bait&&(boatFish78.phase==='cast'||boatFish78.phase==='wait'))G.bait=(G.bait||0)+1; /*baitRefund255未咬钩取消退饵*/
  boatFish78=null;boatFishCombo78=0;
  if(msg)say(msg);
  hud();return true;
@@ -20341,10 +20351,10 @@ function heartStory103(i){
   return{cause,lover:true,
    lead:WISH_SCENE93[i]+'。交往以来，'+name+'见你过来耳根有点红，小声说：'+cause+'。',
    ask:'「我们都交往了，我还为这种事纠结……你会不会觉得我傻？」',
-   options:[
-    ['傻什么，你的心意我都懂',''+name+'一下子笑了，肩膀松下来：「有你这句话，我纠结的那点事都不算事了。」'],
-    ['以后这种事直接跟我说',''+name+'认真点头：「好，以后不憋着。恋人之间，有话直说。」'],
-    ['走，现在就陪你去',''+name+'眼睛亮了，拉住你的袖子：「真的？那走吧，有你在我就不怕了。」']],
+   options:[ /*wishSweet255恋人选项回应落回起因*/
+    ['傻什么，你的心意我都懂',''+name+'一下子笑了：「'+cause+'——这点心思，原来你早就看出来了。」'],
+    ['以后这种事直接跟我说',''+name+'认真点头：「好。'+cause+'，下次我第一时间告诉你，不憋着。」'],
+    ['那我们现在就去把这事办了',''+name+'眼睛亮了，拉住你的袖子：「真的？'+cause+'，有你陪着我就不怕了。」']],
    close:'恋人之间的小纠结，说开了都是甜的。'+WISH_SIGN93[i]}}
  const h=HEART103[i];
  return{cause:h.cause,lover:false,
@@ -20622,7 +20632,7 @@ function npcWorkState107(i){
 function claimWork107(i){
  const st=npcWorkTick107(),o=npcWorkState107(i);
  if(o.count<=0||st.claimed[i])return false;
- st.claimed[i]=1;add(o.item,1);save();
+ st.claimed[i]=1;if(o.item==='鱼饵')G.bait=(G.bait||0)+1;else add(o.item,1);save();
  say('🎁 '+who(i)+'把今天的'+o.label+'分你一份：'+o.item+'×1（今天已产出'+o.count+'）');
  return true}
 const npcStateText107base=npcStateText;
@@ -23974,20 +23984,20 @@ function fishCatch123(spot,bait,skill,rng=Math.random){
 function miniStats123(i){const n=npc(i);return n.mini123||(n.mini123={w:0,l:0,streak:0,day:0,paid:0})}
 function finish123(i,fromWish,diff,win,text){
  const n=npc(i),st=miniStats123(i),p=PERSON123[i];
- if(st.day!==localDay228()){st.day=localDay228();st.paid=0;st.warm252=0} /*miniDay234 warmCap252*/
+ if(st.day!==localDay228()){st.day=localDay228();st.paid=0;st.warm252=0;st.love255=0} /*loveCap255*/ /*miniDay234 warmCap252*/
  const rw=reward123(diff,win,win?st.streak:0);
  let paidNote='';
  if(win){st.w++;st.streak++;
   if(st.paid<3){st.paid++;G.gold+=rw.coins;
-   if(rw.item)add(p.reward,rw.item);
+   if(rw.item){if(p.reward==='鱼饵')G.bait=(G.bait||0)+rw.item;else add(p.reward,rw.item)}
    paidNote=' · 奖金 '+rw.coins+'金'+(rw.item?' · '+p.reward+'×'+rw.item:'');
   }else paidNote=' · 今日奖金已领满（好感照常）';
  }else{st.l++;st.streak=0}
- like(n,rw.love);const warm252=Math.max(0,Math.min(rw.warmth,12-(st.warm252||0)));st.warm252=(st.warm252||0)+warm252;G.warmth=(G.warmth||0)+warm252;save(); /*warmCap252*/
+ const love255=Math.max(0,Math.min(rw.love,12-(st.love255||0)));st.love255=(st.love255||0)+love255;like(n,love255);const warm252=Math.max(0,Math.min(rw.warmth,12-(st.warm252||0)));st.warm252=(st.warm252||0)+warm252;G.warmth=(G.warmth||0)+warm252;save(); /*warmCap252*/
  if(win)chime(784,1047,1319);else softTone14(392);
  const line=win?p.lose:p.win; // NPC输了说lose台词,赢了说win台词
  const body='🎮 '+text+'<br>'+who(i)+'：'+line+
-  '<br>好感 +'+rw.love+' · 温暖值 +'+warm252+paidNote+
+  '<br>好感 +'+love255+(love255<rw.love?'（今日已满）':'')+' · 温暖值 +'+warm252+paidNote+
   '<br>战绩 '+st.w+'胜'+st.l+'负'+(st.streak>1?' · '+st.streak+'连胜':'');
  if(fromWish)return completeWish(i,body);
  panel(body,[['🎮 再来一局',()=>miniGame(i,false)],['💗 村庄生活',lifePanel],['关闭',close]]);
@@ -24078,7 +24088,7 @@ function play123(i,fromWish,game,diff){
     (draw?'平局收场，并列第一。':win?'你的渔获更胜一筹。':who(i)+'的渔获更胜一筹。')+
     '<br>'+log.join('<br>'));
   }
-  const baitN=G.bag['鱼饵']||0;
+  const baitN=G.bait||0;
   const opts=[];
   FISH_SPOT123.forEach(([sn,desc],spot)=>{
    opts.push(['🎣 '+sn+' · '+desc,()=>cast(spot,0)]);
@@ -24089,7 +24099,7 @@ function play123(i,fromWish,game,diff){
    (log.length?'<br>'+log[log.length-1]:'<br>'+who(i)+'：「选钓点吧，策略比运气重要。」'),opts);
  };
  const cast=(spot,bait)=>{
-  if(bait){if(!(G.bag['鱼饵']>0))return say('没有鱼饵了');G.bag['鱼饵']--}
+  if(bait){if(!(G.bait>0))return say('没有鱼饵了');G.bait--}
   const mine=fishCatch123(spot,bait,.5);
   // NPC按性格选点:擅长钓鱼偏深水/草丛,其他偏浅滩稳产
   const nSpot=p.fav==='fish'?(Math.random()<.6?1:2):(Math.random()<.6?0:1);
@@ -29489,7 +29499,7 @@ function npcTask187(i){
   return{label:'📜 任务：交付'+q.item+'×'+q.qty+'给'+who(i),fn:()=>requests(i)};
  // npcTask200:报到>愿望可交付/已追踪>可交付>专业>进行中>可接>愿望
  const w200=typeof wishActive65==='function'?wishActive65(i):null;
- if(w200&&((w200.item&&(G.bag[w200.item]||0)>0)||w200.type===2||w200.type===4||wishTracked65(i)))
+ if(w200&&((w200.item&&((w200.item==='鱼饵'?(G.bait||0):(G.bag[w200.item]||0))>0))||w200.type===2||w200.type===4||wishTracked65(i)))
   return{label:'📜 任务：听听'+who(i)+'的愿望',fn:()=>wishPanel(i)};
  if(i<PROF.length&&!n.introDone&&PROF[i].intro)
   return{label:'📜 任务：听听'+who(i)+'的专业委托',fn:()=>requests(i)};
@@ -29827,5 +29837,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v254')){sessionStorage.setItem('pf-reload-v254','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v254').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v255')){sessionStorage.setItem('pf-reload-v255','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v255').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
