@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v238">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v239">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -410,11 +410,23 @@ function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.
  out.home=Math.max(0,Math.min(2,out.home|0));out.xp=Math.max(0,Number.isFinite(out.xp)?out.xp:0);const cap=100+5*Math.floor(Math.sqrt(out.xp/50))+30*out.home;out.sta=Number.isFinite(out.sta)?Math.max(0,Math.min(cap,Math.round(out.sta))):cap;return out}
 let lastSave15=null;
 let saveWarn32=false;
-function save(){if(!canSave)return false;try{const packed=pack();if(packed===lastSave15)return true; // v32:内容没变不重复写
+const saveStats239={packs:0,writes:0,coalesced:0}; // v239存档突发合并计数
+let saveBurst239=0,saveLastCall239=0,saveTimer239=0,saveDirty239=false;
+function save(force239){if(!canSave)return false;
+ const now239=performance.now();
+ saveBurst239=now239-saveLastCall239<1000?saveBurst239+1:0;saveLastCall239=now239;
+ if(!force239&&saveBurst239>=6){ // v239:1s间隔内第7次起突发调用合并(pack本身耗时,窗口须大于单次pack),60ms后统一真写最新(不全量stringify)
+  saveDirty239=true;saveStats239.coalesced++;
+  if(!saveTimer239)saveTimer239=setTimeout(()=>{saveTimer239=0;if(saveDirty239)save(true)},60);
+  return true}
+ if(saveTimer239){clearTimeout(saveTimer239);saveTimer239=0}
+ saveDirty239=false;if(force239)saveBurst239=0; // v239突发计数跨写累积,只force落盘清零
+ try{saveStats239.packs++;const packed=pack();if(packed===lastSave15)return true; // v32:内容没变不重复写
 const old=localStorage.getItem(KEY);
 if(old&&lastSave15&&old!==lastSave15){if(!saveWarn32){saveWarn32=true;try{say('⚠️ 另一个页面更新了存档,本页不再覆盖,请刷新')}catch(_){}}return false} // saveConflict233旧标签不覆盖新档
 if(old&&old!==lastSave15)try{unpack(old);localStorage.setItem(KEY+'b',old)}catch(e){} // 备份失败不阻断主档
-localStorage.setItem(KEY,packed);lastSave15=packed;return true}catch(e){if(!saveWarn32){saveWarn32=true;try{say('⚠️ 存档写入失败,浏览器存储可能满了,请在设置里导出备份')}catch(_){}}return false}}
+localStorage.setItem(KEY,packed);lastSave15=packed;saveStats239.writes++;return true}catch(e){if(!saveWarn32){saveWarn32=true;try{say('⚠️ 存档写入失败,浏览器存储可能满了,请在设置里导出备份')}catch(_){}}return false}}
+function flushSave239(){return save(true)} // v239:切后台/退出场景强制落盘,合并窗口不丢档
 function load(){let found=false;for(const k of [KEY,KEY+'b'])try{const t=localStorage.getItem(k);if(t){found=true;G=unpack(t);return}}catch(e){}
  if(found){canSave=false;say('存档损坏，未覆盖。请在菜单导入或重开')}}
 const season=()=>G.seasonChoice>=0&&G.seasonChoice<=3?G.seasonChoice:Math.floor((G.day-1)/28)%4;
@@ -590,7 +602,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v238 · 2026-12-31';
+const VERSION='v239 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1206,8 +1218,14 @@ function audioSettings(){
 if(document.body){for(const e of ['touchend','pointerup','click'])addEventListener(e,wake);document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.suspend():wake()})}
 // 沉浸感：音效、环境声、光影与生气
 const live=()=>au&&!mute&&au.state=='running';
-function tone(f,to,len,type,vol,wait){const t=au.currentTime+(wait||0),o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(Math.min(.42,vol*VOL51.tone),t);g.gain.exponentialRampToValueAtTime(.001,t+len);const fl=au.createBiquadFilter();fl.type='lowpass';fl.frequency.value=3600;o.connect(fl);fl.connect(g);g.connect(sfxBus51||au.destination);o.onended=()=>{try{o.disconnect();fl.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
-let nb=null;function noise(len,freq,vol){if(!nb){nb=au.createBuffer(1,au.sampleRate,au.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain(),t=au.currentTime;s.buffer=nb;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(Math.min(.6,vol*VOL51.noise),t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(sfxBus51||au.destination);s.start(t,Math.random()*.4,len)}
+const audioVoices239=[]; // v239音频并发上限24:超限丢低优先级(vol小),高优先级放行
+function audioVoice239(prio,dur){const now=performance.now();
+ for(let i=audioVoices239.length-1;i>=0;i--)if(audioVoices239[i]<=now)audioVoices239.splice(i,1);
+ if(audioVoices239.length>=24&&prio<.5)return false;
+ audioVoices239.push(now+Math.max(30,(dur||.2)*1000));return true}
+function audioReset239(){audioVoices239.length=0}
+function tone(f,to,len,type,vol,wait){if(!audioVoice239(vol,(wait||0)+len))return;const t=au.currentTime+(wait||0),o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(Math.min(.42,vol*VOL51.tone),t);g.gain.exponentialRampToValueAtTime(.001,t+len);const fl=au.createBiquadFilter();fl.type='lowpass';fl.frequency.value=3600;o.connect(fl);fl.connect(g);g.connect(sfxBus51||au.destination);o.onended=()=>{try{o.disconnect();fl.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
+let nb=null;function noise(len,freq,vol){if(!audioVoice239(vol,len))return;if(!nb){nb=au.createBuffer(1,au.sampleRate,au.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain(),t=au.currentTime;s.buffer=nb;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(Math.min(.6,vol*VOL51.noise),t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(sfxBus51||au.destination);s.onended=()=>{try{s.disconnect();f.disconnect();g.disconnect()}catch(e){}};s.start(t,Math.random()*.4,len)} // noiseEnd239播完断开节点不泄漏
 const sfxAct=act;act=function(){const [x,y]=target(),t=at(x,y),sta=G.sta,gold=G.gold,h=G.harvest||0,tool=G.tool||plan()[1];sfxAct();if(!live())return;
  if((G.harvest||0)>h){tone(520,1040,.15,'square',.06);tone(780,1560,.2,'square',.05,.08)}else if(G.gold>gold)tone(990,1320,.25,'triangle',.12); else if(G.sta<sta){
   if(tool==2){for(let i=0;i<16;i++){const f=900+Math.random()*900;tone(f,f*1.6,.05,'sine',.05,i*.028+Math.random()*.02)}}
@@ -1383,22 +1401,39 @@ function enterScene(paint,tap,autoClose=true){
  cv.width=Math.round(384*res);cv.height=Math.round(192*res);node.appendChild(cv);document.body.appendChild(node);
  const layer=document.createElement('div');layer.className='hotLayer';document.body.appendChild(layer);
  ink=cv.getContext('2d');ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false;try{ink.textRendering='optimizeLegibility'}catch(e){}
- clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,dispW,coord:{w:384,h:192,ox:0,oy:0}};
+ clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,dispW,cap88:1/60,acc88:0,err239:0,coord:{w:384,h:192,ox:0,oy:0}}; // v239默认60fps封顶(钓鱼/图鉴/矿洞等不再120Hz全速),需120的场景显式scene.cap88=0 opt-out,已有显式cap赋值照常覆盖
  cv.onpointerdown=e=>{if(e.isPrimary===false||!scene||scene.cv!==cv)return;
   const r=cv.getBoundingClientRect();pressAt((e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height)};
  paintScene(0)
 }
-function hotGuard213(){ // v213:裁剪到场景内,被后画热区完全盖住的剔除(后画在上)
+function hotHash239(list,r,co){ // v239双32位滚动哈希:坐标量化+label字符+视口,不拼字符串
+ let h1=2166136261,h2=5381;
+ const mix239=v=>{v|=0;h1=Math.imul(h1^v,16777619);h2=(Math.imul(h2,33)^v)|0};
+ mix239(list.length);mix239(r.left*2);mix239(r.top*2);mix239(r.width);mix239(r.height);
+ mix239(co.w);mix239(co.h);mix239((co.ox||0)*2);mix239((co.oy||0)*2);
+ for(const b of list){mix239(b.x*2);mix239(b.y*2);mix239(b.w*2);mix239(b.h*2);
+  const lb=b.label||'';mix239(lb.length);
+  for(let i=0;i<lb.length;i++)mix239(lb.charCodeAt(i))}
+ return h1+':'+h2}
+const entCmp239=(a,b)=>(a.prio-b.prio)||(a.y-b.y); // v239实体排序静态比较器,prio替代y+100000
+globalThis.__PF239={hotHash239,entCmp239,audioVoice239,audioReset239,saveStats239,flushSave239};
+function hotGuard213(){ // v213:裁剪到场景内,被后画热区完全盖住的剔除(后画在上);v239去spread+48px网格桶,只查盖住中心格的候选,不再O(n²)全扫
  if(!scene||!hot||hot.length<2)return;
  const co=scene.coord||{w:384,h:192};
- const kept=[];
- for(let i=hot.length-1;i>=0;i--){const a={...hot[i]};
-  a.x=Math.max(0,a.x);a.y=Math.max(0,a.y);
-  a.w=Math.min(a.w,co.w-a.x);a.h=Math.min(a.h,co.h-a.y);
-  if(a.w<=2||a.h<=2)continue;
-  if(kept.some(b=>a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h))continue;
-  kept.unshift(a)}
- hot=kept}
+ const keptRev=[],buckets239=new Map();
+ for(let i=hot.length-1;i>=0;i--){let a=hot[i];
+  const cx=Math.max(0,a.x),cy=Math.max(0,a.y);
+  const cw=Math.min(a.w,co.w-cx),ch=Math.min(a.h,co.h-cy);
+  if(cw<=2||ch<=2)continue;
+  if(cx!==a.x||cy!==a.y||cw!==a.w||ch!==a.h)a={x:cx,y:cy,w:cw,h:ch,fn:a.fn,label:a.label};
+  const cell239=((a.y+a.h/2)/48|0)*16+((a.x+a.w/2)/48|0);
+  const cand239=buckets239.get(cell239);
+  if(cand239&&cand239.some(b=>a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h))continue;
+  keptRev.push(a);
+  for(let gy=a.y/48|0;gy<=(a.y+a.h-1)/48;gy++)for(let gx=a.x/48|0;gx<=(a.x+a.w-1)/48;gx++){
+   const k239=gy*16+gx;let arr239=buckets239.get(k239);
+   if(!arr239)buckets239.set(k239,arr239=[]);arr239.push(a)}}
+ hot=keptRev.reverse()}
 function pressAt(x,y){
  const b=[...hot].reverse().find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h); // hotGuard207后画在上
  if(b)b.fn();else if(scene&&scene.tap)scene.tap(x,y);
@@ -1412,7 +1447,7 @@ function syncHot(){
  const vpK=innerWidth+'x'+innerHeight+'@'+(window.visualViewport?Math.round(visualViewport.offsetLeft)+','+Math.round(visualViewport.offsetTop):'');
  if(!scene.hotRect||scene.hotKey!==vpK){scene.hotRect=scene.cv.getBoundingClientRect();scene.hotKey=vpK} // 免每帧 getBoundingClientRect 强制布局
  const r=scene.hotRect,co=scene.coord||{w:384,h:192,ox:0,oy:0};
- const sig=hot.map(b=>[b.x,b.y,b.w,b.h,b.label].join(',')).join('|')+'@'+[r.left,r.top,r.width,r.height].map(v=>Math.round(v)).join(',');
+ const sig=hotHash239(hot,r,co); // v239滚动哈希零拼串
  if(sig===scene.sig)return;scene.sig=sig;layer.innerHTML='';
  hot.forEach((b,i)=>{
   const btn=document.createElement('button');btn.textContent=b.label||'';if(btn.setAttribute)btn.setAttribute('aria-label',b.label||'按钮');
@@ -1424,18 +1459,24 @@ function syncHot(){
  })
 }
 function paintScene(dt){
- if(document.hidden)return;clock+=dt;hot=[];
+ if(document.hidden||!scene)return;clock+=dt;hot=[];
  ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
  ink.clearRect(0,0,scene.cv.width,scene.cv.height);
  const rs=scene.res||3;ink.setTransform(rs,0,0,rs,0,0);ink.imageSmoothingEnabled=false;
- scene.paint(dt);scene.acc88=0;
+ let paintErr239=false;
+ try{scene.paint(dt);scene.err239=0}catch(e){ // v239崩溃隔离:单帧抛错不冻结整场景
+  paintErr239=true;scene.err239=(scene.err239||0)+1;
+  ink.setTransform(rs,0,0,rs,0,0);ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
+  try{ink.globalCompositeOperation='source-over'}catch(_){}
+  if(scene.err239>=5){exitScene();try{say('画面出了点问题,已回到村庄')}catch(_){}return}}
+ scene.acc88=0;
  ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
- if(scene?.autoClose)keycap(356,3,25,21,'关闭',exitScene,cream);
+ if(scene?.autoClose||paintErr239)keycap(356,3,25,21,'关闭',exitScene,cream); // v239抛错帧仍注入兜底退出热区
  hotGuard213(); // v213重叠裁剪在基础paintScene内syncHot前,后画在上且sig不变不重建DOM
  syncHot()
 }
 function exitScene(){if(panelSceneOrigin105)panelSceneOrigin105.expires=performance.now()+1500; // v105:只给紧接着的返回面板用,防stale
- document.body.classList.remove('arcadeOpen','sceneOpen','roomOpen','zombie170');if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save();stop();try{resize(true)}catch(e){}hud()}
+ document.body.classList.remove('arcadeOpen','sceneOpen','roomOpen','zombie170');if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save(true);stop();try{resize(true)}catch(e){}hud()}
 function shuffled(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function barMeter(x,y,w,p,col){rect(x,y,w,4,'#0e1022');rect(x+1,y+1,(w-2)*Math.min(1,Math.max(0,p)),2,col)}
 // name, sale, min/max length, difficulty, habitat, weight, body, shade, fins, silhouette
@@ -5272,8 +5313,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v238'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v238'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v239'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v239'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -6439,7 +6480,7 @@ function slots(){if(typeof guest110==='function'&&guest110())return say('👀 �
   function put(){try{localStorage.setItem(key,pack());slots();say('已保存到存档 '+i)}catch(e){say('空间不足，请导出存档')}}
   list.push(['存档 '+i+' · '+desc+'  写入',()=>s?panel('覆盖存档 '+i+' ？',[['确定覆盖',put],['取消',slots]]):put()]);
   if(old)list.push(['读取 '+i,()=>panel('载入第 '+old.day+' 天并替换当前自动进度？',[['确认读取',()=>{
-   G=unpack(s);canSave=true;clearTransient87(true);save();load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();hud();say(save()?'已读取存档 '+i:'已读取，请导出备份')
+   G=unpack(s);canSave=true;clearTransient87(true);save(true);load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();hud();say(save()?'已读取存档 '+i:'已读取，请导出备份')
   }],['取消',slots]])])
  }
  list.push(['返回菜单',menu]);panel('存档簿 · 选择写入的位置或读取已有存档<br>存档仅保存在当前浏览器，换设备请用导出存档。',list)
@@ -6936,6 +6977,7 @@ setTimeout(()=>{
 let lastAnimalCall=0;
 function toneSoft(f,to,len,vol,wait=0,type='sine',bus51,lp51=3400){ // v51:bus51='music'走音乐总线,否则音效总线;v114:lp51可单独压低通
  if(!live())return;
+ if(bus51!=='music'&&!audioVoice239(vol,wait+len))return; // v239音效并发上限,音乐不丢
  const t=au.currentTime+wait,o=au.createOscillator(),g=au.createGain(),fl=au.createBiquadFilter();
  o.type=type;o.frequency.setValueAtTime(f,t);
  o.frequency.exponentialRampToValueAtTime(Math.max(40,to),t+len);
@@ -6944,6 +6986,7 @@ function toneSoft(f,to,len,vol,wait=0,type='sine',bus51,lp51=3400){ // v51:bus51
  g.gain.linearRampToValueAtTime(Math.min(.3,vol*(bus51==='music'?VOL51.softMusic:VOL51.softSfx)),t+len*.35); // v51:增益抬升
  g.gain.exponentialRampToValueAtTime(.0008,t+len);
  o.connect(fl);fl.connect(g);g.connect(bus51==='music'?(bgmBus||au.destination):(sfxBus51||au.destination));
+ o.onended=()=>{try{o.disconnect();fl.disconnect();g.disconnect()}catch(e){}};
  o.start(t);o.stop(t+len+.03)
 }
 function animalCall(t){
@@ -7178,7 +7221,7 @@ function notesBackup(){
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
   ['📤 导出存档（备份）',()=>{if(typeof guest110==='function'&&guest110())return say('👀 参观中不能导出存档，先离开朋友的村子');/*guestExport235*/panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
-  ['📥 导入存档（恢复）',()=>{if(typeof guest110==='function'&&guest110())return say('👀 参观中不能导入存档，先离开朋友的村子');let t;panel('粘贴之前导出的存档文字',[['确认导入',()=>{try{const importNext218=unpack(t.value);if(!importNext218||importNext218.v!==1)throw 1;G=importNext218;canSave=true;lastSave15=null;const importOk233=save();if(importOk233)load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();say(importOk233?'导入成功':'导入仅本次有效,请导出备份') /*importOk233*/}catch(e){say('存档无效，未改动')}}]]);t=document.createElement('textarea');P.appendChild(t)}], // importNext218先校验全过才换G
+  ['📥 导入存档（恢复）',()=>{if(typeof guest110==='function'&&guest110())return say('👀 参观中不能导入存档，先离开朋友的村子');let t;panel('粘贴之前导出的存档文字',[['确认导入',()=>{try{const importNext218=unpack(t.value);if(!importNext218||importNext218.v!==1)throw 1;G=importNext218;canSave=true;lastSave15=null;const importOk233=save(true);if(importOk233)load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();say(importOk233?'导入成功':'导入仅本次有效,请导出备份') /*importOk233*/}catch(e){say('存档无效，未改动')}}]]);t=document.createElement('textarea');P.appendChild(t)}], // importNext218先校验全过才换G
   ['↩ 返回菜单',menu]])
 }
 function seasonPanel(){
@@ -9568,7 +9611,7 @@ menu=function(){menu11();
 for(const c of [['白菜',30,62,4,[3,0],'#9fd66a'],['白萝卜',25,52,4,[3,2],'#f2ead8'],['辣椒',50,105,5,[1,2],'#d93a2b']])
  if(!CROPS.some(v=>v[0]===c[0])){CROPS.push(c);PRICE[c[0]]=c[2]}
 const ensureSeeds=()=>{if(!Array.isArray(G.seeds))G.seeds=[];while(G.seeds.length<CROPS.length)G.seeds.push(0);return G.seeds};
-const save12=save;save=function(){ensureSeeds();return save12()}; // 老存档种子数组较短时补齐,不丢已有数量
+const save12=save;save=function(f239){ensureSeeds();return save12(f239)}; // v239转发force // 老存档种子数组较短时补齐,不丢已有数量
 const cropSeasons=c=>c[4].map(v=>SE[v]+'季').join('/');
 const seedShopList=()=>{ensureSeeds();const s=season();
  return CROPS.map((c,i)=>({c,i,inSeason:c[4].includes(s)}))
@@ -10063,6 +10106,7 @@ function drawGround14(cx,cy,s,grass,t0){
   const cw32=Math.max(2,Math.round(tw*16*RS)),ch32=Math.max(2,Math.round(th*16*RSY));if(cv.width!==cw32)cv.width=cw32;if(cv.height!==ch32)cv.height=ch32; // v32:尺寸不变不重分配25MB缓存
   const g=cv.getContext('2d'),mainCtx=ctx,saveVW=VW,saveVH=VH;
   ctx=g;VW=tw*16;VH=th*16; // R2/oval 的视口剔除按缓存尺寸算
+  try{ // groundFinally239重建抛错也恢复全局ctx/VW/VH,不污染后续帧
   g.setTransform(RS,0,0,RSY,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.shadowBlur=0;
   g.clearRect(0,0,tw*16,th*16);R2('#23402c',0,0,tw*16,th*16);
   for(let y=oy;y<oy+th;y++)for(let x=ox;x<ox+tw;x++){
@@ -10089,8 +10133,8 @@ function drawGround14(cx,cy,s,grass,t0){
     if(edge(1,0))R2('#7d7465',px+14.5,py,2,16.5)}
    if(t=='field'){if(s===3)R2('#e0f5ff9c',px,py,16,16);R2('#0000001c',px,py+5,16.5,.5);R2('#0000001c',px,py+11,16.5,.5)}
   }
-  ctx=mainCtx;VW=saveVW;VH=saveVH;
-  ctx.setTransform(RS,0,0,RSY,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }finally{ctx=mainCtx;VW=saveVW;VH=saveVH; // groundFinally239
+   ctx.setTransform(RS,0,0,RSY,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;ctx.shadowBlur=0}
   static14={cv,ox,oy,tw,th,s,farm,rs:RS,rsy:RSY};
  }else{PERF14.staticHits++;PERF14.staticTilesSaved+=(x1-x0+1)*(y1-y0+1)}
  ctx.drawImage(static14.cv,(cx-static14.ox*16)*RS,(cy-static14.oy*16)*RSY,VW*RS,VH*RSY,0,0,VW,VH); // v40:源矩形裁剪到视口,不整幅贴外扩缓存
@@ -17385,7 +17429,7 @@ globalThis.__PF86={pose:displayPose86};
 // 等菜单和状态栏的所有功能都加载后再绑定。
 M.onclick=menu;MAP.onclick=()=>mapPanel15(); // v69:地图单独放在菜单下面setInterval(()=>{if(!document.hidden)hud()},250);
 onresize=resize;
-function flushSave32(){try{if(globalThis.__suikaGrant32)globalThis.__suikaGrant32()}catch(e){}save()} // v32:切后台先结算合成大西瓜再存档
+function flushSave32(){try{if(globalThis.__suikaGrant32)globalThis.__suikaGrant32()}catch(e){}save(true)} // v32:切后台先结算合成大西瓜再存档
 onpagehide=()=>flushSave32();
 addEventListener('visibilitychange',()=>{ // v32:回前台只在存档被别处改过时才重读,不再无条件覆盖进度
  if(!document.hidden&&!open&&!scene&&!(typeof guest110==='function'&&guest110())){try{const cur=localStorage.getItem(KEY);if(cur&&cur!==lastSave15){load();lastSave15=cur}}catch(e){}}}); // visReload226场景/客人中不整档重读
@@ -19240,7 +19284,7 @@ const violinSong96=[[74,.5],[76,.5],[78,.5],[81,.75],[78,.5],[76,.5],
  [71,.5],[74,.5],[76,.5],[78,.75],[76,.5],[74,1.25]]
  .map(([m,d])=>[pianoFreq96(m),d]);
 function violinNote96(freq,len,wait=0){
- if(!live())return;
+ if(!live()||!audioVoice239(.6,wait+len))return; // v239并发上限
  const t=au.currentTime+wait,o=au.createOscillator(),g=au.createGain(),
   fl=au.createBiquadFilter(),lfo=au.createOscillator(),lg=au.createGain();
  o.type='sawtooth';o.frequency.setValueAtTime(freq,t);
@@ -19254,7 +19298,7 @@ function violinNote96(freq,len,wait=0){
  o.connect(fl);fl.connect(g);g.connect(sfxBus51||au.destination);
  o.start(t);lfo.start(t);o.stop(t+len+.05);lfo.stop(t+len+.05)}
 function pianoNote96(midi,wait=0,vol=.2){
- if(!live())return;
+ if(!live()||!audioVoice239(vol,1.75))return; // v239并发上限,钢琴多指不爆音
  const t=au.currentTime+wait,f=pianoFreq96(midi);
  [[f,'triangle',vol],[f*2,'sine',vol*.45],[f*3,'sine',vol*.16]]
  .forEach(([fr,type,v])=>{
@@ -22003,6 +22047,20 @@ globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,snowTier152,sno
 // 玩法:左摇杆移动、右摇杆瞄准射击,冲刺/切武器/换弹/手雷,守10波尸潮;
 // 倒地可被队友救援,波后三选一强化,补给与爆炸桶都真生效。
 let zombieArenaCache210=null; // zombieArenaCache210静态地面只预渲染一次,每帧只贴图
+const PICKUP239={med:['#e0455f','❤️'],ammo:['#e8a13a','🔋'],grenade:['#5ab8e8','🧨'],rapid:['#ff5f3a','🔥'],power:['#ffb340','💪'],shield:['#5ab8e8','🛡️'],speed:['#37d67a','👟']}; // v239补给映射模块常量,不每帧建对象
+const BARREL239=['#b83a2e','#e8c25a','#7a241c']; // v239油桶配色模块常量
+let zombieLight239Cache=null;
+function zombieLight239(){ // v239暗角(屏幕空间480x240)+暖光光晕(r190)预渲染贴图,paint内零渐变创建
+ if(zombieLight239Cache)return zombieLight239Cache;
+ const vig=document.createElement('canvas');vig.width=480;vig.height=240;
+ const vg=vig.getContext('2d'),vgr=vg.createRadialGradient(240,120,150,240,120,330);
+ vgr.addColorStop(0,'rgba(8,12,24,0)');vgr.addColorStop(1,'rgba(8,12,24,.34)');
+ vg.fillStyle=vgr;vg.fillRect(0,0,480,240);
+ const warm=document.createElement('canvas');warm.width=warm.height=380;
+ const wg=warm.getContext('2d'),wgr=wg.createRadialGradient(190,190,10,190,190,190);
+ wgr.addColorStop(0,'rgba(255,225,160,.14)');wgr.addColorStop(1,'rgba(255,225,160,0)');
+ wg.fillStyle=wgr;wg.fillRect(0,0,380,380);
+ zombieLight239Cache={vig,warm};return zombieLight239Cache}
 const ZOMBIE165={arena:{x0:24,x1:1128,y0:24,y1:624},world:{w:1152,h:648},view:{w:480,h:240},zoom174:.8,charScale170:.78,firePos172:{x:350,y:164,r:23},dashPos172:{x:268,y:142,r:16},maxZombies:34,maxBullets:90, // v170:人物比例缩小
  maxParticles:110,maxWave:10,
  weapons:[
@@ -22874,15 +22932,22 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   for(let x=36;x<W-20;x+=44){rect(x,12,5,16,'#6b4a2a');rect(x,H-28,5,16,'#6b4a2a')}
   for(let y=36;y<H-20;y+=44){rect(12,y,16,5,'#6b4a2a');rect(W-28,y,16,5,'#6b4a2a')}
  }
+ function ensureArena239(key){ // v239进场景前预热地面缓存,首帧paint也不建渐变
+  if(zombieArenaCache210&&zombieArenaCache210.key===key)return;
+  const cv=document.createElement('canvas');cv.width=2304;cv.height=1296;
+  const g=cv.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=false;
+  const saveInk=ink;ink=g;
+  try{drawArenaStatic210(key==='station')}finally{ink=saveInk}
+  zombieArenaCache210={key,cv}}
  function drawArena(v){ // zombieArenaCache210:按地图缓存2x静态地面,帧内不再重画上千草丛/斑块
   const key=(v?v.map:((session&&session.state.map)||map))==='station'?'station':'farm'; // zombieCull212大厅换战场背景跟随
-  if(!zombieArenaCache210||zombieArenaCache210.key!==key){
-   const cv=document.createElement('canvas');cv.width=2304;cv.height=1296;
-   const g=cv.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=false;
-   const saveInk=ink;ink=g;
-   try{drawArenaStatic210(key==='station')}finally{ink=saveInk}
-   zombieArenaCache210={key,cv}}
-  ink.imageSmoothingEnabled=true;ink.drawImage(zombieArenaCache210.cv,0,0,1152,648);ink.imageSmoothingEnabled=false} // zombieCull212贴图平滑防相机移动闪烁
+  ensureArena239(key);
+  const m239=16; // v239源矩形只裁视口480x240+shake余量,不整幅1152x648贴图
+  const sx239=Math.max(0,Math.min(2304-8,(cam167.x-m239)*2)),sy239=Math.max(0,Math.min(1296-8,(cam167.y-m239)*2));
+  const sw239=Math.min(2304-sx239,(480+m239*2)*2),sh239=Math.min(1296-sy239,(240+m239*2)*2);
+  ink.imageSmoothingEnabled=true;
+  ink.drawImage(zombieArenaCache210.cv,sx239,sy239,sw239,sh239,sx239/2,sy239/2,sw239/2,sh239/2);
+  ink.imageSmoothingEnabled=false} // zombieCull212贴图平滑防相机移动闪烁
  function drawObstacle165(o){ // v165:障碍按底边深度排序,不盖角色
   rect(o.x+4,o.y+o.h-2,o.w,6,'rgba(0,0,0,.25)');
   if(o.kind==='barn'||o.kind==='shed'){
@@ -22917,6 +22982,19 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   else{rect(o.x,o.y,o.w,o.h,'#8a6a42');rect(o.x,o.y,o.w,5,'#b8895a');
    for(let x=o.x+12;x<o.x+o.w;x+=16)rect(x,o.y,2,o.h,'rgba(0,0,0,.16)');
    line(o.x,o.y,o.x+o.w,o.y+o.h,'#6b4a2a',2);line(o.x+o.w,o.y,o.x,o.y+o.h,'#6b4a2a',2)}}
+ const entPool239=[],ents239=[];let entN239=0; // v239实体排序池化{ y,prio,kind,ref,idx}复用,不每帧拼闭包
+ function ent239(y,kind,ref,idx){let e=entPool239[entN239];
+  if(!e)e=entPool239[entN239]={y:0,prio:0,kind:0,ref:null,idx:0};
+  e.y=y;e.prio=0;e.kind=kind;e.ref=ref;e.idx=idx||0;entN239++;ents239.push(e)}
+ function drawPickup239(k){const bob=Math.sin(performance.now()/260+k.x)*2;
+  const pk239=PICKUP239[k.kind]||['#5ab8e8','🎁'];
+  disk(k.x,k.y+8,10,'rgba(0,0,0,.28)',3.4);
+  disk(k.x,k.y+bob,10.5,'rgba(255,255,255,.94)');
+  ink.strokeStyle=pk239[0];ink.lineWidth=2;ink.beginPath();ink.arc(k.x,k.y+bob,10.5,0,6.29);ink.stroke();
+  txt(pk239[1],k.x,k.y+bob,12,cream)}
+ function drawBarrel239(b){disk(b.x,b.y+8,9,'rgba(0,0,0,.3)',3.4);
+  rect(b.x-7,b.y-11,14,19,BARREL239[0]);rect(b.x-7,b.y-6,14,3,BARREL239[1]);
+  rect(b.x-7,b.y+2,14,3,BARREL239[2]);txt('💥',b.x,b.y-2,9,cream)}
  function paint(dt){
   dt=Math.min(.05,dt);shotSfxT-=dt;hitSfxT-=dt;shake172=Math.max(0,shake172-dt*18);
   if(mode==='solo'){acc+=dt;
@@ -22956,21 +23034,19 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   drawArena(v);
   if(v){
    const inView212=(x,y,m=56)=>x>cam167.x-m&&x<cam167.x+480+m&&y>cam167.y-m&&y<cam167.y+240+m; // zombieCull212视口剔除,屏外指示器独立循环不受影响
-   const ents=[...(v.obstacles||[]).filter(o=>inView212(o.x+o.w/2,o.y+o.h/2,110)).map(o=>({y:o.y+o.h,fn:()=>drawObstacle165(o)})),
-    ...v.pickups.filter(k=>inView212(k.x,k.y)).map(k=>({y:k.y,fn:()=>{const bob=Math.sin(performance.now()/260+k.x)*2;
-     disk(k.x,k.y+8,10,'rgba(0,0,0,.28)',3.4);
-     disk(k.x,k.y+bob,10.5,'rgba(255,255,255,.94)');
-     ink.strokeStyle=({med:'#e0455f',ammo:'#e8a13a',grenade:'#5ab8e8',rapid:'#ff5f3a',power:'#ffb340',shield:'#5ab8e8',speed:'#37d67a'}[k.kind]||'#5ab8e8');
-     ink.lineWidth=2;ink.beginPath();ink.arc(k.x,k.y+bob,10.5,0,6.29);ink.stroke();
-     txt(({med:'❤️',ammo:'🔋',grenade:'🧨',rapid:'🔥',power:'💪',shield:'🛡️',speed:'👟'}[k.kind]||'🎁'),k.x,k.y+bob,12,cream)}})),
-    ...v.barrels.filter(b=>b.alive&&inView212(b.x,b.y)).map(b=>({y:b.y+8,fn:()=>{
-     disk(b.x,b.y+8,9,'rgba(0,0,0,.3)',3.4);
-     rect(b.x-7,b.y-11,14,19,'#b83a2e');rect(b.x-7,b.y-6,14,3,'#e8c25a');
-     rect(b.x-7,b.y+2,14,3,'#7a241c');txt('💥',b.x,b.y-2,9,cream)}})),
-    ...v.zombies.filter(z=>inView212(z.x,z.y)).map(z=>({y:z.y+14,fn:()=>drawZombie(z)})),
-    ...v.players.map((p,i)=>({p,i})).filter(o=>inView212(o.p.x,o.p.y)).map(o=>({y:o.p.y+16,fn:()=>drawPlayer(o.p,o.i)}))]
-    .sort((a,b)=>a.y-b.y);
-   for(const e of ents)e.fn();
+   entN239=0;ents239.length=0; // v239池化数据项+静态comparator+switch分发
+   for(const o of v.obstacles||[])if(inView212(o.x+o.w/2,o.y+o.h/2,110))ent239(o.y+o.h,0,o);
+   for(const k of v.pickups)if(inView212(k.x,k.y))ent239(k.y,1,k);
+   for(const b of v.barrels)if(b.alive&&inView212(b.x,b.y))ent239(b.y+8,2,b);
+   for(const z of v.zombies)if(inView212(z.x,z.y))ent239(z.y+14,3,z);
+   v.players.forEach((p,i)=>{if(inView212(p.x,p.y))ent239(p.y+16,4,p,i)});
+   ents239.sort(entCmp239);
+   for(const e of ents239)switch(e.kind){
+    case 0:drawObstacle165(e.ref);break;
+    case 1:drawPickup239(e.ref);break;
+    case 2:drawBarrel239(e.ref);break;
+    case 3:drawZombie(e.ref);break;
+    default:drawPlayer(e.ref,e.idx)}
    for(const g of v.grenades||[]){const u=g.t/g.dur;
     const x=g.x+(g.tx-g.x)*u,y=g.y+(g.ty-g.y)*u-Math.sin(u*Math.PI)*24;
     disk(g.tx,g.ty+4,7,'rgba(255,90,60,.35)',3);txt('🧨',x,y,12,cream)}
@@ -22988,14 +23064,12 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   }
   for(const q of particles)disk(q.x,q.y,q.r,q.col||'#ffffff',q.r);
   for(const p of pops)txt(p[2],p[0],p[1],11,p[3]);
-  { // v174:现代光影——玩家暖光+四角暗角,深度立刻出来
-   const meL=v?v.players[mySeat()]:null;
-   if(meL){const lg=ink.createRadialGradient(meL.x,meL.y-8,10,meL.x,meL.y-8,190);
-    lg.addColorStop(0,'rgba(255,225,160,.14)');lg.addColorStop(1,'rgba(255,225,160,0)');
-    ink.fillStyle=lg;ink.fillRect(cam167.x,cam167.y,480,240)}
-   const vg=ink.createRadialGradient(cam167.x+240,cam167.y+120,150,cam167.x+240,cam167.y+120,330);
-   vg.addColorStop(0,'rgba(8,12,24,0)');vg.addColorStop(1,'rgba(8,12,24,.34)');
-   ink.fillStyle=vg;ink.fillRect(cam167.x,cam167.y,480,240)}
+  { // v174:现代光影 v239预渲染贴图:暖光按玩家位置(量化2px)贴,暗角屏幕空间贴,零渐变零全屏fill
+   const light239=zombieLight239(),meL=v?v.players[mySeat()]:null;
+   ink.imageSmoothingEnabled=true;
+   if(meL)ink.drawImage(light239.warm,Math.round((meL.x-190)/2)*2,Math.round((meL.y-8-190)/2)*2,380,380);
+   ink.drawImage(light239.vig,Math.round(cam167.x),Math.round(cam167.y),480,240);
+   ink.imageSmoothingEnabled=false}
   ink.restore();
   // v167:紧凑HUD——顶栏34高,队友血条小片,不压战场
   rr200(4,3,80,30,10,'rgba(24,32,48,.78)');rr200(88,3,124,30,10,'rgba(24,32,48,.78)');rr200(216,3,134,30,10,'rgba(24,32,48,.78)'); // zombieHud200分段
@@ -23109,6 +23183,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    rect(92,72,200,58,'rgba(244,250,255,.95)');
    txt('房主离开了房间',192,94,14,'#33506e');
    keycap(142,106,100,24,'✕ 回街机',leave,cream)}}
+ zombieLight239();ensureArena239(map==='station'?'station':'farm'); // v239预热光影/地面,首帧paint零渐变
  wake();close();enterScene(paint,()=>{},false);
  document.body.classList.add('arcadeOpen','zombie170'); // v170:僵尸场景置顶
  if(scene){scene.cap88=1/60;scene.acc88=0;scene.node.style.zIndex='14';if(scene.layer)scene.layer.style.zIndex='15'}
@@ -23155,7 +23230,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   pointers.delete(e.pointerId)};
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endPtr;
  save();
- return{game:()=>game,session:()=>session,paint,leave,pointers,queued,readInput}} // v170:真实触摸路径可回归
+ return{game:()=>game,session:()=>session,paint,leave,pointers,queued,readInput,entPool239:()=>entPool239,ents239:()=>ents239}} // v170:真实触摸路径可回归 v239池可回归
 globalThis.__PF165={ZOMBIE165,zombie165,zombieSession165,zombieMenu165,
  zombieJoin165,zombieLobby165,zombieScene165,zombieReward165,zombieCamera167,gunPose174,ammoHead174};
 
@@ -25503,12 +25578,12 @@ function endGuest176(){if(!guestTime176)return;
  guestTime176=null;hud()}
 // 存档守卫:客人联机期间写盘用本地时间,房主时间只显示不落盘
 const save176base=save;
-save=function(){if(!guestTime176)return save176base();
+save=function(f239){if(!guestTime176)return save176base(f239);
  const host=timeState176();
  G.day=guestTime176.day;G.min=guestTime176.min;G.w=guestTime176.w;
  if(guestTime176.seasonChoice==null)delete G.seasonChoice;
  else G.seasonChoice=guestTime176.seasonChoice;
- try{save176base()}finally{
+ try{save176base(true)}finally{ // v239客人期强制同步写,合并延迟会把房主时间写进自己存档
   G.day=host.day;G.min=host.min;G.w=host.w;
   if(host.seasonChoice==null)delete G.seasonChoice;
   else G.seasonChoice=host.seasonChoice}};
@@ -28401,14 +28476,20 @@ function knightFar190(g,stage,camX,camY){ // v190远景层:视差山丘/树线/�
  fog.addColorStop(0,'rgba(240,248,255,0)');fog.addColorStop(.6,'rgba(240,248,255,.13)');
  fog.addColorStop(1,'rgba(240,248,255,0)');g.globalAlpha=1;g.fillStyle=fog;
  g.fillRect(0,40,384,46);g.restore()}
+const knightDecorPool239=[],knightDecorList239=[]; // v239装饰数据项池化,不每帧拼闭包
 function knightDecor190(g,stage,camX,camY,viewW,viewH){ // v190世界装饰物:哈希格稀疏大件,带影与高光
- const cell=300,out=[];
+ const cell=300;knightDecorList239.length=0;let n239=0;
  const x0=Math.floor((camX-viewW/2)/cell),x1=Math.floor((camX+viewW/2)/cell);
  const y0=Math.floor((camY-viewH/2)/cell),y1=Math.floor((camY+viewH/2)/cell);
  for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
   const h=knightHash190(cx,cy,stage);if(h<.42)continue;
   const x=cx*cell+60+h*180,y=cy*cell+70+knightHash190(cy,cx,stage+9)*160;
-  out.push({y,fn:()=>{const kind=Math.floor(h*97)%4;
+  let d=knightDecorPool239[n239];
+  if(!d)d=knightDecorPool239[n239]={y:0,prio:0,kind:0,ref:null,idx:0,x:0,h:0,stage:1};
+  d.y=y;d.prio=0;d.kind=0;d.ref=null;d.idx=0;d.x=x;d.h=h;d.stage=stage;n239++;
+  knightDecorList239.push(d)}
+ return knightDecorList239}
+function drawKnightDecor239(g,d){const x=d.x,y=d.y,h=d.h,stage=d.stage;const kind=Math.floor(h*97)%4;
    g.fillStyle='rgba(18,26,18,.30)';g.beginPath();
    g.ellipse(x+7,y+13,30,8,0,0,6.29);g.fill(); // 落地影
    if(stage===6||stage===7||stage===5||stage===9||kind===0){ // 岩石/石柱
@@ -28448,8 +28529,7 @@ function knightDecor190(g,stage,camX,camY,viewW,viewH){ // v190世界装饰物:�
     g.beginPath();g.arc(x,y-40,8,0,6.29);g.fill();
     g.fillStyle='rgba(255,240,190,.28)';g.beginPath();
     g.arc(x,y-40,19,0,6.29);g.fill();
-    g.fillStyle='#3a2e22';g.fillRect(x-9,y-52,18,5)}}})}
- return out}
+    g.fillStyle='#3a2e22';g.fillRect(x-9,y-52,18,5)}}
 function xpTier195(val){ // v195经验球分色:蓝少/黄多/红最多,大小随档
  return val>=10?{col:'#ff5f6e',glow:'rgba(255,95,110,.45)',r:11.5}:
   val>=3?{col:'#ffd23f',glow:'rgba(255,210,63,.45)',r:9.2}:
@@ -28912,6 +28992,10 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    disk(x,y-3,a.shape==='circle'?2:3.6,'#fff3cf')}
   txt('👑',a.x,a.y-a.r-14,13,cream);
   ink.restore()}
+ const entPool239=[],ents239=[];let entN239=0; // v239骑士实体池化{ y,prio,kind,ref,idx}
+ function ent239(y,prio,kind,ref,idx){let e=entPool239[entN239];
+  if(!e)e=entPool239[entN239]={y:0,prio:0,kind:0,ref:null,idx:0};
+  e.y=y;e.prio=prio;e.kind=kind;e.ref=ref;e.idx=idx||0;entN239++;ents239.push(e)}
  function paint(dt){
   now214=performance.now(); // v214每帧一次
   if(ink)ink.imageSmoothingEnabled=true; // v214骑士现代画风开平滑,地面贴图缩放不闪
@@ -29032,15 +29116,20 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      disk(d.x-r195*.35,d.y+bob195-r195*.35,r195*.4,'#ffffff');
      if(d.val>=3&&!xpLite197)txt('⭐',d.x,d.y+bob195-r195-6,9,cream)}
     else txt(({gold:'🪙',mat:'🔩',heal:'🍅',power:'🔥',magnet189:'🧲'}[d.kind]||'🎁'),d.x,d.y+bob,14,cream)}
-   const ents=[...decor190,...(v.enemies||[]).filter(e=>inView184(e.x,e.y)).map(e=>({y:e.y,fn:()=>drawEnemy(e)})),
-    ...(v.players||[]).map((p,i)=>({y:p.y+100000,fn:()=>{ // heroTop200 heroRing191主角永远最上层不被特效怪群遮主角脚下光环+描边,怪群里一眼找到
+   entN239=0;ents239.length=0; // v239 decor/enemies/players池化数据项,主角prio=1替代y+100000(heroTop200)
+   for(const d of decor190)ents239.push(d);
+   for(const e of v.enemies||[])if(inView184(e.x,e.y))ent239(e.y,0,1,e);
+   (v.players||[]).forEach((p,i)=>ent239(p.y,1,2,p,i));
+   ents239.sort(entCmp239);
+   for(const e of ents239)switch(e.kind){
+    case 0:drawKnightDecor239(ink,e);break;
+    case 1:drawEnemy(e.ref);break;
+    default:{const p=e.ref; // heroRing191主角脚下光环+描边,怪群里一眼找到
      ink.strokeStyle='rgba(255,209,102,.95)';ink.lineWidth=2.6;ink.beginPath();
      ink.ellipse(p.x,p.y+13,17,6.5,0,0,6.29);ink.stroke();
      ink.strokeStyle='rgba(255,255,255,.55)';ink.lineWidth=1.4;ink.beginPath();
      ink.ellipse(p.x,p.y+13,21,8.4,0,0,6.29);ink.stroke();
-     drawKnight(p,i)}}))]
-    .sort((a,b)=>a.y-b.y);
-   for(const e of ents)e.fn();
+     drawKnight(p,e.idx)}}
    for(const pr of v.projectiles||[]){if(!inView184(pr.x,pr.y))continue;
     ink.save();ink.translate(pr.x,pr.y);ink.rotate(pr.angle);
     if(pr.kind==='arrow'){ink.strokeStyle='#8a5a30';ink.lineWidth=2.6;
@@ -29201,7 +29290,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endPtr;
  save();
  return{sim:()=>mode==='solo'?sim:session&&session.state.game,
-  session:()=>session,paint,leave,pointers,queued,readInput}}
+  session:()=>session,paint,leave,pointers,queued,readInput,entPool239:()=>entPool239,ents239:()=>ents239}}
 globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightSession179,knightMenu179,knightScene179,knightEquip179,upgradeWeapon179,
  applyChoice179,knightReward179,knightWeapon179,knightSwordPose179,drawKnightSword179,
@@ -29302,10 +29391,10 @@ function endGuestWorld235(){ // endGuestWorld235离开恢复客人自己的世�
  for(const f of WORLD_FIELDS235){if(guestWorld235[f]===undefined)delete G[f];else G[f]=guestWorld235[f]}
  guestWorld235=null;if(typeof syncHut37==='function')try{syncHut37()}catch(e){} if(typeof syncAqua159==='function')try{syncAqua159(true)}catch(e){} if(typeof sync==='function')try{sync()}catch(e){}}
 const save235base=save;
-save=function(){if(!guestWorld235)return save235base();
+save=function(f239){if(!guestWorld235)return save235base(f239);
  const host={};for(const f of WORLD_FIELDS235)host[f]=G[f];
  for(const f of WORLD_FIELDS235){if(guestWorld235[f]===undefined)delete G[f];else G[f]=guestWorld235[f]}
- try{return save235base()}finally{
+ try{return save235base(true)}finally{ // v239客人期强制同步写,防合并延迟泄漏房主世界
   for(const f of WORLD_FIELDS235){if(host[f]===undefined)delete G[f];else G[f]=host[f]}}};
 const coopStart235base=coopStart95;
 coopStart95=function(role,adapter){
@@ -29555,5 +29644,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v238')){sessionStorage.setItem('pf-reload-v238','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v238').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v239')){sessionStorage.setItem('pf-reload-v239','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v239').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
