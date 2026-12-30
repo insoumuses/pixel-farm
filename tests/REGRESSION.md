@@ -340,3 +340,4 @@
 | v231 | 多日睡眠全管线逐日结算(喂食清洁孵化品质专业)摘要只一次;专业农耕读昨夜湿度 | sleepDays231/wetBefore231 |
 | v232 | 房间客人心跳槽位过期+房主离开客人收尾恢复本地日;骑士客人档案钳制;合成攻击/对手体封顶 | roomExpire232/knightProfClamp232 |
 | v233 | 斗地主客人id持久化刷新夺回座位+房主断线周期重join;多标签存档冲突不覆盖;导入失败不假报 | ddzSeatPersist233/saveConflict233 |
+| v234 | NPC小游戏奖金/工作领取按客人本地日;客人不能乘矿车 | miniDay234/guestCart234 |
