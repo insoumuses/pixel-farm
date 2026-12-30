@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v231">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v232">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -576,7 +576,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v231 · 2026-12-31';
+const VERSION='v232 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5256,8 +5256,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v231'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v231'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v232'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v232'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13546,12 +13546,12 @@ function session45({role,id,send,now=()=>Date.now()}){
     if(state.phase==='playing'&&m.seed===state.seed)return; // mergeStartSeq226旧start包不重置整局
     startGame(m.seed);
    }else if(m.t==='state'){
-    state.oppScore=m.score||0;state.oppBodies=m.bodies||[];
+    state.oppScore=m.score||0;state.oppBodies=Array.isArray(m.bodies)?m.bodies.slice(0,90):[]; // mergeCap232
    }else if(m.t==='prop'){ // v57:互动道具同步去重
     if(propById57(m.prop)&&m.id&&!state.propIds.has(m.id)){
      state.propIds.add(m.id);state.propEvents.push({prop:m.prop,id:m.id})}
    }else if(m.t==='attack'){
-    if(state.phase==='playing')state.pendingAttack+=Math.max(0,Math.min(5,m.n||0));
+    if(state.phase==='playing')state.pendingAttack=Math.min(5,state.pendingAttack+Math.max(0,Math.min(5,m.n||0))); // mergeCap232攻击总量封顶
    }else if(m.t==='over'){
     state.oppScore=m.score||state.oppScore;state.oppOver=true;
     if(state.phase==='playing')state.phase='won';
@@ -18624,6 +18624,7 @@ function coopStart95(role,adapter){
  const coop=coop95({role,send:m=>adapter.send(m),name:who(),look:G.look});
  coopLive95={role,adapter,coop};
  adapter.setHandler(m=>{
+  if(m&&m.t==='bye232'){coopStop95();say('朋友离开了,同游结束');hud();return} // roomBye232客人恢复本地时间(coopStop176包装)
   if(m&&m.t==='coopPos')coop.onMessage(m);
   else balloonNet95(m,role)});
  clearTransient87();close();
@@ -20022,7 +20023,7 @@ function room101({game,role,code,guests=1,onReady,onStatus,clientFactory}){
  const myId=role+'-'+Math.random().toString(36).slice(2,8);
  const factory=clientFactory||((c,onMsg,st)=>mqttClient45(c,onMsg,st));
  let handler=null,ready=false,closed=false,state227host=null; // roomPeer227
- const guestIds=new Map(); // host: guestId -> adapter
+ const guestIds=new Map(),guestSeen232=new Map(); // roomExpire232 host客人心跳,刷新旧id不占槽
  const mkAdapter=(peerId)=>{
   const a={connected:true,role95:role,
    setHandler(fn){handler=fn},
@@ -20034,6 +20035,9 @@ function room101({game,role,code,guests=1,onReady,onStatus,clientFactory}){
  const client=factory('QR'+game+code,m=>{
   if(closed||!m||m.pf101!==1||m.from===myId)return;
   if(role==='host'){
+   for(const [gid232,at232] of guestSeen232)if(Date.now()-at232>10000){guestSeen232.delete(gid232);guestIds.delete(gid232)} // roomExpire232
+   if(m.kind==='hello')guestSeen232.set(m.from,Date.now());
+   if(m.kind==='data'&&guestIds.has(m.from))guestSeen232.set(m.from,Date.now());
    if(m.kind==='hello'&&!guestIds.has(m.from)&&guestIds.size>=guests){
     client.send({pf101:1,from:myId,to:m.from,kind:'full'}); // roomCap227满员拒绝第三人注入
     onStatus&&onStatus('房间已满,拒绝了多余的加入')}
@@ -20047,19 +20051,19 @@ function room101({game,role,code,guests=1,onReady,onStatus,clientFactory}){
    else if(m.kind==='hello'){
     client.send({pf101:1,from:myId,to:m.from,kind:'welcome'})}
    else if(m.kind==='data'&&handler&&guestIds.has(m.from)&&(m.to===myId||m.to==='*'))handler(m.payload); // roomPeer227只收已接受客人
-   else if(m.kind==='bye'){guestIds.delete(m.from);onStatus&&onStatus('朋友离开了房间')}
+   else if(m.kind==='bye'){guestIds.delete(m.from);guestSeen232.delete(m.from);onStatus&&onStatus('朋友离开了房间')}
   }else{
-   if(m.kind==='welcome'&&!ready){ready=true;state227host=m.from;
-    clearInterval(helloT);
+   if(m.kind==='welcome'&&!ready){ready=true;state227host=m.from; // roomExpire232心跳继续发hello保槽位
     onStatus&&onStatus('已加入朋友的房间');
     onReady(mkAdapter(m.from))}
    else if(m.kind==='data'&&handler&&m.from===state227host&&(m.to===myId||m.to==='*'))handler(m.payload); // roomPeer227只收房主
-   else if(m.kind==='bye'&&m.from===state227host)onStatus&&onStatus('房主离开了房间');
+   else if(m.kind==='bye'&&m.from===state227host){onStatus&&onStatus('房主离开了房间');if(handler)handler({t:'bye232'})} // roomBye232
+   else if(m.kind==='full'&&m.to===myId){onStatus&&onStatus('房间已满');if(handler)handler({t:'bye232'})}
   }
  },st=>onStatus&&onStatus(st));
  let helloT=null;
  if(role==='guest'){
-  const hello=()=>{if(!ready&&!closed)
+  const hello=()=>{if(!closed) // roomExpire232
    client.send({pf101:1,from:myId,kind:'hello'})};
   hello();helloT=setInterval(hello,1500);
   setTimeout(()=>{if(!ready)onStatus&&onStatus(
@@ -26005,6 +26009,18 @@ function knightProfile179(freshOnly){
  p.level=Math.max(1,p.level|0);p.stage=Math.max(1,Math.min(10,p.stage|0||1));
  p.mat=Math.max(0,p.mat|0);p.xp=Math.max(0,p.xp|0);
  return p}
+function knightProfClamp232(raw){ // knightProfClamp232客人档案白名单钳制,非法套装/等级不打崩房主
+ const p=knightFresh179();if(!raw||typeof raw!=='object')return p;
+ p.level=Math.max(1,Math.min(30,raw.level|0||1));p.stage=Math.max(1,Math.min(10,raw.stage|0||1));
+ if(Array.isArray(raw.owned))p.owned=raw.owned.filter(id=>knightWeapon179(id)).slice(0,24);
+ if(!p.owned.length)p.owned=['wood'];
+ p.weapon=p.owned.includes(raw.weapon)?raw.weapon:p.owned[0];
+ for(const k of['hp','atk','speed','crit'])p.points183[k]=Math.max(0,Math.min(10,(raw.points183||{})[k]|0));
+ for(const slot in KNIGHT_GEAR184){const g=(raw.gear184||{})[slot]||{};
+  p.gear184[slot]={set:KNIGHT_SETS184[g.set]?g.set:'field',tier:Math.max(0,Math.min(4,g.tier|0)),star:Math.max(0,Math.min(5,g.star|0))}}
+ for(const id of p.owned){p.weaponLv183[id]=Math.max(0,Math.min(5,(raw.weaponLv183||{})[id]|0));
+  p.weaponGrade189[id]=Math.max(0,Math.min(5,(raw.weaponGrade189||{})[id]|0))}
+ return p}
 function knightWeaponDps182(w){ // 理论单体DPS:直伤+暴击期望+附加期望;范围/移速/防御另作取舍
  return w.dmg/w.rate*(1+w.crit*.9)*(1+(w.elem||0)*.45)}
 const KNIGHT_GRADES189=[ // v189武器品级:武器虽少但成长拉长,六品外观/边框/特效/机制递进
@@ -27270,7 +27286,7 @@ function knightSession179({role,id,send}){
      if(!wasHuman213&&state.game&&state.phase==='playing'&&state.game.state.time>20&&
       state.game.state.players.length<2){ // knightMidJoin223打到中途新客人加入不重置整局,请等下一局
       send({t:'full179',from:id,to:m.from});return}
-     state.seats[1]={kind:'human',id:m.from,name:'朋友',prof:m.prof||knightFresh179()};
+     state.seats[1]={kind:'human',id:m.from,name:'朋友',prof:knightProfClamp232(m.prof)};
      send({t:'welcome179',from:id,to:m.from,seat:1,stage:state.stage,
       seats:state.seats.map(s=>({kind:s.kind,name:s.name}))});
      if(state.phase==='playing'||state.phase==='over'){
@@ -28991,5 +29007,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v231')){sessionStorage.setItem('pf-reload-v231','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v231').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v232')){sessionStorage.setItem('pf-reload-v232','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v232').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

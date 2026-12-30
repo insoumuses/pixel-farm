@@ -338,3 +338,4 @@
 | v229 | 雪球/僵尸中途加入重置个人成绩强化,僵尸中途结算看个人击杀晚加入折算;客人周期hello断线夺回座位 | snowMidJoin229/zombieMidJoin229/reHello229 |
 | v230 | MQTT/直连离线队列TTL+实时包合并只留最新+满淘汰旧实时;CONNACK后才直发;旧socket generation守卫 | queue230/connack230 |
 | v231 | 多日睡眠全管线逐日结算(喂食清洁孵化品质专业)摘要只一次;专业农耕读昨夜湿度 | sleepDays231/wetBefore231 |
+| v232 | 房间客人心跳槽位过期+房主离开客人收尾恢复本地日;骑士客人档案钳制;合成攻击/对手体封顶 | roomExpire232/knightProfClamp232 |
