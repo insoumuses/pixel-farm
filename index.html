@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v235">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v236">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -394,6 +394,19 @@ function unpack(t){const o=JSON.parse(t);if(sum(o.d)!==o.s)throw 1;const g=JSON.
    a.clean=Math.max(0,Math.min(100,Number.isFinite(a.clean)?a.clean:80));
    if(typeof a.name!=='string')delete a.name}
  }
+ { // unpackStruct236结构清洗:非对象npc/超量animals/垃圾gone/bag不崩不软锁
+  out.npc=Array.from({length:NPC.length},(_,i)=>{const n=out.npc[i];
+   return n&&typeof n==='object'&&!Array.isArray(n)?n:{love:0}});
+  if(Array.isArray(out.animals))out.animals=out.animals.slice(0,32);
+  const coordOk236=k=>{const xy=String(k).split(',').map(Number);
+   return xy.length===2&&xy.every(Number.isInteger)&&xy[0]>=0&&xy[1]>=0&&xy[0]<W&&xy[1]<H};
+  for(const k in out.gone)if(!coordOk236(k))delete out.gone[k];
+  for(const k in out.bag)if(!(k in PRICE)||out.bag[k]<=0)delete out.bag[k];
+  if(out.flowerDay&&typeof out.flowerDay==='object')
+   for(const k in out.flowerDay)if(!coordOk236(k))delete out.flowerDay[k];
+  if(out.lampState&&typeof out.lampState==='object')
+   for(const k in out.lampState)if(!coordOk236(k))delete out.lampState[k];
+ }
  out.home=Math.max(0,Math.min(2,out.home|0));out.xp=Math.max(0,Number.isFinite(out.xp)?out.xp:0);const cap=100+5*Math.floor(Math.sqrt(out.xp/50))+30*out.home;out.sta=Number.isFinite(out.sta)?Math.max(0,Math.min(cap,Math.round(out.sta))):cap;return out}
 let lastSave15=null;
 let saveWarn32=false;
@@ -577,7 +590,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v235 · 2026-12-31';
+const VERSION='v236 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5257,8 +5270,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v235'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v235'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v236'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v236'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -6349,8 +6362,8 @@ function snowValley(){
   for(let i=0;i<130;i++)rect((i*137+i*i*5+clock*7)%384,(i*39+clock*(8+i%18))%172,i%3?1:2,2,'#fff9');
  disk(322,158,26,'#7ab8d8');disk(322,158,19,'#2c5a7a');disk(322,158,19,'#00000000',2);
 txt('🎣 冰湖钓鱼',322,158,9,cream);glint(310,148,2,cream);
-box(5,5,118,21,nightInk,mint);txt('雪灯谷 '+v.lit.length+' / 5',64,16,10,cream);txt('雪灯谷   '+v.lit.length+' / 5',64,16,10,cream);
-  box(5,165,374,23,nightInk,cream);txt(note,192,177,9,v.done?sun:cream)
+box(5,5,118,21,nightInk,mint);txt('雪灯谷 '+v.lit.length+' / 5',64,16,10,cream);
+  {const nw=Math.min(300,note.length*9+24);box(192-nw/2,166,nw,20,nightInk,cream);txt(note,192,177,9,v.done?sun:cream)} // snowChip236短片不横条不压冰湖
 },(x,y)=>{
 if(Math.hypot(x-322,y-158)<28){
 if(!owned('鱼竿')){note='冰湖下有鱼影…先找老周或小李聊天，免费拿鱼竿';return}
@@ -7954,7 +7967,8 @@ function waterFlowers(tx,ty){
  G.flowerDay=G.flowerDay||{};const k=tx+','+ty;
  if(G.flowerDay[k]===G.day)return say('这片花今天浇过水啦，花瓣亮晶晶的');
  G.flowerDay[k]=G.day;burst(tx*16+8,ty*16+6,'#9fe0ff');chime(659,880);
- if(Math.random()<.4){add('野花',1);say('浇花时发现一朵野花，收下啦')}
+ const fCount236=Object.values(G.flowerDay).filter(d=>d===G.day).length; // plainCap236花圃每日前8次有掉落
+ if(fCount236<=8&&Math.random()<.4){add('野花',1);say('浇花时发现一朵野花，收下啦')}
  else say('给花坛浇了水，花儿精神多了');
  save()
 }
@@ -8355,8 +8369,11 @@ penFor=function(h,pos){
 };
 let penFenceCache32={sig:'',tiles:new Set(),at:0};
 penFenceTiles=function(){
- const sig32=(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-')+'|'+Object.keys(deco()).length;
- if(penFenceCache32.sig===sig32)return penFenceCache32.tiles; // v43:先查签名,搬迁立刻生效不吃200ms旧围栏
+ // penSig236:建筑位置即时入签名(搬迁立刻生效),deco计数200ms节流不每帧全量数
+ if(!penFenceCache32.dcAt||performance.now()-penFenceCache32.dcAt>=200){
+  penFenceCache32.dc=Object.keys(deco()).length;penFenceCache32.dcAt=performance.now()}
+ const sig32=(G.coop?buildPosOf('coop'):'-')+'|'+(G.barn?buildPosOf('barn'):'-')+'|'+penFenceCache32.dc;
+ if(penFenceCache32.sig===sig32){penFenceCache32.at=performance.now();return penFenceCache32.tiles}
  const tiles=new Set();
  for(const h of ['coop','barn']){
   if(!G[h])continue;
@@ -10076,7 +10093,11 @@ forage=function(){
 // --- 每日一次小事件记账(新字段默认,老存档无此字段自动建) ---
 function once14(key){
  if(!G.touch14||G.touch14.day!==G.day)G.touch14={day:G.day,k:{}};
- if(G.touch14.k[key])return false;G.touch14.k[key]=1;return true;
+ if(G.touch14.k[key])return false;
+ // plainCap236逐格刷物全局每日上限12次,逐格点遍不再数百金
+ if(/^(grass|shake|path|plaza|sand|cave|rubble)/.test(key)){
+  G.touch14.n=(G.touch14.n||0)+1;if(G.touch14.n>12)return false}
+ G.touch14.k[key]=1;return true;
 }
 function softTone14(f){if(live())toneSoft(f,f*1.12,.14,.018)}
 
@@ -29008,7 +29029,7 @@ const close187base=close;close=function(){globalThis.__npcTask187=false;return c
 globalThis.__PF187={npcTask187};
 
 
-// ===== v235:村庄世界状态overlay同步 =====
+// ===== v236:村庄世界状态overlay同步 =====
 // 客人看到房主的作物/装饰/动物/建筑位置;客人自己存档字段快照隔离,
 // save时换回自己的写盘,离开恢复,房主世界永不落进客人存档。
 const WORLD_FIELDS235=['soil','deco','animals','buildPos','coop','barn','hutPos','aquaPos159','builtVillage','snowman173','gone','farm','coopLv','barnLv','ranchLv','lampState','home','village'];
@@ -29090,5 +29111,5 @@ globalThis.__PF235={worldSnap235,worldClamp235,applyWorld235,endGuestWorld235,
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v235')){sessionStorage.setItem('pf-reload-v235','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v235').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v236')){sessionStorage.setItem('pf-reload-v236','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v236').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
