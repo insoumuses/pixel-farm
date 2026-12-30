@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v258">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v259">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -632,7 +632,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v258 · 2026-12-31';
+const VERSION='v259 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5393,8 +5393,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v258'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v258'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v259'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v259'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -22255,7 +22255,7 @@ const ZOMBIE165={arena:{x0:24,x1:1128,y0:24,y1:624},world:{w:1152,h:648},view:{w
   {id:'hp',icon:'❤️',name:'生命强化',desc:'上限 +20 并回满'},
   {id:'speed',icon:'👟',name:'疾风步',desc:'移速 +12%'},
   {id:'rapid',icon:'🔥',name:'快速射击',desc:'射速 +16%'},
-  {id:'armor',icon:'🛡️',name:'厚外套',desc:'受伤 -18%'},
+  {id:'armor',icon:'🛡️',name:'厚外套',desc:'受伤 -14%' /*armorText259文案与实际一致*/},
   {id:'grenade',icon:'🧨',name:'补给手雷',desc:'手雷 +3'},
   {id:'pierce',icon:'🏹',name:'穿透弹',desc:'子弹多穿1只僵尸'},
   {id:'multi',icon:'🎆',name:'双管火力',desc:'每发多1颗弹丸'},
@@ -22403,7 +22403,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   state.events.push({type:'upgrade',x:p.x,y:p.y-22,seat:p.seat,id})}
  function beginUpgrade(){
   state.phase='upgrade';state.upgradeT=15;state.chosen={};
-  const pool=ZOMBIE165.upgrades.filter(u=>u.id!=='armor'||players.some(q=>q.armor<.56)); /*armorFilter247厚外套封顶不出假卡*/ state.choices=[];
+  const pool=ZOMBIE165.upgrades.filter(u=>(u.id!=='armor'||players.some(q=>q.armor<.56))&&(u.id!=='dashcd'||players.some(q=>q.dashCdMul>.37))); /*zombieDash259冲刺封顶不出假卡*/ /*armorFilter247厚外套封顶不出假卡*/ state.choices=[];
   while(state.choices.length<3){const i=Math.floor(rng()*pool.length);
    state.choices.push(pool.splice(i,1)[0])}
   players.forEach((p,i)=>{if(!p.dead)dropPickup(p.x,p.y+18,['med','ammo','grenade','med'][i%4])}); /*zombieRescue256波间补给落脚下*/
@@ -22612,7 +22612,9 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   state.grenades=state.grenades.filter(g=>!g.done);
   // 补给
   for(const k of state.pickups){k.t-=dt;
-   const p=players.find(q=>!q.downed&&!q.dead&&Math.hypot(q.x-k.x,q.y-k.y)<17+q.magnet*17);
+   let p=null,pd259=1e9;for(const q of players){if(q.downed||q.dead)continue;const dd259=Math.hypot(q.x-k.x,q.y-k.y);if(dd259<17+q.magnet*17&&dd259<pd259){pd259=dd259;p=q}} /*magnet259最近拾取*/
+   if(p&&p.magnet>0&&pd259>17){k.x+=(p.x-k.x)*Math.min(1,dt*6);k.y+=(p.y-k.y)*Math.min(1,dt*6);p=null} /*magnet259补给飞向玩家有吸附过程*/
+   if(p&&k.kind==='med'&&p.hp>=p.maxHp)p=null; /*magnet259满血不吃医疗包*/
    if(p){k.t=0;
     if(k.kind==='med')p.hp=Math.min(p.maxHp,p.hp+38);
     else if(k.kind==='ammo'){p.reserves[1]+=18;p.reserves[2]+=60;p.reserves[3]+=8;syncOut(p)}
@@ -22819,7 +22821,7 @@ function zombieSfx165(type){
  else if(type==='upgrade')[659,880,1174].forEach((f,i)=>toneSoft(f,f*1.08,.15,.04,i*.07,'triangle'))}
 function zombieScene165({mode='solo',code='',back=arcadeMenu100,
  difficulty='normal',map='farm',client176=null}={}){
- const myId=mode+'-'+Math.random().toString(36).slice(2,9);
+ let myId=mode+'-'+Math.random().toString(36).slice(2,9);try{if(mode==='guest'&&code){const k259='zombie-id259-'+code;myId=sessionStorage.getItem(k259)||myId;sessionStorage.setItem(k259,myId)}}catch(e){} /*zombieSeat259客人身份持久刷新同座*/
  let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false,soloGid241=null;
  let game=null,session=null,client=null,snapDisp=null;
  let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0,shake172=0,hitSfxT=0,pendingChoose201=undefined,chooseResendT201=0;
@@ -22893,7 +22895,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(rewarded||!v||(!v.over&&!mid217))return;
   const me229=v.players&&v.players[mySeat()];if(mid217&&(!me229||me229.kills<=0))return; // zombieMidJoin229中途结算看个人击杀不看全队
   rewarded=true;
-  if(!settleOnce241('zombie',(session&&session.state.gid238)||soloGid241,mySeat()))return say('🧟 这局奖金已经领过啦'); // settleOnce241
+  if(!settleOnce241('zombie',(session&&session.state.gid238)||soloGid241,(typeof myId!=='undefined'&&myId)||mySeat())) /*zombieSeat259结算绑身份不绑座位换座不重领*/return say('🧟 这局奖金已经领过啦'); // settleOnce241
   const share229=me229&&me229.joinWave229>1?Math.max(.2,(v.wave-me229.joinWave229+1)/Math.max(1,v.wave)):1;const gold=arcadeGold32(Math.round(zombieReward165(v)*share229)); // zombieMidJoin229晚加入奖励按参与波次折算
   const rec=G.zombie165||(G.zombie165={bestWave:0,bestScore:0,wins:0});
   rec.bestWave=Math.max(rec.bestWave,v.wave);rec.bestScore=Math.max(rec.bestScore,v.score);
@@ -26978,11 +26980,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(w.proj==='arrow'){
    const n=mech.split?(2+(mech.split||1)+((p.special186||{}).spx_split_five?2:0)):1; // v190分裂箭随等级
    for(let i=0;i<n;i++)fireProjectile(p,'arrow',p.face+(i-(n-1)/2)*.13,p.stats.dmg*Math.pow(.78,Math.max(0,n-1)) /*splitDecay247分裂箭单支衰减不数倍支配*/*state.buffs183.dmg*(state.powerT>0?1.35:1),
-    {splash:mech.explodearrow?(((p.special186||{}).spx_explodearrow_big?52:34)+10*(mechLv242(p,'explodearrow')-1)):0}); // v242爆炸箭范围随等级
+    {life:Math.max(.55,w.range*p.stats.rangeMul/270*1.25),splash:(mech.explodearrow?(((p.special186||{}).spx_explodearrow_big?52:34)+10*(mechLv242(p,'explodearrow')-1)):0)*p.stats.rangeMul}); /*rangeProj259范围强化真加箭射程*/ // v242爆炸箭范围随等级
    if(mech.split)state.events.push({type:'mech179',kind:'split',x:p.x,y:p.y-18});
    return}
   if(w.proj==='orb'){
-   fireProjectile(p,'orb',p.face,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),{splash:30+w.arc*8});return}
+   fireProjectile(p,'orb',p.face,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),{life:Math.max(.6,w.range*p.stats.rangeMul/190*1.2),splash:(30+w.arc*8)*p.stats.rangeMul,big186:p.stats.rangeMul});return} /*rangeProj259法球范围随强化*/
   const pierceLv242=w.cls==='spear'?mechLv242(p,'pierce'):0; // v242贯穿真生效:加长加宽打满一排
   const range=w.range*p.stats.rangeMul*(1+((p.fxMul186||1)-1)*.5)* // giantHit252判定与视觉同倍率
   (1+.18*pierceLv242)*(w.cls==='spear'&&(p.special186||{}).spx_pierce_long?1.35:1);
@@ -27253,7 +27255,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(id==='shield')p.stats.block=Math.min(.55,p.stats.block+.08);
   else if(id==='armor'){p.maxHp+=18;p.hp=Math.min(p.maxHp,p.hp+18)}
   else if(id==='skill')p.stats.skillDmg+=12;
-  else if(id==='crit')p.stats.crit+=.04;
+  else if(id==='crit')p.stats.crit=Math.min(.95,p.stats.crit+.04); /*critCap259*/
   else if(id==='range')p.stats.rangeMul+=.12;
   else if(id==='element')p.stats.element=(p.stats.element||0)+1;
   else if(id==='leech'){p.leechBuild220=(p.leechBuild220||0)+1;p.stats.leech+=.7}} // leechBuild220构筑吸血层数
@@ -27264,7 +27266,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='sp_guard')p.guard186=Math.min(.36,(p.guard186||0)+.12);
   else if(id==='sp_power')p.stats.dmg*=1.1;
   else if(id==='sp_range')p.stats.rangeMul+=.15;
-  else if(id==='sp_crit')p.stats.crit+=.06;
+  else if(id==='sp_crit')p.stats.crit=Math.min(.95,p.stats.crit+.06); /*critCap259*/
   else if(id==='sp_swift')p.stats.speed*=1.08;
   else if(id==='sp_wisdom')p.xpMul186=(p.xpMul186||1)+.2;
   else if(id==='sp_magnet')p.magnet188=Math.min(135,(p.magnet188||0)+45);
@@ -27287,7 +27289,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(mech){if(mech.cls!=='any'&&p.stats.weapon.cls!==mech.cls)continue; // v242流派技能只加匹配流派,通用才共享
     p.prof.mech=p.prof.mech||{};p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+1);
     refreshMechStats213(p)} // v213学卡后stats立即刷新,吸血/疾风闪不再全程无效
-   else if(special){if(special.for186&&(p.prof.mech[special.for186]||0)<1)continue; /*evolveOwner256进化只给技能主人*/ applySpecial186(p,id)}
+   else if(special){if(special.for186&&(p.prof.mech[special.for186]||0)<3)continue; /*evoMax259进化只给满级主人*/ /*evolveOwner256进化只给技能主人*/ applySpecial186(p,id)}
    else applyBuild186(p,id)}
   state.events.push({type:'levelup183',kind:id,runLevel:state.runLevel})}
  if(carry&&carry.runSkills186){ // v186断点续同一局:已学技能/构筑重放,新局无carry自然清空
@@ -27670,6 +27672,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   // endless197补怪在刷怪段统一处理,Boss前不清场空等
   // 波次推进/通关
   if(!state.over&&state.phase==='fight'&&state.bossDefeated){
+   for(const d259 of state.drops){if(d259.kind==='gold')state.gold+=d259.val;else if(d259.kind==='xp'){state.xp+=d259.val;state.runXp+=d259.val}else if(d259.kind==='mat')state.mat+=d259.val}state.drops=[]; /*bossLoot259Boss掉落自动入账不来不及拾*/
    state.enemies=[];
    {state.over=true;state.won=true;state.phase='over'; // v184结算清空局内技能
      state.events.push({type:'over179',won:true})}}}
@@ -27685,7 +27688,7 @@ function knightReward179(state,prof){
  const bonus=state.won?20+state.stage*12:0;
  const gold=arcadeGold32(state.gold+bonus);
  prof.gold183=(prof.gold183|0)+gold; // 营地金币:升级装备/属性加点
- let loot=null,lootGear=null;
+  let loot=null,lootGear=null,lootGearBag259=false; /*gearAlt259*/
  if(state.won){ // 胜利掉落各部位:武器/头盔/胸甲/鞋子/项链/手套,永久库存
   const def=KNIGHT_STAGES179[state.stage-1];
   const slots184=['weapon','helmet','chest','boots','necklace','gloves'];
@@ -27705,17 +27708,18 @@ function knightReward179(state,prof){
    prof.gear184=prof.gear184||knightGearDefault184();
    const cur=prof.gear184[slot]||{set:'field',tier:0,star:0};
    if(tier184>cur.tier||(tier184===cur.tier&&cur.set!==set184)){
+    prof.gearAlt185=prof.gearAlt185||{};const alt259=prof.gearAlt185[slot]=prof.gearAlt185[slot]||[];if(alt259.length<6&&(cur.set!==set184||cur.tier!==tier184))alt259.push({set:cur.set,tier:cur.tier}); /*gearAlt259旧装备进备选栏不吞*/
     prof.gear184[slot]={set:set184,tier:tier184,star:cur.star|0};
     lootGear=knightGearItem184(prof,slot)}
    else{prof.gearAlt185=prof.gearAlt185||{};
     const alt185=prof.gearAlt185[slot]=prof.gearAlt185[slot]||[];
     if(alt185.length<6)alt185.push({set:set184,tier:tier184});
     else{prof.gearBag184=prof.gearBag184||{};
-     prof.gearBag184[slot]=(prof.gearBag184[slot]|0)+1;prof.mat+=2}
+     prof.gearBag184[slot]=(prof.gearBag184[slot]|0)+1;prof.mat+=2;lootGearBag259=true}
     lootGear={...knightGearItem184(prof,slot),set:set184,tier:tier184,
      name:KNIGHT_SETS184[set184].name.replace('套','')+
       KNIGHT_GEAR184[slot].tiers[tier184][0],dup184:true}}}}
- return{gold,leveled,loot,lootGear}}
+ if(lootGear&&lootGearBag259)lootGear.bag259=true;return{gold,leveled,loot,lootGear}}
 function knightSession179({role,id,send}){
  const state={phase:'lobby',mySeat:role==='host'?0:-1,stage:1,seed:0,
   seats:[{kind:'human',id:role==='host'?id:null,name:'房主',prof:null},
@@ -28822,11 +28826,11 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    else if(e.type==='boss179')pushPop184([e.x,e.y,
     ({telegraph:'⚠️要冲锋了!',charge:'💨冲锋!',summon:'👹召唤小怪',meteor:'☄️陨石雨'}[e.kind]||'👑'),'#ff8fa3',1.1])}}
  function finish(v){
-  if(rewarded||!v||!v.over)return;if(mode!=='solo'&&typeof settleOnce241==='function'&&!settleOnce241('knight',v.gid238||v.gid,mySeat())){rewarded=true;return} /*knightSettle256联机结算幂等*/ rewarded=true;if(mode==='solo')knightClearCheckpoint242(prof,stage); // soloFinish242联机结算不碰单人断点
+  if(rewarded||!v||!v.over)return;if(mode!=='solo'&&typeof settleOnce241==='function'&&!settleOnce241('knight',(session&&session.state.gid238)||v.gid238||v.gid,mySeat()) /*knightGid259真gid幂等*/){rewarded=true;return} /*knightSettle256联机结算幂等*/ rewarded=true;if(mode==='solo')knightClearCheckpoint242(prof,stage); // soloFinish242联机结算不碰单人断点
   const r=knightReward179(v,prof);save();
   say('🍅 番茄骑士第'+v.stage+'关'+(v.won?'通关!':'失败,经验材料保留')+
    ',营地金币 +'+r.gold+(r.loot?' · 🎁'+(r.loot.copy189?'掉落同名备件 ':'掉落武器 ')+r.loot.name+(r.loot.copy189?'('+KNIGHT_GRADES189[r.loot.grade189].name+'品,可合成升品)':''):'')+
-   (r.lootGear?' · 🎁'+(r.lootGear.dup184?'重复装备已存入备选栏' /*dupText254*/:'掉落'+
+   (r.lootGear?' · 🎁'+(r.lootGear.bag259?'备选栏满,重复装备换材料+2':r.lootGear.dup184?'重复装备已存入备选栏' /*dupText254*/:'掉落'+
     r.lootGear.slotName+' '+r.lootGear.name+'(已装备)'):'')+
    ' · 局内技能已清空'+(r.leveled?' · 升级到 Lv'+prof.level+'!':''))}
  function leave(){
@@ -29243,7 +29247,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   knightBgmSet194(!v||paused183?'camp':v.over?null:(v.bossSpawned?'boss':'battle')); // v194战斗/Boss音乐,暂停转营地舒缓
   if(v&&mode==='solo'&&v.waveIdx!==lastWave183){lastWave183=v.waveIdx;
    knightCheckpoint183(prof,v);save()}
-  if(v){const events243=v.events.splice(0);if(mode!=='guest'&&sim){const q248=sim.state.evQ248=sim.state.evQ248||[];for(const e248 of events243)if(q248.length<240)q248.push(e248)} /*evQ248骑士同理*/ handleEvents(events243)} // events243先splice再处理,抛错不重复处理同一批
+  if(v){const events243=v.events.splice(0);if(mode!=='guest'&&session&&session.state.game){const q248=session.state.game.state.evQ248=session.state.game.state.evQ248||[]; /*knightEv259房主事件入队*/for(const e248 of events243)if(q248.length<240)q248.push(e248)} /*evQ248骑士同理*/ handleEvents(events243)} // events243先splice再处理,抛错不重复处理同一批
   if(v&&v.over)finish(v);
   // 战场 v184:无限滚动地图+相机拉远,程序化地块只画可见区,无边界/横条
   const stg=v?v.stage:stage;
@@ -29868,5 +29872,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v258')){sessionStorage.setItem('pf-reload-v258','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v258').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v259')){sessionStorage.setItem('pf-reload-v259','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v259').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
