@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v247">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v248">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -631,7 +631,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v247 · 2026-12-31';
+const VERSION='v248 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5361,8 +5361,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v247'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v247'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v248'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v248'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -15518,7 +15518,7 @@ function ddzGuest48({id,send,now=()=>Date.now()}){
    if(!(m.seq>st.seq))return;st.seq=m.seq;
    if(clampSeat241(m.seat)>=0)st.seat=m.seat; // seat钳制0..2
    st.gameId241=typeof m.gameId241==='string'?m.gameId241.slice(0,40):st.gameId241;
-   st.seats=Array.isArray(m.seats)?m.seats.slice(0,3):st.seats;st.started=!!m.started;
+   st.seats=Array.isArray(m.seats)?m.seats.slice(0,3).map(x=>x&&typeof x==='object'?{...x,name:String(x.name||'玩家').slice(0,16)}:{name:'玩家'}):st.seats; /*ddzClamp248 seats元素钳制*/st.started=!!m.started;
    st.rematchVotes=m.rematchVotes||[];
    st.deadline=m.deadlineIn?now()+m.deadlineIn:0;
    if(m.g){const s=m.g; // 客人快照钳制:seat/finalMult/mult/winner/landlord/counts/myHand
@@ -15529,8 +15529,8 @@ function ddzGuest48({id,send,now=()=>Date.now()}){
      landlord:ci241(s.landlord,-1,2,-1),bidTurn:ci241(s.bidTurn,0,2,0),
      bidCandidate:ci241(s.bidCandidate,-1,2,-1),mult:ci241(s.mult,1,64,1),turn:ci241(s.turn,-1,2,-1),
      bottom:(Array.isArray(s.bottom)?s.bottom:[]).filter(c=>Number.isInteger(c)&&c>=-1&&c<=53).slice(0,3),
-     lastPlay:s.lastPlay&&typeof s.lastPlay==='object'?s.lastPlay:null,
-     lastCards:Array.isArray(s.lastCards)?s.lastCards.slice(0,3):[[],[],[]],
+     lastPlay:s.lastPlay&&typeof s.lastPlay==='object'&&Array.isArray(s.lastPlay.cards)?{player:ci241(s.lastPlay.player,0,2,0),cards:s.lastPlay.cards.filter(c=>Number.isInteger(c)&&c>=0&&c<=53).slice(0,20),combo:s.lastPlay.combo&&typeof s.lastPlay.combo==='object'?{type:String(s.lastPlay.combo.type||'').slice(0,20)}:null}:null, /*ddzClamp248 lastPlay钳制不崩paint*/
+     lastCards:Array.isArray(s.lastCards)?[0,1,2].map(i=>(Array.isArray(s.lastCards[i])?s.lastCards[i]:[]).filter(c=>Number.isInteger(c)&&c>=0&&c<=53).slice(0,20)):[[],[],[]],
      lastAction:Array.isArray(s.lastAction)?s.lastAction.slice(0,3).map(x=>String(x||'').slice(0,40)):['','',''],
      playedCount:[0,1,2].map(i=>ci241(Array.isArray(s.playedCount)?s.playedCount[i]:0,0,20,0)),
      robCount:[0,1,2].map(i=>ci241(Array.isArray(s.robCount)?s.robCount[i]:0,0,9,0)),
@@ -19053,10 +19053,10 @@ function balloon95({seed,role='host',send=()=>{}}){
 let balloonLive95=null;
 function balloonNet95(m,role){
  if(!m)return;
- if(m.t==='balloonStart'&&role==='guest'){ // balloonGid228旧start不覆盖进行中局
+ if(m.t==='balloonStart'&&role==='guest'){if((scene||open)&&!balloonLive95){say('🎈 朋友开了气球局，你先玩完当前这一局');return} /*balloonGuard248不劫持当前场景/面板*/ // balloonGid228旧start不覆盖进行中局
   if(balloonLive95&&!balloonLive95.over&&balloonLive95.gid!==m.gid)return;
   balloonScene95({seed:m.seed,role:'guest',gid:m.gid})}
- else if(m.t==='balloonReq'&&role==='host'&&coopLive95){
+ else if(m.t==='balloonReq'&&role==='host'&&coopLive95){if((scene||open)&&!balloonLive95){say('🎈 朋友想打气球，你先玩完当前这一局');return} /*balloonGuard248*/
   if(balloonLive95&&!balloonLive95.over)return;
   const seed=1+Math.floor(Math.random()*1e9),gid=seed+'-'+Date.now();
   coopLive95.adapter.send({t:'balloonStart',seed,gid});
@@ -19507,7 +19507,8 @@ function pianoScene96(back,backLabel217){
   e.preventDefault();paintScene(0)};
  cv218.onpointermove=e=>{if(!pianoPtr217.has(e.pointerId))return;
   const[x,y]=toLocal217(e),m=keyAt217(x,y),old=pianoPtr217.get(e.pointerId);
-  if(m>=0&&m!==old){ // 滑动连奏:滑到新键立刻发声
+  if(m<0&&old>=0){pianoPtr217.set(e.pointerId,-1);if(![...pianoPtr217.values()].includes(old))pressedSet217.delete(old);paintScene(0)} /*pianoRe248滑出清登记,滑回同键重触发*/
+  else if(m>=0&&m!==old){ // 滑动连奏:滑到新键立刻发声
    pianoPtr217.set(e.pointerId,m);
    if(![...pianoPtr217.values()].includes(old))pressedSet217.delete(old);
    pressedSet217.add(m);strike217(m);paintScene(0)}
@@ -21598,7 +21599,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     vx:Math.round(sh.vx),vy:Math.round(sh.vy),ball:sh.ball,
     r:Math.round(sh.r*10)/10,owner:sh.owner})),
    pickups:g.state.pickups.map(k=>({x:Math.round(k.x),y:Math.round(k.y),kind:k.kind,t:k.t})),
-   events:[...g.state.events],gid:state.gid238,seq:++state.snapSeq238}; // eventsCopy220+gidSeq238快照{gid,seq++}
+   events:(g.state.evQ248?g.state.evQ248.splice(0,60):[...g.state.events]),gid:state.gid238 /*evQ248事件队列快照带走*/,seq:++state.snapSeq238}; // eventsCopy220+gidSeq238快照{gid,seq++}
   return snap}
  function swapTeam200(seat,team){ // setTeam200:与目标队AI座位交换,满队拒绝
   if(seat<0||seat%2===team)return seat>=0;
@@ -21735,7 +21736,7 @@ function snowSfx116(type,big){
  else if(type==='pickup')[880,1174,1568].forEach((f,i)=>toneSoft(f,f*1.1,.14,.04,i*.06,'triangle'))}
 function snowInputs216(seat,inp){const a=[];a[seat]=inp;return a} // snowInputs216单人蓝队真人座1,输入必须放座1不是写死座0
 function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',client176=null,soloTeam=0}={}){ // soloTeam200
- const myId=mode+'-'+Math.random().toString(36).slice(2,9);
+ let myId=mode+'-'+Math.random().toString(36).slice(2,9);try{if(mode==='guest'&&code){const k248='snow-id248-'+code;myId=sessionStorage.getItem(k248)||myId;sessionStorage.setItem(k248,myId)}}catch(e){} /*snowId248客人刷新重进同座不二次结算*/
  let status=mode==='solo'?'单人AI局':'连接中…',closed=false,rewarded=false,soloGid241=null;
  let game=null,session=null,client=null,snapDisp=null;
  let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed116=0,curView217=null; // curView217客人view每帧只算一次平滑
@@ -21930,13 +21931,14 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
    inputT-=dt;
    if(inputT<=0){inputT=.08;session.sendInput({...readInput()})}}
   const v=view();curView217=v;
-  if(v){handleEvents(v.events);
+  if(v){if(mode!=='guest'&&session&&session.state.game){const q248=session.state.game.state.evQ248=session.state.game.state.evQ248||[];for(const e248 of v.events||[])if(q248.length<240)q248.push(e248)} /*evQ248房主事件先入队再清,客人不再丢5/6*/
+   handleEvents(v.events);
    if(mode==='guest'){if(session.state.snap)session.state.snap.events=[]}
    else if(session&&session.state.game)session.state.game.state.events.length=0;
    else if(game)game.state.events.length=0}
   if(session&&session.state.gid238&&session.state.gid238!==lastSeed116){
    lastSeed116=session.state.gid238;rewarded=false;pops=[];snapDisp=null} // gidSeq238新gid才复位,gid变snapDisp=null
-  if(v&&v.over){finish(v);if(v.restart183&&mode!=='guest')restart(v.stage)}
+  if(v&&v.over){finish(v)}
   // --- 雪原背景 v152:远山松林/围栏彩旗/深雪冰面/落雪 ---
   rect(0,0,384,192,'#b9dcf5');rect(0,26,384,20,'#d6ecfb');
   ink.fillStyle='#8fb8d8';ink.beginPath(); // 远山
@@ -22127,7 +22129,7 @@ registerCleanup243(()=>{if(closed)return;closed=true; // cleanupSnow243雪仗lea
     if(b.id==='dodge')dodgeQueued=true;
     try{cv.setPointerCapture(e.pointerId)}catch(err){}
     e.preventDefault();return}
-  if(x<190){pointers.set(e.pointerId,'joy');joyId=e.pointerId;joyBase=[x,y];joyVec=[0,0];
+  if(x<190&&joyId==null){pointers.set(e.pointerId,'joy');joyId=e.pointerId; /*snowJoy248第二指不抢摇杆*/joyBase=[x,y];joyVec=[0,0];
    try{cv.setPointerCapture(e.pointerId)}catch(err){}
    e.preventDefault()}};
  cv.onpointermove=e=>{
@@ -22608,7 +22610,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
    grenades:s.grenades.map(g=>({x:g.x,y:g.y,tx:g.tx,ty:g.ty,t:g.t,dur:g.dur})),
    pickups:s.pickups.map(k=>({id:k.id,kind:k.kind,x:Math.round(k.x),y:Math.round(k.y),t:k.t})),
    barrels:s.barrels.map(b=>({id:b.id,x:b.x,y:b.y,r:b.r,hp:b.hp,alive:b.alive})),
-   events:[...s.events]}} /*eventsCopy220*/
+   events:(s.evQ248?s.evQ248.splice(0,60):[...s.events])}} /*evQ248+eventsCopy220*/
  const api={state,start,snapshot,
   setSettings(difficulty,map){if(role!=='host')return;
    if(ZOMBIE165.difficulties[difficulty])state.difficulty=difficulty;
@@ -23122,7 +23124,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     queued.choose=pendingChoose201;chooseResendT201=.5;inputT=0} // zombieChooseResend201丢包重发到快照确认
    if(inputT<=0){inputT=.07;session.sendInput({...readInput()});commitQueued170()}} // v170:客人强化选择发出去才清
   const v=view();
-  if(v){handleEvents(v.events);
+  if(v){if(mode!=='guest'&&session&&session.state.game){const q248=session.state.game.state.evQ248=session.state.game.state.evQ248||[];for(const e248 of v.events||[])if(q248.length<240)q248.push(e248)} /*evQ248房主事件先入队再清,客人不再丢5/6*/
+   handleEvents(v.events);
    if(mode==='guest'){if(session.state.snap)session.state.snap.events=[]}
    else if(session&&session.state.game)session.state.game.state.events.length=0;
    else if(game)game.state.events.length=0}
@@ -27692,7 +27695,7 @@ function knightSession179({role,id,send}){
     life192:R2(z.life192||0),hostile:z.hostile,poison:z.poison,meteor:z.meteor})),
    particles:s.particles.slice(0,60).map(q=>({x:R(q.x),y:R(q.y),r:q.r,col:q.col,
     life:R2(q.life),maxLife:q.maxLife})),
-   events:[...s.events]}} /*eventsCopy220*/
+   events:(s.evQ248?s.evQ248.splice(0,60):[...s.events])}} /*evQ248+eventsCopy220*/
  const api={state,snapshot,
   hello(prof){if(role==='guest')send({t:'hello179',from:id,gid:state.gid238,prof})},
   sendInput(input){send({t:'input179',from:id,gid:state.gid238,input:inputClamp238(input)})},
@@ -29161,7 +29164,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   knightBgmSet194(!v||paused183?'camp':v.over?null:(v.bossSpawned?'boss':'battle')); // v194战斗/Boss音乐,暂停转营地舒缓
   if(v&&mode==='solo'&&v.waveIdx!==lastWave183){lastWave183=v.waveIdx;
    knightCheckpoint183(prof,v);save()}
-  if(v){const events243=v.events.splice(0);handleEvents(events243)} // events243先splice再处理,抛错不重复处理同一批
+  if(v){const events243=v.events.splice(0);if(mode!=='guest'&&sim){const q248=sim.state.evQ248=sim.state.evQ248||[];for(const e248 of events243)if(q248.length<240)q248.push(e248)} /*evQ248骑士同理*/ handleEvents(events243)} // events243先splice再处理,抛错不重复处理同一批
   if(v&&v.over)finish(v);
   // 战场 v184:无限滚动地图+相机拉远,程序化地块只画可见区,无边界/横条
   const stg=v?v.stage:stage;
@@ -29777,5 +29780,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v247')){sessionStorage.setItem('pf-reload-v247','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v247').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v248')){sessionStorage.setItem('pf-reload-v248','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v248').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
