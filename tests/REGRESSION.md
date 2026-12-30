@@ -343,3 +343,4 @@
 | v234 | NPC小游戏奖金/工作领取按客人本地日;客人不能乘矿车 | miniDay234/guestCart234 |
 | v235 | 村庄世界状态overlay同步:客人看房主作物/装饰/动物/建筑,存档不污染,离开恢复 | worldSnap235/guestWorld235 |
 | v236 | 存档结构清洗npc/animals/gone/bag;雪灯谷去横条;刷物每日上限;围栏签名节流 | unpackStruct236/plainCap236 |
+| v237 | 房主家只读参观+NPC同步+堵绕过:客人进不了自己家改家具,旅行改参观朋友家/找NPC只户外;home237快照钳制单独存不污染G.room/背包,屋内rev刷新保留位置;只读点家具/change零变更右侧只出门;presence室内space/sub+当前name/look,远程室内隐藏户外分身;NPC房主权威overlay插值不写G.npc,断开恢复,社交只读 | guestHomeBlock237/homeSnap237/presence237/npc237 |

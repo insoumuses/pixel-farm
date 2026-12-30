@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v236">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v237">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -497,7 +497,7 @@ function homeReturnTarget147(saved,ctx){
  return{host:ctx,sub:ctx===-1?'living':null,x:null,y:null}}
 function rememberHome147(host,sub,x,y){homeReturn147={host,sub:host===-1?(sub||'living'):null,x,y};return homeReturn147}
 function returnHome147(){const t=homeReturnTarget147(homeReturn147,homeCtx);
- room(t.host,t.sub,t.x==null?null:{x:t.x,y:t.y})}
+ room(t.host,t.sub,t.x==null?null:{x:t.x,y:t.y},t.host===-1&&typeof guest110==='function'&&guest110())} // guestHomeBlock237面板返回也走只读参观
 const panelNorm=t=>String(t).split('<br>')[0].replace(/[0-9]/g,'#');
 function panelReopenFor(norm,creator){ // 返回[重开函数,页面key],key相同=同页刷新;标题key优先,保证命名/箭头两种打开方式key一致
  const M=[['🌾 菜单',()=>menu()],['🎒 背包',()=>bagPanel15()],['📜 委托与村民',()=>questPanel15()],['🗺 地图',()=>mapPanel15()],
@@ -590,7 +590,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v236 · 2026-12-31';
+const VERSION='v237 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -4305,7 +4305,8 @@ function rollOutfit91(i){const n=npc(i),w=wardrobe91(i);
  h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h=(h^(h>>>16))>>>0; // 种子随机:同一天重读存档结果一致
  const name=[null,...w][h%(w.length+1)]; // 日常装与每件赠送装等概率
  n.outfitPick91={day:G.day,name};if(name)n.outfit=name;else delete n.outfit;return name}
-function outfitOf90(i){const n=G.npc&&G.npc[i];if(!n)return null;const w=wardrobe91(i);if(!w.length)return null;
+function outfitOf90(i){if(globalThis.__PF237&&__PF237.npcOverlay237&&__PF237.npcOverlay237[i])return __PF237.npcOverlay237[i].outfit||null; // npc237穿搭读overlay
+ const n=G.npc&&G.npc[i];if(!n)return null;const w=wardrobe91(i);if(!w.length)return null;
  const pk=n.outfitPick91;
  if(pk&&pk.day===G.day&&(!pk.name||w.includes(pk.name)))return pk.name||null;
  if(!pk&&n.outfitDay===G.day&&OUTFIT90.includes(n.outfit)){n.outfitPick91={day:G.day,name:n.outfit};return n.outfit} // v90当天刚送的别被重随掉
@@ -4382,7 +4383,7 @@ function drawOutfit90(g,i){
 
 const defaultLook=[0,0,0,0,0];
 const cleanName=s=>Array.from(String(s||'').replace(/[<>&\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,8).join('');
-const who=(i=-1)=>cleanName(G.names?.[i+1])||(i<0?'小农夫':NPC[i][0]);
+const who=(i=-1)=>(i>=0&&globalThis.__PF237&&__PF237.npcOverlay237&&__PF237.npcOverlay237[i]&&__PF237.npcOverlay237[i].name)||cleanName(G.names?.[i+1])||(i<0?'小农夫':NPC[i][0]); // npc237名字读房主overlay,不写G.names
 function names(){
  panel('名字簿 · 每个名字最多 8 个字，留空可恢复原名',[]);
  const fields=[];
@@ -4890,6 +4891,7 @@ const floors=[['蜂蜜松木','#c47e50','#e19a60'],['海盐白橡','#cfb99e','#e
 function roomLampKey90(host,cell,id){return (host==null?-1:host)+':'+cell+':'+id}
 function roomLampOn90(host,cell,id){
  const m=G.roomLamps90,k=roomLampKey90(host,cell,id);
+ if(host===-1&&globalThis.__PF237&&__PF237.roActive237&&__PF237.guestHostHome237){const lm237=__PF237.guestHostHome237.lamps||{};return k in lm237?lm237[k]!==0:true} // home237灯读快照
  if(m&&k in m)return m[k]!==0;
  if(host!=null&&host!==-1)return true;
  return m?G.roomLampLegacy90!==0:G.roomLamp14!==0; // 首次独立开关前冻结旧全局默认,另一盏不被连带
@@ -4983,7 +4985,7 @@ function furnishingInner(id,x,y,cell=-1,host=homeCtx){
  case 11:{ // v124:画架显示保存的涂鸦
   for(let v of [-1,1])line(x,y-17,x+v*8,y+6,oak,2);
   box(x-10,y-16,21,17,'#fff6e2',cream);
-  const dd=(typeof G!=='undefined'&&G.doodle124)||[];
+  const dd=((globalThis.__PF237&&__PF237.roActive237&&__PF237.guestHostHome237)?__PF237.guestHostHome237.doodle:(typeof G!=='undefined'&&G.doodle124))||[]; // home237涂鸦读快照
   if(dd.length){for(const st of dd){
     ink.strokeStyle=(typeof DOODLE_COLORS124!=='undefined'&&DOODLE_COLORS124[st.c])||'#37475b';
     ink.lineWidth=1.4;ink.lineCap='round';ink.beginPath();
@@ -5270,8 +5272,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v236'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v236'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v237'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v237'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -5426,7 +5428,7 @@ function tankToggle124(name){
  else{if(!caughtFish124().includes(name))return false;
   if(t.length>=3)return false;t.push(name)}
  save();return true}
-const tankFish124=()=>(G.tank124||[]).map(n=>FISH.find(f=>f[0]===n)).filter(Boolean);
+const tankFish124=()=>(((globalThis.__PF237&&__PF237.roActive237&&__PF237.guestHostHome237)?__PF237.guestHostHome237.tank:G.tank124)||[]).map(n=>FISH.find(f=>f[0]===n)).filter(Boolean); // home237鱼缸读快照
 // v134:鱼类图片卡片——每种鱼用fishArt真画进卡片,不是纯文字按钮
 function fishIcon134(f){
  const cv=document.createElement('canvas');cv.width=144;cv.height=88;
@@ -5692,23 +5694,28 @@ globalThis.__PF119={FIX119,FIX_LABEL119,fixture119,homeLayout119,interactFixture
 globalThis.__PF125={zone125,edgeBlocked125,buttonRect125,signRects125};
 globalThis.__PF126={ROOMS126,DOORS126,roomOf126,signRect126,DOODLE_UI126};
 globalThis.__PF124={COLS124,reserved124,path124,edgeBlocked124,anim124,DOODLE_COLORS124,doodleAdd124,doodleUndo124,doodleClear124,doodleScene124,allFish124,caughtFish124,tankToggle124,tankFish124,tankPanel124,fishIcon134};
-function room(host=-1,startRoom126,startPos147){
+function room(host=-1,startRoom126,startPos147,visit237){
  clearTransient87(); // v87:进屋前清船钓/骑乘残留(旅行面板直达小屋)
  const guest=Number.isInteger(host)&&host>=0&&host<NPC.length;
+ const coopGuest237=typeof guest110==='function'&&guest110(); // v237:联机客人
+ const ro237=!!(visit237&&coopGuest237&&host===-1); // v237:只读参观房主家
+ if(coopGuest237&&host===-1&&!ro237){say('👀 参观中不能进自己家，去参观朋友家吧');return} // guestHomeBlock237堵绕过:客人正门/旅行/面板都进不了自己家改家具
+ if(ro237&&!(globalThis.__PF237&&__PF237.guestHostHome237)){say('朋友家还没同步好，稍等一下再来');return}
+ if(globalThis.__PF237)__PF237.setRo237(ro237);
  // 第十三批:present/sleeping 不再进屋时冻结——叫醒/睡回去/到起床时间都实时刷新,睡姿与清醒形象只出现一个
  let present=false,sleeping=false;
  const refreshState=()=>{sleeping=guest&&npcAsleep(host);present=guest&&npcHome(host)&&!sleeping;return sleeping};
  refreshState();
- if(!guest){G.x=120;G.y=104;face=[0,-1];camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible'}
+ if(!guest&&!ro237){G.x=120;G.y=104;face=[0,-1];camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible'} // v237参观不挪户外位置,出门回门口
  homeCtx=host;
  const int72=guest?INTERIOR72[host]:null;
  const cols=guest?10:12,roomRight=guest?248:300,panelX=guest?256:306;
- const r=guest?{floor:int72.floor,pos:34,items:{...int72.items}}:homeLayout119(G.room||(G.room={floor:0,pos:40,v124:1,items:{...DEFAULT_HOME130}})); // v125:独立房间默认家具——卧室床柜灯/客厅壁炉鱼缸桌椅沙发画架
+ const r=guest?{floor:int72.floor,pos:34,items:{...int72.items}}:ro237?(()=>{const hh237=__PF237.guestHostHome237;return{floor:hh237.floor,pos:40,items:{...hh237.items},rot:{...hh237.rot},free171:JSON.parse(JSON.stringify(hh237.free171)),bath162:{...hh237.bath162}}})():homeLayout119(G.room||(G.room={floor:0,pos:40,v124:1,items:{...DEFAULT_HOME130}})); // home237客人克隆快照渲染,不塞G.room不走homeLayout119迁移 // v125:独立房间默认家具——卧室床柜灯/客厅壁炉鱼缸桌椅沙发画架
  if(r.items[r.pos]!=null||(guest&&r.pos===26)){ // 落点被家具占了就找附近空地,不与家具/NPC重叠
   const empty=[];for(let i=0;i<cols*5;i++)if(r.items[i]==null&&!(guest&&i===26)&&(guest||!fixture162(r,i)))empty.push(i);
   empty.sort((a,b)=>Math.abs(a%cols-4)+Math.abs((a/cols|0)-3)-(Math.abs(b%cols-4)+Math.abs((b/cols|0)-3)));
   if(empty.length)r.pos=empty[0]}
- let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,movingFree171=-1,pendingFree171=-1,nearFree171=-1,page=0,selCell=-1,movingFixture162=null,chosenFixture162=null,lastPlace205=null,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
+ let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,movingFree171=-1,pendingFree171=-1,nearFree171=-1,page=0,selCell=-1,movingFixture162=null,chosenFixture162=null,lastPlace205=null,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):ro237?'👀 参观'+__PF237.guestHostHome237.owner+'的小屋，家具只能看，点门去别的房间':'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  let curRoom126=guest?null:(startRoom126||ROOMS126.entry),trans126=null,doorNear126=null; // v126:独立房间场景,进家只进客厅
  const grid128=()=>guest?null:GRID128[curRoom126];
  const X=i=>{if(guest)return 19+i%cols*24;const g=grid128(),d=cellDisplay128(curRoom126,i)||{dc:4,dr:2};return g.ox+(d.dc+.5)*g.cw};
@@ -5783,21 +5790,25 @@ function room(host=-1,startRoom126,startPos147){
   pathQ=path.slice(1).map(i=>clampHome132(curRoom126,X(i),Y(i)));dest=pathQ.shift()||null;pending=pend;
   if(!dest&&pend>=0){const i=pend;pending=-1;interact(i)}
   return true};
- function change(type){mode=type;movingFrom=-1;movingFree171=-1;pendingFree171=-1;movingFixture162=null;chosenFixture162=null;selCell=-1;if(type==='place'&&page===2&&curRoom126!=='bathroom')page=0;dest=null; // v162:卫浴设施页只在卫浴
+ function change(type){if(ro237){note='👀 参观中只能看，不能整理朋友的家具';return} // changeGuard237摆放/移动/收起/地板全堵
+  mode=type;movingFrom=-1;movingFree171=-1;pendingFree171=-1;movingFixture162=null;chosenFixture162=null;selCell=-1;if(type==='place'&&page===2&&curRoom126!=='bathroom')page=0;dest=null; // v162:卫浴设施页只在卫浴
   pathQ=[];pending=-1;note=({walk:'点家具直接使用，或靠近按右下圆键',place:'家具一屏全在右边，点整间地板任意空地放置',move:'点选家具，再点任意空地移动，可转朝向',pack:'点家具或卫浴设施收起，礼物将回到背包',floor:'点选地板样式'})[type]}
  function leave(fn){rememberHome147(host,guest?null:curRoom126,px,py);roomActive=false;exitScene();fn()} // v147:离房开面板先记当前房间站位
- function exitHome(){homeCtx=null;homeReturn147=null;roomActive=false;exitScene()}
- function sleep(){panel('睡到明天吗？体力会恢复，作物也会长大一截。',[['睡到明天',()=>{homeCtx=null;roomActive=false;close();if(scene)exitScene();nextDay();say('一觉睡到天亮')}],['取消，留在屋里',returnHome147]])}
+ function exitHome(){homeCtx=null;homeReturn147=null;roomActive=false;if(globalThis.__PF237){__PF237.setPresence237(null);__PF237.setRo237(false)}exitScene()} // presence237出门清室内presence
+ function sleep(){if(ro237){showNote('👀 参观中不能睡朋友的床');return}panel('睡到明天吗？体力会恢复，作物也会长大一截。',[['睡到明天',()=>{homeCtx=null;roomActive=false;close();if(scene)exitScene();nextDay();say('一觉睡到天亮')}],['取消，留在屋里',returnHome147]])}
  function cellLabel(i){
   refreshState();
   const k=r.items[i];
   // 第十三批:睡眠判定永远排在留宿/聊天前面——睡着时绝不出现清醒台词入口
   if(guest&&sleeping&&(k===2||i===26))return '💤 '+who(host)+'睡着了 · 点床：梦境/不要打扰/叫醒'+(stayEligible(host)&&stayNight()?'，也可留宿':'');
   if(present&&i===26)return who(host)+(npcGroggy(host)?' · 🥱迷糊中，聊天':' · 聊天');
-  if(guest&&k===2&&stayEligible(host))return !present?'软垫床 · '+who(host)+'还没回来':stayNight()?'软垫床 · 睡在'+who(host)+'旁边':'软垫床 · 晚上可以留宿';
+  if(coopGuest237&&guest&&sleeping&&(k===2||i===26))return '💤 '+who(host)+'睡着了 · 查看';
+  if(guest&&!coopGuest237&&k===2&&stayEligible(host))return !present?'软垫床 · '+who(host)+'还没回来':stayNight()?'软垫床 · 睡在'+who(host)+'旁边':'软垫床 · 晚上可以留宿';
   if(guest&&host===4&&k===14)return present?'小妍的游戏机 · 一起玩':'小妍的游戏机 · 存档停在差一点通关';
   if(guest&&int72.props[i])return int72.props[i].label+' · 查看';
   if(guest&&i===26)return '桌上的字条 · 查看';
+  if(ro237&&fixture162(r,i))return FIX_LABEL119[fixture162(r,i)].split(' · ')[0]+' · 朋友家的，只能看';
+  if(ro237&&k!=null)return furniture[k]+' · 查看';
   if(!guest&&fixture162(r,i))return FIX_LABEL119[fixture162(r,i)];
   if(k===2)return '软垫床 · 睡到明天';
   if(k===7)return '红砖壁炉 · 烤火取暖';
@@ -5826,9 +5837,27 @@ function room(host=-1,startRoom126,startPos147){
    mirror:'🪞 照照镜子…',chair:'🪑 坐下歇歇…',sofa:'🛋 窝进沙发…',easel:'🎨 拿起画笔…'})[kind]||'互动中…';
   softTone14(kind==='tub'||kind==='shower'?523:659);
  }
+ function describe237(i){ // roInteract237只描述不给收益不扣物不切换
+  const fk237=fixture162(r,i);
+  if(fk237)return FIX_LABEL119[fk237].split(' · ')[0]+' · 朋友家的，只能看不能用';
+  const k237=r.items[i];
+  if(k237==null)return '朋友家真暖和，家具只能看不能动';
+  if(k237===2)return '软垫床 · 朋友的床，只能看不能睡';
+  if(k237===5||k237===10)return furniture[k237]+(roomLampOn90(host,i,k237)?' · 亮着，参观中不能开关':' · 已关，参观中不能开关');
+  if(k237===7)return '红砖壁炉 · 朋友家的，只能看不能烤火';
+  if(k237===4)return '书柜工坊 · 朋友家的，只能看不能做礼物';
+  if(k237===11)return '小小画架 · 朋友的涂鸦，只能看不能画';
+  if(k237===9){const tf237=tankFish124();return '玻璃鱼缸 · '+(tf237.length?tf237.map(f=>f[0]).join('、')+'在游':'空的')+'，只能看不能选鱼'}
+  if(k237===1||k237===6)return furniture[k237]+' · 朋友家的，只能看不能坐';
+  return furniture[k237]+' · 朋友家的，只能看'}
  function interact(i){
   refreshState();
   const k=r.items[i];
+  if(ro237){showNote(describe237(i));return} // roInteract237
+  if(coopGuest237&&guest){ // v237客人NPC家只读:聊天可看,其余只描述
+   if(present&&i===26)return leave(()=>talk(host));
+   if(sleeping&&(k===2||i===26))return sleepPanel(host);
+   showNote((k!=null?furniture[k]:i===26?'桌上的字条':'屋里')+' · 参观中只能看');return}
   // 第十三批根因修复:原顺序留宿判定在睡眠判定前,好感满白天点床会让睡着的她摆手说「大白天睡什么觉」
   if(guest&&sleeping&&(k===2||i===26))return sleepPanel(host);
   if(present&&i===26)return leave(()=>talk(host));
@@ -5855,13 +5884,15 @@ function room(host=-1,startRoom126,startPos147){
   note='家里真暖和'
  }
  function interactFree171(j){const f=free171()[j];if(!f)return;const k=f.id;
+  if(ro237){showNote(furniture[k]+' · 朋友家的，只能看');return} // roInteract237自由家具只描述
   if(k===1||k===6){startAct124(k===1?'chair':'sofa',-1,()=>{note=furnInteract14(k,false,host,showNote,leave,f.u)},f.x,f.y);return}
   if(k===11){startAct124('easel',-1,()=>leave(()=>doodleScene124(returnHome147)),f.x,f.y);return}
   if(k===9){tankPanel124();return}
   if(k===2)return sleep();
   if(k===4)return leave(workshop);
   note=furnInteract14(k,false,host,showNote,leave,f.u)}
- function placeAt171(x,y){ // placeFine205:整间地板自由摆放,2px细吸附
+ function placeAt171(x,y){if(ro237){note='👀 参观中只能看，不能摆放朋友的家具';return false} // touchGuard237
+  // placeFine205:整间地板自由摆放,2px细吸附
   const sx=Math.round(x/2)*2,sy=Math.round(y/2)*2;
   if(Math.hypot(sx-px,sy-py)<20){note='先走开一点，别把家具压在自己身上';return false}
   if(mode==='place'){
@@ -5884,6 +5915,7 @@ function room(host=-1,startRoom126,startPos147){
    note='移动好了'+furniture[id]+'（'+dirName(f.rot)+'）';chime(462,619);save();return true}
   return false}
  function touch(x,y){
+  if(ro237&&mode!=='walk'){showNote('👀 参观中只能看，不能整理朋友的家具');return} // touchGuard237
   if(!guest&&mode==='walk'){const d=DOORS128.find(d=>d.from===curRoom126&&Math.abs(x-d.x)<26&&Math.abs(y-d.y)<36); // v132:点墙上门牌/门扇都进房
    if(d){if(typeof moveMode177!=='undefined'&&moveMode177==='joy'&&Math.hypot(px-d.x,py-d.y)>44){return} // v196:远点门不传送/不自动走
     return goRoom126(d)}} // v126:点门进独立房间场景
@@ -5988,7 +6020,7 @@ function room(host=-1,startRoom126,startPos147){
   if(py>146&&Math.abs(px-150)<34)return exitHome();
   note='靠近家具'+(present?'或'+who(host):'或南边房门')+'，再按右下圆键'
  };
- save();
+ if(!ro237)save(); // v237参观不写存档
  enterScene(dt=>{
   refreshState(); // 每帧按当前作息/叫醒状态刷新:睡姿与清醒形象互斥,村民面板与屋里一致
   let mx=jx,my=jy;
@@ -6026,6 +6058,9 @@ function room(host=-1,startRoom126,startPos147){
     r.pos=ROOMS126[curRoom126].spawn;px=X(r.pos);py=Y(r.pos);if(curRoom126==='bathroom'){px=122;py=147}dest=null;pathQ=[];pending=-1;selCell=-1;
     note=ROOMS126[curRoom126].label;save()}
    if(trans126.t>=.56)trans126=null}
+  if(globalThis.__PF237){__PF237.setPresence237({space:guest?'npc'+host:'home',sub:guest?null:curRoom126,x:px,y:py,face:dir}); // presence237室内presence
+   __PF237.roomState237={active:ro237,sub:curRoom126,x:px,y:py,host};
+   __PF237.lastRoom237={touch,change,interact,interactFree:interactFree171,state:()=>({px,py,sub:curRoom126,mode,ro:ro237,host})};}
   {const sub147=guest?null:curRoom126; // v147:走动/转场实时记当前房间站位,任何面板关闭都回原地
    if(!homeReturn147||homeReturn147.host!==host||homeReturn147.sub!==sub147||Math.hypot(homeReturn147.x-px,homeReturn147.y-py)>.6)
     rememberHome147(host,sub147,px,py)}
@@ -6043,7 +6078,7 @@ function room(host=-1,startRoom126,startPos147){
    const d=Math.hypot(px-f.x,py-f.y);if(d<bd){bd=d;nearFree171=j}});
    if(nearFree171>=0&&near>=0&&Math.hypot(px-X(near),py-Y(near))<bd)nearFree171=-1;else if(nearFree171>=0)near=-1}
   globalThis.__PF72.last={host,px,py,present,sleeping};
-  roomActionLabel=act124?'互动中…':mode!=='walk'?({place:'放置',move:'移动',pack:'收起',floor:'地板'}[mode]||'整理'):doorNear126?doorNear126.label.replace(/^\S+ /,''):nearFree171>=0?homeLabel130(curRoom126,0,free171()[nearFree171].id):near<0?(py>146&&Math.abs(px-150)<34?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&fixture162(r,near)?FIX_LABEL119[fixture162(r,near)].split(' · ')[0].replace(/^\S+ /,''):!guest?homeLabel130(curRoom126,near,r.items[near]):'查看'; // v171:整理模式圆键文案不写睡觉
+  roomActionLabel=act124?'互动中…':mode!=='walk'?({place:'放置',move:'移动',pack:'收起',floor:'地板'}[mode]||'整理'):doorNear126?doorNear126.label.replace(/^\S+ /,''):nearFree171>=0?(ro237?'查看':homeLabel130(curRoom126,0,free171()[nearFree171].id)):near<0?(py>146&&Math.abs(px-150)<34?'出门':'使用'):guest&&sleeping&&(r.items[near]===2||near===26)?'💤 睡眠选项':guest&&present&&r.items[near]===2&&stayEligible(host)&&stayNight()?'睡旁边':present&&near===26?'聊天':guest&&near===26?'看字条':!guest&&fixture162(r,near)?FIX_LABEL119[fixture162(r,near)].split(' · ')[0].replace(/^\S+ /,''):ro237?'查看':!guest?homeLabel130(curRoom126,near,r.items[near]):'查看'; // v171:整理模式圆键文案不写睡觉
   if(P.style.display!=='block')syncRoomControls(); // 室内外摇杆同尺寸同位置(户外 hudLayout),不再放大
   if(A.textContent!==roomActionLabel)A.textContent=roomActionLabel; // v130:圆键文案每帧同步,不残留睡觉
   rect(0,0,384,192,'#281f36');
@@ -6212,6 +6247,12 @@ function room(host=-1,startRoom126,startPos147){
      disk(px+13+Math.sin(t*7)*3,py-16+Math.cos(t*7)*2,1.6,'#e0455f');
     }else avatar(ink,px,py-1,.82*(guest?1:grid128().f),undefined,dir,(jx||jy||dest)?step:0);
    }]);
+   {const rm237=globalThis.__PF237&&__PF237.remote237,mySpace237=guest?'npc'+host:'home';
+    if(rm237&&rm237.space237===mySpace237&&(guest||rm237.sub237===curRoom126)){ // presence237同空间室内画分身
+     const rx237=+rm237.ix237||150,ry237=+rm237.iy237||100;
+     jobs.push([ry237+7,()=>{disk(rx237,ry237+7,9,'#21142655',3);
+      avatar(ink,rx237,ry237-1,.82*(guest?1:grid128().f),rm237.look237||rm237.look||defaultLook,rm237.iface237||[0,1],0);
+      txt(cleanName(rm237.name237||rm237.name)||'朋友',rx237,ry237-24,7.5,'#ffe580','center',60)}])}}
    jobs.sort((a,b)=>a[0]-b[0]||(a[2]||0)-(b[2]||0));for(const j of jobs)j[1](); // 同排关键家具后画,不被装饰遮挡
    if(guest&&npcAsleep(host)){const bi=Object.keys(r.items).find(k=>r.items[k]===2);
     if(bi!=null)drawSleepingNpc(host,X(+bi),Y(+bi))}
@@ -6228,7 +6269,7 @@ function room(host=-1,startRoom126,startPos147){
    box(28,118,196,34,'#fff6dcf2','#ac613c');
    txt(note,126,135,9,'#5a3a28','center',188)
   }
-  txt(guest?int72.title:who(-1)+'的小屋',panelX+1,12,9,sun,'left',guest?120:74);
+  txt(guest?int72.title:ro237?__PF237.guestHostHome237.owner+'的小屋 · 参观中':who(-1)+'的小屋',panelX+1,12,9,sun,'left',guest?120:74); // v237只读房间标题
   {const vb=VERSION_BADGE130;box(vb.x,vb.y,vb.w,vb.h,'#2b2118dd','#e8c77a');
    txt(VERSION.split(' ')[0],vb.x+vb.w/2,vb.y+vb.h/2+.5,8,'#ffe9a0')} // v130:版本号避开圆键,真可见确认新版
   const btn=guest?(i,label,fn,color)=>keycap(256+i%2*62,20+Math.floor(i/2)*19,59,17,label,fn,color):(i,label,fn,color)=>{const b=buttonRect125(i);keycap(b.x,b.y,b.w,b.h,label,fn,color)}; // v125:右侧双列按钮避圆键
@@ -6238,24 +6279,28 @@ function room(host=-1,startRoom126,startPos147){
     if(present)keycap(258,42,116,21,'和村长聊天',()=>leave(()=>talk(host)),rose);
     else if(sleeping)keycap(258,42,116,21,'💤 村长睡着了 · 选项',()=>sleepPanel(host),rose);
     else keycap(258,42,116,21,'📝 看村长的字条',()=>showNote(awayNote(host)),rose);
-    keycap(258,66,116,21,'🏛 村庄事务',()=>{if(present)leave(chiefPanel);else if(sleeping)sleepPanel(host);else showNote('村长不在，事务等他回来再办（清晨/傍晚在办公室）')},sun);
-    keycap(258,90,116,21,'回自己家',()=>leave(()=>room()),mint);
+    keycap(258,66,116,21,'🏛 村庄事务',()=>{if(coopGuest237)showNote('👀 参观中只能看，村庄事务不能办');else if(present)leave(chiefPanel);else if(sleeping)sleepPanel(host);else showNote('村长不在，事务等他回来再办（清晨/傍晚在办公室）')},sun);
+    keycap(258,90,116,21,coopGuest237?'🏠 参观朋友家':'回自己家',()=>leave(()=>room(-1,null,null,coopGuest237)),mint);
     keycap(258,114,116,21,'出门',exitHome,cream)
    }else if(present){
     keycap(258,44,116,23,'和'+who(host)+'聊天',()=>leave(()=>talk(host)),rose);
     if(host===4){keycap(258,122,116,23,'🎮 一起打游戏',()=>leave(()=>miniGame(4)),mint);keycap(258,148,116,20,'🍓 联机消消乐',()=>leave(()=>orchard()),sun)}
-    keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
+    keycap(258,70,116,23,coopGuest237?'🏠 参观朋友家':'回自己家',()=>leave(()=>room(-1,null,null,coopGuest237)),sun);
     keycap(258,96,116,23,'出门',exitHome,cream);
-    if(host!==4&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose);
-    if(host>=6)keycap(258,122,116,23,host===6?'🍞 代烤蜂蜜蛋糕':host===7?'🩺 诊疗回满体力':host===9?'🪱 讨点鱼饵心得':'🎻 请阿弦演奏',
+    if(!coopGuest237&&host!==4&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose);
+    if(!coopGuest237&&host>=6)keycap(258,122,116,23,host===6?'🍞 代烤蜂蜜蛋糕':host===7?'🩺 诊疗回满体力':host===9?'🪱 讨点鱼饵心得':'🎻 请阿弦演奏',
      ()=>{const ok72=host===6?bake67():host===7?doctor67():host===9?bait80():music67();
       showNote(ok72?'好啦，都办妥了':'还差一点，看看提示')},mint)
    }else{
     keycap(258,44,116,23,sleeping?'💤 睡眠选项（梦境/叫醒）':'📝 看字条',()=>{if(sleeping)sleepPanel(host);else showNote(awayNote(host))},rose);
-    keycap(258,70,116,23,'回自己家',()=>leave(()=>room()),sun);
+    keycap(258,70,116,23,coopGuest237?'🏠 参观朋友家':'回自己家',()=>leave(()=>room(-1,null,null,coopGuest237)),sun);
     keycap(258,96,116,23,'出门',exitHome,cream);
-    if(stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
+    if(!coopGuest237&&stayEligible(host)&&stayNight())keycap(258,122,116,23,'🌙 睡在'+who(host)+'旁边',()=>stayoverPanel(host,leave),rose)
    }
+  }else if(ro237){ // v237右侧只出门,房间门可走
+   txt('👀 只读参观',panelX+36,44,11,rose);
+   txt('家具只能看，不能动',panelX+36,66,9,cream,'center',74);
+   keycap(306,84,74,23,'🚪 出门',exitHome,cream);
   }else if(mode==='walk'){
    // v131:右侧按钮按房间只留相关动作(v119图标按钮)
    const acts131={'🪑 摆放':[()=>change('place')],'✋ 移动':[()=>change('move')],'📦 收起':[()=>change('pack')],
@@ -6931,8 +6976,9 @@ const SCHED=[
  {type:'⏰ 规律型',wake:360,sleep:1320}];
 const fmtMin=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 function schedText(i){const sc=SCHED[i];return sc.type+' '+fmtMin(sc.wake)+'起 '+fmtMin(sc.sleep)+'睡'}
-function npcAsleep(i){return npcSchedAsleep(i)&&!npcWokeActive(i)} // 第十三批:有效睡眠=作息在睡且没被叫醒迷糊中
+function npcAsleep(i){if(globalThis.__PF237&&__PF237.npcOverlay237&&__PF237.npcOverlay237[i])return !!__PF237.npcOverlay237[i].asleep;return npcSchedAsleep(i)&&!npcWokeActive(i)} // npc237睡眠读overlay // 第十三批:有效睡眠=作息在睡且没被叫醒迷糊中
 function npcHome(i){
+ if(globalThis.__PF237&&__PF237.npcOverlay237&&__PF237.npcOverlay237[i])return !!__PF237.npcOverlay237[i].home; // npc237在家读overlay
  if(npcAsleep(i)||npcGroggy(i))return true; // 睡着/被叫醒都在家,户外绝不出现第二个人
  const sc=SCHED[i];let m=clockMin();if(m<sc.wake%1440&&sc.sleep>1440)m+=1440;
  if(G.w>1)return true;
@@ -9887,7 +9933,7 @@ function npcSchedAsleep(i){const sc=SCHED[i],m=clockMin(),wake=sc.wake%1440,slee
  return sleep>wake?(m>=sleep||m<wake):(m>=sleep&&m<wake)}
 function npcWokeActive(i){const n=G.npc&&G.npc[i];
  return !!(n&&n.woke&&n.woke.day===G.day&&G.min<(n.woke.until||0))}
-function npcGroggy(i){return npcWokeActive(i)&&npcSchedAsleep(i)} // 被叫醒迷糊中(作息本该睡)
+function npcGroggy(i){if(globalThis.__PF237&&__PF237.npcOverlay237&&__PF237.npcOverlay237[i])return !!__PF237.npcOverlay237[i].groggy;return npcWokeActive(i)&&npcSchedAsleep(i)} // npc237迷糊读overlay // 被叫醒迷糊中(作息本该睡)
 function dreamTalkLine(i){
  const talks=(typeof STAY_DREAM_TALK!=='undefined'&&STAY_DREAM_TALK[i])||['呼……呼……'];
  return talks[Math.floor(Math.max(0,G.min)/47+i)%talks.length]}
@@ -18663,7 +18709,12 @@ function coopStart95(role,adapter){
    ||JSON.stringify(cur149.ride)!==JSON.stringify(lastSent149.ride)
    ||JSON.stringify(cur149.time176)!==JSON.stringify(lastSent149.time176)
    ||JSON.stringify(cur149.boat176)!==JSON.stringify(lastSent149.boat176)
-   ||cur149.act176!==lastSent149.act176;
+   ||cur149.act176!==lastSent149.act176
+   ||cur149.space237!==lastSent149.space237||cur149.sub237!==lastSent149.sub237
+   ||Math.hypot((cur149.ix237||0)-(lastSent149.ix237||0),(cur149.iy237||0)-(lastSent149.iy237||0))>.4
+   ||cur149.name237!==lastSent149.name237
+   ||JSON.stringify(cur149.look237)!==JSON.stringify(lastSent149.look237)
+   ||JSON.stringify(cur149.npc237)!==JSON.stringify(lastSent149.npc237); // presence237室内移动/换装改名/NPC变化都重发
   if(changed149||now149-lastSentAt149>=600){
    coop.sendState(cur149);lastSent149=cur149;lastSentAt149=now149}
   // 跷跷板同坐:朋友坐另一头时以房主相位为准,两边一起起伏
@@ -18694,7 +18745,7 @@ function coopMenu95(){
 const draw95base=draw;
 draw=function(){
  const r=coopLive95&&coopLive95.coop.state.remote;
- if(r&&!scene){
+ if(r&&!scene&&!(r.space237&&r.space237!=='out')){ // presence237远程室内本地户外隐藏户外分身,不广播假户外位置
   const rp149=coopLive95.coop.renderPos(Date.now()); // v149:朋友位置插值坐标绘制,不直跳原始坐标
   if(rp149){
   const [cx,cy]=cam(),px=rp149.x-cx,py=rp149.y-cy;
@@ -18709,9 +18760,9 @@ draw=function(){
      drawRemoteBoat176(px,py,r);
     }else{
     shadow40(px,py+6,7,2);
-    avatar(ctx,px,py-1,.57,r.look||defaultLook,rp149.face||r.face||[0,1],walk149);}
+    avatar(ctx,px,py-1,.57,r.look237||r.look||defaultLook,rp149.face||r.face||[0,1],walk149);} // presence237换装即时
     ctx.font='600 7px '+FONT_STACK;ctx.textAlign='center';
-    const tag110=(cleanName(r.name)||'朋友')+(r.activity?' '+r.activity:''); // v193访客名牌显示起名
+    const tag110=(cleanName(r.name237||r.name)||'朋友')+(r.activity?' '+r.activity:''); // presence237改名即时 // v193访客名牌显示起名
     const tw110=Math.min(86,Math.max(34,tag110.length*7+8));
     ctx.globalAlpha=.9;R2('#35243399',px-tw110/2,py-26,tw110,8);
     ctx.fillStyle='#ffe580';
@@ -20532,6 +20583,7 @@ function guestContext110(){
   if(!npcOut52(i))return;
   const [nx,ny]=where(i);
   add('💬 聊天',nx*16+8,ny*16+8,27,()=>talk(i),10)});
+ add('🏠 参观朋友家',8*16,5*16+8,42,()=>room(-1,null,null,true),at(tx,ty)==='home'?14:0); // visitHome237圆键进房主家只读参观
  // 游戏机:商店门口机台,面朝商店也优先显示游戏机
  add('🎮 游戏机',456,152,38,()=>arcadeMenu100(),
   tx===28&&ty===9?18:8);
@@ -20578,6 +20630,12 @@ tapWorld=function(wx,wy){
   // 自建经济装饰(扫路捡金/洒水/收蜜)客人只看不拿
   if(d&&[1,5,6].includes(d.t))
    return say('参观模式:这是朋友的村子,看看就好');
+  if(at(tx,ty)==='home'){ // visitHome237点房主家门参观
+   if(Math.hypot(G.x-120,G.y-104)<46)return room(-1,null,null,true);
+   if(typeof moveMode177==='undefined'||moveMode177!=='joy'){
+    autoWalk={x:7,y:6,label:'🏠 参观朋友家',sel:{},noAct:true,until:performance.now()+9000};
+    return say('走过去参观朋友家…')}
+   return say('走近朋友家门口，再点门参观')}
   const an=animals().find(a=>a.x&&Math.hypot(a.x-wx,a.y-wy)<14);
   const ni=NPC.findIndex((_,i)=>npcOut52(i)&&
    Math.hypot(where(i)[0]*16+8-wx,where(i)[1]*16+8-wy)<15);
@@ -29109,7 +29167,224 @@ globalThis.__PF235={worldSnap235,worldClamp235,applyWorld235,endGuestWorld235,
  get guestWorld235(){return guestWorld235}};
 
 
+
+// ===== v237:房主家家具只读参观+NPC同步+堵绕过 =====
+// 客人进房主家看真家具(快照克隆渲染,不塞G.room不污染存档/背包),
+// 客人进自己家改家具的绕过在room()入口堵死;NPC位置/穿搭/名字/睡眠
+// 以房主为准(overlay不写G.npc),断开清overlay恢复本地模拟。
+let guestHostHome237=null,guestHomeRev237='',npcOverlay237=null,presence237=null,
+ remote237=null,roActive237=false,roomState237=null,lastRoom237=null,
+ npcSnapCache237=null,npcSnapAt237=0;
+function homeSnap237(){ // homeSnap237房主家快照(家具/地板/灯/鱼缸/涂鸦)
+ const r=G.room||{};
+ return{owner:who(),floor:r.floor|0,
+  items:clone235(r.items||{...DEFAULT_HOME130}),rot:clone235(r.rot||{}),
+  free171:clone235(r.free171||[]),bath162:clone235(r.bath162||BATH162.fresh),
+  lamps:Object.fromEntries(Object.entries(G.roomLamps90||{}).filter(([k])=>k.startsWith('-1:'))),
+  tank:clone235(G.tank124||[]),doodle:clone235(G.doodle124||[])}}
+function homeClamp237(w){ // homeClamp237伪造/损坏快照钳制
+ if(!w||typeof w!=='object')return null;
+ const items={};for(const k in (w.items||{})){const i=+k,v=w.items[k];
+  if(Number.isInteger(i)&&i>=0&&i<60&&Number.isInteger(v)&&v>=0&&v<15)items[i]=v}
+ const rot={};for(const k in (w.rot||{})){const i=+k;if(!Number.isInteger(i)||i<0||i>=60)continue;
+  let v=+w.rot[k]||0;if(v>0&&v<=3)v*=90;v=rotate171(v,0);if(v)rot[i]=v}
+ const rooms237=['living','bedroom','kitchen','bathroom'];
+ const free171=(Array.isArray(w.free171)?w.free171:[])
+  .filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<15&&rooms237.includes(f.room)
+   &&Number.isFinite(f.x)&&Number.isFinite(f.y)&&!(f.id===2&&f.room!=='bedroom'))
+  .slice(0,60).map((f,j)=>({id:f.id,room:f.room,
+   x:Math.max(PLACE_RANGE171.x0,Math.min(PLACE_RANGE171.x1,Math.round(f.x))),
+   y:Math.max(PLACE_RANGE171.y0,Math.min(PLACE_RANGE171.y1,Math.round(f.y))),
+   rot:rotate171(f.rot||0,0),u:typeof f.u==='string'?f.u.slice(0,24):'f237-'+j}));
+ const bath162={},seen237=new Set();
+ for(const kind of BATH162.kinds){let i=w.bath162?w.bath162[kind]:BATH162.fresh[kind];
+  const cells237=kind==='tub'?[i,i+1]:[i];
+  const bad237=!Number.isInteger(i)||i<0||cells237.some(c=>roomOf126(c)!=='bathroom'
+   ||seen237.has(c)||items[c]!=null)||(kind==='tub'&&((i+1)/12|0)!==(i/12|0));
+  bath162[kind]=bad237?-1:i;if(!bad237)cells237.forEach(c=>seen237.add(c))}
+ const lamps={};for(const k in (w.lamps||{}))
+  if(/^-1:[^:]{1,24}:(5|10)$/.test(k))lamps[k]=w.lamps[k]?1:0;
+ const tank=(Array.isArray(w.tank)?w.tank:[])
+  .filter(n=>typeof n==='string'&&FISH.some(f=>f[0]===n)).slice(0,3);
+ const doodle=(Array.isArray(w.doodle)?w.doodle:[])
+  .filter(st=>st&&Array.isArray(st.pts)).slice(0,120)
+  .map(st=>({c:Math.max(0,Math.min(DOODLE_COLORS124.length-1,st.c|0)),
+   pts:st.pts.slice(0,120).filter(pt=>Array.isArray(pt)&&Number.isFinite(pt[0])&&Number.isFinite(pt[1]))
+    .map(pt=>[Math.max(0,Math.min(100,Math.round(pt[0]))),Math.max(0,Math.min(100,Math.round(pt[1])))])}));
+ return{owner:cleanName(w.owner)||'朋友',
+  floor:Math.max(0,Math.min(5,w.floor|0)),items,rot,free171,bath162,lamps,tank,doodle}}
+function homeRev237(h){let x=5381;const s237=JSON.stringify(h);
+ for(let j=0;j<s237.length;j++)x=((x<<5)+x+s237.charCodeAt(j))|0;
+ return(x>>>0).toString(36)+'-'+s237.length}
+function applyHome237(w){const c=homeClamp237(w);if(!c)return false;
+ const rev=homeRev237(c);if(rev===guestHomeRev237)return true;
+ guestHostHome237=c;guestHomeRev237=rev;
+ if(roActive237&&roomState237&&roomState237.active) // revRefresh237屋内刷新保留位置子房间
+  room(-1,roomState237.sub,{x:roomState237.x,y:roomState237.y},true);
+ return true}
+const worldSnap237base=worldSnap235;
+worldSnap235=function(){const s237=worldSnap237base();s237.home237=homeSnap237();return s237};
+const worldClamp237base=worldClamp235;
+worldClamp235=function(w){const c=worldClamp237base(w);
+ if(c&&w&&w.home237)c.home237=homeClamp237(w.home237);return c};
+const applyWorld237base=applyWorld235;
+applyWorld235=function(w){const ok237=applyWorld237base(w);
+ if(ok237&&w&&w.home237&&typeof guest110==='function'&&guest110())
+  applyHome237(w.home237); // home237单独存guestHostHome237,不进WORLD_FIELDS235不污染G
+ return ok237};
+if(globalThis.__PF235){__PF235.worldSnap235=worldSnap235;
+ __PF235.worldClamp235=worldClamp235;__PF235.applyWorld235=applyWorld235}
+// --- NPC房主权威 ---
+function npcSnap237(){const now237=Date.now();
+ if(npcSnapCache237&&now237-npcSnapAt237<180)return npcSnapCache237;
+ ensureNpcPos();
+ npcSnapCache237=NPC.map((_,i)=>{const p=npcPosState[i];
+  return{x:Math.round(p.x),y:Math.round(p.y),face:p.face52||[0,1],out:!!p.out52,
+   moving:!!moving[i],home:npcHome(i),asleep:npcAsleep(i),groggy:npcGroggy(i),
+   outfit:outfitOf90(i),name:who(i),act:npcActivity(i).label}}); // npc237房主NPC样本
+ npcSnapAt237=now237;return npcSnapCache237}
+function applyNpc237(arr){if(!Array.isArray(arr))return false;
+ ensureNpcPos();const first237=!npcOverlay237;
+ npcOverlay237=NPC.map((_,i)=>{const o=arr[i]||{};
+  return{x:Math.max(0,Math.min(W*16,+o.x||0)),y:Math.max(0,Math.min(H*16,+o.y||0)),
+   face:Array.isArray(o.face)?[Math.sign(o.face[0])||0,Math.sign(o.face[1])||0]:[0,1],
+   out:!!o.out,moving:!!o.moving,home:!!o.home,asleep:!!o.asleep,groggy:!!o.groggy,
+   outfit:OUTFIT90.includes(o.outfit)?o.outfit:null,
+   name:cleanName(o.name)||null,act:typeof o.act==='string'?o.act.slice(0,24):''}});
+ if(first237)npcOverlay237.forEach((o,i)=>{const p=npcPosState[i];
+  p.x=o.x;p.y=o.y;p.out52=o.out;p.face52=o.face;moving[i]=o.moving&&o.out});
+ return true}
+function npcInterp237(dt){if(!npcOverlay237)return;ensureNpcPos();
+ npcOverlay237.forEach((o,i)=>{const p=npcPosState[i];
+  p.out52=o.out;p.face52=o.face;
+  if(!o.out){moving[i]=false;return}
+  const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy);
+  if(d>160){p.x=o.x;p.y=o.y;moving[i]=false;return} // 进出屋大跳变直接落点
+  if(d>0.5){const step237=Math.min(d,110*dt);p.x+=dx/d*step237;p.y+=dy/d*step237;
+   p.step=(p.step||0)+dt*9;moving[i]=true}
+  else moving[i]=false})}
+const npcStep237base=npcStep52;
+npcStep52=function(dt){ // npc237客人跳过本地NPC模拟,插值房主位置
+ if(typeof guest110==='function'&&guest110()&&npcOverlay237){
+  if(!(open||scene||document.hidden)&&dt>0)npcInterp237(dt);return}
+ return npcStep237base(dt)};
+if(globalThis.__PF52)__PF52.npcStep52=npcStep52;
+// --- presence:室内space/sub/x/y/face+当前name/look ---
+const coopLocalState237base=coopLocalState95;
+coopLocalState95=function(){const s237=coopLocalState237base();
+ s237.name237=who();s237.look237=clone235(G.look||defaultLook); // presence237换装改名带当前值
+ if(presence237){s237.space237=presence237.space;s237.sub237=presence237.sub;
+  s237.ix237=Math.round(presence237.x);s237.iy237=Math.round(presence237.y);
+  s237.iface237=presence237.face;
+  if(typeof isRoomScene==='function'&&isRoomScene())
+   s237.activity=presence237.space==='home'
+    ?(typeof guest110==='function'&&guest110()?'在朋友家参观':'在家'):'串门中'}
+ else{s237.space237='out';s237.sub237=null}
+ if(coopLive95&&coopLive95.role==='host')s237.npc237=npcSnap237();
+ return s237};
+function endCoop237(){ // 断开清overlay恢复本地
+ npcOverlay237=null;guestHostHome237=null;guestHomeRev237='';
+ remote237=null;presence237=null;npcSnapCache237=null;
+ if(roActive237){roActive237=false;roomState237=null;homeCtx=null;
+  if(scene)exitScene();say('朋友离开了，参观结束')}}
+const coopStart237base=coopStart95;
+coopStart95=function(role,adapter){
+ coopStart237base(role,adapter);
+ if(!coopLive95)return;
+ const coop237=coopLive95.coop,om237=coop237.onMessage;
+ coop237.onMessage=function(m){om237(m);
+  if(m&&m.t==='coopPos'){remote237=m;
+   if(role==='guest'&&m.npc237)applyNpc237(m.npc237)}}};
+const coopStop237base=coopStop95;
+coopStop95=function(){coopStop237base();endCoop237()};
+// --- 旅行/地图客人守卫 ---
+function rewriteBtn237(match,label,fn){const walk237=e=>{
+  if(e.tagName==='BUTTON'&&match(e.textContent||'')){e.textContent=label;e.onclick=fn}
+  (e.children||[]).forEach(walk237)};walk237(P)}
+const travel237base=travel;
+travel=function(){travel237base();
+ if(typeof guest110==='function'&&guest110()) // travel237客人我的小屋改参观朋友家
+  rewriteBtn237(t=>t==='我的小屋','🏠 参观朋友家',()=>room(-1,null,null,true))};
+const mapPanel237base=mapPanel15;
+mapPanel15=function(){mapPanel237base();
+ if(typeof guest110==='function'&&guest110())
+  rewriteBtn237(t=>t.includes('回家（到小屋门口）'),'🏠 参观朋友家',
+   ()=>room(-1,null,null,true))};
+const visit237base=visit;
+visit=function(i){ // visit237客人找NPC不进屋只户外
+ if(!(typeof guest110==='function'&&guest110()))return visit237base(i);
+ clearTransient87();close();
+ if(npcAsleep(i)||npcHome(i)){const[dx,dy]=NPC_DOOR_FRONT[i];
+  G.x=dx*16+8;G.y=dy*16+8;camX=null;face=[0,-1];homeCtx=null;stop();hud();
+  say(npcAsleep(i)?'💤 '+who(i)+'睡着了，参观中不进屋打扰'
+   :'🏠 '+who(i)+'在家，参观中只在户外等TA');return}
+ const[a,b]=where(i),spots237=[];
+ for(let x=Math.round(a)-1;x<=Math.round(a)+1;x++)
+  for(let y=Math.round(b)-1;y<=Math.round(b)+1;y++){
+   const dist237=Math.hypot(x-a,y-b);
+   if(dist237<1.38&&!solid(x,y))spots237.push({x,y,cost:Math.abs(dist237-1)+(y<b?.1:0)})}
+ if(!spots237.length)return say('附近没有落脚点，稍后再来吧');
+ const{x,y}=spots237.sort((u,v)=>u.cost-v.cost)[0];
+ G.x=x*16+8;G.y=y*16+8;camX=null;face=[0,y<b?1:-1];G.tool=0;
+ bm=null;bar.style.display='none';Q.style.visibility='visible';
+ stop();hud();talk(i)};
+// --- 客人社交只读:聊天可看,送礼/委托/叫醒/留宿禁用 ---
+const talk237base=talk;
+talk=function(i,line){
+ if(!(typeof guest110==='function'&&guest110()))return talk237base(i,line);
+ if(npcAsleep(i))return sleepPanel(i);
+ let idx237=(G.day+i)%((CHAT[i]||[]).length||1),words237=line;
+ const show237=()=>panel('💬 '+who(i)+' · 参观中只能聊天<br>「'
+   +(words237||(CHAT[i]&&CHAT[i][idx237])||NPC[i][1][0])
+   +'」<br><small>送礼、委托、叫醒、留宿在参观中都不能做。</small>',
+  [['💬 再聊一句',()=>{idx237=(idx237+1)%((CHAT[i]||[]).length||1);words237=null;show237()}],
+   ['关闭',close]]);
+ show237()};
+const give237base=give;
+give=function(i){if(typeof guest110==='function'&&guest110())
+  return say('👀 参观中不能送礼，只能聊天');return give237base(i)};
+const requests237base=requests;
+requests=function(i){if(typeof guest110==='function'&&guest110())
+  return say('👀 参观中不能接委托，只能聊天');return requests237base(i)};
+const wake237base=wakeNpc;
+wakeNpc=function(i){if(typeof guest110==='function'&&guest110()){
+  say('👀 参观中不能叫醒'+who(i));return false}return wake237base(i)};
+const stayover237base=stayoverPanel;
+stayoverPanel=function(i,leave){if(typeof guest110==='function'&&guest110())
+  return say('👀 参观中不能留宿');return stayover237base(i,leave)};
+const sleepPanel237base=sleepPanel;
+sleepPanel=function(i,extra){
+ if(typeof guest110==='function'&&guest110()){
+  panel('💤 '+who(i)+'睡得正香<br>'+awayNote(i)
+   +'<br><small>参观中只能看看，不能叫醒也不能留宿。</small>',
+   [['留在屋里',()=>stayInRoom(i)],['关闭',close]]);return true}
+ return sleepPanel237base(i,extra)};
+const npcChat237base=npcChatPanel94;
+npcChatPanel94=function(i){ // v237客人聊天框走只读聊天,不进送礼/委托/愿望
+ if(typeof guest110==='function'&&guest110())return talk(i);
+ return npcChat237base(i)};
+const chief237base=chiefPanel;
+chiefPanel=function(){if(typeof guest110==='function'&&guest110())
+  return say('👀 参观中只能看，村庄事务不能办');return chief237base()};
+globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp237,
+ npcSnap237,endCoop237,OUTFIT237:OUTFIT90,who237:who,outfit237:outfitOf90,
+ npcPos237:i=>{ensureNpcPos();return npcPosState[i]},
+ coopLocalState237:()=>coopLocalState95(),
+ setRo237:v=>{roActive237=!!v;if(!v)roomState237=null},
+ setPresence237:p=>{presence237=p},
+ get guestHostHome237(){return guestHostHome237},
+ get guestHomeRev237(){return guestHomeRev237},
+ get npcOverlay237(){return npcOverlay237},
+ get presence237(){return presence237},
+ get remote237(){return remote237},
+ get roActive237(){return roActive237},
+ get roomState237(){return roomState237},
+ set roomState237(v){roomState237=v},
+ get lastRoom237(){return lastRoom237},
+ set lastRoom237(v){lastRoom237=v}};
+
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v236')){sessionStorage.setItem('pf-reload-v236','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v236').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v237')){sessionStorage.setItem('pf-reload-v237','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v237').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
