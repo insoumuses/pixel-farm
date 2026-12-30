@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v200">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v201">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -115,7 +115,7 @@ body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体
 #P .qrLayout97{display:flex;gap:16px;align-items:flex-start}
 #P .qrSide97{flex:0 0 min(248px,38%);text-align:center}
 .qrCode176{font-size:30px;font-weight:900;letter-spacing:4px;color:#7a3b12;background:#fff3cf;border:2px dashed #c99a5a;border-radius:12px;padding:5px 4px;margin:2px 0 6px;text-align:center}
-#invite176{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:13;background:#fff8e6f2;border:2px solid #c99a5a;border-radius:14px;padding:8px 10px;display:none;gap:8px;align-items:center;box-shadow:0 6px 18px #0006;font:600 13px system-ui;color:#4a2f1c;max-width:min(92vw,430px)}
+#invite176{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top)); /*inviteTop201不压摇杆工具栏*/z-index:13;background:#fff8e6f2;border:2px solid #c99a5a;border-radius:14px;padding:8px 10px;display:none;gap:8px;align-items:center;box-shadow:0 6px 18px #0006;font:600 13px system-ui;color:#4a2f1c;max-width:min(92vw,430px)}
 #invite176 button{border:0;border-radius:10px;padding:7px 12px;font-weight:800;background:#5da85c;color:#fff}
 #invite176 button.ghost176{background:#e8dcc4;color:#6b4423}
 #P .qrSide97 canvas{display:block;width:100%!important;height:auto!important;max-width:100%;margin:0 auto;background:#fff;border-radius:8px;image-rendering:pixelated}
@@ -512,7 +512,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v200 · 2026-12-31';
+const VERSION='v201 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5146,8 +5146,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v200'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v200'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v201'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v201'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -22016,7 +22016,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
  let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false;
  let game=null,session=null,client=null,snapDisp=null;
- let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0,shake172=0,hitSfxT=0;
+ let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0,shake172=0,hitSfxT=0,pendingChoose201=undefined,chooseResendT201=0;
  const queued={dash:false,switch:false,reload:false,grenade:false,choose:undefined};
  if(mode==='solo')game=zombie165({seed:1+Math.floor(Math.random()*1e9),
   humans:1,difficulty,map});
@@ -22330,7 +22330,12 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     if(snapT<=0){snapT=.1;client.send({t:'snap',from:myId,snap:session.snapshot()})}}}
   else{helloT-=dt;
    if(helloT<=0){helloT=1;if(session.state.mySeat<0)session.hello()}
-   inputT-=dt;
+   inputT-=dt;chooseResendT201-=dt;
+   if(queued.choose!==undefined)pendingChoose201=queued.choose;
+   const snap201=session.state.snap;
+   if(snap201&&snap201.chosen&&snap201.chosen[mySeat()]!==undefined)pendingChoose201=undefined;
+   if(pendingChoose201!==undefined&&queued.choose===undefined&&chooseResendT201<=0){
+    queued.choose=pendingChoose201;chooseResendT201=.5;inputT=0} // zombieChooseResend201丢包重发到快照确认
    if(inputT<=0){inputT=.07;session.sendInput({...readInput()});commitQueued170()}} // v170:客人强化选择发出去才清
   const v=view();
   if(v){handleEvents(v.events);
@@ -24801,11 +24806,11 @@ function step175(){init175();if(!nbActive175())return null;
 function nbSoil175(){return Object.entries(G.soil||{})}
 function nbDone175(i){const soil=nbSoil175();
  switch(i){
-  case 0:return Math.hypot(G.x-(G.nb175.x0||136),G.y-(G.nb175.y0||200))>40||soil.length>0;
+  case 0:return G.y>=(G.nb175.y0||200)+24||soil.length>0; // nbStep201真往南走
   case 1:return soil.length>=1;
   case 2:return soil.some(([,c])=>c&&c.c!=null);
   case 3:return soil.some(([,c])=>c&&c.c!=null&&c.wet);
-  case 4:return !!G.nb175.talked||!!(npc(5)&&npc(5).introDone);
+  case 4:return !!G.nb175.talkedMayor201||!!(npc(5)&&npc(5).introDone); // nbStep201找村长才算
   case 5:return !!(npc(5)&&npc(5).introDone)||G.gold>=500||(G.harvest||0)>0;
   case 6:return G.day>(G.nb175.day0||1);
  }return false}
@@ -24818,6 +24823,7 @@ function check175(){init175();if(!nbActive175())return false;let moved=false;
   chime(659,784,1047)}
  if(moved){save();hud()}return moved}
 function target175(){init175();if(!nbActive175())return null;
+ if(G.nb175.step===0)check175(); // nbStep201纯走路也推进
  const i=G.nb175.step;let tx,ty;
  if(i<=1){tx=8*16+8;ty=15*16+8}
  else if(i<=3){const e=nbSoil175()[0];if(e){const [a,b]=e[0].split(',').map(Number);tx=a*16+8;ty=b*16+8}
@@ -24829,7 +24835,7 @@ function target175(){init175();if(!nbActive175())return null;
  const dir=dist<24?'📍':arrows[Math.round(((Math.atan2(dy,dx)+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8];
  return {x:tx,y:ty,dist:Math.round(dist/16),dir,label:NB175[i].label}}
 const talk175base=talk;
-talk=function(i,line){init175();if(nbActive175()){G.nb175.talked=1;save()}return talk175base(i,line)};
+talk=function(i,line){init175();if(nbActive175()){G.nb175.talked=1;if(i===5)G.nb175.talkedMayor201=1;save()}return talk175base(i,line)}; // nbStep201
 const act175base=act;
 act=function(){const r=act175base();check175();return r};
 const nextDay175base=nextDay;
@@ -25078,7 +25084,8 @@ try{const m177=localStorage.getItem('pixelfarmMoveMode177');
 function applyMoveMode177(){
  if(document.body&&document.body.classList)
   document.body.classList.toggle('moveTap177',moveMode177==='tap');
- if(moveMode177==='tap'){J.style.visibility='hidden';J.style.pointerEvents='none'}}
+ if(moveMode177==='tap'){J.style.visibility='hidden';J.style.pointerEvents='none'}
+ else if(!open){J.style.visibility='';J.style.pointerEvents=''}} // tapRestore201切回恢复轮盘,面板开时不抢
 function cancelClickPath177(){autoWalk=null;hintSel=null;
  if(typeof sail29!=='undefined'&&sail29)sail29=null;
  if(typeof sailMarker31!=='undefined')sailMarker31=null}
@@ -25965,10 +25972,13 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(e.hp>0)damageEnemy(e,dmg*.45,p,{chained:true,elemProc:true,angle:ang,knock:2})}
   if(p&&(mech.burn||p.prof.element)&&rng()<.2+p.prof.element*.05){e.burnT=2.4;e.burnDps=dmg*((p.special186||{}).spx_burn_hot?.38:.22);
    state.events.push({type:'mech179',kind:'burn',x:e.x,y:e.y-20})}
-  if(mech.chain&&!opts.chained){const chainN186=(mech.chain||1)+((p.special186||{}).spx_chain_more?1:0); // v190连锁跳数随等级
-   const nears=state.enemies.filter(o=>o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<74)
-    .sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,chainN186);
-   for(const near of nears){state.events.push({type:'mech179',kind:'chain',x:e.x,y:e.y-12,x2:near.x,y2:near.y-12});
+  if(mech.chain&&!opts.chained){const chainN186=(mech.chain||1)+((p.special186||{}).spx_chain_more?1:0); // chainLinear201线性取最近不排序
+   const nears=[];for(const o of state.enemies){if(o===e||o.hp<=0)continue;
+    const dd=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);if(dd>=74*74)continue;
+    let pos=nears.length;while(pos>0&&nears[pos-1][0]>dd)pos--;
+    nears.splice(pos,0,[dd,o]);if(nears.length>chainN186)nears.pop()}
+   const nears2=nears.map(x=>x[1]);
+   for(const near of nears2){state.events.push({type:'mech179',kind:'chain',x:e.x,y:e.y-12,x2:near.x,y2:near.y-12});
     damageEnemy(near,dmg*.55,p,{chained:true,angle:Math.atan2(near.y-e.y,near.x-e.x),knock:3})}}
   if(e.hp<=0){state.kills++;state.score+=e.score;if(e.boss)state.bossDefeated=true;
    burst(e.x,e.y-6,e.boss?34:14,e.col,86);
@@ -26735,7 +26745,7 @@ function knightSession179({role,id,send}){
    players:s.players.map(p=>({x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,face:p.face,
     dead:p.dead,atkCd:p.atkCd,dodgeCd:p.dodgeCd,skillCd:p.skillCd,skillCdMax195:p.skillCdMax195||4.6,skillFx195:p.skillFx195,swingT:p.swingT,fxMul186:p.fxMul186||1,
     swingDir:p.swingDir,cloneT:p.cloneT,cloneX:p.cloneX,cloneY:p.cloneY,
-    shieldT:p.shieldT,vortex190T:p.vortex190T||0,step:p.step,dodgeT:p.dodgeT,vx:p.vx,vy:p.vy,weapon:p.prof.weapon,level:p.prof.level,
+    shieldT:p.shieldT,skillCd:p.skillCd,vortex190T:p.vortex190T||0,step:p.step,dodgeT:p.dodgeT,vx:p.vx,vy:p.vy,weapon:p.prof.weapon,level:p.prof.level,
     fly190:(p.fly190||[]).map(f=>({x:f.x,y:f.y,angle:f.angle})),
     orbit190:p.orbit190?{activeT:p.orbit190.activeT,count:p.orbit190.count,
      radius:p.orbit190.radius,angle:p.orbit190.angle,size199:p.orbit190.size199||12}:null})),
@@ -27740,6 +27750,9 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     ink.beginPath();ink.ellipse(p.x,p.y-4,(150-i*34),(150-i*34)*.55,0,vt200+i*2.1,vt200+i*2.1+3.6);ink.stroke()}
    for(let i=0;i<12;i++){const a=vt200*1.7+i*2.4,r=44+(i%4)*30;
     disk(p.x+Math.cos(a)*r,p.y-4+Math.sin(a)*r*.55,2.4,'rgba(255,230,150,.9)')}}
+  if(p.skillCd!==undefined&&p.skillCd<=0){const rp201=performance.now()/220; // skillReady201就绪脚圈脉冲,无读条也知道
+   ink.strokeStyle='rgba(255,210,63,'+(.55+.35*Math.sin(rp201))+')';ink.lineWidth=2.4;
+   ink.beginPath();ink.ellipse(p.x,p.y+13,20+Math.sin(rp201)*2.4,7.4,0,0,6.29);ink.stroke()}
   const bob=Math.sin(p.step||0)*1.4;
   // 挥砍轨迹(武器专属颜色/范围)
   if(p.swingT>0){const u=1-p.swingT/Math.max(.12,w.rate*.55);
@@ -28331,5 +28344,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v200')){sessionStorage.setItem('pf-reload-v200','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v200').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v201')){sessionStorage.setItem('pf-reload-v201','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v201').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
