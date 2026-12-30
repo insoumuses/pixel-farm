@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v268">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v269">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -632,7 +632,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v268 · 2026-12-31';
+const VERSION='v269 · 2026-12-31';
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -1116,7 +1116,9 @@ const upAct=act;act=function(){if(open)return;const n=TOOLS[G.tool],l=lv(n),befo
  for(const k of ['木材','石头','铜矿','小鱼','鲈鱼','金鲤'])if((G.bag[k]||0)>(before[k]||0)){if(PRICE[k]<20&&k!='小鱼'||k=='铜矿')G.bag[k]+=l;else if(Math.random()<l*.2)G.bag[k]++}};
 // 冬季作物、等级、房屋、扩建、肥料、节日、成就
 CROPS.push(['菠菜',35,72,5,[3],'#2f9e5b']);PRICE['菠菜']=72;
-const level=()=>1+Math.floor(Math.sqrt(Math.max(0,Number.isFinite(G.xp)?G.xp:0)/50)),maxSta=()=>100+5*(level()-1)+30*Math.max(0,Math.min(2,G.home|0));
+const level=()=>1+Math.floor(Math.sqrt(Math.max(0,Number.isFinite(G.xp)?G.xp:0)/50));
+const effHome269=()=>{const gw=globalThis.__PF235&&globalThis.__PF235.guestWorld235;return Math.max(0,Math.min(2,(gw?gw.home:G.home)|0))}; /*effHome269客人用自己房屋等级不借房主*/
+const maxSta=()=>100+5*(level()-1)+30*effHome269();
 const has=(g,m)=>G.gold>=g&&Object.keys(m).every(k=>(G.bag[k]||0)>=m[k]);
 function pay(g,m){if(!has(g,m)){say('金币或材料不够');return false}G.gold-=g;for(const k in m)G.bag[k]-=m[k];return true}
 const HOME=[[2000,{木材:50}],[5000,{木材:100,石头:60}]];
@@ -1654,7 +1656,7 @@ function fishPool(spot='河'){
 }
 function rollFish(spot='河',bait=false){
  let pool=fishPool(spot);if(!pool.length)pool=FISH.filter(f=>f.tier===0);
- const w=f=>f[6]*(f.tier>=2?(bait?2.4:1)*(1+.35*lv('鱼竿'))*(1+.12*profLv(1)):1);
+ const w=f=>f[6]*(f.tier>=2?(bait?2.4:1)*(1+.35*lv('鱼竿'))*(1+.12*profLv(1))*(1+.10*profLv(9)):1); /*profBonus269小李稀有鱼权重*/
  let r=Math.random()*pool.reduce((s,f)=>s+w(f),0);
  return pool.find(f=>(r-=w(f))<0)||pool[0]
 }
@@ -1749,7 +1751,7 @@ fish.tier===1?(Math.random()<.5?'rhythm':'burst'):'steady';
 shiny=Math.random()<((baitUsed?.035:.02)+.004*profLv(1));
 hits=miss=flash=0;pos=0;prog=0;taps=0;splash=[];bonus='';scared=false;fakeOn=false;
 zone=.25+Math.random()*.48;
-wait=(1.6+Math.random()*2.2)*(baitUsed?.55:1)*(1-.05*profLv(1));
+wait=(1.6+Math.random()*2.2)*(baitUsed?.55:1)*(1-.05*profLv(1))*(1-.04*profLv(9)); /*profBonus269小李咬钩等待*/
 fakeAt=pattern==='feint'?wait*(.35+Math.random()*.3):0;
 nibbles=[];const nn=1+Math.floor(Math.random()*3);
 for(let i=0;i<nn;i++)nibbles.push(wait*(.25+.6*(i+Math.random())/nn));
@@ -4193,7 +4195,7 @@ function exploreCell(m,i,mul=1){ // mul: 暴击倍率（点矿直接挖，概率
  case 'cache':take(n>=10?'星砂水晶':'宝石',1);note='暗墙后藏着宝贝！';break;
  case 'trap':G.sta=Math.max(0,G.sta-4);note='碎石滑落，体力 −4';break;
  case 'note':reveal(m,5);note='捡到旧地图，揭开一片迷雾';break;
- case 'relic':d.relics.push(z[3]);G.gold+=150;note='找到'+z[3]+'！ +150 金';chime(523,784,1046);break;
+ case 'relic':if(d.relics.includes(z[3])){G.gold+=40+n*5;note='古箱 · 金币 +'+(40+n*5)+'（'+z[3]+'已收藏）'}else{d.relics.push(z[3]);G.gold+=150;note='找到'+z[3]+'！ +150 金';chime(523,784,1046)} /*relic269藏品唯一不重复领取*/ break;
  case 'gate':note='点「下一层」继续深入';break
  }
  reveal(m,2+m.lamps);G.xp=(G.xp||0)+(cost?3:1);save();
@@ -4299,7 +4301,7 @@ function cave(){
    if(i===m.pos){disk(a,b,15,'#ffd86b22',12);disk(a,b+5,8,'#0006',2);tinyFarmer(a,b+3,.72);if(pulse>0)glint(a+6,b-pulse*25,2,sun)}
   });
   txt(note,124,184,8,sun,'center',237);
-  txt('灯塔 '+m.lamps+'/2  ·  藏品 '+d.relics.length+'/4',251,32,9,col,'left');
+  txt('灯塔 '+m.lamps+'/2  ·  藏品 '+new Set(d.relics).size+'/4' /*relic269*/,251,32,9,col,'left');
   txt('点相邻地块探索，点旧路折返',251,49,8,cream,'left',126);
   txt('矿石耗体力，泉水可恢复',251,62,8,cream,'left');
   txt('金色灯亮起后，走到升降机',251,75,8,cream,'left');
@@ -4656,7 +4658,7 @@ function kitchen(cat='全部'){
  function cook(d,f){
   const [dish,,ingredients]=d,needs={...ingredients};if(f)needs[f]=1;
   if(!pay(0,needs))return;
-  const dbl=Math.random()<((G.home||0)>=2?.25:0)+.04*profLv(4);add(dish,dbl?2:1);save();chime(523,659,784);kitchen(cat);say('做好了 '+dish+(dbl?' ×2（大房子厨房加成！）':'')+'，可以吃或送人')
+  const dbl=Math.random()<(effHome269()>=2?.25:0)+.04*profLv(4);add(dish,dbl?2:1);save();chime(523,659,784);kitchen(cat);say('做好了 '+dish+(dbl?' ×2（大房子厨房加成！）':'')+'，可以吃或送人')
  }
  const cats=['全部','植物','荤菜','鱼类'];
  const icons={'全部':'🍽 全部','植物':'🌱 植物','荤菜':'🥩 荤菜（蛋奶）','鱼类':'🐟 鱼类'};
@@ -4676,7 +4678,7 @@ function eat(){
  const items=dishes.filter(([k])=>G.bag[k]>0);
  panel('餐篮 · 体力 '+G.sta+'/'+maxSta()+(items.length?'':'<br>还没有做好的食物。'),items.map(([k,h])=>[k+' ×'+G.bag[k]+'　+'+h,()=>{
   if(G.sta>=maxSta())return say('体力已满，留着下次吃吧');
-  if(!G.bag[k])return;G.bag[k]--;const gain=Math.round(h*((G.home||0)>=1?1.25:1)*(1+.05*profLv(4)));const actual218=recoverSta(gain);save();eat();say('吃了'+k+'，体力+'+actual218)
+  if(!G.bag[k])return;G.bag[k]--;const gain=Math.round(h*(effHome269()>=1?1.25:1)*(1+.05*profLv(4)));const actual218=recoverSta(gain);save();eat();say('吃了'+k+'，体力+'+actual218)
  }]).concat([['去厨房',()=>kitchen()],['回到屋里',returnHome147]]))
 }
 function workshop(){
@@ -5395,8 +5397,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v268'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v268'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v269'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v269'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -7894,7 +7896,7 @@ nextDay=function(){
   const p=pre[i]||{fed:false,love:0,clean:80};
   a.clean=Math.max(0,(a.clean==null?80:a.clean)-12);
   if(a.ready&&!a.qRolled225){a.qRolled225=1; // qRolled225品质只判一次,q=0也是结果
-   let score=(p.love>=70?2:p.love>=40?1:0)+(p.treat?1:0)+(p.clean>=70?1:0)+(ranchLv()>=2&&Math.random()<.3?1:0);
+   let score=(p.love>=70?2:p.love>=40?1:0)+(p.treat?1:0)+(p.clean>=70?1:0)+(ranchLv()>=2&&Math.random()<.3?1:0)+((AN[a.t][2]==='barn'&&(G.barnLv|0)>=2||AN[a.t][2]==='coop'&&(G.coopLv|0)>=2)&&Math.random()<.25?1:0); /*profBonus269畜棚鸡舍升级品质真生效*/
    if(!p.fed)score=0;
    a.q=score>=4?2:score>=2?1:0;
   }
@@ -7928,7 +7930,7 @@ function clampSta(){
 }
 function recoverSta(amount,source){
  clampSta();
- let gain=Math.max(0,Math.floor(amount));
+ let gain=Math.max(0,Math.floor(amount*(1+.05*(typeof profLv==='function'?profLv(7):0)))); /*profBonus269林医生体力恢复加成*/
  if(source){
   {const d263=localDay228();if(!G.restUse||G.restUse.day!==d263)G.restUse={day:d263,counts:{},swingTotal:0}}/*guestDay263*/
   if(source==='swing'){
@@ -8919,9 +8921,9 @@ function profBonusText(i,lv){
   case 3:return '采集双倍概率 '+(35+lv*6)+'%'+(lv>=4?' · 花丛偶遇蜂蜜':'');
   case 4:return '做菜双份概率 +'+(lv*4)+'% · 吃料理恢复 +'+(lv*5)+'%';
   case 5:return '全村委托奖励 +'+(lv*4)+'% · 村庄建设 -'+(lv*3)+'% · 繁荣奖励 +'+(lv*5)+'%';
-  case 6:return '面包房收益 +'+(lv*5)+'% · 蜂蜜蛋糕材料省一分'; /*profText258*/
-  case 7:return '体力恢复 +'+(lv*5)+'% · 草药采集双倍概率 '+(lv*4)+'%';
-  case 8:return '演奏恢复 +'+(lv*5)+'% · 好感加成 +'+(lv*3)+'%';
+  case 6:return '代烤蜂蜜蛋糕 '+(lv*5)+'% 概率省下蜂蜜'; /*profBonus269新村民加成真实现*/
+  case 7:return '体力恢复 +'+(lv*5)+'%'; /*profBonus269*/
+  case 8:return '演奏恢复 +'+(lv*5)+'% · 演奏好感额外 +1 概率 '+(lv*10)+'%'; /*profBonus269*/
   case 9:return '咬钩等待 -'+(lv*4)+'% · 稀有鱼权重 +'+(lv*10)+'%';
   default:return '专业加成随等级持续变强';
  }
@@ -8946,7 +8948,7 @@ function profPanel(i){
  const clue=i===1&&lv>=3?'<br>🎣 今日稀有鱼线索：'+(fishPool().filter(f=>rare(f)).map(f=>f[0]+'（'+f.clue+'）').join('、')||'今天稀有鱼不在，雨夜再来'):'';
  panel(who(i)+' · '+PROF[i].name+'专业<br>等级 Lv'+lv+'「'+profTitle(i)+'」 · 已完成委托 '+jobs+' 次<br>'+
   '当前加成：'+profBonusText(i)+'<br>下一级：'+profNextText(i)+clue+
-  '<br>工具：'+(i===0?'锄头/水壶/种子袋':i===1?'鱼竿':i===2?'镐子（1次委托后斧头）':i===3?'采集篮':i===4?'食谱/围裙图案':i===5?'安家费/全村委托':i===6?'烤炉/面粉':i===7?'药箱/草药':i===8?'琴/乐谱':'鱼竿/鱼饵') /*profText258*/+
+  '<br>工具：'+(i===0?'锄头/水壶/种子袋':i===1?'鱼竿':i===2?'镐子（1次委托后斧头）':i===3?'采集篮':i===4?'食谱/围裙图案':i===5?'安家费/全村委托':i===6?'免费代烤蜂蜜蛋糕':i===7?'诊疗回满体力':i===8?'每日演奏回体力':'每日鱼饵×3') /*profBonus269 profText258服务行与实际一致*/+
   (npc(i).introDone?' ✅已解锁':' 🎓完成专业委托解锁：'+PROF[i].intro.reward),
   [['📜 看'+who(i)+'的委托',()=>requests(i)],['🚶 去找'+who(i),()=>visit(i)],
    ['🎓 全部专业',()=>profPanel()],['↩ 返回菜单',menu]]);
@@ -12414,7 +12416,7 @@ hud=function(){
  if(bm===-1)A.textContent=deco()[k]?'拆除':'选物件';
  else if(bm===-2)A.textContent=moving36?(decoValid36(x,y,moving36.t,moving36.from)?'这里不行':'放这里'):(deco()[k]?'拿起':'选物件');
  else{const err=decoValid36(x,y,bm,null);
-  A.textContent=err?'这里不行':(bm===5&&(G.bag['洒水器']||0)>0||afford36(DECO[bm]))?'放置':'材料不够'}
+  A.textContent=err?'这里不行':((G.bag[DECO[bm][0].split('（')[0]]||0)>0||afford36(DECO[bm]))?'放置':'材料不够'} /*freePlace269制造品免费放与place36同口径*/
 };
 function ghost36(){
  if(bm===null||scene||open)return;
@@ -12428,8 +12430,8 @@ function ghost36(){
  else{
   const t=bm===-2?moving36.t:bm;
   err=decoValid36(x,y,t,bm===-2?moving36.from:null);
-  if(!err&&bm>=0&&!(bm===5&&(G.bag['洒水器']||0)>0)&&!afford36(DECO[bm]))err='金币或材料不够';
-  label=err||(bm===-2?'圆键放这里':'圆键放置 · '+costText36(DECO[bm]));
+  if(!err&&bm>=0&&!((G.bag[DECO[bm][0].split('（')[0]]||0)>0)&&!afford36(DECO[bm]))err='金币或材料不够'; /*freePlace269*/
+  label=err||(bm===-2?'圆键放这里':'圆键放置 · '+((G.bag[DECO[bm][0].split('（')[0]]||0)>0?'免费放置':costText36(DECO[bm]))); /*freePlace269*/
  }
   const t=bm===-2?(moving36?moving36.t:-1):bm;
   if(t===5){ // v119:洒水覆盖预览——周围8格浇水范围,田格标水滴
@@ -12935,7 +12937,7 @@ function cook41(d,times=1,fishPick=null){
  }
  if(!pay(0,needs))return 0;
  let made=0;
- for(let i=0;i<times;i++){const dbl=Math.random()<((G.home||0)>=2?.25:0)+.04*profLv(4);made+=dbl?2:1}
+ for(let i=0;i<times;i++){const dbl=Math.random()<(effHome269()>=2?.25:0)+.04*profLv(4);made+=dbl?2:1}
  add(d[0],made);save();chime(523,659,784,1047);
  say('🍳 做好了 '+d[0]+' ×'+made+'，可以吃或送人');
  return made}
@@ -13071,7 +13073,7 @@ eat=function(){
   el.onclick=()=>{panelPending=panelFrame;queueMicrotask(()=>{panelPending=null});
    if(G.sta>=maxSta())return say('体力已满，留着下次吃吧');
    if(!G.bag[d[0]])return;G.bag[d[0]]--;
-   const gain=Math.round(d[1]*((G.home||0)>=1?1.25:1)*(1+.05*profLv(4)));
+   const gain=Math.round(d[1]*(effHome269()>=1?1.25:1)*(1+.05*profLv(4)));
    const actual218=recoverSta(gain);save();eat();say('😋 吃了'+d[0]+'，体力+'+actual218)};
   grid.appendChild(el);
  }
@@ -16917,9 +16919,9 @@ profTierGrant=function(i,at){
 function bake67(){
  if((G.bag['水稻']||0)<1||(G.bag['鸡蛋']||0)<1||(G.bag['蜂蜜']||0)<1){
   say('代烤蜂蜜蛋糕需要水稻+鸡蛋+蜂蜜各1份');return false}
- G.bag['水稻']--;G.bag['鸡蛋']--;G.bag['蜂蜜']--;add('蜂蜜蛋糕',1);
+ const saveHoney269=Math.random()<.05*profLv(6); /*profBonus269*/ G.bag['水稻']--;G.bag['鸡蛋']--;if(!saveHoney269)G.bag['蜂蜜']--;add('蜂蜜蛋糕',1);
  like(npc(6),2);save();chime(659,880);
- say('🍞 小枫烤好了蜂蜜蛋糕！放进背包了（吃 +45体力，也能送人）');return true;
+ say('🍞 小枫烤好了蜂蜜蛋糕！'+(saveHoney269?'（专业手法省下蜂蜜）':'')+'放进背包了（吃 +45体力，也能送人）');return true;
 }
 function doctor67(){
  const free=G.docFree67||G.docDay67!==G.day;
@@ -16932,9 +16934,9 @@ function doctor67(){
 }
 function music67(){
  if(G.musicDay67===G.day){say('阿弦今天已经为你拉过啦，明天再来听');return false}
- G.musicDay67=G.day;const got=recoverSta(10,'music');like(npc(8),3);
+ G.musicDay67=G.day;const got=recoverSta(Math.round(10*(1+.05*profLv(8))),'music');const like269=3+(Math.random()<.1*profLv(8)?1:0);like(npc(8),like269); /*profBonus269*/
  save();[523,659,784,1047].forEach((f,j)=>setTimeout(()=>toneSoft(f,420,.12,.03),j*160));
- say('🎻 阿弦拉了一曲，体力 +'+got+'，好感 +3');return true;
+ say('🎻 阿弦拉了一曲，体力 +'+got+'，好感 +'+like269);return true;
 }
 // 聊天面板加服务按钮
 const talk67base=talk;
@@ -17138,7 +17140,7 @@ CHAT.push(['今天河边风大,大鱼都贴底。','我这寸头是钓鱼晒的,
 stories.push(['浮漂与面包','我搬来那天,小枫端着刚出炉的面包站在门口,说隔壁总算有人了。','以后我钓的鱼分你一半,你烤的面包……也分我一半,行吗?','把鱼桶递过去','小李挠挠寸头,笑得眼睛眯成一条线。','明早五点河边见,迟到的人请吃面包。','香草烤鱼']);
 PROF.push({name:'🎣 湖钓心得',desc:'鱼饵、钓点与大鱼线索',
  intro:{items:['贝壳','野花'],qty:1,reward:'鱼饵×3 + 每天讨饵'},
- tiers:[[1,'鱼饵×3'],[2,'120金'],[3,'鱼饵×5'],[5,'300金'],[8,'500金']]});
+ tiers:[[1,'鱼饵×3'],[2,'200金'],[3,'鱼饵×5'],[5,'500金'],[8,'800金']]}); /*profBonus269阶梯文案与到账一致*/
 SCHED.push({type:'🌅 早起型',wake:330,sleep:1290});NPC_DOOR_FRONT.push([13,45]);
 AWAY_NOTES.push('小李去河边钓鱼了,浮漂一沉他就回来。');
 LIFE.push([[450,720,'🎣 在河边钓鱼',[37,31],'fish','嘘——浮漂刚动。坐我旁边,鱼饵分你。'],
@@ -17278,7 +17280,7 @@ function startBoatFish78(){
  boatFish78={phase:'cast',t:0,rod,cost,bait,fish,
   shiny:Math.random()<((bait?.035:.02)+.004*profLv(1)),
   bobX:bob[0],bobY:bob[1],castAng:bob[2],
-  wait:(1.9+Math.random()*1.9)*(bait?.6:1)*(1-.05*profLv(1)),
+  wait:(1.9+Math.random()*1.9)*(bait?.6:1)*(1-.05*profLv(1))*(1-.04*profLv(9)), /*profBonus269*/
   shadowP:0,nibble:false,nibAt:0,prog:0,perfect:false,catch:null,rip:0,
   surge:false,surgeAt:0,surgeEnd:0,tension:0,display:false,displayT:0}; // v79:船钓拉扯+举鱼展示
  boatFish78.nibAt=boatFish78.wait*(.35+Math.random()*.3);
@@ -25674,7 +25676,7 @@ const NB175=[
  {label:'🏠 天黑前回家，进卧室睡一觉',reward:120}];
 function grantKit175(){G.tools=G.tools||{};grantTool('锄头');grantTool('水壶');grantTool('种子');
  G.seeds[0]=Math.max(G.seeds[0]||0,6);G.seeds[8]=Math.max(G.seeds[8]||0,6); /*newWinter261冬季菠菜种子新手也能播*/if(G.nb175)G.nb175.kit=1;return true}
-function init175(){if(G.nb175)return G.nb175;
+function init175(){if(typeof guest110==='function'&&guest110())return G.nb175||null; /*nbGuest269客人期不初始化新手链,房主天数不误判完成*/ if(G.nb175&&G.nb175.done&&!G.nb175.kit&&G.day<=2&&!(G.goal>0)){G.nb175=null} /*nbGuest269已误判存档迁移重置*/ if(G.nb175)return G.nb175;
  if(G.day>2||(G.goal||0)>0||(G.tutorial&&G.day>1)){G.nb175={step:NB175.length,done:1,kit:0};return G.nb175}
  G.nb175={step:0,done:0,kit:0,talked:0,day0:G.day,x0:G.x,y0:G.y};
  grantKit175();save();return G.nb175}
@@ -29889,5 +29891,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v268')){sessionStorage.setItem('pf-reload-v268','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v268').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v269')){sessionStorage.setItem('pf-reload-v269','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v269').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
