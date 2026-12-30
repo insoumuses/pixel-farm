@@ -332,3 +332,4 @@
 | v223 | 骑士中途新客人加入不重置整局(等下一局);客人离开化身无敌不触发死亡弹窗,新人接管恢复;骑士选卡消费即清(补对位置) | knightMidJoin223/knightByeGhost223 |
 | v224 | 审计P0:制造品拆除只退成品防无限金币;兔子t=7读档保留;客人nextDay统一拦截;客人点按分发拦截广场/牧场/deco/动物;客人存档簿/菜单经济入口拦截 | craftSrc224/rabbitKeep224/guestNextDay224/guestExecute224 |
 | v225 | 雪球/僵尸新局清旧快照+终局补发计数重置;宠物好感不衰减回礼可达;保温灯走产物间隔;品质蛋奶可出售;泥塘沙浴每日一次;同季节不重随天气;产物品质只判一次 | staleSnap225/petLove225/warmLamp225/qualitySell225 |
+| v226 | 存档钳制工具等级/委托/数值;孵化满员延迟;回前台场景/客人不重读;合成离开20秒门槛+旧start不重置 | unpackClamp226/hatchCap226/visReload226/mergeByeGate226 |
