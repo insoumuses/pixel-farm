@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v240">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v241">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -276,7 +276,15 @@ const SE=['春','夏','秋','冬'],WE=['晴','阴','雨','暴雨','雪'],TOOLS=[
 const fresh=()=>({v:1,x:8*16+8,y:12*16+8,gold:300,sta:100,day:1,min:360,w:0,tool:0,seed:0,seeds:[6,0,0,0,0,0,0,0],bag:{},soil:{},gone:{},tools:{},tutorial:0,village:0,seasonChoice:-1});
 let G=fresh(),canSave=true;
 function localDay228(){return (typeof guestTime176!=='undefined'&&guestTime176)?guestTime176.day:G.day} // localDay228客人额度按本地日,不借房主日期重置
-function arcadeGold32(n){const d228=localDay228();if(!G.arcade32||G.arcade32.day!==d228)G.arcade32={day:d228,gold:0};const before=G.arcade32.gold;const actual=before>=300?Math.ceil(n/2):before+n>300?(300-before)+Math.ceil((before+n-300)/2):n;G.arcade32.gold+=actual;G.gold+=actual;return actual} // v32:街机当日奖励超300金后减半,防无限刷
+function arcadeGold32(n){n=Math.max(0,n|0);const d228=localDay228();if(!G.arcade32||G.arcade32.day!==d228)G.arcade32={day:d228,gold:0};const before=G.arcade32.gold;const actual=before>=300?Math.ceil(n/2):before+n>300?(300-before)+Math.ceil((before+n-300)/2):n;G.arcade32.gold+=actual;G.gold+=actual;return actual} // v32:街机当日奖励超300金后减半,防无限刷
+function settleOnce241(game,gid,seat){ // settleOnce241结算幂等键持久化:中途退出重进同房同座不再重复领
+ if(!gid)return true; // 无gid老路径不拦
+ const key=game+'|'+gid+'|'+seat;
+ if(!Array.isArray(G.settle241))G.settle241=[];
+ if(G.settle241.includes(key))return false;
+ G.settle241.push(key);if(G.settle241.length>80)G.settle241=G.settle241.slice(-80);
+ return true}
+globalThis.__PF241={settleOnce241};
 let face=[0,1],jx=0,jy=0,joyTX=0,joyTY=0,msgT=0,open=false;const keys15=new Set(); // v15:摇杆目标向量(平滑前)+键盘状态
 // v114:整体手感——起步快/松手短滑行/反向转身快/相机前瞻/长按连做加速,全帧率无关
 const FEEL114={speed:84,dead:.09,curve:.82,accel:20,glide:17,turn:32,camTauMs:62,camLookX:9,camLookY:6,holdFirstMs:240,holdRepeatMs:175,walkPhase:.24};
@@ -614,7 +622,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v240 · 2026-12-31';
+const VERSION='v241 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5325,8 +5333,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v240'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v240'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v241'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v241'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13558,6 +13566,7 @@ function snapClamp238(kind,snap){ // snapClamp238客人快照零校验修复:畸
  else if(kind==='knight'){arr('enemies');arr('drops');arr('projectiles');arr('zones');
   arr('particles');arr('choices');s.players=s.players.slice(0,2);
   s.stage=int238(s.stage,1,10,1);
+  s.gold=int238(s.gold,0,2000);s.xp=int238(s.xp,0,2000);s.mat=int238(s.mat,0,100); // v241骑士客人快照gold/xp/mat钳制
   s.phase=['fight','choice','deadchoice','levelup','over'].includes(s.phase)?s.phase:'fight';
   s.over=!!s.over;s.won=!!s.won;s.kills=int238(s.kills,0,1e7);s.score=int238(s.score,0,1e7);
   if(s.arena194&&!['circle','square'].includes(s.arena194.shape))s.arena194=null;
@@ -14285,7 +14294,7 @@ function ddzApplyPlay47(g,p,cards){ // cards=null表示过牌
  return{ok:true,combo}}
 function ddzSettle47(g,p){ // 金币结算:赢按倍数,地主双倍,封顶120;输安慰5
  const win=g.winner===p||(g.winner>=0&&g.winner!==g.landlord&&p!==g.landlord);
- const gold=win?Math.min(120,15*g.finalMult*(p===g.landlord?2:1)):5;
+ const fm241=Math.max(1,Math.min(64,g.finalMult|0||1));const gold=win?Math.min(120,15*fm241*(p===g.landlord?2:1)):5;
  return{win,gold,mult:g.finalMult,spring:g.spring,antiSpring:g.antiSpring}}
 // v55:单机AI对手=全体村民随机轮换,性格微差(叫地主阈值/炸弹积极性)
 const DDZ_VILLAGERS55=[
@@ -14903,7 +14912,7 @@ function ddzScene47(ctrl){
    if(aiT>1.1){aiT=0;ctrl.onRedeal();dealT=0;setMsg('没人叫地主,重新发牌')}}
   if(g.phase==='over'&&!rewarded){rewarded=true;
    const s=ddzSettle47(g,my());
-   if(ctrl.reward!==false){const gold=arcadeGold32(s.gold);
+   if(ctrl.reward!==false&&settleOnce241('ddz',ctrl.gameId241||('seed'+g.seed),my())){const gold=arcadeGold32(s.gold); // settleOnce241重进同局不重复领
     const st=G.ddz47||(G.ddz47={games:0,wins:0});
     st.games++;if(s.win)st.wins++;save();
     ctrl.rewardGold=gold}
@@ -15271,7 +15280,7 @@ function ddzSolo47(){
   const pair=ddzPickOpponents55(Math.random,ctrl.names.slice(1).join('/'));
   ctrl.names=['你',pair[0].name,pair[1].name];
   ctrl.aiProfiles={1:pair[0],2:pair[1]};
-  ctrl.g=ddzNewGame47(1+Math.floor(Math.random()*2147483646))};
+  ctrl.g=ddzNewGame47(1+Math.floor(Math.random()*2147483646));ctrl.gameId241=gid238()}; // gameId241单机每局
  roll55();
  ctrl.submitBid=(call,seat=0)=>ddzApplyBid47(ctrl.g,seat,call);
  ctrl.submitPlay=(cards,seat=0)=>ddzApplyPlay47(ctrl.g,seat,cards);
@@ -15299,7 +15308,7 @@ function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
   rematchVotes:new Set(),redealAt:0,closed:false,propEvents:[],propCd:{},propSeq:0};
  function snapshotFor(seat){
   const g=st.g;
-  return{t:'ddzState',to:seats[seat].id,seat,seq:++st.seq,
+  return{t:'ddzState',from:hostId,to:seats[seat].id,seat,seq:++st.seq,gameId241:st.gameId241,
    seats:seats.map(s=>({name:s.name,kind:s.kind,connected:s.connected,hosted:s.hosted})),
    started:st.started,
    deadlineIn:st.deadline?Math.max(0,st.deadline-now()):0,
@@ -15326,7 +15335,7 @@ function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
   const fill55=ddzPickOpponents55(); // v55:补位村民随机一对,不重复
   seats.forEach((s,i)=>{if(s.kind==='empty'){
    s.kind='ai';s.name=fill55[i-1].name+'(AI)';s.connected=true;s.hosted=false}});
-  st.started=true;st.rematchVotes.clear();
+  st.started=true;st.rematchVotes.clear();st.gameId241=gid238(); // gameId241每局唯一,结算幂等键
   st.g=ddzNewGame47(seed||1+Math.floor(Math.random()*2147483646));
   st.actionKey='';resetDeadline();broadcast();
   if(st.onStart)st.onStart()}
@@ -15358,7 +15367,7 @@ function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
    const ev={prop,fromSeat:seat,toSeat,id:'p'+(++st.propSeq)+'-'+t};
    st.propEvents.push(ev);
    seats.forEach((s,i)=>{if(s.kind==='human'&&s.id&&i!==0)
-    send({t:'ddzPropFx',to:s.id,...ev})});
+    send({t:'ddzPropFx',from:hostId,to:s.id,...ev})});
    if(st.onChange)st.onChange();
    return{ok:true}},
   rematch(seat){
@@ -15372,11 +15381,11 @@ function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
    if(m.t==='ddzJoin'){
     let seat=seats.findIndex(s=>s.id===m.from);
     if(seat<0)seat=seats.findIndex(s=>s.kind==='empty');
-    if(seat<0){send({t:'ddzFull',to:m.from});return}
+    if(seat<0){send({t:'ddzFull',from:hostId,to:m.from});return}
     const s=seats[seat];
     s.id=m.from;s.kind='human';s.connected=true;s.hosted=false;
     s.name=m.name||('玩家'+(seat+1));s.lastSeen=now();
-    send({t:'ddzSeat',to:m.from,seat});
+    send({t:'ddzSeat',from:hostId,to:m.from,seat}); // ddzSeat带hostId客人绑定校验from
     broadcast();
     if(!st.started&&seats.every(x=>x.kind==='human'))startGame();
     return}
@@ -15387,12 +15396,12 @@ function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
    if(m.t==='ddzPing')return;
    if(m.t==='ddzBid'){
     const r=api.applyBid(seat,!!m.call);
-    if(!r.ok)send({t:'ddzErr',to:m.from,why:r.why})}
+    if(!r.ok)send({t:'ddzErr',from:hostId,to:m.from,why:r.why})}
    else if(m.t==='ddzPlay'){
     const cards=Array.isArray(m.cards)?m.cards.filter(
      id=>Number.isInteger(id)&&id>=0&&id<=53):null;
     const r=api.applyPlay(seat,cards&&cards.length?cards:null);
-    if(!r.ok)send({t:'ddzErr',to:m.from,why:r.why})}
+    if(!r.ok)send({t:'ddzErr',from:hostId,to:m.from,why:r.why})}
    else if(m.t==='ddzProp')api.prop(seat,m.prop,m.toSeat);
    else if(m.t==='ddzRematch')api.rematch(seat);
    else if(m.t==='ddzBye'){
@@ -15438,28 +15447,46 @@ function ddzGuest48({id,send,now=()=>Date.now()}){
   hostStale(){return st.started&&st.lastHostMsg>0&&now()-st.lastHostMsg>12000},
   onMessage(m){
    if(!m||m.from===id)return;
+   if(m.to&&m.to!==id)return;
+   const clampSeat241=v=>Number.isInteger(v)&&v>=0&&v<=2?v:-1;
+   if(m.t==='ddzSeat'){ // ddzSeat带hostId绑定:首个座位包绑房主,之后只认该from
+    if(clampSeat241(m.seat)<0||!m.from)return;
+    if(st.hostId241&&m.from!==st.hostId241)return;
+    st.hostId241=m.from;st.seat=m.seat;st.lastHostMsg=now();
+    if(st.onChange)st.onChange();return}
+   if(m.t==='ddzFull'&&!st.hostId241&&m.from){st.hostId241=m.from;st.full=true;st.lastHostMsg=now();if(st.onChange)st.onChange();return}
+   if(!st.hostId241||m.from!==st.hostId241)return; // 未绑定/非房主包全丢,伪造终局不锁死
    if(m.t==='ddzHostBye'){st.hostLeft=true;
     if(st.onChange)st.onChange();return}
-   if(m.to&&m.to!==id)return;
    st.lastHostMsg=now();
-   if(m.t==='ddzSeat'){st.seat=m.seat;if(st.onChange)st.onChange();return}
    if(m.t==='ddzFull'){st.full=true;if(st.onChange)st.onChange();return}
    if(m.t==='ddzErr'){st.err=m.why||'操作被拒绝';
     if(st.onErr)st.onErr(st.err);return}
    if(m.t==='ddzPropFx'){st.propEvents.push({prop:m.prop,fromSeat:m.fromSeat,
      toSeat:m.toSeat,id:m.id});if(st.onChange)st.onChange();return}
    if(m.t!=='ddzState')return;
-   if(m.seq<=st.seq)return;st.seq=m.seq;
-   st.seat=m.seat;st.seats=m.seats;st.started=m.started;
+   if(!(m.seq>st.seq))return;st.seq=m.seq;
+   if(clampSeat241(m.seat)>=0)st.seat=m.seat; // seat钳制0..2
+   st.gameId241=typeof m.gameId241==='string'?m.gameId241.slice(0,40):st.gameId241;
+   st.seats=Array.isArray(m.seats)?m.seats.slice(0,3):st.seats;st.started=!!m.started;
    st.rematchVotes=m.rematchVotes||[];
    st.deadline=m.deadlineIn?now()+m.deadlineIn:0;
-   if(m.g){const s=m.g;
-    st.g={phase:s.phase,landlord:s.landlord,bidTurn:s.bidTurn,
-     bidCandidate:s.bidCandidate,mult:s.mult,turn:s.turn,bottom:s.bottom,
-     lastPlay:s.lastPlay,lastCards:s.lastCards,lastAction:s.lastAction,
-     playedCount:s.playedCount,robCount:s.robCount||[0,0,0],winner:s.winner,spring:s.spring,
-     antiSpring:s.antiSpring,finalMult:s.finalMult,redeal:s.redeal,
-     hands:s.counts.map((n,i)=>i===m.seat?s.myHand:Array(n).fill(-1))}}
+   if(m.g){const s=m.g; // 客人快照钳制:seat/finalMult/mult/winner/landlord/counts/myHand
+    const ci241=(v,lo,hi,d)=>Number.isInteger(v)?Math.max(lo,Math.min(hi,v)):d;
+    const counts241=[0,1,2].map(i=>ci241(Array.isArray(s.counts)?s.counts[i]:0,0,20,0));
+    const myHand241=(Array.isArray(s.myHand)?s.myHand:[]).filter(c=>Number.isInteger(c)&&c>=0&&c<=53).slice(0,20);
+    st.g={phase:['bidding','playing','over','redeal'].includes(s.phase)?s.phase:'bidding',
+     landlord:ci241(s.landlord,-1,2,-1),bidTurn:ci241(s.bidTurn,0,2,0),
+     bidCandidate:ci241(s.bidCandidate,-1,2,-1),mult:ci241(s.mult,1,64,1),turn:ci241(s.turn,-1,2,-1),
+     bottom:(Array.isArray(s.bottom)?s.bottom:[]).filter(c=>Number.isInteger(c)&&c>=-1&&c<=53).slice(0,3),
+     lastPlay:s.lastPlay&&typeof s.lastPlay==='object'?s.lastPlay:null,
+     lastCards:Array.isArray(s.lastCards)?s.lastCards.slice(0,3):[[],[],[]],
+     lastAction:Array.isArray(s.lastAction)?s.lastAction.slice(0,3).map(x=>String(x||'').slice(0,40)):['','',''],
+     playedCount:[0,1,2].map(i=>ci241(Array.isArray(s.playedCount)?s.playedCount[i]:0,0,20,0)),
+     robCount:[0,1,2].map(i=>ci241(Array.isArray(s.robCount)?s.robCount[i]:0,0,9,0)),
+     winner:ci241(s.winner,-1,2,-1),spring:!!s.spring,
+     antiSpring:!!s.antiSpring,finalMult:ci241(s.finalMult,1,64,1),redeal:!!s.redeal,
+     hands:counts241.map((n,i)=>i===st.seat?myHand241:Array(n).fill(-1))}}
    if(st.onChange)st.onChange()}};
  return api}
 // --- 联机大厅 UI ---
@@ -15518,6 +15545,7 @@ function ddzHostLobby48(code,client95){
  function enter(){
   if(entered||left216)return;entered=true;clearPanelLeave216();
   const ctrl={mySeat:0,names:['你','阿梅','老周'],canRestart:false,
+   get gameId241(){return host.state.gameId241},
    get g(){return host.g},
    aiSeats:host.aiSeats(),hostedSeats:host.hostedSeats(),
    status:()=>'房间 '+code+' · '+status,
@@ -15567,6 +15595,7 @@ function ddzGuestLobby48(code,client95){
   if(entered||left216)return;entered=true;clearPanelLeave216(); // ddzRejoin233进局后join定时器保留,房主刷新可重join
   const ctrl={mySeat:guest.seat,names:['房主','玩家2','玩家3'],
    canRestart:false,aiSeats:new Set(),hostedSeats:new Set(),
+   get gameId241(){return guest.state.gameId241},
    get g(){return guest.g},
    status:()=>'房间 '+code+' · '+(guest.state.hostLeft?'房主已离开':
     guest.hostStale()?'房主断线,等待重连…':status),
@@ -21651,7 +21680,7 @@ function snowSfx116(type,big){
 function snowInputs216(seat,inp){const a=[];a[seat]=inp;return a} // snowInputs216单人蓝队真人座1,输入必须放座1不是写死座0
 function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',client176=null,soloTeam=0}={}){ // soloTeam200
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
- let status=mode==='solo'?'单人AI局':'连接中…',closed=false,rewarded=false;
+ let status=mode==='solo'?'单人AI局':'连接中…',closed=false,rewarded=false,soloGid241=null;
  let game=null,session=null,client=null,snapDisp=null;
  let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed116=0,curView217=null; // curView217客人view每帧只算一次平滑
  const input={mx:0,my:0,throw:false,dodge:false}; // v157:无滚键
@@ -21711,6 +21740,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
   if(mid217){const me220=viewNow.players[mySeat()]||{};
    if(viewNow.timeLeft>SNOW116.time-20||!(me220.score>0||me220.ko>0))return} // snowMidGate220中途结算须打满20秒且有得分/KO,防2秒刷名次奖
   rewarded=true;
+  if(!settleOnce241('snow',(session&&session.state.gid238)||soloGid241,mySeat()))return say('❄️ 这局奖金已经领过啦'); // settleOnce241重进同房不重复结算
   let rank,gold;
   if(viewNow.mode==='2v2'){const myTeam=viewNow.players[mySeat()].team;
    rank=(viewNow.teamScores||[]).findIndex(t=>t.team===myTeam)+1;
@@ -21731,7 +21761,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
   exitScene();hud();if(back)back()}
  function startHost(){
   rewarded=false;pops=[];particles=[];if(session)session.state.overSnap220=0; // overSnapReset225
-  if(mode==='solo'){game=snow116({seed:1+Math.floor(Math.random()*1e9),humans:1,mode:gameMode,mySeat:soloTeam?1:0});return}
+  if(mode==='solo'){soloGid241='solo'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);game=snow116({seed:1+Math.floor(Math.random()*1e9),humans:1,mode:gameMode,mySeat:soloTeam?1:0});return}
   session.start()}
  // --- 输入:左摇杆浮动原点(走动自动滚) + 右侧扔/闪两键(多指) ---
  const pointers=new Map();let joyBase=null,joyVec=[0,0],joyId=null; // snowJoy200本地手指,不用世界全局joyId
@@ -22663,7 +22693,7 @@ function zombieSfx165(type){
 function zombieScene165({mode='solo',code='',back=arcadeMenu100,
  difficulty='normal',map='farm',client176=null}={}){
  const myId=mode+'-'+Math.random().toString(36).slice(2,9);
- let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false;
+ let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false,soloGid241=null;
  let game=null,session=null,client=null,snapDisp=null;
  let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0,shake172=0,hitSfxT=0,pendingChoose201=undefined,chooseResendT201=0;
  const queued={dash:false,switch:false,reload:false,grenade:false,choose:undefined};
@@ -22736,6 +22766,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(rewarded||!v||(!v.over&&!mid217))return;
   const me229=v.players&&v.players[mySeat()];if(mid217&&(!me229||me229.kills<=0))return; // zombieMidJoin229中途结算看个人击杀不看全队
   rewarded=true;
+  if(!settleOnce241('zombie',(session&&session.state.gid238)||soloGid241,mySeat()))return say('🧟 这局奖金已经领过啦'); // settleOnce241
   const share229=me229&&me229.joinWave229>1?Math.max(.2,(v.wave-me229.joinWave229+1)/Math.max(1,v.wave)):1;const gold=arcadeGold32(Math.round(zombieReward165(v)*share229)); // zombieMidJoin229晚加入奖励按参与波次折算
   const rec=G.zombie165||(G.zombie165={bestWave:0,bestScore:0,wins:0});
   rec.bestWave=Math.max(rec.bestWave,v.wave);rec.bestScore=Math.max(rec.bestScore,v.score);
@@ -22751,7 +22782,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   exitScene();hud();if(back)back()}
  function startHost(){
   rewarded=false;pops=[];particles=[];if(session)session.state.overSnap221=0; // overSnapReset225
-  if(mode==='solo'){game=zombie165({seed:1+Math.floor(Math.random()*1e9),
+  if(mode==='solo'){soloGid241='solo'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);game=zombie165({seed:1+Math.floor(Math.random()*1e9),
    humans:1,difficulty,map});return}
   session.start()}
  const pointers=new Map();
@@ -29659,5 +29690,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v240')){sessionStorage.setItem('pf-reload-v240','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v240').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v241')){sessionStorage.setItem('pf-reload-v241','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v241').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
