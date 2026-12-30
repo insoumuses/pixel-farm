@@ -353,3 +353,4 @@
 | v244 | 余项:僵尸手雷grenadeCd244冷却0.9s连帧不扔光(AI决策同查);雪球swapTeam welcome发被换者本人(双方座位人类各收自己座位),溅射splashGuard244查iframes/雪盾,快照补throwCd防客人双扔;僵尸中途加入unlockWave244按波次补解锁步枪(≥3)/番茄枪(≥6),步枪DPS 85.7→66.7(dmg8/rate.12),双管系数Math.pow(.82,multi)递减;合成超时房主权威timeoutHost244——客人发timeoutReq244不自判,房主唯一final244判定后双方发奖,重复final忽略;选项重叠buildBarGeom244建造条移任务条下方避能量框/扫码(568x320等6尺寸断言),竖屏邀请卡invitePortrait244下移避扫码按钮;假按钮fakeBtn244无住户/孵蛋器/无动物行改禁用态说明 | grenadeCd244/splashGuard244/unlockWave244/timeoutHost244/buildBarGeom244/fakeBtn244 |
 | v245 | 主世界审计:主档损坏备份自愈不死锁;客人目标/成就/新手链隔离不借房主字段领奖;成就锁定反馈;客人季节守卫;新手文案随移动方式 | saveHeal245/guestGoal245 |
 | v246 | UI审计:营地竖屏三列收缩/街机卡名换行/邀请卡开面板进场景隐藏/作息专业✕一级/删版本标签文案/收集按钮诚实/当前武器反馈/Q行高 | campPortrait246/inviteHide246 |
+| v247 | 骑士僵尸平衡:元素只强化已学冰火+时长取max/吸血每秒封顶/构筑封顶假卡过滤/暴击冲击击杀触发/分裂箭衰减/旋涡伤害随级/双管散弹不负收益/厚外套假卡过滤 | element247/leechCap247 |
