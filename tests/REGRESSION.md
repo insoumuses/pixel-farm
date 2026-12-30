@@ -306,3 +306,8 @@
 ## v215 (2026-12-31)
 - 主动优化第二批续·街机审计(断言先行10红→2990全过):僵尸AI/自动瞄准/僵尸选玩家线性扫nearZombie215/nearPlayer215不filter+sort比较器hypot,分离平方早退sepSq215,刷怪计数不filter;雪球AI每敌评分只算一次foeScore215(视线不进比较器),道具线性选nearPickup215;合成楔住检测平方早退wedgeSq215。
 - 主世界审计:penFenceTiles缓存penFenceCache215(solid热路径不再每调用重建围栏Set,建筑位置变才失效);圆键候选ctxExec215走最外层act,不再绕过NPC田/雪人/圣诞等拦截(对角目标未变防递归);findPathTiles整数键+队列头指针pathInt215,不拼字符串键不q.shift()。新年装饰未加。
+
+## v216 (2026-12-31)
+- 主动优化第三批P0(断言先行10红→3004全过):雪球单人蓝队真人座1但paint输入写死座0无法控制,snowInputs216按mySeat放输入,蓝队移动/扔/闪断言;消消乐道具/技能通关不发奖结算金币+undefined,orchardAwardWin216统一入口幂等(普通交换/道具/技能都走afterTurn),hint无解hints=[]不冻结,洗牌失败恢复原盘/换配比重洗且不扣道具,任意门/锤子失败不扣。
+- 合成切后台提前结算回前台奖励截断:grant改补差(paidRaw216/paidActual216,后台发已得分部分,继续涨分只补差),结束面板显实际到账(含当日减半)。
+- 斗地主联机大厅点✕连接/定时器残留劫持画面:panelLeave216离开钩子(✕回上一级/关全部/换页触发,同页刷新不触发),房主/客人cleanup断连接清join/ping定时器,render校验当前页不抢画面,进局先解钩。新年装饰未加。
