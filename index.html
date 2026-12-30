@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v202">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v203">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -163,7 +163,7 @@ body.inputLocked137 #J,body.inputLocked137 #A{pointer-events:none!important}
 #P.arcade154::-webkit-scrollbar-track{background:#2b2118;border-radius:5px}
 #P.arcade154::-webkit-scrollbar-thumb{background:#e8c77a;border-radius:5px;border:2px solid #2b2118}
 .arcadeGrid154{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 2px}
-.arcadeScrollHint181{position:sticky;bottom:2px;z-index:3;margin:10px auto 0;width:fit-content;max-width:92%;padding:6px 16px;border-radius:999px;background:#171008e6;border:2px solid #e8c77a;color:#ffe9b8;font-size:14px;font-weight:700;text-align:center;pointer-events:none;box-shadow:0 4px 12px #000a}
+.arcadeScrollHint181{position:static; /*arcadeHint203不吸底压卡*/z-index:3;margin:10px auto 0;width:fit-content;max-width:92%;padding:6px 16px;border-radius:999px;background:#171008e6;border:2px solid #e8c77a;color:#ffe9b8;font-size:14px;font-weight:700;text-align:center;pointer-events:none;box-shadow:0 4px 12px #000a}
 .arcadeCard154{background:#fff8ec;border:2px solid #e8c77a;border-radius:14px;overflow:hidden;cursor:pointer;color:#4a3520;text-align:center;box-shadow:0 3px 8px #0004}
 .arcadeCard154 canvas{position:static;display:block;width:100%;height:auto}
 .arcadeCard154 .nm{font-size:clamp(15px,2.4vw,18px);font-weight:700;line-height:1.25;padding:5px 2px 0;white-space:nowrap}
@@ -175,6 +175,7 @@ body.zombie170 #J,body.zombie170 #A,body.zombie170 #install110,body.zombie170 #h
 #P button{max-width:100%;box-sizing:border-box;white-space:normal;word-break:break-word;vertical-align:top}
 #P button.x{z-index:6;position:sticky}
 #P>b{display:block;padding-right:54px}
+#P{scroll-padding-top:52px} /*panelPad203滚动内容不钻✕下*/
 .head42{z-index:2!important}
 /* v175:页面流畅——面板/场景只做合成层淡入,同页刷新不重播不闪烁;卡片离屏不渲染 */
 @keyframes panelIn175{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -512,7 +513,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v202 · 2026-12-31';
+const VERSION='v203 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -577,7 +578,7 @@ function fitHUD(){
   const el=document.getElementById(id);place(el,...v);
   el.style.fontSize=(id==='A'?Math.min(16,Math.max(12.5,v[2]/5)):id==='HB'?Math.min(13.5,Math.max(11,v[2]/12)):id==='Q'?12.5:(id==='L'||id==='R')?Math.min(13.5,Math.max(11,v[2]/13.5)):w<390?11.5:short?12:13.5)+'px'
  }
- place(bar,boxes.Q[0],boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(Math.max(boxes.Q[2],210),w-20),44); // v32:建造条44高不裁字
+ place(bar,Math.max(8,Math.min(boxes.Q[0],w-Math.min(Math.max(boxes.Q[2],210),w-20)-8)),boxes.Q[1]-(boxes.Q[1]<(short?40:50)?(short?8:11):0),Math.min(Math.max(boxes.Q[2],210),w-20),44); // buildBar203窄屏不溢出
  place(msg,w/2,Math.max(76,h-(w>h?118:176)),msgWidth121(msg.textContent||'',w),0); // v121:提示条小msg.style.height='auto'; // v15:提示条靠下,不盖住角色
  const px=Math.min(150,w*.055),py=short?4:h*.055;
  if(P.classList&&P.classList.contains('modePanel181')){ // v181:开局两卡面板收窄居中不靠下,完整在安全区
@@ -5146,8 +5147,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v202'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v202'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v203'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v203'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -26941,9 +26942,9 @@ function knightEquip179(back){
    const t=document.createElement('b');
    t.textContent=w.name+' · '+KNIGHT_GRADES189[gr189].name+'品';b.appendChild(t);
    const d=document.createElement('small'); // card191只留一句:优点·代价,状态并入同行
-   d.textContent=w.pros+' · '+w.cons+(entry.state==='current'?' · ✓在用':
-    prof.owned.includes(w.id)?' · 备件×'+knightCopies189(prof,w.id)[knightGrade189(prof,w.id)]
-    :' · 🔩'+w.cost);b.appendChild(d);
+   d.textContent=(entry.state==='current'?'✓ 在用': // knightCard203只留状态/材料,优劣点开看
+    prof.owned.includes(w.id)?'备件×'+knightCopies189(prof,w.id)[knightGrade189(prof,w.id)]
+    :'🔩'+w.cost);b.appendChild(d);
   }
   b.onclick=()=>{
    if(entry.state==='current')return;
@@ -27021,9 +27022,9 @@ function knightStagePage179(){ // 图片卡选关:主题插画+预计时长+通�
   const t=document.createElement('b');
   t.textContent=(unlocked?'':'🔒 ')+'第'+i+'关 '+def.name;b.appendChild(t);
   const d=document.createElement('small');
-  d.textContent=(def.boss?'👑 大关 · 约10-15分钟':'约5-10分钟')+
-   (prof.cleared[i]?' · ⭐已通关':'')+
-   (knightResume183(prof,i)?' · ▶继续第'+(prof.run183.wave+1)+'波':'');
+  d.textContent=(def.boss?'👑 大关':'')+ // knightCard203关卡卡只留标记
+   (prof.cleared[i]?' ⭐':'')+
+   (knightResume183(prof,i)?' ▶第'+(prof.run183.wave+1)+'波':'');
   b.appendChild(d);
   b.onclick=()=>{if(unlocked)knightScene179({mode:'solo',stage:i});
    else say('先通关前面的关卡')};
@@ -27461,7 +27462,7 @@ function knightPointsPage183(){ // v198:四卡2x2铺满,标题只留金币,点�
   const pips=document.createElement('span');pips.className='pointPips198';
   pips.textContent='●'.repeat(lv)+'○'.repeat(10-lv);b.appendChild(pips);
   const d=document.createElement('small');
-  d.textContent=pt.desc+(lv?' · 现在'+total198[pt.id](lv):'');b.appendChild(d);
+  d.textContent=lv?'现在'+total198[pt.id](lv):'';b.appendChild(d); // knightCard203属性卡只留当前加成
   const c=document.createElement('span');c.className='ptCost198';
   c.textContent=cost===null?'已满':'🪙 '+cost;b.appendChild(c);
   b.onclick=()=>{if(knightAddPoint183(prof,pt.id)){save();say(pt.name+' +1')}
@@ -28491,5 +28492,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v202')){sessionStorage.setItem('pf-reload-v202','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v202').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v203')){sessionStorage.setItem('pf-reload-v203','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v203').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
