@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v205">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v206">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -513,7 +513,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v205 · 2026-12-31';
+const VERSION='v206 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5147,8 +5147,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v205'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v205'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v206'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v206'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -25999,7 +25999,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(crit&&p&&mech190crit(p)&&!opts.chained&&e.hp>0){ // v190暴击冲击波
    const rn=46+12*(p.prof.mech.critnova190||0)+((p.special186||{}).spx_critnova190_big?26:0);
    burst(e.x,e.y-6,12,'#ffd23f',88);
-   for(const o of[...state.enemies])if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<rn)
+   for(const o of state.enemies)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<rn)
     damageEnemy(o,dmg*.55,p,{chained:true,angle:Math.atan2(o.y-e.y,o.x-e.x),knock:8})}
   const kb=opts.knock||(p?p.stats.weapon.knock:6);
   const ang=opts.angle!==undefined?opts.angle:(p?p.face:0);
@@ -26051,11 +26051,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     ((p.special186||{}).spx_harvest190_bloom?2:1)); // v190丰收光环击杀回血
    if(p&&setA.field>=4)p.hp=Math.min(p.maxHp,p.hp+2);
    if(p&&setA.magma>=6&&!e.boss){burst(e.x,e.y-6,16,'#ff8a3a',92);
-    for(const o of[...state.enemies])if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<54)
+    for(const o of state.enemies)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<54)
      damageEnemy(o,amt*.6,p,{chained:true,angle:Math.atan2(o.y-e.y,o.x-e.x),knock:8})}
    if(mech.killexplode){state.events.push({type:'mech179',kind:'killexplode',x:e.x,y:e.y-10});
     burst(e.x,e.y-6,18,'#ffb340',96);
-    for(const o of[...state.enemies])if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<((p.special186||{}).spx_killexplode_big?78:52))
+    for(const o of state.enemies)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<((p.special186||{}).spx_killexplode_big?78:52))
      damageEnemy(o,amt*.7,p,{chained:true,angle:Math.atan2(o.y-e.y,o.x-e.x),knock:9})}}}
  function hurtPlayer(p,amt){
   if(p.dead||p.iframes>0||state.over||state.phase!=='fight')return;
@@ -26065,7 +26065,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(p.prof.mech&&p.prof.mech.thorn190){const rt=52+10*p.prof.mech.thorn190+
     ((p.special186||{}).spx_thorn190_spike?30:0); // v190荆棘甲受击反伤击退
    burst(p.x,p.y-6,14,'#7bc95a',80);
-   for(const o of[...state.enemies])if(o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<rt)
+   for(const o of state.enemies)if(o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<rt)
     damageEnemy(o,p.stats.dmg*(0.5+0.3*p.prof.mech.thorn190),p,
      {chained:true,angle:Math.atan2(o.y-p.y,o.x-p.x),knock:13})}
   const real=amt*(1-p.stats.block)*(1-(p.guard186||0)); // v186减伤特殊强化
@@ -26110,7 +26110,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    fireProjectile(p,'orb',p.face,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),{splash:30+w.arc*8});return}
   const range=w.range*p.stats.rangeMul*(w.cls==='spear'&&(p.special186||{}).spx_pierce_long?1.35:1);
   let hitAny=false;
-  for(const e of[...state.enemies]){
+  for(const e of state.enemies){
    if(e.hp<=0)continue;
    const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);
    if(dist>range+e.r)continue;
@@ -26137,7 +26137,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(mech.quake&&w.cls==='axe'&&hitAny){
    state.events.push({type:'mech179',kind:'quake',x:p.x+Math.cos(p.face)*30,y:p.y});
    burst(p.x+Math.cos(p.face)*30,p.y+4,14,'#c9a26b',72);
-   for(const e of[...state.enemies])if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<((p.special186||{}).spx_quake_big?92:64))
+   for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<((p.special186||{}).spx_quake_big?92:64))
     damageEnemy(e,p.stats.dmg*((p.special186||{}).spx_quake_big?.7:.5),p,{angle:Math.atan2(e.y-p.y,e.x-p.x),heavy:true})}
   if(p.cloneT>0){ // 影分身同步补刀
    const ce=state.enemies.filter(e=>e.hp>0)
@@ -26153,7 +26153,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   p.atkCd=w.rate;p.atkPhase=1;p.atkWindup=w.windup||.04;p.atkBuffer=0;
   state.events.push({type:'windup182',seat:p.seat,cls:w.cls,x:p.x,y:p.y,angle:p.face})}
  function whirlTick195(p){const wh=p.whirl195;if(!wh)return;
-  for(const e of[...state.enemies])
+  for(const e of state.enemies)
    if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<wh.r+e.r)
     damageEnemy(e,wh.sd*.45,p,{angle:Math.atan2(e.y-p.y,e.x-p.x),skill:true,knock:wh.t>=wh.dur-.24?17:5,noHitstop:true}); // v200中间tick小击退不把怪推出圈
   burst(p.x,p.y-8,14,p.stats.weapon.trail,92)}
@@ -26161,7 +26161,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const w=p.stats.weapon,mech=p.prof.mech||{};
   p.skillCd=p.skillCdMax195=4.6*(p.stats.sets&&p.stats.sets.active.star>=4?.8:1); // v197无读条,到时自动释放
   if(p.stats.sets&&p.stats.sets.active.star>=4){burst(p.x,p.y-8,24,'#ffd23f',110);
-   for(const e of[...state.enemies])if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<84)
+   for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<84)
     damageEnemy(e,p.stats.skillDmg*.5,p,{chained:true,skill:true,
      angle:Math.atan2(e.y-p.y,e.x-p.x),knock:8})}
   state.events.push({type:'skill179',seat:p.seat,skill:w.skill,name:w.skillName,x:p.x,y:p.y-22});
@@ -26176,11 +26176,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    const tx=p.x+Math.cos(p.face)*36,ty=p.y+Math.sin(p.face)*24;
    state.events.push({type:'mech179',kind:'quake',x:tx,y:ty});
    burst(tx,ty,30,'#ffb340',110);
-   for(const e of[...state.enemies])if(e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<72)
+   for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-tx,e.y-ty)<72)
     damageEnemy(e,sd,p,{angle:Math.atan2(e.y-ty,e.x-tx),heavy:true,skill:true,knock:18})}
   else if(w.skill==='thrust'){p.skillFx195={kind:'thrust',t:0,dur:.4,r:104};
    const tx=p.x+Math.cos(p.face)*74,ty=p.y+Math.sin(p.face)*50;
-   for(const e of[...state.enemies]){if(e.hp<=0)continue;
+   for(const e of state.enemies){if(e.hp<=0)continue;
     const dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);
     let da=Math.atan2(dy,dx)-p.face;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
     if(dist<104&&Math.abs(da)<.42)
@@ -26195,7 +26195,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     for(let i=0;i<metN;i++)
      state.zones.push({x:p.x+(rng()-.5)*320,y:p.y+(rng()-.5)*180,r:30,t:.65,dmg:sd,seat:p.seat,meteor:true});
     state.events.push({type:'mech179',kind:'meteor2',x:p.x,y:p.y-24})}
-   for(const e of[...state.enemies])if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<84)
+   for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<84)
     damageEnemy(e,sd,p,{angle:Math.atan2(e.y-p.y,e.x-p.x),skill:true,knock:13});
    burst(p.x,p.y-8,30,w.trail,104)}
   else if(w.skill==='clone'){p.skillFx195={kind:'clone',t:0,dur:.6,r:44};
@@ -26256,7 +26256,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     f.vx=Math.cos(f.angle)*curSpd;f.vy=Math.sin(f.angle)*curSpd;
     f.x+=f.vx*dt;f.y+=f.vy*dt;
     if(rng()<dt*22)burst(f.x,f.y,1,'rgba(160,220,255,.8)',18); // 剑光拖尾
-    for(const e of[...state.enemies])if(e.hp>0&&!e.treasure189&&!(f.hitCd[e.id]>0)&&
+    for(const e of state.enemies)if(e.hp>0&&!e.treasure189&&!(f.hitCd[e.id]>0)&&
      Math.hypot(e.x-f.x,e.y-6-f.y)<e.r+13){f.hitCd[e.id]=.55;
       damageEnemy(e,fdmg,p,{angle:f.angle,knock:7,noHitstop:true});
       burst(f.x,f.y,5,'#bfe6ff',62);
@@ -26506,7 +26506,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      if(setA.holy>=4&&p.shieldT<=0){p.shieldT=setA.holy>=6?5:3;
       state.events.push({type:'mech179',kind:'shieldring',x:p.x,y:p.y-20})}
      if(setA.magma>=6){burst(p.x,p.y-6,22,'#ff8a3a',104);
-      for(const o of[...state.enemies])if(o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<72)
+      for(const o of state.enemies)if(o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<72)
        damageEnemy(o,p.stats.dmg*.8,p,{chained:true,angle:Math.atan2(o.y-p.y,o.x-p.x),knock:7})}}}
    p.atkBuffer=Math.max(0,(p.atkBuffer||0)-dt);
    p.dodgeBuffer=Math.max(0,(p.dodgeBuffer||0)-dt);
@@ -26693,13 +26693,13 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      if(Math.hypot(p.x-pr.x,p.y-6-pr.y)<11){
       hurtPlayer(p,pr.dmg);pr.life=0;break}}}
    else{const p=players[pr.seat]||players[0];
-    for(const e of[...state.enemies]){
+    for(const e of state.enemies){
      if(e.hp<=0||pr.hitIds[e.id])continue;
      if(Math.hypot(e.x-pr.x,e.y-6-pr.y)<e.r+4){
       pr.hitIds[e.id]=1;
       if(pr.splash){burst(pr.x,pr.y,14,'#ffb340',78);
        state.events.push({type:'boom179',x:pr.x,y:pr.y});
-       for(const o of[...state.enemies])if(o.hp>0&&Math.hypot(o.x-pr.x,o.y-pr.y)<pr.splash)
+       for(const o of state.enemies)if(o.hp>0&&Math.hypot(o.x-pr.x,o.y-pr.y)<pr.splash)
         damageEnemy(o,pr.dmg,p,{angle:pr.angle,skill:pr.kind==='orb'})}
       else damageEnemy(e,pr.dmg,p,{angle:pr.angle});
       if(pr.pierce>0)pr.pierce--;else pr.life=0;
@@ -26718,7 +26718,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(z.t<=0&&!z.done){z.done=true;burst(z.x,z.y,24,'#ff9a5a',104);
     state.events.push({type:'boom179',x:z.x,y:z.y});
     if(z.hostile)for(const p of players)if(Math.hypot(p.x-z.x,p.y-z.y)<z.r){if(z.slow)p.slowT=1.6;hurtPlayer(p,z.dmg)}
-    else for(const e of[...state.enemies])if(e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.r)
+    else for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.r)
      damageEnemy(e,z.dmg,players[z.seat||0],{skill:true,angle:-1.57})}}
   state.zones=state.zones.filter(z=>!z.done);
   // 掉落磁吸拾取
@@ -28507,5 +28507,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v205')){sessionStorage.setItem('pf-reload-v205','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v205').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v206')){sessionStorage.setItem('pf-reload-v206','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v206').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
