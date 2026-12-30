@@ -323,3 +323,6 @@
 - 休息存solid格重开传送回家→nearestFree218找最近可站格(启动两处),长椅/凉亭存档坐标放旁边可站格视觉坐姿不变;上下船grace吞键→boatGraceSay218飘字(节流,各入口)。
 - 睡眠文案pron218按性别(他/她)+去系统话术(不再写迷糊小时数/冷却分钟/每天次数机制);吃食两版报recoverSta实际回复,集市满体力不扣金;中央.f飘字translateX(-50%)居中+max-width:92vw钳制。
 - 存档unpack钳制seed/w整数范围、soil坐标合法且c整数、animals非法t过滤、seeds补齐钳制;导入先unpack校验全过才换G,失败旧档不动。
+
+## v219 (2026-12-31)
+- 主动优化第四批主世界审计(断言先行8红):客人睡觉刷天(设置回家睡觉/重新开始/导入客人拦截guestGuard219)、客人广场经济面板与自动拾取绕参观(plazaBlock219/forageGuest219)、新村民委托永不轮换+小枫水稻死委托(wishRotate219)、全村委托当天拿不到(vqObtain219)、667任务条截断(quest667_219)、损坏存档deco越界每帧抛错(unpack过滤)、文案她/帮忙奖励错位(helpGift219)。新年装饰未加。
