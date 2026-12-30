@@ -357,3 +357,4 @@
 | v248 | 联机街机:骑士僵尸雪球事件队列客人不再丢事件/气球不劫持场景/斗地主快照钳制/雪球restart残留删+摇杆第二指+客人id持久/钢琴滑回重触发 | evQ248/balloonGuard248 |
 | v249 | 竖屏触摸:热区扩边40px+最近中心仲裁/HUD钮高44/消消乐裁切+删重复提示/水族馆提示避关闭/涂鸦色块不重叠 | pressExpand249/hudTall249/stageBox249 |
 | v250 | 客人view缓存:三局seq门控+disp池复用+帧率无关真平滑(怪不再10Hz步进)+事件防重播 | dispPool250/knightSeq250/zombieSeq250/snowSeq250 |
+| v251 | 快照瘦身:骑士去粒子+敌人静态字段客人补+零计时器省略/僵尸雪球浮点取整/世界静态动态拆分只发动物/NPC真刷新才搭车 | noParticles251/enemyMeta251/worldDyn251/npcFresh251 |
