@@ -330,3 +330,4 @@
 | v221 | 键盘失焦清键(雪球/僵尸/骑士);僵尸终局快照限发3次;合成超80判堆满不静默删果;斗地主预选修剪到手牌 | blurClear221/zombieOverSnap221/mergeCap221/ddzSelectedPrune221 |
 | v222 | 斗地主规则删开发话术;僵尸顶障碍1.2秒侧移绕行不软锁波次 | zombieUnstuck222 |
 | v223 | 骑士中途新客人加入不重置整局(等下一局);客人离开化身无敌不触发死亡弹窗,新人接管恢复;骑士选卡消费即清(补对位置) | knightMidJoin223/knightByeGhost223 |
+| v224 | 审计P0:制造品拆除只退成品防无限金币;兔子t=7读档保留;客人nextDay统一拦截;客人点按分发拦截广场/牧场/deco/动物;客人存档簿/菜单经济入口拦截 | craftSrc224/rabbitKeep224/guestNextDay224/guestExecute224 |
