@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v241">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v242">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -622,7 +622,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v241 · 2026-12-31';
+const VERSION='v242 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5333,8 +5333,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v241'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v241'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v242'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v242'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -26389,21 +26389,24 @@ function knightMergeWeapon189(prof,id){ // 同武器同品级两个合下一品�
   prof.weaponGrade189[id]=grade+1;return grade+1}
  for(let g=0;g<5;g++)if(copies[g]>=2){copies[g]-=2;copies[g+1]++;return g+1}
  return 0}
+function mechLv242(p,id){const m=p&&(p.prof?p.prof.mech:p.mech);return m?Math.min(3,m[id]||0):0} // mechLv242技能等级0..3,缩放公式统一读它
+function knightPermXpNeed242(level){return Math.round(120*Math.pow(Math.max(1,level),1.3))} // knightPermXpNeed242永久经验曲线变陡,已有等级不回退
+function knightLevelAtk242(level){const n=Math.max(0,(level|0)-1);return Math.min(.9,n*.09)+Math.min(.3,Math.max(0,n-10)*.03)} // v242等级攻击加成递减封顶不膨胀
 function knightStats179(prof){
  const w=knightWeapon179(prof.weapon),mech=prof.mech||{},pts=prof.points183||{};
  const wLv=Math.min(5,(prof.weaponLv183||{})[w.id]|0);
  const gear=knightGearStats184(prof),sets=knightSetBonus184(prof);
  const grade189=knightGrade189(prof,w.id);
  return{weapon:w,weaponLv:wLv,gear,sets,grade189,
-  dmg:w.dmg*(1+grade189*.04)*(1+(prof.level-1)*.09+Math.min(10,pts.atk|0)*.02+wLv*.03+gear.dmg/100+
+  dmg:w.dmg*(1+grade189*.04)*(1+knightLevelAtk242(prof.level)+Math.min(10,pts.atk|0)*.02+wLv*.03+gear.dmg/100+
    (sets.active.magma>=2?.06:0)),
   maxHp:100+(prof.level-1)*6+Math.min(10,pts.hp|0)*6+gear.hp+(sets.active.field>=2?20:0),
   block:Math.min(.55,(w.guard||0)+gear.block+(sets.active.holy>=2?.06:0)),
-  skillDmg:(34)*(knightWeaponDps182(w)/36)*(1+(prof.level-1)*.05+Math.min(10,pts.atk|0)*.02+wLv*.03+gear.dmg/100+(sets.active.magma>=2?.06:0))*(1+grade189*.04), // v214技能伤害吃加点/武器星/装备/套装/品级,与普攻同源
+  skillDmg:(34)*(knightWeaponDps182(w)/36)*(1+knightLevelAtk242(prof.level)*.55+Math.min(10,pts.atk|0)*.02+wLv*.03+gear.dmg/100+(sets.active.magma>=2?.06:0))*(1+grade189*.04), // v214技能伤害吃加点/武器星/装备/套装/品级,与普攻同源
   crit:w.crit+gear.crit+Math.min(10,pts.crit|0)*.008+(sets.active.star>=2?.04:0)+(grade189>=4?.02:0),
   leech:(mech.leech?0.45+0.45*mech.leech:0), // v190吸血随等级
   rangeMul:1+(grade189>=2?.04:0)+(grade189>=5?.04:0),element:0,
-  dodgeCd:(mech.dodgecd?.85:1.5)*(sets.active.star>=4?.8:1),
+  dodgeCd:[1.5,.95,.78,.62][mechLv242(prof,'dodgecd')]*(sets.active.star>=4?.8:1), // v242疾风闪随等级缩冷却
   speed:96*(w.move||1)*(1+Math.min(10,pts.speed|0)*.015+gear.speed/100+(sets.active.snow>=2?.05:0))}}
 const KNIGHT_POINTS183=[ // 营地加点:小幅递增有上限,不数值膨胀
  {id:'hp',icon:'❤️',name:'基础生命',desc:'每点生命上限+6'},
@@ -26591,9 +26594,12 @@ function knightStagePlan183(stage){
    interval:events[i]==='surge'?.08:.12, // v190怪潮密度/补怪速度
    elites:events[i]==='elite'?2:events[i]==='final'?3:events[i]==='surge'?1:0})}
  return{stage,def,waves,total:def.quota,boss:!!def.boss,estMin:def.boss?'10-15分钟':'5-10分钟'}}
-function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记到当前波
+function knightClearCheckpoint242(prof,stage){ // v242只删匹配关断点
+ if(!prof)return;if(prof.runs242)delete prof.runs242[stage];
+ if(prof.run183&&prof.run183.stage===stage)delete prof.run183}
+function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记到当前波,按关分槽互不覆盖
  if(!prof||!state)return null;
- if(state.over){delete prof.run183;return null}
+ if(state.over){knightClearCheckpoint242(prof,state.stage);return null}
  const ws220=state.waveStart220||state; // waveStart220断点回滚到波首,同波反复进出不能刷
  prof.run183={stage:state.stage,wave:state.waveIdx||0,gold:ws220.gold|0,xp:ws220.xp|0,
   mat:ws220.mat|0,kills:ws220.kills|0,buffs:{...(state.buffs183||{})},
@@ -26601,10 +26607,12 @@ function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记
   runLevel:ws220.runLevel||1,runXp:ws220.runXp||0,time:ws220.time||0,
   runSkills186:(ws220.runSkills186||state.runSkills186)?{mech:{...(ws220.runSkills186||state.runSkills186).mech},
    build:{...(ws220.runSkills186||state.runSkills186).build},special:{...((ws220.runSkills186||state.runSkills186).special||{})}}:{mech:{},build:{},special:{}}}; // v186同一局续局保留已学技能
+ prof.runs242=prof.runs242||{};prof.runs242[state.stage]=prof.run183; // v242断点按关分槽
  return prof.run183}
 function knightResume183(prof,stage){
- const r=prof&&prof.run183;
- return r&&r.stage===stage&&r.wave>0?r:null}
+ if(!prof)return null;
+ const r=(prof.runs242&&prof.runs242[stage])||(prof.run183&&prof.run183.stage===stage?prof.run183:null);
+ return r&&r.wave>0?r:null}
 function knightXpNeed188(level){return Math.round(5+1.1*Math.pow(Math.max(1,level),1.55))} // v190再加速:1级6/5级18/10级44/20级118,一局点满核心+进化
 function knightViewHalf214(zoom){const z=Math.max(.3,zoom||.64);return[192/z,96/z]} // v214视野半宽高随镜头
 function knightSpawnRing214(zoom){const[hx,hy]=knightViewHalf214(zoom);
@@ -26721,7 +26729,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(e.shieldT>0&&!opts.heavy&&!opts.skill){dmg*=.15;
    state.events.push({type:'blocked179',x:e.x,y:e.y-18})}
   if(e.armored&&e.brokenT<=0&&p&&p.stats.weapon.cls!=='axe'&&!opts.skill)dmg*=.45;
-  if(e.brokenT>0)dmg*=1.35;
+  if(e.brokenT>0)dmg*=1.25+.1*mechLv242(p,'armorbreak'); // v242破甲增伤随等级
   if(p&&e.weak&&p.stats.weapon.cls===e.weak)dmg*=e.type==='scarecrow'?1.85:1.55; // v180弱点真生效
   if(p&&e.type==='boss'&&p.stats.weapon.id==='tomato')dmg*=1.5;
   if(e.type==='scarecrow'&&(opts.burn||e.burnT>0))dmg*=1.35;
@@ -26758,7 +26766,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      if(dd<nd213){nd213=dd;near=o}}
     if(near){state.events.push({type:'mech179',kind:'chain',x:e.x,y:e.y-12,x2:near.x,y2:near.y-12});
      damageEnemy(near,dmg*.5,p,{chained:true,angle:Math.atan2(near.y-e.y,near.x-e.x),knock:3})}}}
-  if(p&&(mech.freeze||p.stats.element)&&rng()<.14+(p.stats.element||0)*.05+((p.special186||{}).spx_freeze_deep?.12:0)){e.freezeT=(p.special186||{}).spx_freeze_deep?1.8:1.1;
+  if(p&&(mech.freeze||p.stats.element)&&rng()<.09+.05*(mechLv242(p,'freeze')||1)+(p.stats.element||0)*.05+((p.special186||{}).spx_freeze_deep?.12:0)){e.freezeT=((p.special186||{}).spx_freeze_deep?1.8:1.1)+.35*(mechLv242(p,'freeze')-1); // v242冰冻概率/时长随等级
    state.events.push({type:'mech179',kind:'freeze',x:e.x,y:e.y-20})}
   if(p&&p.stats.weapon.elem&&!opts.elemProc&&rng()<p.stats.weapon.elem){
    const kind=p.stats.weapon.elemKind;
@@ -26766,7 +26774,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    else if(kind==='flame'||kind==='bleed'){e.burnT=2.2;e.burnDps=Math.max(e.burnDps,dmg*.18);e.burnBy213=p.seat}
    state.events.push({type:'mech179',kind:kind==='frost'?'freeze':'burn',x:e.x,y:e.y-22});
    if(e.hp>0)damageEnemy(e,dmg*.45,p,{chained:true,elemProc:true,angle:ang,knock:2})}
-  if(p&&(mech.burn||p.stats.element)&&rng()<.2+(p.stats.element||0)*.05){e.burnT=2.4;e.burnBy213=p.seat;e.burnDps=dmg*((p.special186||{}).spx_burn_hot?.38:.22);
+  if(p&&(mech.burn||p.stats.element)&&rng()<.15+.05*(mechLv242(p,'burn')||1)+(p.stats.element||0)*.05){e.burnT=2.4+.5*(mechLv242(p,'burn')-1);e.burnBy213=p.seat;e.burnDps=dmg*(((p.special186||{}).spx_burn_hot?.38:.22)+.07*(mechLv242(p,'burn')-1)); // v242燃烧概率/持续/伤害随等级
    state.events.push({type:'mech179',kind:'burn',x:e.x,y:e.y-20})}
   if(mech.chain&&!opts.chained){const chainN186=(mech.chain||1)+((p.special186||{}).spx_chain_more?1:0); // chainLinear201线性取最近不排序
    const nears=[];for(const o of state.enemies){if(o===e||o.hp<=0)continue;
@@ -26789,8 +26797,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      damageEnemy(o,amt*.6,p,{chained:true,explodeDepth214:explodeDepth214+1,angle:Math.atan2(o.y-e.y,o.x-e.x),knock:8})}
    if(mech.killexplode&&explodeDepth214<2){state.events.push({type:'mech179',kind:'killexplode',x:e.x,y:e.y-10});
     burst(e.x,e.y-6,18,'#ffb340',96);
-    for(const o of state.enemies)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<((p.special186||{}).spx_killexplode_big?78:52))
-     damageEnemy(o,amt*.7,p,{chained:true,explodeDepth214:explodeDepth214+1,angle:Math.atan2(o.y-e.y,o.x-e.x),knock:9})}}}
+    for(const o of state.enemies)if(o!==e&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<(((p.special186||{}).spx_killexplode_big?78:52)+13*(mechLv242(p,'killexplode')-1)))
+     damageEnemy(o,amt*(.7+.15*(mechLv242(p,'killexplode')-1)),p,{chained:true,explodeDepth214:explodeDepth214+1,angle:Math.atan2(o.y-e.y,o.x-e.x),knock:9})}}} // v242击杀爆炸范围/伤害随等级
  function hurtPlayer(p,amt){
   if(p.dead||p.ghost223||p.iframes>0||state.over||state.phase!=='fight')return; // knightByeGhost223
   if(p.shieldT>0){p.shieldT=0;state.events.push({type:'mech179',kind:'shieldring',x:p.x,y:p.y-18});return}
@@ -26831,17 +26839,18 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   p.swingT=Math.max(.12,w.rate*.55);p.swingDir*=-1;p.combo++;
   // v197攻击不带位移:删前冲瞬移,走位完全靠玩家(挥砍视觉保留)
   state.events.push({type:'swing179',seat:p.seat,cls:w.cls,x:p.x,y:p.y,angle:p.face});
-  const backstabBonus=mech.backstab&&near&&Math.cos(p.face)*(near.x-p.x)+Math.sin(p.face)*(near.y-p.y)>0&&
-   (near.face||0)*(near.x-p.x)>0;
+  const backstabLv242=mechLv242(p,'backstab'); // v242背刺逐目标判定,只对背后目标暴击不全弧
   if(w.proj==='arrow'){
    const n=mech.split?(2+(mech.split||1)+((p.special186||{}).spx_split_five?2:0)):1; // v190分裂箭随等级
    for(let i=0;i<n;i++)fireProjectile(p,'arrow',p.face+(i-(n-1)/2)*.13,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),
-    {splash:mech.explodearrow?((p.special186||{}).spx_explodearrow_big?52:34):0});
+    {splash:mech.explodearrow?(((p.special186||{}).spx_explodearrow_big?52:34)+10*(mechLv242(p,'explodearrow')-1)):0}); // v242爆炸箭范围随等级
    if(mech.split)state.events.push({type:'mech179',kind:'split',x:p.x,y:p.y-18});
    return}
   if(w.proj==='orb'){
    fireProjectile(p,'orb',p.face,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1),{splash:30+w.arc*8});return}
-  const range=w.range*p.stats.rangeMul*(w.cls==='spear'&&(p.special186||{}).spx_pierce_long?1.35:1);
+  const pierceLv242=w.cls==='spear'?mechLv242(p,'pierce'):0; // v242贯穿真生效:加长加宽打满一排
+  const range=w.range*p.stats.rangeMul*(1+.18*pierceLv242)*(w.cls==='spear'&&(p.special186||{}).spx_pierce_long?1.35:1);
+  const arc242=w.arc*(1+.28*pierceLv242);
   let hitAny=false;
   for(const e of state.enemies){
    if(e.hp<=0)continue;
@@ -26849,13 +26858,15 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(dist>range+e.r)continue;
    let da=Math.atan2(dy,dx)-p.face;
    while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
-   if(Math.abs(da)>w.arc/2)continue;
+   if(Math.abs(da)>arc242/2)continue;
    hitAny=true;
-   if(mech.armorbreak&&w.cls==='axe'){e.brokenT=(p.special186||{}).spx_armorbreak_deep?7:4;
+   if(mech.armorbreak&&w.cls==='axe'){e.brokenT=((p.special186||{}).spx_armorbreak_deep?7:4)+1.5*(mechLv242(p,'armorbreak')-1); // v242破甲持续随等级
     state.events.push({type:'mech179',kind:'armorbreak',x:e.x,y:e.y-22})}
-   damageEnemy(e,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1)*(p.backthrust?((p.special186||{}).spx_backthrust_double?2.3:1.7):1)*(backstabBonus&&(p.special186||{}).spx_backstab_deadly?1.5:1),p,
-    {angle:p.face,heavy:w.cls==='axe',crit:backstabBonus});
-   if(w.cls==='spear'&&!mech.pierce&&p.combo%1===0){/* 枪默认窄长,贯穿强化打满一排 */}
+   const back242=backstabLv242>0&&e.faceAng242!==undefined&&Math.cos(e.faceAng242)*((p.x-e.x)/(dist||1))+Math.sin(e.faceAng242)*((p.y-e.y)/(dist||1))<-.35; // 背后目标:玩家在怪朝向背面
+   damageEnemy(e,p.stats.dmg*state.buffs183.dmg*(state.powerT>0?1.35:1)*
+    (p.backthrust?(((p.special186||{}).spx_backthrust_double?2.3:1.7)+.35*(mechLv242(p,'backthrust')-1)):1)*
+    (back242?(1+.25*(mechLv242(p,'backstab')-1))*((p.special186||{}).spx_backstab_deadly?1.5:1):1),p,
+    {angle:p.face,heavy:w.cls==='axe',crit:back242}); // v242回马枪/背刺伤害随等级
   }
   if(p.backthrust){p.backthrust=0;
    state.events.push({type:'mech179',kind:'backthrust',x:p.x,y:p.y-20})}
@@ -26870,12 +26881,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(mech.quake&&w.cls==='axe'&&hitAny){
    state.events.push({type:'mech179',kind:'quake',x:p.x+Math.cos(p.face)*30,y:p.y});
    burst(p.x+Math.cos(p.face)*30,p.y+4,14,'#c9a26b',72);
-   for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<((p.special186||{}).spx_quake_big?92:64))
-    damageEnemy(e,p.stats.dmg*((p.special186||{}).spx_quake_big?.7:.5),p,{angle:Math.atan2(e.y-p.y,e.x-p.x),heavy:true})}
+   for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<(((p.special186||{}).spx_quake_big?92:64)+14*(mechLv242(p,'quake')-1)))
+    damageEnemy(e,p.stats.dmg*(((p.special186||{}).spx_quake_big?.7:.5)+.12*(mechLv242(p,'quake')-1)),p,{angle:Math.atan2(e.y-p.y,e.x-p.x),heavy:true})} // v242震地裂范围/伤害随等级
   if(p.cloneT>0){ // 影分身同步补刀
    const ce=nearest213(p.cloneX,p.cloneY); // v213线性扫
-   if(ce&&Math.hypot(ce.x-p.cloneX,ce.y-p.cloneY)<52)
-    damageEnemy(ce,p.stats.dmg*((p.special186||{}).spx_clone2_strong?1.0:.6),p,{angle:Math.atan2(ce.y-p.cloneY,ce.x-p.cloneX)})}}
+   if(ce&&Math.hypot(ce.x-p.cloneX,ce.y-p.cloneY)<52+8*(mechLv242(p,'clone2')-1))
+    damageEnemy(ce,p.stats.dmg*(((p.special186||{}).spx_clone2_strong?1.0:.6)+.2*(mechLv242(p,'clone2')-1)),p,{angle:Math.atan2(ce.y-p.cloneY,ce.x-p.cloneX)})}} // v242分身伤害/索敌随等级
  function playerAttack(p){ // 前摇短、命中脆、后摇可被闪避/技能取消
   const w=p.stats.weapon;
   const near=(p.near213&&p.near213.hp>0)?p.near213:nearest213(p.x,p.y); // v213复用nearE
@@ -26920,17 +26931,17 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(w.skill==='rain'){p.skillFx195={kind:'rain',t:0,dur:.8,r:90};
    for(let i=0;i<14;i++){const a=-Math.PI/2+(rng()-.5)*.9;
     fireProjectile(p,'arrow',a,sd*.42,{x:p.x+(rng()-.5)*260,y:p.y-170,life:1.2,
-     splash:mech.explodearrow?26:0})}}
+     splash:mech.explodearrow?26+8*(mechLv242(p,'explodearrow')-1):0})}}
   else if(w.skill==='nova'){const novaR214=84*p.stats.rangeMul;p.skillFx195={kind:'nova',t:0,dur:.55,r:novaR214+4};
-   if(mech.meteor2){const metN=(p.special186||{}).spx_meteor2_double?9:5;
+   if(mech.meteor2){const metN=((p.special186||{}).spx_meteor2_double?9:5)+2*(mechLv242(p,'meteor2')-1); // v242陨石数量/范围/伤害随等级
     for(let i=0;i<metN;i++)
-     state.zones.push({x:p.x+(rng()-.5)*320,y:p.y+(rng()-.5)*180,r:30,t:.65,tTot214:.65,dmg:sd,seat:p.seat,meteor:true});
+     state.zones.push({x:p.x+(rng()-.5)*320,y:p.y+(rng()-.5)*180,r:30+4*(mechLv242(p,'meteor2')-1),t:.65,tTot214:.65,dmg:sd*(1+.15*(mechLv242(p,'meteor2')-1)),seat:p.seat,meteor:true});
     state.events.push({type:'mech179',kind:'meteor2',x:p.x,y:p.y-24})}
    for(const e of state.enemies)if(e.hp>0&&ellipseHit214(e.x-p.x,e.y-p.y,novaR214,.62))
     damageEnemy(e,sd,p,{angle:Math.atan2(e.y-p.y,e.x-p.x),skill:true,knock:13});
    burst(p.x,p.y-8,30,w.trail,104)}
   else if(w.skill==='clone'){p.skillFx195={kind:'clone',t:0,dur:.6,r:44};
-   p.cloneT=6+(mech.clone2?3:0)+((p.special186||{}).spx_clone2_strong?3:0);p.cloneX=p.x-Math.cos(p.face)*26;p.cloneY=p.y+14;
+   p.cloneT=6+(mech.clone2?1+2*mechLv242(p,'clone2'):0)+((p.special186||{}).spx_clone2_strong?3:0); p.cloneX=p.x-Math.cos(p.face)*26;p.cloneY=p.y+14;
    p.iframes=Math.max(p.iframes,.4);
    state.events.push({type:'mech179',kind:'clone',x:p.cloneX,y:p.cloneY-18})}}
  function updateSkills190(p,dt){ // v190新技能:飞剑/环绕盾/番茄陨落/藤蔓/旋涡/丰收,每技能3级+进化
@@ -27125,7 +27136,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
  function refreshMechStats213(p){ // v213:mech等级变化后重算派生stats
   const mech=p.prof.mech||{};
   p.stats.leech=(mech.leech?0.45+0.45*mech.leech:0)+((p.special186||{}).spx_leech_double?.7:0)+(p.leechBuild220||0)*.7; // leechBuild220刷新不覆盖构筑吸血
-  const baseDodge=(mech.dodgecd?.85:1.5)*
+  const baseDodge=[1.5,.95,.78,.62][mechLv242(p,'dodgecd')]*
    (p.stats.sets&&p.stats.sets.active.star>=4?.8:1);
   p.stats.dodgeCd=baseDodge*((p.special186||{}).spx_dodgecd_long?.75:1)}
  function applyRunChoice183(id){ // 局内升级学技能:只在本局生效,局外永久成长另算
@@ -27136,15 +27147,18 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(special)state.runSkills186.special[id]=(state.runSkills186.special[id]||0)+1;
   else state.runSkills186.build[id]=(state.runSkills186.build[id]||0)+1;
   for(const p of players){
-   if(mech){p.prof.mech=p.prof.mech||{};p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+1);
+   if(mech){if(mech.cls!=='any'&&p.stats.weapon.cls!==mech.cls)continue; // v242流派技能只加匹配流派,通用才共享
+    p.prof.mech=p.prof.mech||{};p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+1);
     refreshMechStats213(p)} // v213学卡后stats立即刷新,吸血/疾风闪不再全程无效
    else if(special)applySpecial186(p,id);
    else applyBuild186(p,id)}
   state.events.push({type:'levelup183',kind:id,runLevel:state.runLevel})}
  if(carry&&carry.runSkills186){ // v186断点续同一局:已学技能/构筑重放,新局无carry自然清空
   for(const p of players){p.prof.mech=p.prof.mech||{};
-   for(const[id,n]of Object.entries(state.runSkills186.mech))
-    p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+n);
+   for(const[id,n]of Object.entries(state.runSkills186.mech)){
+    const mc242=KNIGHT_CHOICES179.find(c=>c.id===id);
+    if(mc242&&mc242.cls!=='any'&&p.stats.weapon.cls!==mc242.cls)continue; // v242续局重放同样只给匹配流派
+    p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+n)}
    refreshMechStats213(p); // v213续局重放同样刷新
    for(const[id,n]of Object.entries(state.runSkills186.build))
     for(let i=0;i<n;i++)applyBuild186(p,id);
@@ -27264,7 +27278,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    p.skillBuffer=Math.max(0,(p.skillBuffer||0)-dt);
    if(inp.dodge)p.dodgeBuffer=.16; // v183只靠走位+闪避,攻击技能自动
    if(mech.shieldring){p.shieldCd-=dt;
-    if(p.shieldCd<=0){p.shieldCd=(p.special186||{}).spx_shieldring_fast?4:7;p.shieldT=99;
+    if(p.shieldCd<=0){p.shieldCd=((p.special186||{}).spx_shieldring_fast?4:7)-1.1*(mechLv242(p,'shieldring')-1);p.shieldT=99; // v242护盾环冷却随等级
      state.events.push({type:'mech179',kind:'shieldring',x:p.x,y:p.y-18})}}
    let mx=inp.mx||0,my=inp.my||0;const ml=Math.hypot(mx,my);
    if(ml>1){mx/=ml;my/=ml}
@@ -27320,7 +27334,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     p.face=Math.atan2(nearE.y-p.y,nearE.x-p.x); // skillFace200:震地/突刺对准怪不砸空
     playerSkill(p)} // 技能充能好且时机合适自动释放
    else if(p.atkCd<=0&&p.dodgeT<=0&&nearE&&
-    nearD<=Math.max(42,p.stats.weapon.range*p.stats.rangeMul*1.12))playerAttack(p)});
+    nearD<=Math.max(42,p.stats.weapon.range*p.stats.rangeMul*1.12*
+     (p.stats.weapon.cls==='spear'?1+.18*mechLv242(p,'pierce'):1)))playerAttack(p)}); // v242贯穿触发半径同步加长
   // 敌人
   for(const e of state.enemies){
    if(e.hp<=0)continue;
@@ -27340,6 +27355,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     const qd=(q.x-e.x)*(q.x-e.x)+(q.y-e.y)*(q.y-e.y);if(qd<td199){td199=qd;t=q}}
    if(!t)continue;
    const dx=t.x-e.x,dy=t.y-e.y,dist=Math.hypot(dx,dy)||1;
+   {const want242=Math.atan2(dy,dx); // v242敌人转向有惯性,绕到背后真能背刺
+    if(e.faceAng242===undefined)e.faceAng242=want242;
+    let da242=want242-e.faceAng242;
+    while(da242>Math.PI)da242-=6.283;while(da242<-Math.PI)da242+=6.283;
+    e.faceAng242+=Math.max(-2.6*dt,Math.min(2.6*dt,da242))}
    e.face=dx>=0?1:-1;
    const safe184=168; // v190屏外怪快速涌入,怪潮不断档
    if(!e.rooted&&dist>safe184){const step184=Math.min(dist-safe184,dt*275); // v213扎根毒雾花不被快进挪动
@@ -27517,7 +27537,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
 function knightReward179(state,prof){
  prof.xp+=state.xp;prof.mat+=state.mat;
  let leveled=0;
- while(prof.xp>=30*prof.level){prof.xp-=30*prof.level;prof.level++;leveled++}
+ while(prof.xp>=knightPermXpNeed242(prof.level)){prof.xp-=knightPermXpNeed242(prof.level);prof.level++;leveled++}
  if(state.won){
   if(state.choice)applyChoice179(prof,state.choice,state.stage);
   else applyChoice179(prof,null,state.stage);
@@ -27860,7 +27880,7 @@ function knightStagePage179(){ // 图片卡选关:主题插画+预计时长+通�
   const d=document.createElement('small');
   d.textContent=(def.boss?'👑 大关':'')+ // knightCard203关卡卡只留标记
    (prof.cleared[i]?' ⭐':'')+
-   (knightResume183(prof,i)?' ▶第'+(prof.run183.wave+1)+'波':'');
+   (knightResume183(prof,i)?' ▶第'+(knightResume183(prof,i).wave+1)+'波':'');
   b.appendChild(d);
   b.onclick=()=>{if(unlocked)knightScene179({mode:'solo',stage:i});
    else say('先通关前面的关卡')};
@@ -28657,7 +28677,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    else if(e.type==='boss179')pushPop184([e.x,e.y,
     ({telegraph:'⚠️要冲锋了!',charge:'💨冲锋!',summon:'👹召唤小怪',meteor:'☄️陨石雨'}[e.kind]||'👑'),'#ff8fa3',1.1])}}
  function finish(v){
-  if(rewarded||!v||!v.over)return;rewarded=true;delete prof.run183;
+  if(rewarded||!v||!v.over)return;rewarded=true;if(mode==='solo')knightClearCheckpoint242(prof,stage); // soloFinish242联机结算不碰单人断点
   const r=knightReward179(v,prof);save();
   say('🍅 番茄骑士第'+v.stage+'关'+(v.won?'通关!':'失败,经验材料保留')+
    ',营地金币 +'+r.gold+(r.loot?' · 🎁'+(r.loot.copy189?'掉落同名备件 ':'掉落武器 ')+r.loot.name+(r.loot.copy189?'('+KNIGHT_GRADES189[r.loot.grade189].name+'品,可合成升品)':''):'')+
@@ -28673,8 +28693,9 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   document.body.classList.remove('arcadeOpen','zombie170');
   exitScene();hud();if(back)back()}
  function restart(nextStage){
-  rewarded=false;pops=[];delete prof.run183;
+  rewarded=false;pops=[];
   const st=nextStage||stage;
+  if(mode==='solo')knightClearCheckpoint242(prof,st); // soloRestart242只删匹配单人局,联机不碰
   if(mode==='solo'){stage=st;sim=knightSim179({stage:st,
    seed:1+Math.floor(Math.random()*1e9),profiles:[prof]});return}
   if(mode==='host'){stage=st;session.start(st,null,prof)}}
@@ -29228,8 +29249,10 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      txt('⚔️ '+killMileN192+'斩!',192,42,15,'#ffd23f')}
    } // v197双人血量各在头顶,顶部不再重复
   else txt('🍅 番茄骑士',192,13,11,'#ffb3a0');
-  keycap(330,3,22,22,paused183?'▶':'⏸',()=>{paused183=!paused183;
-   if(paused183&&mode==='solo'&&sim){knightCheckpoint183(prof,sim.state);save()}},cream);
+  keycap(330,3,22,22,paused183?'▶':'⏸',()=>{ // pauseSolo242暂停只单人,联机不假暂停
+   if(mode!=='solo')return say('⏸ 联机不能暂停,战斗继续');
+   paused183=!paused183;
+   if(paused183&&sim){knightCheckpoint183(prof,sim.state);save()}},cream);
   keycap(356,3,22,22,'✕',leave,cream);
   if(paused183){rect(92,56,200,86,'rgba(24,32,48,.96)');
    txt('⏸ 已暂停 · 进度已保存',192,76,13,sun);
@@ -29690,5 +29713,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v241')){sessionStorage.setItem('pf-reload-v241','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v241').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v242')){sessionStorage.setItem('pf-reload-v242','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v242').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
