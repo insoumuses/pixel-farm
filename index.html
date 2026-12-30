@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v204">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v205">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -513,7 +513,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v204 · 2026-12-31';
+const VERSION='v205 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5147,8 +5147,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v204'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v204'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v205'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v205'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -5194,7 +5194,7 @@ function placeValid160(i,id,items={},r=null){
 const FURN_ICON160={scale:.46,slot:13};
 globalThis.__PF160={placeValid160,FURN_ICON160};
 // v171:收纳全列表+整间自由摆放+自由旋转——截图卧室只有稀疏格点,家具分页,方向四向
-const PLACE_RANGE171={x0:28,x1:274,y0:58,y1:152,snap:6};
+const PLACE_RANGE171={x0:28,x1:274,y0:58,y1:152,snap:2}; // placeFine205细吸附2px自由贴近
 const rotate171=(deg,delta)=>((Math.round(((deg||0)+(delta||0))/15)*15)%360+360)%360;
 const dirName171=deg=>['朝南','朝西南','朝西','朝西北','朝北','朝东北','朝东','朝东南'][Math.round(rotate171(deg,0)/45)%8];
 function furnGrid171(room){ // v171:收纳家具一屏看全部,卫浴另含五设施
@@ -5219,7 +5219,7 @@ function placeFreeValid171(room,id,x,y,r,ignore=-1){ // v171:整间地板自由�
  if(room==='living'&&x>=124&&x<=176&&y<68)return '卫浴门前留空，方便出入';
  const items=(r&&r.items)||{};
  for(const k of Object.keys(items)){const i=+k;if(roomOf126(i)!==room)continue;const c=cellCenter130(room,i);
-  if(c&&Math.hypot(x-c.x,y-c.y)<30)return '这里和'+furniture[items[i]]+'重叠了'}
+  if(c&&Math.hypot(x-c.x,y-c.y)<16)return '这里和'+furniture[items[i]]+'重叠了'} // placeFine205可贴近
  if(room==='kitchen')for(const i of[8,9,10,11]){const c=cellCenter130(room,i);
   if(c&&Math.hypot(x-c.x,y-c.y)<32)return '这里是厨房设施，换个位置'}
  if(room==='bathroom'&&r){const cells=bathCells162(r);
@@ -5228,7 +5228,7 @@ function placeFreeValid171(room,id,x,y,r,ignore=-1){ // v171:整间地板自由�
    if(Math.hypot(x-fx,y-c.y)<34)return '这里是卫浴设施，换个位置'}}
  const free=(r&&r.free171)||[];
  for(let j=0;j<free.length;j++){const f=free[j];if(j===ignore||f.room!==room)continue;
-  if(Math.hypot(x-f.x,y-f.y)<30)return '这里和'+furniture[f.id]+'重叠了'}
+  if(Math.hypot(x-f.x,y-f.y)<16)return '这里和'+furniture[f.id]+'重叠了'} // placeFine205
  return ''}
 globalThis.__PF171={PLACE_RANGE171,rotate171,dirName171,furnGrid171,normalizeFree171,placeFreeValid171};
 globalThis.__PF147={homeReturnTarget147,rememberHome147,returnHome147};
@@ -5583,7 +5583,7 @@ function room(host=-1,startRoom126,startPos147){
   const empty=[];for(let i=0;i<cols*5;i++)if(r.items[i]==null&&!(guest&&i===26)&&(guest||!fixture162(r,i)))empty.push(i);
   empty.sort((a,b)=>Math.abs(a%cols-4)+Math.abs((a/cols|0)-3)-(Math.abs(b%cols-4)+Math.abs((b/cols|0)-3)));
   if(empty.length)r.pos=empty[0]}
- let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,movingFree171=-1,pendingFree171=-1,nearFree171=-1,page=0,selCell=-1,movingFixture162=null,chosenFixture162=null,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
+ let mode='walk',chosen=0,chosenRot=0,movingFrom=-1,movingFree171=-1,pendingFree171=-1,nearFree171=-1,page=0,selCell=-1,movingFixture162=null,chosenFixture162=null,lastPlace205=null,note=guest?(sleeping?'💤 '+who(host)+'在床上睡着了，点床：窥探梦境 / 不要打扰 / 轻轻叫醒':present?(npcGroggy(host)?'🥱 '+who(host)+'被叫醒了，迷糊地坐在床边，可以聊天送礼':'轮盘走动，点'+who(host)+'聊天，或靠近按右下圆键'):who(host)+'好像出门了，桌上留了字条'):'轮盘走动，点家具直接使用，或靠近按右下圆键；点空地走过去';
  let curRoom126=guest?null:(startRoom126||ROOMS126.entry),trans126=null,doorNear126=null; // v126:独立房间场景,进家只进客厅
  const grid128=()=>guest?null:GRID128[curRoom126];
  const X=i=>{if(guest)return 19+i%cols*24;const g=grid128(),d=cellDisplay128(curRoom126,i)||{dc:4,dr:2};return g.ox+(d.dc+.5)*g.cw};
@@ -5736,8 +5736,8 @@ function room(host=-1,startRoom126,startPos147){
   if(k===2)return sleep();
   if(k===4)return leave(workshop);
   note=furnInteract14(k,false,host,showNote,leave,f.u)}
- function placeAt171(x,y){ // v171:整间地板自由摆放,6px吸附
-  const sx=Math.round(x/6)*6,sy=Math.round(y/6)*6;
+ function placeAt171(x,y){ // placeFine205:整间地板自由摆放,2px细吸附
+  const sx=Math.round(x/2)*2,sy=Math.round(y/2)*2;
   if(Math.hypot(sx-px,sy-py)<20){note='先走开一点，别把家具压在自己身上';return false}
   if(mode==='place'){
    if(chosen>=8&&!G.bag[furniture[chosen]]){note='背包里没有这件装饰';return false}
@@ -5745,10 +5745,12 @@ function room(host=-1,startRoom126,startPos147){
    if(chosen>=8)G.bag[furniture[chosen]]--;
    const f={id:chosen,room:curRoom126,x:sx,y:sy,rot:chosenRot,u:'f171-'+Date.now().toString(36)+'-'+free171().length};
    free171().push(f);if(chosen===5||chosen===10)(G.roomLamps90=G.roomLamps90||{})[roomLampKey90(host,f.u,chosen)]=1;
-   note='摆好了'+furniture[chosen]+'（'+dirName(chosenRot)+'），还能继续摆';chime(462,619);save();return true}
+   lastPlace205={kind:'place',u:f.u,id:chosen}; // placeUndo205放错直接撤销重摆
+   note='摆好了'+furniture[chosen]+'，放错点「撤销」重摆';chime(462,619);save();return true}
   if(mode==='move'&&movingFree171>=0){const f=free171()[movingFree171];if(!f)return false;
    const bad=placeFreeValid171(curRoom126,f.id,sx,sy,r,movingFree171);if(bad){note=bad;return false}
-   f.x=sx;f.y=sy;note='移动好了'+furniture[f.id]+'（'+dirName(f.rot||0)+'）';movingFree171=-1;chime(462,619);save();return true}
+   lastPlace205={kind:'move',u:f.u,id:f.id,x:f.x,y:f.y}; // placeUndo205
+   f.x=sx;f.y=sy;note='移动好了'+furniture[f.id]+'，放错点「撤销」';movingFree171=-1;chime(462,619);save();return true}
   if(mode==='move'&&movingFrom>=0){const id=r.items[movingFrom];if(id==null)return false;
    const bad=placeFreeValid171(curRoom126,id,sx,sy,r);if(bad){note=bad;return false}
    const f={id,room:curRoom126,x:sx,y:sy,rot:rotOf(movingFrom),u:'f171-'+Date.now().toString(36)+'-'+free171().length};
@@ -6174,8 +6176,21 @@ function room(host=-1,startRoom126,startPos147){
      chime(587)};
     keycap(306,116,36,19,'左15°',()=>rotateBy171(-15),sun);
     keycap(343,116,37,19,'右15°',()=>rotateBy171(15),sun);
-    txt(dirName(curRot),361,146,7.5,cream,'center',38)}
+    txt(dirName(curRot),343,110,7.5,cream,'center',74)}
    keycap(306,137,36,19,'✔ 完成',()=>change('walk'),cream);
+   keycap(343,137,37,19,'↩ 撤销',()=>{ // placeUndo205:放错直接撤销重新放置,不用回收再摆
+    if(!lastPlace205){note='还没有可撤销的摆放';return}
+    const j=free171().findIndex(f=>f.u===lastPlace205.u);
+    if(lastPlace205.kind==='place'&&j>=0){const f=free171()[j];free171().splice(j,1);
+     if(f.id>=8)add(furniture[f.id],1);
+     if(G.roomLamps90)delete G.roomLamps90[roomLampKey90(host,f.u,f.id)];
+     chosen=f.id;chosenFixture162=null;if(mode!=='place')mode='place';
+     note='已撤销'+furniture[f.id]+'，点新位置重新放置'}
+    else if(lastPlace205.kind==='move'&&j>=0){const f=free171()[j];
+     f.x=lastPlace205.x;f.y=lastPlace205.y;movingFree171=j;
+     note='已回到原位，点新位置重新移动'}
+    else note='这件已经不在了';
+    lastPlace205=null;chime(392);save()},rose);
   }
  },(x,y)=>{if(x>302&&!guest)return;touch(x,y)},false); // v128:全屏房间坐标即屏幕坐标
  roomActive=true;roomNode=scene.node;if(scene)scene.cap88=1/60; // v146:室内60fps封顶,120Hz全屏重绘是卡顿主因
@@ -28492,5 +28507,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v204')){sessionStorage.setItem('pf-reload-v204','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v204').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v205')){sessionStorage.setItem('pf-reload-v205','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v205').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
