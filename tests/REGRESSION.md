@@ -337,3 +337,4 @@
 | v228 | 客人街机额度/连连看首胜按本地日不借房主日期;气球gid串局包全丢+同seq丢弃+未来/飞走气球不可打+客人提前关房主结算 | localDay228/balloonGid228 |
 | v229 | 雪球/僵尸中途加入重置个人成绩强化,僵尸中途结算看个人击杀晚加入折算;客人周期hello断线夺回座位 | snowMidJoin229/zombieMidJoin229/reHello229 |
 | v230 | MQTT/直连离线队列TTL+实时包合并只留最新+满淘汰旧实时;CONNACK后才直发;旧socket generation守卫 | queue230/connack230 |
+| v231 | 多日睡眠全管线逐日结算(喂食清洁孵化品质专业)摘要只一次;专业农耕读昨夜湿度 | sleepDays231/wetBefore231 |
