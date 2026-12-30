@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v234">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v235">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -577,7 +577,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v234 · 2026-12-31';
+const VERSION='v235 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5257,8 +5257,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v234'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v234'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v235'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v235'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -7118,7 +7118,7 @@ function notesBackup(){
  panel('📋 数据备份<br>存档在本机，换设备前先导出。',[
   ['💾 手动保存',()=>say(save()?'已保存':'保存失败')],
   ['🗂 存档簿 · 3 格',slots],
-  ['📤 导出存档（备份）',()=>{panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
+  ['📤 导出存档（备份）',()=>{if(typeof guest110==='function'&&guest110())return say('👀 参观中不能导出存档，先离开朋友的村子');/*guestExport235*/panel('长按全选并复制，存到备忘录就是备份',[]);const t=document.createElement('textarea');t.value=pack();P.appendChild(t)}],
   ['📥 导入存档（恢复）',()=>{if(typeof guest110==='function'&&guest110())return say('👀 参观中不能导入存档，先离开朋友的村子');let t;panel('粘贴之前导出的存档文字',[['确认导入',()=>{try{const importNext218=unpack(t.value);if(!importNext218||importNext218.v!==1)throw 1;G=importNext218;canSave=true;lastSave15=null;const importOk233=save();if(importOk233)load();sync();camX=null;bm=null;bar.style.display='none';Q.style.visibility='visible';close();say(importOk233?'导入成功':'导入仅本次有效,请导出备份') /*importOk233*/}catch(e){say('存档无效，未改动')}}]]);t=document.createElement('textarea');P.appendChild(t)}], // importNext218先校验全过才换G
   ['↩ 返回菜单',menu]])
 }
@@ -29008,7 +29008,87 @@ const close187base=close;close=function(){globalThis.__npcTask187=false;return c
 globalThis.__PF187={npcTask187};
 
 
+// ===== v235:村庄世界状态overlay同步 =====
+// 客人看到房主的作物/装饰/动物/建筑位置;客人自己存档字段快照隔离,
+// save时换回自己的写盘,离开恢复,房主世界永不落进客人存档。
+const WORLD_FIELDS235=['soil','deco','animals','buildPos','coop','barn','hutPos','aquaPos159','builtVillage','snowman173','gone','farm','coopLv','barnLv','ranchLv','lampState','home','village'];
+let guestWorld235=null,worldTimer235=null,worldHash235='';
+const clone235=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function worldSnap235(){ // worldSnap235房主世界快照(只含可见世界,不含金币背包)
+ return{soil:clone235(G.soil||{}),deco:clone235(G.deco||{}),
+  animals:(G.animals||[]).map(a=>({t:a.t,x:Math.round(a.x||0),y:Math.round(a.y||0),name:a.name})),
+  buildPos:clone235(G.buildPos||{}),coop:G.coop?1:0,barn:G.barn?1:0,
+  hutPos:clone235(G.hutPos),aquaPos159:clone235(G.aquaPos159),
+  builtVillage:clone235(G.builtVillage||{}),snowman173:clone235(G.snowman173),gone:clone235(G.gone||{}),farm:G.farm?1:0,coopLv:G.coopLv|0,barnLv:G.barnLv|0,ranchLv:G.ranchLv|0,lampState:clone235(G.lampState||{}),home:G.home|0,village:G.village|0}}
+function worldClamp235(w){ // worldClamp235伪造/损坏快照钳制,不崩不越界
+ if(!w||typeof w!=='object')return null;
+ const coord=k=>{const[a,b]=String(k).split(',').map(Number);
+  return Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0&&a<W&&b<H?a+','+b:null};
+ const soil={};for(const k in (w.soil||{})){const kk=coord(k),c=w.soil[k];
+  if(kk&&c&&typeof c==='object')soil[kk]={wet:!!c.wet,f:!!c.f,
+   ...(Number.isInteger(c.c)&&c.c>=0&&c.c<CROPS.length?{c:c.c,g:Math.max(0,Math.min(99,+c.g||0))}:{})}}
+ const deco={};for(const k in (w.deco||{})){const kk=coord(k),d=w.deco[k];
+  if(kk&&d&&Number.isInteger(d.t)&&d.t>=0&&d.t<DECO.length)deco[kk]={t:d.t,rot:d.rot|0}}
+ const animals=Array.isArray(w.animals)?w.animals.filter(a=>a&&Number.isInteger(a.t)&&a.t>=0&&a.t<=7)
+  .slice(0,60).map(a=>({t:a.t,x:Math.max(0,Math.min(W*16,+a.x||0)),y:Math.max(0,Math.min(H*16,+a.y||0)),
+   name:typeof a.name==='string'?a.name.slice(0,12):undefined})):[];
+ const pos=v=>Array.isArray(v)&&v.length===2&&Number.isFinite(v[0])&&Number.isFinite(v[1])
+  ?[Math.max(0,Math.min(W-1,v[0]|0)),Math.max(0,Math.min(H-1,v[1]|0))]:undefined;
+ const buildPos={};for(const h of['coop','barn']){const pp=pos(w.buildPos&&w.buildPos[h]);if(pp)buildPos[h]=pp}
+ const built={};for(const k in (w.builtVillage||{}))if(/^[a-z]{1,16}$/.test(k))built[k]=w.builtVillage[k]?1:0;
+ return{soil,deco,animals,buildPos,coop:w.coop?1:0,barn:w.barn?1:0,
+  hutPos:pos(w.hutPos),aquaPos159:pos(w.aquaPos159),builtVillage:built,
+  snowman173:w.snowman173&&typeof w.snowman173==='object'?clone235(w.snowman173):undefined,
+  gone:Object.fromEntries(Object.keys(w.gone||{}).map(coord).filter(Boolean).map(k=>[k,1])),
+  farm:w.farm?1:0,coopLv:Math.max(0,Math.min(2,w.coopLv|0)),barnLv:Math.max(0,Math.min(2,w.barnLv|0)),
+  ranchLv:Math.max(0,Math.min(5,w.ranchLv|0)),home:Math.max(0,Math.min(3,w.home|0)),
+  village:Math.max(0,Math.min(9999,w.village|0)),
+  lampState:Object.fromEntries(Object.entries(w.lampState||{}).map(([k,v])=>[coord(k),v?1:0]).filter(([k])=>k))}}
+function applyWorld235(w){const c=worldClamp235(w);if(!c)return false;
+ if(!guestWorld235){guestWorld235={};for(const f of WORLD_FIELDS235)guestWorld235[f]=clone235(G[f])}
+ for(const f of WORLD_FIELDS235){if(c[f]===undefined)delete G[f];else G[f]=c[f]}
+ if(typeof syncHut37==='function')try{syncHut37()}catch(e){} if(typeof syncAqua159==='function')try{syncAqua159(true)}catch(e){} if(typeof sync==='function')try{sync()}catch(e){}
+ return true}
+function endGuestWorld235(){ // endGuestWorld235离开恢复客人自己的世界
+ if(!guestWorld235)return;
+ for(const f of WORLD_FIELDS235){if(guestWorld235[f]===undefined)delete G[f];else G[f]=guestWorld235[f]}
+ guestWorld235=null;if(typeof syncHut37==='function')try{syncHut37()}catch(e){} if(typeof syncAqua159==='function')try{syncAqua159(true)}catch(e){} if(typeof sync==='function')try{sync()}catch(e){}}
+const save235base=save;
+save=function(){if(!guestWorld235)return save235base();
+ const host={};for(const f of WORLD_FIELDS235)host[f]=G[f];
+ for(const f of WORLD_FIELDS235){if(guestWorld235[f]===undefined)delete G[f];else G[f]=guestWorld235[f]}
+ try{return save235base()}finally{
+  for(const f of WORLD_FIELDS235){if(host[f]===undefined)delete G[f];else G[f]=host[f]}}};
+const coopStart235base=coopStart95;
+coopStart95=function(role,adapter){
+ coopStart235base(role,adapter);
+ if(!coopLive95)return;
+ const coop=coopLive95.coop;
+ adapter.setHandler(m=>{
+  if(route176(m))return;
+  if(m&&m.t==='bye232'){coopStop95();say('朋友离开了,同游结束');hud();return}
+  if(m&&m.t==='world235'){if(role==='guest')applyWorld235(m.world);return}
+  if(m&&m.t==='coopPos'){coop.onMessage(m);
+   if(role==='guest'&&m.time176)applyHostTime176(m.time176)}
+  else balloonNet95(m,role)});
+ if(role==='host'){worldHash235='';
+  const push235=()=>{if(!coopLive95||coopLive95.role!=='host')return;
+   const snap=worldSnap235(),h=JSON.stringify(snap);
+   if(h!==worldHash235){worldHash235=h;adapter.send({t:'world235',world:snap})}};
+  push235();clearInterval(worldTimer235);worldTimer235=setInterval(push235,2000)}};
+const coopStop235base=coopStop95;
+coopStop95=function(){clearInterval(worldTimer235);worldTimer235=null;
+ coopStop235base();endGuestWorld235()};
+
+const buildingPanel235base=buildingPanel37;
+buildingPanel37=function(h){if(typeof guest110==='function'&&guest110())return say('👀 参观中只能看看朋友的建筑');return buildingPanel235base(h)}; // guestBuild235
+const hutPanel235base=hutPanel37;
+hutPanel37=function(){if(typeof guest110==='function'&&guest110())return say('👀 参观中只能看看朋友的牧场');return hutPanel235base()};
+globalThis.__PF235={worldSnap235,worldClamp235,applyWorld235,endGuestWorld235,
+ get guestWorld235(){return guestWorld235}};
+
+
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v234')){sessionStorage.setItem('pf-reload-v234','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v234').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v235')){sessionStorage.setItem('pf-reload-v235','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v235').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

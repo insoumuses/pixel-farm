@@ -341,3 +341,4 @@
 | v232 | 房间客人心跳槽位过期+房主离开客人收尾恢复本地日;骑士客人档案钳制;合成攻击/对手体封顶 | roomExpire232/knightProfClamp232 |
 | v233 | 斗地主客人id持久化刷新夺回座位+房主断线周期重join;多标签存档冲突不覆盖;导入失败不假报 | ddzSeatPersist233/saveConflict233 |
 | v234 | NPC小游戏奖金/工作领取按客人本地日;客人不能乘矿车 | miniDay234/guestCart234 |
+| v235 | 村庄世界状态overlay同步:客人看房主作物/装饰/动物/建筑,存档不污染,离开恢复 | worldSnap235/guestWorld235 |
