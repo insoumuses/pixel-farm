@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v257">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v258">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -632,7 +632,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v257 · 2026-12-31';
+const VERSION='v258 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5393,8 +5393,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v257'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v257'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v258'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v258'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -6807,7 +6807,7 @@ function chiefPanel(){
  const claimed=G.villageClaimed||(G.villageClaimed={});
  for(const [at,gold] of [[10,300],[25,800],[50,2000]]){
   if(claimed[at])continue;
-  list.push([(G.village||0)>=at?`🎁 领取繁荣奖励（繁荣${at}）：${gold}金`:`🔒 繁荣奖励：繁荣达到 ${at} 领 ${gold}金（现在 ${G.village||0}）`,()=>{
+  list.push([(G.village||0)>=at?`🎁 领取繁荣奖励（繁荣${at}）：${Math.round(gold*(1+.05*profLv(5)))}金` /*chiefGold258按钮显实际到账*/:`🔒 繁荣奖励：繁荣达到 ${at} 领 ${gold}金（现在 ${G.village||0}）`,()=>{
    if(claimed[at]||(G.village||0)<at)return say('繁荣还不够，多做全村委托和建设吧');
    claimed[at]=1;const cg=Math.round(gold*(1+.05*profLv(5)));G.gold+=cg;save();chime(659,784,1047);chiefPanel();say('繁荣奖励 +'+cg+'金')
   }]);
@@ -8916,6 +8916,11 @@ function profBonusText(i,lv){
   case 3:return '采集双倍概率 '+(35+lv*6)+'%'+(lv>=4?' · 花丛偶遇蜂蜜':'');
   case 4:return '做菜双份概率 +'+(lv*4)+'% · 吃料理恢复 +'+(lv*5)+'%';
   case 5:return '全村委托奖励 +'+(lv*4)+'% · 村庄建设 -'+(lv*3)+'% · 繁荣奖励 +'+(lv*5)+'%';
+  case 6:return '面包房收益 +'+(lv*5)+'% · 蜂蜜蛋糕材料省一分'; /*profText258*/
+  case 7:return '体力恢复 +'+(lv*5)+'% · 草药采集双倍概率 '+(lv*4)+'%';
+  case 8:return '演奏恢复 +'+(lv*5)+'% · 好感加成 +'+(lv*3)+'%';
+  case 9:return '咬钩等待 -'+(lv*4)+'% · 稀有鱼权重 +'+(lv*10)+'%';
+  default:return '专业加成随等级持续变强';
  }
 }
 function profNextText(i){
@@ -8938,7 +8943,7 @@ function profPanel(i){
  const clue=i===1&&lv>=3?'<br>🎣 今日稀有鱼线索：'+(fishPool().filter(f=>rare(f)).map(f=>f[0]+'（'+f.clue+'）').join('、')||'今天稀有鱼不在，雨夜再来'):'';
  panel(who(i)+' · '+PROF[i].name+'专业<br>等级 Lv'+lv+'「'+profTitle(i)+'」 · 已完成委托 '+jobs+' 次<br>'+
   '当前加成：'+profBonusText(i)+'<br>下一级：'+profNextText(i)+clue+
-  '<br>工具：'+(i===0?'锄头/水壶/种子袋':i===1?'鱼竿':i===2?'镐子（1次委托后斧头）':i===3?'采集篮':i===4?'食谱/围裙图案':'安家费/全村委托')+
+  '<br>工具：'+(i===0?'锄头/水壶/种子袋':i===1?'鱼竿':i===2?'镐子（1次委托后斧头）':i===3?'采集篮':i===4?'食谱/围裙图案':i===5?'安家费/全村委托':i===6?'烤炉/面粉':i===7?'药箱/草药':i===8?'琴/乐谱':'鱼竿/鱼饵') /*profText258*/+
   (npc(i).introDone?' ✅已解锁':' 🎓完成专业委托解锁：'+PROF[i].intro.reward),
   [['📜 看'+who(i)+'的委托',()=>requests(i)],['🚶 去找'+who(i),()=>visit(i)],
    ['🎓 全部专业',()=>profPanel()],['↩ 返回菜单',menu]]);
@@ -9482,7 +9487,7 @@ Object.assign(PRICE,{游戏机:800,游戏卡带:200});
 // 小妍优先,推广到其他好感满 NPC;村长(5)不参与。老存档无新字段也能读(全部 ||0 兜底)。
 function stayNight(){const m=clockMin();return G.min>=1440||m>=1080||m<360} // 18:00 后或清晨前
 function stayEligible(i){
- if(i==null||i<0||i>=5)return false; // 村长防护
+ if(i==null||i<0||i===5||i>=NPC.length)return false; /*loveStay258新村民可留宿,村长除外*/
  const n=npc(i),p=partner();
  if(p>=0&&p!==i)return false; // 已有恋人时不在别人家留宿
  return !!n.since||(n.love||0)>=100;
@@ -9490,7 +9495,7 @@ function stayEligible(i){
 function stayRefuseText(i){
  if(npcAsleep(i))return '💤 '+who(i)+'睡得正香，梦话：「'+dreamTalkLine(i)+'」'; // 睡着绝不说清醒拒绝台词
  if(!npcHome(i))return who(i)+'还没回来，屋里静悄悄的，桌上留着字条。';
- if(i>=5)return '村长把册子合上：「办公室的床是午休用的，年轻人回自己家睡，啊。」';
+ if(i===5)return '村长把册子合上：「办公室的床是午休用的，年轻人回自己家睡，啊。」';
  const p=partner();
  if(p>=0&&p!==i)return who(i)+'轻轻摇头：「你已经有'+who(p)+'啦，今晚还是回'+who(p)+'身边吧。」';
  if(!stayNight())return who(i)+'笑着摆手：「大白天的睡什么觉呀。等晚上天黑了，再来我家留宿吧。」';
@@ -9516,7 +9521,7 @@ const STAY_WAKE=[
 
 // v133:恋人同床含蓄亲密——只限真恋人清醒在家夜里,先明确同意,可选只抱着睡;睡着绝不触发
 const loverIntimateEligible133=s=>!!s&&!!s.since&&!s.asleep&&!!s.home&&!!s.night&&s.partner===s.self;
-const canLoverIntimate133=i=>i>=0&&i<5&&loverIntimateEligible133({since:npc(i).since,love:npc(i).love||0,
+const canLoverIntimate133=i=>i>=0&&i!==5&&i<NPC.length&& /*loveStay258*/loverIntimateEligible133({since:npc(i).since,love:npc(i).love||0,
  asleep:npcAsleep(i),home:npcHome(i),night:stayNight(),partner:partner(),self:i});
 const intimatePhase133=(t,mode='intimate')=>{
  if(t<1.6)return{phase:'talk',fade:0,hearts:0,close:0};
@@ -9856,19 +9861,20 @@ const villagers12=villagers;
 villagers=function(){villagers12();
  NPC.forEach((_,i)=>{const w=todaysWish(i);if(!w||w.done)return;
   const b=document.createElement('button');b.className='itemBtn wishBtn';
-  b.textContent=w.icon+' '+who(i)+'的愿望：'+(w.item?w.item+' ×1（背包 '+(G.bag[w.item]||0)+'/1）':WISH_TYPES[w.type][2])+' · 看怎么完成'+(npcAsleep(i)?' · 💤睡着了':npcGroggy(i)?' · 🥱迷糊中':'');
+  b.textContent=w.icon+' '+who(i)+'的愿望：'+(w.item?w.item+' ×1（'+((w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0)))+'/1）' /*baitText258*/:WISH_TYPES[w.type][2])+' · 看怎么完成'+(npcAsleep(i)?' · 💤睡着了':npcGroggy(i)?' · 🥱迷糊中':'');
   if(w.item)b.insertBefore(itemIconEl(w.item),b.firstChild||null);
   b.onclick=()=>wishPanel(i);P.appendChild(b)})};
 // 村庄生活面板：愿望逐条写明进度与获得方法
 lifePanel=function(){
+ if(typeof guest110==='function'&&guest110())return say('参观模式:村庄生活回自己村子再看'); /*guestLife258时钟塔绕过拦截*/
  const lines=NPC.map((_,i)=>{const w=todaysWish(i);if(!w)return '';
   return (w.done?'✅':'')+w.icon+' '+who(i)+'：'+w.text
-   +(w.item&&!w.done?'（背包 '+(G.bag[w.item]||0)+'/1 · '+itemSource(w.item)+'）':'')}).filter(Boolean);
+   +(w.item&&!w.done?'（'+((w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0)))+'/1 · ' /*baitText258*/+itemSource(w.item)+'）':'')}).filter(Boolean);
  panel('💗 村庄生活 · 温暖值 '+(G.warmth||0)+'（许愿喷泉可兑换）<br>'
   +(lines.length?'今日愿望（点下面按钮看详情/交付）：<br>'+lines.join('<br>'):'今天大家都没什么烦恼。')
   +'<br>幸福度：'+NPC.map((_,i)=>who(i)+' '+(npc(i).happy||0)).join(' · '),
   NPC.map((_,i)=>{const w=todaysWish(i);
-    return [w&&!w.done?w.icon+' 帮'+who(i)+'实现愿望'+(w.item?'（'+w.item+' '+(G.bag[w.item]||0)+'/1）':''):'💬 '+who(i)+'（'+npcStateText(i)+'）',
+    return [w&&!w.done?w.icon+' 帮'+who(i)+'实现愿望'+(w.item?'（'+w.item+' '+((w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0)))+'/1）':'') /*baitText258*/:'💬 '+who(i)+'（'+npcStateText(i)+'）',
      ()=>w&&!w.done?wishPanel(i):visit(i)]})
    .concat([['🌟 今日村民小事（关系事件）',relEventPanel],
     ['💗 村民关系网',relationPanel],['📺 村庄新闻台',newsPanel],
@@ -9883,7 +9889,7 @@ talk=function(i,line){
   line='「今天穿的是你送的「'+outfitOf90(i)+'」，早上从衣柜里挑的，好看吗？」'} // v91:穿赠送装时搭话提一句
  if(!line&&npc(i).chat!==G.day){const w=todaysWish(i);
   if(w&&!w.done)line='（头顶'+w.icon+'是我的愿望）'+w.text
-   +(w.item?' 你背包里有 '+(G.bag[w.item]||0)+' 个。'+itemSource(w.item)+'。拿到后点我头顶气泡，或在送礼界面点标🎯的'+w.item+'就能给我。'
+   +(w.item?' 你有 '+((w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0)))+' 个。' /*baitText258*/+itemSource(w.item)+'。拿到后点我头顶气泡，或在送礼界面点标🎯的'+w.item+'就能给我。'
            :' 点村民头顶气泡或「委托与村民」就能帮我完成啦。')}
  talk12(i,line);
 };
@@ -10276,6 +10282,7 @@ function softTone14(f){if(live())toneSoft(f,f*1.12,.14,.018)}
 
 // --- 平地/自然物交互:点/走近按圆键都有反馈,无纯装饰死物 ---
 function plainInteract14(x,y){
+ if(typeof guest110==='function'&&guest110())return false; /*guestPlain258客人点平地不采集不捡金*/
  const k=x+','+y,t=at(x,y),so=G.soil[k];
  // 野外采集物优先(点它也能捡,不只走过去)
  for(const [fx2,fy2,fk,item] of forage()){
@@ -11423,7 +11430,7 @@ load=function(){load29base();try{
  // 南扩地形变化:水面/码头/岛物件上的装饰与建筑清理回安全位
  const d=deco();
  for(const k in d){const [x,y]=k.split(',').map(Number);
-  if(at(x,y)==='water'||at(x,y)==='dock'||ISLAND29[k])delete d[k]}
+  if(at(x,y)==='water'||at(x,y)==='dock'||ISLAND29[k]){const dd=DECO[d[k].t];if(dd)add(dd[0].split('（')[0],1);delete d[k]}} /*decoValid258清理退成品不吞物*/
  for(const h of ['coop','barn'])if(G[h]&&G.buildPos&&G.buildPos[h]){
   const [bx,by]=G.buildPos[h];
   if([[bx,by],[bx+1,by],[bx,by+1],[bx+1,by+1]].some(([x,y])=>at(x,y)==='water'))
@@ -12344,6 +12351,8 @@ function decoValid36(x,y,t,ignoreKey){
  if(G.soil&&G.soil[k]&&G.soil[k].c!=null)return '这里种着作物,先收获再放'; // v119:已耕空田可放洒水器,作物格才拦
  if(G.soil&&G.soil[k]&&t!==5)return '这是耕好的田,只能放洒水器';
  if(built(x,y))return '这里已经有建筑了';
+ if(typeof interactAt==='function'&&interactAt(x,y))return '这里有设施,不能压着放'; /*decoValid258设施格不放装饰*/
+ if(typeof ISLAND29!=='undefined'&&ISLAND29[k])return '湖心岛物件这里不能放';
  if(typeof farmhouseAt27==='function'&&farmhouseAt27(x,y))return '这里是牧场小屋';
  if(typeof FARMHOUSE_FRONT27!=='undefined'&&FARMHOUSE_FRONT27.some(([a,b])=>a===x&&b===y))return '别堵牧场小屋门口通道';
  if(typeof PROTECTED5!=='undefined'&&PROTECTED5.has(k))return '别挡住门口/栅栏门通道';
@@ -16212,7 +16221,7 @@ wishPanel=function(i){
   items.push({label,fn:()=>completeWish(i,resp)}));
  items.push({label:'先这样，晚点再说',fn:close}); // v94:愿望框只留故事选择,杂项去聊天框
  const story93=wishStory93(i,w);
- const prog94=w.item?'🎯 想要 '+w.item+' ×1（背包有 '+(G.bag[w.item]||0)+'）'+((G.bag[w.item]||0)?'':'<br>🧭 '+itemSource(w.item)):'';
+ const prog94=w.item?'🎯 想要 '+w.item+' ×1（有 '+((w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0)))+'）'+(((w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0)))?'':'<br>🧭 '+itemSource(w.item)):''; /*baitText258*/
  panelItems(w.icon+' '+who(i)+'的愿望<br>'+story93.lead+'<br>'+story93.ask+(prog94?'<br>'+prog94:''),items);
 };
 const completeWish65base=completeWish;
@@ -16959,11 +16968,12 @@ const act67base=act;
 act=function(){
  const [tx,ty]=target();
  for(const i of [6,7,8,9]){const [hx,hy]=HOUSE67[i];
-  if(tx===hx+1&&ty===hy+2&&!open&&!scene)return room(i)}
+  if(tx===hx+1&&ty===hy+2&&!open&&!scene){if(typeof guest110==='function'&&guest110())return say('参观模式:村民在家时在户外等,不进屋打扰');return room(i)}} /*guestHouse258*/
  return act67base();
 };
 const tapWorld67base=tapWorld;
 tapWorld=function(wx,wy){
+ if(typeof guest110==='function'&&guest110()&&[6,7,8,9].some(i=>{const [hx,hy]=HOUSE67[i];return wx>=hx*16&&wx<(hx+4)*16&&wy>=hy*16&&wy<(hy+3)*16}))return say('参观模式:村民在家时在户外等,不进屋打扰'); /*guestHouse258*/
  for(const i of [6,7,8,9]){const [hx,hy]=HOUSE67[i];
   if(wx>=hx*16&&wx<(hx+4)*16&&wy>=hy*16&&wy<(hy+3)*16&&!open&&!scene){
    const [dx,dy]=NPC_DOOR_FRONT[i];
@@ -17203,6 +17213,10 @@ for(const arr252 of [EP_TITLES,EPISODES,SEASON_CHAT,letters])arr252.push(arr252.
 letters[9]=letters[7]; /*loveOpen255补齐新村民专属来信,防album越界*/
 letters[7]=['诊所的窗台','「窗台上的草药我多晒了一份。不是给病人，是想让你冬天也暖暖的。」','陪她晒草药','把窗台擦干净','林医生把草药束好递给你，耳尖有点红。','以后不舒服，第一时间告诉我，不许硬撑。'];
 letters[8]=['未写完的旋律','「这段旋律写了很久，结尾一直空着。直到你坐在旁边听，我才知道该怎么收。」','请她拉完','跟着哼结尾','琴声落下时，湖面正好起风，像替你们鼓掌。','以后的曲子，第一个听众都是你。'];
+LOVER_ASK133[6]='小枫把刚出炉的面包放凉，耳根发烫：「今晚……可以再靠近一点吗？烤炉边的位子，给你留好了。」';LOVER_ASK133[7]='林医生合上病历，声音很轻：「今晚想和你再亲近一点。你愿意吗？不愿意也没关系，健康最重要。」';LOVER_ASK133[8]='阿弦把琴靠在墙边，小声说：「今晚的最后一曲，想靠着你听完。可以再靠近一点吗？」';LOVER_ASK133[9]='小李挠挠寸头，脸比晚霞还红：「今晚……可以抱紧一点吗？你点头我才敢。」'; /*loveStay258*/
+LOVER_MORNING133[6]='小枫把最圆的面包塞给你：「昨晚睡得好沉。趁热吃，今天也来烤炉边。」';LOVER_MORNING133[7]='林医生醒来先摸了摸你的额头，笑了：「体温正常，心跳有点快。早餐清淡些。」';LOVER_MORNING133[8]='阿弦靠在你肩边哼了两句：「昨晚的旋律，我记下来了。早餐后拉给你听。」';LOVER_MORNING133[9]='小李五点就醒了，又躺回去陪你：「河边的鱼等一等没关系，你先睡够。」';
+STAY_WAKE[6]='小枫端来热面包和蜂蜜牛奶：「睡得好吗？烤炉边最暖和，趁热吃。」';STAY_WAKE[7]='林医生递来温水和清粥：「昨晚睡得沉吧？先喝水，再吃早餐。」';STAY_WAKE[8]='阿弦在窗边拉了两句晨曲：「醒啦？早餐在桌上，琴声下饭。」';STAY_WAKE[9]='小李五点就醒了,寸头上还沾着露水,说河边的鱼在等他。';
+letters[9]=['给钓友的信','河边的位置我给你留着,浮漂沉下去的时候,记得喊我。','陪他夜钓','送一枚贝壳','小李把最好的钓位让给你，浮漂一沉就喊你。','以后钓鱼，第一声都喊你。']; /*loveStay258小李来信不串林医生*/
 DREAMS[9]=[DREAMS[9]];STAY_DREAM_TALK[9]=[STAY_DREAM_TALK[9]]; // npcAlign252梦境数组化
 function nameTag69(i){return who(i)+(GENDER69[i]||'')}
 function migrateName69(){if(G.names&&G.names[7]==='麦麦')G.names[7]=''}
@@ -19023,7 +19037,7 @@ function coopStop95(){
  coopLive95=null}
 function coopMenu95(){
  panel('🏡 朋友来村里 · 线下同游<br>'+LOCAL_GUIDE95+
-  '<br>朋友的分身会进你的村子,一起逛公园:跷跷板坐两头、秋千并排荡、滑梯转盘摇摇马、气球摊比分数。朋友可以逛公园、玩游戏机、钓鱼、划船、聊天送礼;不能动农田、商店、建造和你的存档金币。',
+  '<br>朋友的分身会进你的村子,一起逛公园:跷跷板坐两头、秋千并排荡、滑梯转盘摇摇马、气球摊比分数。朋友可以逛公园、玩游戏机、钓鱼、划船、聊天; /*guestLife258送礼参观禁用文案对齐*/不能动农田、商店、建造和你的存档金币。',
   [['🏠 我当房主:朋友来我村里(生成二维码)',()=>localHost95({game:3,title:'朋友来村里',
      back:coopMenu95,onReady:a=>coopStart95('host',a)})],
    ['🙋 我加入:去朋友村里(扫房主二维码)',()=>localGuest95({game:3,title:'去朋友村里',
@@ -19406,6 +19420,7 @@ const act95base=act;
 act=function(){
  if(coopLive95&&coopLive95.role==='guest'&&!parkRide66){
   const [tx,ty]=target(),kind=FAC66[tx+','+ty];
+  if(deco()[tx+','+ty])return say('参观模式:这是朋友的村子,看看就好'); /*guestDeco258圆键不操作房主装饰*/
   if(coopGuestBlocked95(kind||at(tx,ty),tx,ty)){
    say('参观模式:这里看看就好,去公园/游戏机玩,或找村民聊天');return}}
  return act95base()};
@@ -20922,7 +20937,7 @@ tapWorld=function(wx,wy){
  if(guest110()&&!open&&!scene&&bm===null&&!buildPlace){
   const tx=Math.floor(wx/16),ty=Math.floor(wy/16),d=deco()[tx+','+ty];
   // 自建经济装饰(扫路捡金/洒水/收蜜)客人只看不拿
-  if(d&&[1,5,6].includes(d.t))
+  if(d) /*guestDeco258点按全装饰拦截*/
    return say('参观模式:这是朋友的村子,看看就好');
   if(at(tx,ty)==='home'){ // visitHome237点房主家门参观
    if(Math.hypot(G.x-120,G.y-104)<46)return room(-1,null,null,true);
@@ -23877,6 +23892,7 @@ function craft122(i){
 }
 let toolboxFrom122='world';
 function toolbox122(tab='全部',from){
+ if(typeof guest110==='function'&&guest110())return say('参观模式:不能用朋友的工具箱制造'); /*guestToolbox258*/
  if(from)toolboxFrom122=from;
  injectStyle41();
  const cats=['全部','围栏道路','装饰','农田设施'];
@@ -24438,7 +24454,7 @@ function viewport140(w=innerWidth,h=innerHeight){return{x:0,y:0,w,h,bg:'#17263d'
 const hud140base=hud;let bridgeClean140=false;
 hud=function(){
  if(!bridgeClean140){bridgeClean140=true;
-  try{const d=deco();for(let x=25;x<=36;x++)delete d[x+',38']}catch(e){} // 旧装饰不堵桥/东路
+  try{const d=deco();for(let x=25;x<=36;x++){const kk=x+',38';if(d[kk]&&at(x,38)==='bridge'){const dd=DECO[d[kk].t];if(dd)add(dd[0].split('（')[0],1);delete d[kk]}}}catch(e){} /*decoValid258只清桥面且退成品,东路合法装饰不删*/
  }
  hud140base()};
 const draw140base=draw;
@@ -29852,5 +29868,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v257')){sessionStorage.setItem('pf-reload-v257','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v257').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v258')){sessionStorage.setItem('pf-reload-v258','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v258').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
