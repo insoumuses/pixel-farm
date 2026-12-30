@@ -302,3 +302,7 @@
 - 画质联动knightLite214(流畅强制lite/高清不降级/自动看帧时恢复),战斗跳过重复全屏填充skipFill214,骑士绘制开平滑;绘制热路径:heroCache214套装装备品级预计算、txt字体缓存去letterSpacing、trailA214预解析rgba、骑士performance.now每帧一次now214。
 - 数值同步:skillDmg吃加点/武器星/装备/套装/品级,范围强化同步旋风/震地/突刺/新星判定+触发+挥砍弧视觉半径,闪避/技能冷却扫过按实际dodgeCdMax214/skillCdMax195,弓杖不画挥砍弧,刷怪/回收环按zoom在屏外knightSpawnRing214,飞剑选怪范围随视野knightViewHalf214,viewZoom214场景同步sim。
 - 构筑:genChoices双人流派都进池、进化判定看双人最高mechLv214;链式爆炸深度闸门explodeDepth214最多连爆2层不清场。营地:武器槽点击进武器页、升级页品级光晕、备选星级真实(星留槽位altStar214)、当前金边唯一(只当前武器)、加点网格pointsFit214行高可缩矮屏收紧不溢出。新年装饰未加。
+
+## v215 (2026-12-31)
+- 主动优化第二批续·街机审计(断言先行10红→2990全过):僵尸AI/自动瞄准/僵尸选玩家线性扫nearZombie215/nearPlayer215不filter+sort比较器hypot,分离平方早退sepSq215,刷怪计数不filter;雪球AI每敌评分只算一次foeScore215(视线不进比较器),道具线性选nearPickup215;合成楔住检测平方早退wedgeSq215。
+- 主世界审计:penFenceTiles缓存penFenceCache215(solid热路径不再每调用重建围栏Set,建筑位置变才失效);圆键候选ctxExec215走最外层act,不再绕过NPC田/雪人/圣诞等拦截(对角目标未变防递归);findPathTiles整数键+队列头指针pathInt215,不拼字符串键不q.shift()。新年装饰未加。
