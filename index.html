@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v212">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v213">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -220,9 +220,9 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .knightStageCard183 small{display:block;color:#7a5a34;line-height:1.4}
 @media (orientation:portrait){#P .knightStageGrid183{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #P .knightGrid179{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
-#P .knightGearGrid185{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:540px;margin:0 auto}
+#P .knightGearGrid185{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto} /*v213装备网格放宽*/
 #P .knightGearGrid185 button.knightStageCard183{padding:6px 4px}
-#P .knightGearGrid185 .knightStageCard183 canvas{width:min(72px,100%);height:auto} /*campFit200六卡一屏*/
+#P .knightGearGrid185 .knightStageCard183 canvas.gearCv213{width:min(150px,100%);height:auto;aspect-ratio:4/3} /*v213装备画布放大保比例*/
 @media (orientation:portrait){#P .knightGearGrid185{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}}
 /* v198:属性加点四卡2x2均衡铺满+点数圆点 */
 #P .knightPointsGrid198{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:14px;max-width:640px;height:min(56dvh,520px);margin:10px auto 0}
@@ -245,6 +245,21 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .knightOwned182 button{margin:0;padding:7px 12px;border-radius:999px}
 @media (orientation:portrait){#P .knightGrid179{grid-template-columns:1fr}}
 #P.shortPanel210{height:auto!important;max-height:calc(100dvh - 24px)}
+/* v213营地横屏一屏/竖屏画布不压扁/套装条不溢出 */
+#P .setPill213{max-width:100%;box-sizing:border-box;white-space:normal;word-break:break-word;text-align:center}
+#P .campArt213{aspect-ratio:42/25}
+@media (orientation:landscape) and (max-height:500px){
+ #P .campMain213{gap:8px!important}
+ #P .campCol213{gap:5px!important}
+ #P .campSlot213{width:76px!important;padding:2px!important}
+ #P .campSlot213 canvas{width:56px!important;height:37px!important}
+ #P .campSlot213 b{font-size:10px!important}
+ #P .campBag213{margin-top:4px!important}
+ #P .campBag213 button{width:68px!important}
+ #P .campBag213 canvas{width:52px!important;height:32px!important}
+ #P .campBtns213{margin-top:5px!important}
+ #P .campBtns213 button{min-height:44px!important}
+} /*campFit200 campFit213横屏:主区180+套装22+背包52+按钮44一屏放下*/
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="h" id="L"></div><div class="h" id="R"></div>
@@ -521,7 +536,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v212 · 2026-12-31';
+const VERSION='v213 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -1319,6 +1334,17 @@ function enterScene(paint,tap,autoClose=true){
   const r=cv.getBoundingClientRect();pressAt((e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height)};
  paintScene(0)
 }
+function hotGuard213(){ // v213:裁剪到场景内,被后画热区完全盖住的剔除(后画在上)
+ if(!scene||!hot||hot.length<2)return;
+ const co=scene.coord||{w:384,h:192};
+ const kept=[];
+ for(let i=hot.length-1;i>=0;i--){const a={...hot[i]};
+  a.x=Math.max(0,a.x);a.y=Math.max(0,a.y);
+  a.w=Math.min(a.w,co.w-a.x);a.h=Math.min(a.h,co.h-a.y);
+  if(a.w<=2||a.h<=2)continue;
+  if(kept.some(b=>a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h))continue;
+  kept.unshift(a)}
+ hot=kept}
 function pressAt(x,y){
  const b=[...hot].reverse().find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h); // hotGuard207后画在上
  if(b)b.fn();else if(scene&&scene.tap)scene.tap(x,y);
@@ -1351,6 +1377,7 @@ function paintScene(dt){
  scene.paint(dt);scene.acc88=0;
  ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
  if(scene?.autoClose)keycap(356,3,25,21,'关闭',exitScene,cream);
+ hotGuard213(); // v213重叠裁剪在基础paintScene内syncHot前,后画在上且sig不变不重建DOM
  syncHot()
 }
 function exitScene(){if(panelSceneOrigin105)panelSceneOrigin105.expires=performance.now()+1500; // v105:只给紧接着的返回面板用,防stale
@@ -5169,8 +5196,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v212'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v212'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v213'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v213'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13470,7 +13497,7 @@ function suikaMenu45(){
    ['🔑 输入房间码加入',suikaJoin45],
    ['↩ 返回菜单',menu]])}
 function suikaJoin45(prefill=''){
- panel('🔑 加入房间<br>输入朋友给的 6 位房间码，或直接点朋友分享的邀请链接。，不传个人信息。',
+ panel('🔑 加入房间<br>输入朋友给的 6 位房间码，或直接点朋友分享的邀请链接。不传个人信息。',
   [['↩ 返回',suikaMenu45]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
@@ -24984,18 +25011,7 @@ draw=function(){draw175base();
  if(t.dist>1){ctx.font='700 7px '+FONT_STACK;ctx.textAlign='center';
   ctx.fillStyle='#2b2118';ctx.fillText(t.dist+'格',ex,ey-27+bob)}};
 // 硬规则守卫:任何场景可点击矩形不得互相覆盖——后画的在上层,被压住的直接剔除
-const paintScene175base=paintScene;
-paintScene=function(dt){paintScene175base(dt);
- if(!scene||!hot||hot.length<2)return;
- const co207=scene.coord||{w:384,h:192}; // hotGuard207按场景逻辑尺寸裁剪不删,重叠后画在上
- const kept=[];
- for(let i=hot.length-1;i>=0;i--){const a={...hot[i]};
-  a.x=Math.max(0,a.x);a.y=Math.max(0,a.y);
-  a.w=Math.min(a.w,co207.w-a.x);a.h=Math.min(a.h,co207.h-a.y);
-  if(a.w<=2||a.h<=2)continue;
-  if(kept.some(b=>a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h))continue;
-  kept.unshift(a)}
- hot=kept;scene.sig='';syncHot()};
+// v213:hotGuard已移入基础paintScene(hotGuard213),此处不再包装清sig,热区DOM不每帧重建
 globalThis.__PF175={NB175,init175,check175,step175,target175,grantKit175,nbActive175};
 
 
@@ -26023,6 +26039,14 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   mat:carry?carry.mat|0:0,time:carry&&carry.time||0,bossAt:def.boss?600:360,bossDefeated:false,bossAddT:18,treasureT189:38,
   toSpawn:plan183.waves.slice(waveIdx0).reduce((a,w)=>a+w.count,0),
   spawnT:0,hitstop:0,nextId:1,bossSpawned:false,score:0,arena194:null};
+ function nearest213(x,y){ // v213线性扫最近怪,不分配不排序
+  let best=null,bd=1e18;
+  for(const e of state.enemies){if(e.hp<=0)continue;
+   const dd=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);if(dd<bd){bd=dd;best=e}}
+  return best}
+ function compact213(arr,keep){ // v213原地压实保引用,不每tick分配新数组
+  let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];
+  arr.length=w;return arr}
  function burst(x,y,n,col,spd=60){for(let i=0;i<n&&state.particles.length<KNIGHT179.maxParticles;i++){
   const a=rng()*6.283,sp=spd*(.35+rng());
   state.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-14,life:.3+rng()*.4,maxLife:.7,r:1.2+rng()*2,col})}}
@@ -26094,7 +26118,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(state.kills<=1||rng()<(over197?.0006:.002))add('mat',1)}}
  function mech190crit(p){return p&&p.prof&&p.prof.mech&&p.prof.mech.critnova190}
  function damageEnemy(e,amt,p,opts={}){
-  if(e.hp<=0||state.over)return;
+  if(e.dead213||state.over)return; // v213击杀只结算一次
+  if(e.hp<=0&&!opts.burnKill213)return; // v213燃烧致死也要走击杀/掉落结算
   let dmg=amt;
   if(e.shieldT>0&&!opts.heavy&&!opts.skill){dmg*=.15;
    state.events.push({type:'blocked179',x:e.x,y:e.y-18})}
@@ -26126,24 +26151,25 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const mech=p?p.prof.mech||{}:{};
   const setA=p&&p.stats.sets?p.stats.sets.active:{}; // v184套装机制真生效
   if(p&&!opts.chained){
-   if(setA.magma>=4){e.burnT=Math.max(e.burnT,2.2);e.burnDps=Math.max(e.burnDps,dmg*.16)}
+   if(setA.magma>=4){e.burnT=Math.max(e.burnT,2.2);e.burnDps=Math.max(e.burnDps,dmg*.16);e.burnBy213=p.seat}
    if(setA.snow>=4)e.slowT=Math.max(e.slowT||0,1.2);
    if(setA.snow>=6&&rng()<.12){e.freezeT=Math.max(e.freezeT,1);
     state.events.push({type:'mech179',kind:'freeze',x:e.x,y:e.y-22})}
-   if(crit&&setA.star>=6){const near=state.enemies.filter(o=>o!==e&&o.hp>0&&
-     Math.hypot(o.x-e.x,o.y-e.y)<92).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-
-     Math.hypot(b.x-e.x,b.y-e.y))[0];
+   if(crit&&setA.star>=6){let near=null,nd213=92*92; // v213线性扫
+    for(const o of state.enemies){if(o===e||o.hp<=0)continue;
+     const dd=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);
+     if(dd<nd213){nd213=dd;near=o}}
     if(near){state.events.push({type:'mech179',kind:'chain',x:e.x,y:e.y-12,x2:near.x,y2:near.y-12});
      damageEnemy(near,dmg*.5,p,{chained:true,angle:Math.atan2(near.y-e.y,near.x-e.x),knock:3})}}}
-  if(p&&(mech.freeze||p.prof.element)&&rng()<.14+p.prof.element*.05+((p.special186||{}).spx_freeze_deep?.12:0)){e.freezeT=(p.special186||{}).spx_freeze_deep?1.8:1.1;
+  if(p&&(mech.freeze||p.stats.element)&&rng()<.14+(p.stats.element||0)*.05+((p.special186||{}).spx_freeze_deep?.12:0)){e.freezeT=(p.special186||{}).spx_freeze_deep?1.8:1.1;
    state.events.push({type:'mech179',kind:'freeze',x:e.x,y:e.y-20})}
   if(p&&p.stats.weapon.elem&&!opts.elemProc&&rng()<p.stats.weapon.elem){
    const kind=p.stats.weapon.elemKind;
    if(kind==='frost')e.freezeT=Math.max(e.freezeT,.8);
-   else if(kind==='flame'||kind==='bleed'){e.burnT=2.2;e.burnDps=Math.max(e.burnDps,dmg*.18)}
+   else if(kind==='flame'||kind==='bleed'){e.burnT=2.2;e.burnDps=Math.max(e.burnDps,dmg*.18);e.burnBy213=p.seat}
    state.events.push({type:'mech179',kind:kind==='frost'?'freeze':'burn',x:e.x,y:e.y-22});
    if(e.hp>0)damageEnemy(e,dmg*.45,p,{chained:true,elemProc:true,angle:ang,knock:2})}
-  if(p&&(mech.burn||p.prof.element)&&rng()<.2+p.prof.element*.05){e.burnT=2.4;e.burnDps=dmg*((p.special186||{}).spx_burn_hot?.38:.22);
+  if(p&&(mech.burn||p.stats.element)&&rng()<.2+(p.stats.element||0)*.05){e.burnT=2.4;e.burnBy213=p.seat;e.burnDps=dmg*((p.special186||{}).spx_burn_hot?.38:.22);
    state.events.push({type:'mech179',kind:'burn',x:e.x,y:e.y-20})}
   if(mech.chain&&!opts.chained){const chainN186=(mech.chain||1)+((p.special186||{}).spx_chain_more?1:0); // chainLinear201线性取最近不排序
    const nears=[];for(const o of state.enemies){if(o===e||o.hp<=0)continue;
@@ -26153,7 +26179,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    const nears2=nears.map(x=>x[1]);
    for(const near of nears2){state.events.push({type:'mech179',kind:'chain',x:e.x,y:e.y-12,x2:near.x,y2:near.y-12});
     damageEnemy(near,dmg*.55,p,{chained:true,angle:Math.atan2(near.y-e.y,near.x-e.x),knock:3})}}
-  if(e.hp<=0){state.kills++;state.score+=e.score;if(e.boss)state.bossDefeated=true;
+  if(e.hp<=0&&!e.dead213){e.dead213=1;state.kills++;state.score+=e.score;if(e.boss)state.bossDefeated=true;
    burst(e.x,e.y-6,e.boss?34:14,e.col,86);
    state.events.push({type:'kill179',x:e.x,y:e.y-18,score:e.score,boss:!!e.boss});
    dropLoot(e);
@@ -26201,8 +26227,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
  function playerAttackHit182(p){
   const w=p.stats.weapon,mech=p.prof.mech||{};
   // 自动朝向最近怪,走位与目标选择仍靠玩家
-  const near=state.enemies.filter(e=>e.hp>0)
-   .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  const near=(p.near213&&p.near213.hp>0)?p.near213:nearest213(p.x,p.y); // v213复用tick的nearE
   if(near&&Math.hypot(near.x-p.x,near.y-p.y)<w.range*p.stats.rangeMul*1.5)
    p.face=Math.atan2(near.y-p.y,near.x-p.x);
   p.swingT=Math.max(.12,w.rate*.55);p.swingDir*=-1;p.combo++;
@@ -26250,14 +26275,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<((p.special186||{}).spx_quake_big?92:64))
     damageEnemy(e,p.stats.dmg*((p.special186||{}).spx_quake_big?.7:.5),p,{angle:Math.atan2(e.y-p.y,e.x-p.x),heavy:true})}
   if(p.cloneT>0){ // 影分身同步补刀
-   const ce=state.enemies.filter(e=>e.hp>0)
-    .sort((a,b)=>Math.hypot(a.x-p.cloneX,a.y-p.cloneY)-Math.hypot(b.x-p.cloneX,b.y-p.cloneY))[0];
+   const ce=nearest213(p.cloneX,p.cloneY); // v213线性扫
    if(ce&&Math.hypot(ce.x-p.cloneX,ce.y-p.cloneY)<52)
     damageEnemy(ce,p.stats.dmg*((p.special186||{}).spx_clone2_strong?1.0:.6),p,{angle:Math.atan2(ce.y-p.cloneY,ce.x-p.cloneX)})}}
  function playerAttack(p){ // 前摇短、命中脆、后摇可被闪避/技能取消
   const w=p.stats.weapon;
-  const near=state.enemies.filter(e=>e.hp>0)
-   .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  const near=(p.near213&&p.near213.hp>0)?p.near213:nearest213(p.x,p.y); // v213复用nearE
   if(near&&Math.hypot(near.x-p.x,near.y-p.y)<Math.max(96,w.range*p.stats.rangeMul*1.7))
    p.face=Math.atan2(near.y-p.y,near.x-p.x); // 自动朝向最近怪,减少操作负担
   p.atkCd=w.rate;p.atkPhase=1;p.atkWindup=w.windup||.04;p.atkBuffer=0;
@@ -26388,9 +26411,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const vLv=mech.vine190||0;
   if(vLv>0){p.t190.vine-=dt;
    if(p.t190.vine<=0){
-    const ts=state.enemies.filter(e=>e.hp>0&&!e.boss&&Math.hypot(e.x-p.x,e.y-p.y)<250)
-     .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))
-     .slice(0,vLv+2+(sp.spx_vine190_wide?3:0));
+    const ts=[],tsCap213=vLv+2+(sp.spx_vine190_wide?3:0); // v213线性取最近N只
+    for(const e of state.enemies){if(e.hp<=0||e.boss)continue;
+     const dd=(e.x-p.x)*(e.x-p.x)+(e.y-p.y)*(e.y-p.y);if(dd>=250*250)continue;
+     let pos=ts.length;while(pos>0&&ts[pos-1][0]>dd)pos--;
+     ts.splice(pos,0,[dd,e]);if(ts.length>tsCap213)ts.pop()}
+    for(let i=0;i<ts.length;i++)ts[i]=ts[i][1];
     p.t190.vine=ts.length?3.8-0.3*vLv:.3; // skillRetry200
     for(const e of ts){e.freezeT=Math.max(e.freezeT,0.9+0.4*vLv+(sp.spx_vine190_wide?0.9:0));
      e.slowT=Math.max(e.slowT||0,2.2);
@@ -26403,15 +26429,14 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(p.t190.vor<=0){p.t190.vor=5.2;p.vortex190T=2}
    if((p.vortex190T||0)>0){p.vortex190T-=dt;
     const R=140+24*xLv+(sp.spx_vortex190_big?60:0);
+    p.vortexTick200=(p.vortexTick200||0)-dt; // v213旋涡tick循环外只减一次,怪多不加速
+    const tick213=p.vortexTick200<=0;if(tick213)p.vortexTick200=.4;
     for(const e of state.enemies){if(e.hp<=0||e.boss||e.treasure189)continue;
      const dx=p.x-e.x,dy=p.y-e.y,dd=Math.hypot(dx,dy)||1;
-     if(dd<R&&dd>34){e.x+=dx/dd*105*dt;e.y+=dy/dd*105*dt}
-     if(dd<R&&(p.vortexTick200=(p.vortexTick200||0)-dt)<=0){}
-    }
-    if((p.vortexTick200||0)<=0){p.vortexTick200=.4; // v200旋涡固定tick不刷事件
-     for(const e of state.enemies){if(e.hp<=0||e.boss||e.treasure189)continue;
-      if(Math.hypot(p.x-e.x,p.y-e.y)<R)
-       damageEnemy(e,p.stats.dmg*.42,p,{chained:true,angle:Math.atan2(p.y-e.y,p.x-e.x),knock:0,noHitstop:true})}}}}
+     if(dd>=R)continue;
+     if(dd>34&&!e.rooted){e.x+=dx/dd*105*dt;e.y+=dy/dd*105*dt} // v213扎根不被吸走
+     if(tick213)damageEnemy(e,p.stats.dmg*.42,p,{chained:true,
+      angle:Math.atan2(p.y-e.y,p.x-e.x),knock:0,noHitstop:true})}}}
   // 丰收光环周期治愈
   const hLv=mech.harvest190||0;
   if(hLv>0){p.t190.har-=dt;
@@ -26427,7 +26452,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const generic=KNIGHT_CHOICES179.filter(c=>c.cls==='any'&&(players[0].prof.mech[c.id]||0)<3);
   const pick=arr=>arr.length?arr[Math.floor(rng()*arr.length)]:null;
   const out=[]; // v190:流派机制+通用机制(飞剑/环绕盾等)+构筑,技能池真能学满
-  const shuffled=[...classMech].sort(()=>rng()-.5);
+  const shuffled=[...classMech];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]} // v213洗牌不用随机比较器
   if(shuffled[0])out.push(shuffled[0]);
   const g190=pick(generic.filter(c=>!out.includes(c)));if(g190)out.push(g190);
   if(out.length<2&&shuffled[1])out.push(shuffled[1]);
@@ -26491,6 +26516,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='sp_magnet')p.magnet188=Math.min(135,(p.magnet188||0)+45);
   else if(id==='spx_leech_double')p.stats.leech+=.7;
   else if(id==='spx_dodgecd_long')p.stats.dodgeCd*=.75}
+ function refreshMechStats213(p){ // v213:mech等级变化后重算派生stats
+  const mech=p.prof.mech||{};
+  p.stats.leech=(mech.leech?0.45+0.45*mech.leech:0)+((p.special186||{}).spx_leech_double?.7:0);
+  const baseDodge=(mech.dodgecd?.85:1.5)*
+   (p.stats.sets&&p.stats.sets.active.star>=4?.8:1);
+  p.stats.dodgeCd=baseDodge*((p.special186||{}).spx_dodgecd_long?.75:1)}
  function applyRunChoice183(id){ // 局内升级学技能:只在本局生效,局外永久成长另算
   const mech=KNIGHT_CHOICES179.find(c=>c.id===id);
   const special=[...KNIGHT_SPECIAL186,...Object.values(KNIGHT_SKILL_SPECIAL186).flat()]
@@ -26499,7 +26530,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(special)state.runSkills186.special[id]=(state.runSkills186.special[id]||0)+1;
   else state.runSkills186.build[id]=(state.runSkills186.build[id]||0)+1;
   for(const p of players){
-   if(mech){p.prof.mech=p.prof.mech||{};p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+1)}
+   if(mech){p.prof.mech=p.prof.mech||{};p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+1);
+    refreshMechStats213(p)} // v213学卡后stats立即刷新,吸血/疾风闪不再全程无效
    else if(special)applySpecial186(p,id);
    else applyBuild186(p,id)}
   state.events.push({type:'levelup183',kind:id,runLevel:state.runLevel})}
@@ -26507,6 +26539,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   for(const p of players){p.prof.mech=p.prof.mech||{};
    for(const[id,n]of Object.entries(state.runSkills186.mech))
     p.prof.mech[id]=Math.min(3,(p.prof.mech[id]||0)+n);
+   refreshMechStats213(p); // v213续局重放同样刷新
    for(const[id,n]of Object.entries(state.runSkills186.build))
     for(let i=0;i<n;i++)applyBuild186(p,id);
    for(const[id,n]of Object.entries(state.runSkills186.special||{}))
@@ -26532,8 +26565,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     const p=players[state.deadSeat||0];
     if(state.choices[inp.choose].id==='revive'&&p&&p.reviveLeft>0){
      p.reviveLeft--;p.dead=false;p.hp=p.maxHp*.5;p.iframes=3;
-     state.projectiles=state.projectiles.filter(pr=>!pr.hostile);
-     state.zones=state.zones.filter(z=>!z.hostile);
+     compact213(state.projectiles,pr=>!pr.hostile);
+     compact213(state.zones,z=>!z.hostile);
      for(const e of state.enemies)if(!e.boss&&Math.hypot(e.x-p.x,e.y-p.y)<76){
       const a=Math.atan2(e.y-p.y,e.x-p.x);e.kx=(e.kx||0)+Math.cos(a)*260;e.ky=(e.ky||0)+Math.sin(a)*190}
      burst(p.x,p.y-8,28,'#ffd23f',104);state.phase='fight';
@@ -26577,7 +26610,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    state.waveToSpawn=70;state.toSpawn+=70;state.elitesLeft=rng()<.2?1:0; // endless197精英稀有防经济爆炸
    state.objective='怪潮不断 · 坚持到Boss登场';state.spawnT=Math.min(state.spawnT,.1)}
   const anchor197=players.find(q=>!q.dead)||players[0]; // v200anchor只找一次
-  for(const e of state.enemies){if(e.boss||e.treasure189||e.hp<=0)continue; // 屏外残怪回收
+  for(const e of state.enemies){if(e.boss||e.treasure189||e.rooted||e.hp<=0)continue; // 屏外残怪回收,扎根不挪
    if(Math.hypot(e.x-anchor197.x,e.y-anchor197.y)>900){
     const ang197=rng()*6.283,rr197=360+rng()*40;
     e.x=anchor197.x+Math.cos(ang197)*rr197;e.y=anchor197.y+Math.sin(ang197)*rr197;
@@ -26666,9 +26699,14 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     if(dd<96)inRange++}
    if(!nearE)for(const e of state.enemies){if(e.hp<=0)continue;
     const dd=Math.hypot(e.x-p.x,e.y-p.y);if(dd<nearD){nearD=dd;nearE=e}}
-   const skillRange195={whirl:96,slam:92,thrust:122,rain:195,nova:100,clone:135}[p.stats.weapon.skill]||96;
-   if(p.skillCd<=0&&nearE&&(nearD<skillRange195||(inRange>=2&&nearD<135)||
-    ((nearE.boss||nearE.elite)&&nearD<150))){ // v195单怪进范围也触发,不再等2只
+   p.near213=nearE; // v213普攻/命中复用,不再filter+sort
+   // v213触发半径=判定半径,不空放吃冷却:突刺104/新星84/旋风r+e.r/箭雨落点130
+   const whirlR213=((p.special186||{}).spx_whirl2_big?106:82)+(mech.whirl2||0)*7;
+   const skillRange195={whirl:whirlR213+(nearE?nearE.r:0),slam:92,thrust:104,
+    rain:130,nova:84,clone:135}[p.stats.weapon.skill]||96;
+   const skillBuff213=p.stats.weapon.skill==='clone'; // 分身是增益不会空放
+   if(p.skillCd<=0&&nearE&&(nearD<skillRange195||
+    (skillBuff213&&(inRange>=2&&nearD<135||(nearE.boss||nearE.elite)&&nearD<150)))){ // v213精英越级只给不空放技能
     if(p.atkPhase===2){p.atkPhase=0;p.atkCd=Math.min(p.atkCd,.05)}
     p.face=Math.atan2(nearE.y-p.y,nearE.x-p.x); // skillFace200:震地/突刺对准怪不砸空
     playerSkill(p)} // 技能充能好且时机合适自动释放
@@ -26681,18 +26719,21 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     const kd=Math.exp(-11*dt);e.kx*=kd;e.ky*=kd;
     /* v184无限地图无边界墙 */}
    e.flash-=dt;e.atkCd-=dt;e.shootCd-=dt;e.brokenT-=dt;e.shieldT-=dt;e.walk+=dt*7;
+   if((e.slowT||0)>0)e.slowT-=dt; // v213减速统一计时,野猪乌鸦毒雾花都过期
+   const slowMul213=(e.slowT||0)>0?.55:1;
    if(e.treasure189){e.kx=0;e.ky=0;continue} // v189宝箱/番茄怪静止不被挤动
    if(e.burnT>0){e.burnT-=dt;e.hp-=e.burnDps*dt;
     if(rng()<dt*8)burst(e.x,e.y-10,2,'#ff8a3a',34);
-    if(e.hp<=0){damageEnemy(e,0.01,players[0],{chained:true});continue}}
+    if(e.hp<=0){damageEnemy(e,0.01,players[e.burnBy213||0]||players[0],
+     {chained:true,burnKill213:true});continue}} // v213燃烧致死计击杀掉落,归燃烧来源
    if(e.freezeT>0){e.freezeT-=dt;continue}
    let t=null,td199=1e18;for(const q of players){if(q.dead)continue; // perf199不分配不排序选最近玩家
     const qd=(q.x-e.x)*(q.x-e.x)+(q.y-e.y)*(q.y-e.y);if(qd<td199){td199=qd;t=q}}
    if(!t)continue;
    const dx=t.x-e.x,dy=t.y-e.y,dist=Math.hypot(dx,dy)||1;
    e.face=dx>=0?1:-1;
-   const safe184=e.rooted?200:168; // v190屏外怪快速涌入,怪潮不断档
-   if(dist>safe184){const step184=Math.min(dist-safe184,dt*275);
+   const safe184=168; // v190屏外怪快速涌入,怪潮不断档
+   if(!e.rooted&&dist>safe184){const step184=Math.min(dist-safe184,dt*275); // v213扎根毒雾花不被快进挪动
     e.x+=dx/dist*step184;e.y+=dy/dist*step184}
    if(e.boss){
     if(def.bossMech==='chargeShield'){
@@ -26724,13 +26765,13 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    e.sporeCd=(e.sporeCd||0)-dt;e.stateT=Math.max(0,(e.stateT||0)-dt);
    if(e.type==='boar'){ // 野猪刨地预警→直线冲锋,闪开它会冲过头
     if(e.telegraph>0){e.telegraph-=dt;e.vx=0;e.vy=0;
-     if(e.telegraph<=0){e.stateT=.58;e.vx=dx/dist*225;e.vy=dy/dist*165;
+     if(e.telegraph<=0){e.stateT=.58;e.vx=dx/dist*225*slowMul213;e.vy=dy/dist*165*slowMul213;
       state.events.push({type:'enemy180',kind:'boarCharge',x:e.x,y:e.y-20})}}
     else if(e.stateT>0){e.x+=e.vx*dt;e.y+=e.vy*dt;
      if(dist<e.r+12&&e.atkCd<=0){e.atkCd=1.1;hurtPlayer(t,e.dmg*1.35)}}
     else if(e.chargeCd<=0&&dist>48&&dist<165){e.telegraph=.55;e.chargeCd=3.2;
      state.events.push({type:'enemy180',kind:'boarTelegraph',x:e.x,y:e.y-20})}
-    else if(dist>e.r+11){e.x+=dx/dist*e.speed*.72*dt;e.y+=dy/dist*e.speed*.72*dt}
+    else if(dist>e.r+11){e.x+=dx/dist*e.speed*.72*slowMul213*dt;e.y+=dy/dist*e.speed*.72*slowMul213*dt}
     else if(e.atkCd<=0){e.atkCd=.9;hurtPlayer(t,e.dmg)}
     /* v184无限地图无边界墙 */continue}
    if(e.type==='crow'){ // 乌鸦先盘旋,看准后俯冲掠过
@@ -26738,9 +26779,9 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      if(dist<e.r+11&&e.atkCd<=0){e.atkCd=1;hurtPlayer(t,e.dmg)}}
     else{const oa=e.walk*.55+(e.id||0),ox=t.x+Math.cos(oa)*76,oy=t.y-18+Math.sin(oa)*30;
      const od=Math.hypot(ox-e.x,oy-e.y)||1;
-     e.x+=(ox-e.x)/od*e.speed*1.25*dt;e.y+=(oy-e.y)/od*e.speed*1.25*dt;
+     e.x+=(ox-e.x)/od*e.speed*1.25*slowMul213*dt;e.y+=(oy-e.y)/od*e.speed*1.25*slowMul213*dt;
      if(e.diveCd<=0&&dist>42&&dist<190){e.diveCd=2.7;e.stateT=.52;
-      e.vx=dx/dist*245;e.vy=dy/dist*180;
+      e.vx=dx/dist*245*slowMul213;e.vy=dy/dist*180*slowMul213;
       state.events.push({type:'enemy180',kind:'crowDive',x:e.x,y:e.y-18})}}
     /* v184无限地图无边界墙 */continue}
    if(e.type==='poisonflower'){ // 毒雾花扎根不动,喷孢子+在脚下开毒区逼走位
@@ -26757,40 +26798,42 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     burst(e.x,e.y-12,14,'#ffb3d9',42);
     state.events.push({type:'enemy180',kind:'shroomSpore',x:e.x,y:e.y-22})}
    const want=e.ranged?112:e.r+11;
-   if((e.slowT||0)>0)e.slowT-=dt;
-   let mvx=dx/dist,mvy=dy/dist,spdMul=((e.slowT||0)>0?.55:1)*(e.elite?1.35:1.9); // v190小怪追速跟上怪潮
+   let mvx=dx/dist,mvy=dy/dist,spdMul=slowMul213*(e.elite?1.35:1.9); // v190小怪追速跟上怪潮
    if(e.type==='wolf'){const side=(e.id%2?1:-1);mvx+=(-dy/dist)*side*.72;mvy+=(dx/dist)*side*.72;
     const ml=Math.hypot(mvx,mvy)||1;mvx/=ml;mvy/=ml} // 狼群绕侧包抄
-   if(e.type==='slime')spdMul=Math.sin(e.walk*1.7)>0?1.55:.18; // 史莱姆一跳一停
-   if(e.type==='scarecrow')spdMul=Math.sin(e.walk*1.25)>0?1.35:.08; // 稻草人僵硬跳步
+   if(e.type==='slime')spdMul*=Math.sin(e.walk*1.7)>0?.82:.095; // v213史莱姆一跳一停,乘算不覆盖减速/精英
+   if(e.type==='scarecrow')spdMul*=Math.sin(e.walk*1.25)>0?.71:.042; // v213稻草人僵硬跳步,乘算不覆盖
    if(dist>want){e.vx=mvx*e.speed*spdMul;e.vy=mvy*e.speed*spdMul;e.x+=e.vx*dt;e.y+=e.vy*dt}
-   else if(e.ranged&&dist<72){e.x-=dx/dist*e.speed*.7*dt;e.y-=dy/dist*e.speed*.7*dt}
+   else if(e.ranged&&dist<72){e.x-=dx/dist*e.speed*.7*slowMul213*dt;e.y-=dy/dist*e.speed*.7*slowMul213*dt}
    else{e.vx=0;e.vy=0}
    if(e.ranged&&e.shootCd<=0&&dist<190){e.shootCd=2.2;
     fireProjectile(null,'acid',Math.atan2(dy,dx),e.dmg,
      {x:e.x,y:e.y-8,hostile:true,life:1.6,col:'#b8e05a'})}
    if(e.type==='exploder'&&dist<e.r+16){e.fuse+=dt;
-    if(e.fuse>.55){e.hp=0;burst(e.x,e.y-6,22,'#ffb340',96);
+    if(e.fuse>.55){e.hp=0;e.dead213=1;burst(e.x,e.y-6,22,'#ffb340',96);
      state.events.push({type:'boom179',x:e.x,y:e.y-14});
      for(const p of players)if(Math.hypot(p.x-e.x,p.y-e.y)<48)hurtPlayer(p,e.dmg);
      state.kills++;dropLoot(e)}}
    else if(!e.ranged&&dist<e.r+12&&e.atkCd<=0){e.atkCd=.85;hurtPlayer(t,e.dmg)}
    // perf199删重复怪群分离:sep191已做一次,不再每怪全表扫一遍
    /* v184无限地图无边界墙 */}
-  {const alive191=state.enemies.filter(e=>e.hp>0&&!e.treasure189); // sep191怪群分散不叠死
-   for(let i=0;i<alive191.length;i++)for(let j=i+1;j<alive191.length;j++){
-    const A=alive191[i],B=alive191[j],dx=B.x-A.x,dy=B.y-A.y;
+  {const alive191=state.enemies; // sep191怪群分散不叠死,v213不filter复制
+   for(let i=0;i<alive191.length;i++){const A=alive191[i];
+    if(A.hp<=0||A.treasure189)continue;
+    for(let j=i+1;j<alive191.length;j++){
+    const B=alive191[j];if(B.hp<=0||B.treasure189)continue;
+    const dx=B.x-A.x,dy=B.y-A.y;
     const min191=(A.r+B.r)*.82; // sepSq200平方距离早退
     if(dx*dx+dy*dy>=min191*min191)continue;
     const d191=Math.hypot(dx,dy);
     if(d191<min191){const push191=(min191-(d191||.01))*.5;
      const ux=d191?dx/d191:Math.cos(i*2.4+j),uy=d191?dy/d191:Math.sin(i*2.4+j);
-     const wA=A.boss?0:B.boss?1:.5,wB=B.boss?0:A.boss?1:.5;
+     const wA=(A.boss||A.rooted)?0:(B.boss||B.rooted)?1:.5,wB=(B.boss||B.rooted)?0:(A.boss||A.rooted)?1:.5; // v213分离不推扎根
      A.x-=ux*push191*wA*2*.5;A.y-=uy*push191*wA*2*.5;
-     B.x+=ux*push191*wB*2*.5;B.y+=uy*push191*wB*2*.5}}}
+     B.x+=ux*push191*wB*2*.5;B.y+=uy*push191*wB*2*.5}}}}
   if(state.arena194){for(const q of players)clampArena194(q);
    for(const e of state.enemies)clampArena194(e,e.boss?24:14)} // v194结界钳制
-  state.enemies=state.enemies.filter(e=>e.hp>0);
+  compact213(state.enemies,e=>e.hp>0); // v213原地压实
   // 投射物
   for(const pr of state.projectiles){
    pr.life-=dt;pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;
@@ -26814,7 +26857,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
       else damageEnemy(e,pr.dmg,p,{angle:pr.angle});
       if(pr.pierce>0)pr.pierce--;else pr.life=0;
       break}}}}
-  state.projectiles=state.projectiles.filter(pr=>pr.life>0); // v184无限地图投射物只按寿命回收
+  compact213(state.projectiles,pr=>pr.life>0); // v184无限地图投射物只按寿命回收
   // 陨石区/毒圈poisonZone192:预警淡圈不伤人,成型全色毒圈停留几秒持续伤害
   for(const z of state.zones){
    if(z.poison){
@@ -26830,7 +26873,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     if(z.hostile)for(const p of players)if(Math.hypot(p.x-z.x,p.y-z.y)<z.r){if(z.slow)p.slowT=1.6;hurtPlayer(p,z.dmg)}
     else for(const e of state.enemies)if(e.hp>0&&Math.hypot(e.x-z.x,e.y-z.y)<z.r)
      damageEnemy(e,z.dmg,players[z.seat||0],{skill:true,angle:-1.57})}}
-  state.zones=state.zones.filter(z=>!z.done);
+  compact213(state.zones,z=>!z.done);
   // 掉落磁吸拾取
   for(const d of state.drops){d.t-=dt;d.pop195=Math.max(0,(d.pop195||0)-dt*2.6);
    let p=null,pd200=1e18;for(const q of players){if(q.dead)continue; // dropSeek200线性寻人
@@ -26849,9 +26892,9 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     else if(d.kind==='power')state.powerT=d.val;
     else state.mat+=d.val;
     state.events.push({type:'pickup179',kind:d.kind,val:d.val,x:p.x,y:p.y-20,seat:p.seat})}}
-  state.drops=state.drops.filter(d=>d.t>0);
+  compact213(state.drops,d=>d.t>0);
   for(const q of state.particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=140*dt}
-  state.particles=state.particles.filter(q=>q.life>0);
+  compact213(state.particles,q=>q.life>0);
   if(!state.over&&state.phase==='fight'&&state.runXp>=state.xpNeed){
    state.phase='levelup';state.choices=genChoices();
    state.events.push({type:'levelupChoice183',runLevel:state.runLevel+1});return}
@@ -26908,29 +26951,50 @@ function knightSession179({role,id,send}){
  const state={phase:'lobby',mySeat:role==='host'?0:-1,stage:1,seed:0,
   seats:[{kind:'human',id:role==='host'?id:null,name:'房主',prof:null},
          {kind:'open',id:null,name:'等朋友',prof:null}],
-  inputs:[{},{}],game:null,full:false,hostProf:null};
+  inputs:[{},{}],game:null,full:false,hostProf:null,
+  startSeq213:0,clock213:0,inputAt213:-9}; // v213开局序号/客人输入超时
  function snapshot(){
   if(!state.game)return null;const s=state.game.state;
+  const R=v=>Math.round(v||0),R2=v=>Math.round((v||0)*100)/100; // v213坐标取整降流量
   return{stage:s.stage,phase:s.phase,over:s.over,won:s.won,choice:s.choice,
    choices:s.choices,restart183:s.restart183,deadSeat:s.deadSeat,kills:s.kills,gold:s.gold,xp:s.xp,mat:s.mat,score:s.score,
-   toSpawn:s.toSpawn,time:s.time,waveIdx:s.waveIdx,waves:s.waves,objective:s.objective,
-   runLevel:s.runLevel,runXp:s.runXp,xpNeed:s.xpNeed,bossAt:s.bossAt,bossSpawned:s.bossSpawned,arena194:s.arena194,
-   players:s.players.map(p=>({x:p.x,y:p.y,hp:p.hp,maxHp:p.maxHp,face:p.face,
-    dead:p.dead,atkCd:p.atkCd,dodgeCd:p.dodgeCd,skillCd:p.skillCd,skillCdMax195:p.skillCdMax195||4.6,skillFx195:p.skillFx195,swingT:p.swingT,fxMul186:p.fxMul186||1,
-    swingDir:p.swingDir,cloneT:p.cloneT,cloneX:p.cloneX,cloneY:p.cloneY,
-    shieldT:p.shieldT,skillCd:p.skillCd,vortex190T:p.vortex190T||0,step:p.step,dodgeT:p.dodgeT,vx:p.vx,vy:p.vy,weapon:p.prof.weapon,level:p.prof.level,
-    fly190:(p.fly190||[]).map(f=>({x:f.x,y:f.y,angle:f.angle})),
-    orbit190:p.orbit190?{activeT:p.orbit190.activeT,count:p.orbit190.count,
-     radius:p.orbit190.radius,angle:p.orbit190.angle,size199:p.orbit190.size199||12}:null})),
-   enemies:s.enemies.map(e=>({id:e.id,type:e.type,boss:e.boss,x:e.x,y:e.y,hp:e.hp,
-    maxHp:e.maxHp,r:e.r,col:e.col,flash:e.flash,walk:e.walk,face:e.face,
-    freezeT:e.freezeT,burnT:e.burnT,shieldT:e.shieldT,telegraph:e.telegraph,fuse:e.fuse,
-    name:e.name,weakName:e.weakName,stateT:e.stateT})),
-   projectiles:s.projectiles.map(pr=>({kind:pr.kind,x:pr.x,y:pr.y,angle:pr.angle,
-    hostile:pr.hostile,col:pr.col})),
-   drops:s.drops.map(d=>({kind:d.kind,val:d.val,big:d.big||0,pop195:d.pop195||0,x:d.x,y:d.y})),
-   zones:s.zones.map(z=>({x:z.x,y:z.y,r:z.r,t:z.t,tomato190:z.tomato190||0,warn192:z.warn192,life192:z.life192,hostile:z.hostile,poison:z.poison,meteor:z.meteor})),
-   particles:s.particles.slice(0,60),events:s.events.splice(0)}}
+   toSpawn:s.toSpawn,time:R2(s.time),waveIdx:s.waveIdx,waves:s.waves,objective:s.objective,
+   runLevel:s.runLevel,runXp:R(s.runXp),xpNeed:s.xpNeed,bossAt:s.bossAt,bossSpawned:s.bossSpawned,
+   arena194:s.arena194?{shape:s.arena194.shape,x:R(s.arena194.x),y:R(s.arena194.y),r:s.arena194.r}:null,
+   players:s.players.map(p=>{const prof=p.prof||{};
+    const helm=knightGearItem184(prof,'helmet'),neck=knightGearItem184(prof,'necklace'),
+     boot=knightGearItem184(prof,'boots');
+    return{x:R(p.x),y:R(p.y),hp:R(p.hp),maxHp:R(p.maxHp),face:R2(p.face),
+    dead:p.dead,atkCd:R2(p.atkCd),dodgeCd:R2(p.dodgeCd),skillCd:R2(p.skillCd),
+    skillCdMax195:p.skillCdMax195||4.6,
+    skillFx195:p.skillFx195?{kind:p.skillFx195.kind,t:R2(p.skillFx195.t),
+     dur:p.skillFx195.dur,r:R(p.skillFx195.r)}:null,
+    swingT:R2(p.swingT),fxMul186:p.fxMul186||1,
+    swingDir:p.swingDir,cloneT:R2(p.cloneT),cloneX:R(p.cloneX),cloneY:R(p.cloneY),
+    shieldT:R2(p.shieldT),vortex190T:R2(p.vortex190T||0),step:R2(p.step),
+    dodgeT:R2(p.dodgeT),vx:R(p.vx),vy:R(p.vy),weapon:prof.weapon,level:prof.level,
+    domSet:knightDominantSet184(prof), // v213客人同画面:主套装/装备色/武器品级
+    gearCols213:{helmet:KNIGHT_SETS184[helm.set].col,
+     necklace:KNIGHT_SETS184[neck.set].col,boots:boot.col},
+    grade189:knightGrade189(prof,prof.weapon),
+    fly190:(p.fly190||[]).map(f=>({x:R(f.x),y:R(f.y),angle:R2(f.angle)})),
+    orbit190:p.orbit190?{activeT:R2(p.orbit190.activeT),count:p.orbit190.count,
+     radius:R(p.orbit190.radius),angle:R2(p.orbit190.angle),size199:p.orbit190.size199||12}:null}}),
+   enemies:s.enemies.map(e=>({id:e.id,type:e.type,boss:e.boss,elite:!!e.elite,
+    treasure189:e.treasure189?1:0,sporeCd:R2(e.sporeCd||0), // v213补精英/孢子冷却/宝箱标记
+    x:R(e.x),y:R(e.y),hp:R(e.hp),maxHp:R(e.maxHp),r:e.r,col:e.col,
+    flash:R2(e.flash),walk:R2(e.walk),face:e.face,
+    freezeT:R2(e.freezeT),burnT:R2(e.burnT),shieldT:R2(e.shieldT),
+    telegraph:R2(e.telegraph),fuse:R2(e.fuse),
+    name:e.name,weakName:e.weakName,stateT:R2(e.stateT)})),
+   projectiles:s.projectiles.map(pr=>({kind:pr.kind,x:R(pr.x),y:R(pr.y),
+    angle:R2(pr.angle),hostile:pr.hostile,col:pr.col,big186:pr.big186||1})), // v213剑气大小同步
+   drops:s.drops.map(d=>({kind:d.kind,val:d.val,big:d.big||0,pop195:R2(d.pop195||0),x:R(d.x),y:R(d.y)})),
+   zones:s.zones.map(z=>({x:R(z.x),y:R(z.y),r:z.r,t:R2(z.t),tomato190:z.tomato190||0,
+    warn192:R2(z.warn192||0),life192:R2(z.life192||0),hostile:z.hostile,poison:z.poison,meteor:z.meteor})),
+   particles:s.particles.slice(0,60).map(q=>({x:R(q.x),y:R(q.y),r:q.r,col:q.col,
+    life:R2(q.life),maxLife:q.maxLife})),
+   events:s.events.splice(0)}}
  const api={state,snapshot,
   hello(prof){if(role==='guest')send({t:'hello179',from:id,prof})},
   sendInput(input){send({t:'input179',from:id,input})},
@@ -26942,10 +27006,14 @@ function knightSession179({role,id,send}){
    const profs=[state.hostProf||knightFresh179()];
    if(state.seats[1].kind==='human')profs.push(state.seats[1].prof||knightFresh179());
    state.game=knightSim179({stage:state.stage,seed:state.seed,profiles:profs});
+   state.startSeq213++;state.inputs=[{},{}];state.inputAt213=state.clock213;
    if(role==='host')send({t:'start179',from:id,stage:state.stage,seed:state.seed,
+    seq213:state.startSeq213,
     seats:state.seats.map(s=>({kind:s.kind,name:s.name}))})},
   tick(dt,localInput){
    if(role!=='host'||!state.game)return;
+   state.clock213+=dt;
+   if(state.clock213-state.inputAt213>.5)state.inputs[1]={}; // v213客人输入超时0.5s清零,不一直走
    state.inputs[0]=localInput||{};
    state.game.update(dt,state.inputs);
    if(state.game.state.over)state.phase='over'},
@@ -26955,12 +27023,22 @@ function knightSession179({role,id,send}){
     if(m.t==='hello179'){
      if(state.seats[1].kind==='human'&&state.seats[1].id!==m.from){
       send({t:'full179',from:id,to:m.from});return}
+     const wasHuman213=state.seats[1].kind==='human'&&state.seats[1].id===m.from;
      state.seats[1]={kind:'human',id:m.from,name:'朋友',prof:m.prof||knightFresh179()};
      send({t:'welcome179',from:id,to:m.from,seat:1,stage:state.stage,
       seats:state.seats.map(s=>({kind:s.kind,name:s.name}))});
-     if(state.phase==='playing')send({t:'start179',from:id,stage:state.stage,
-      seed:state.seed,seats:state.seats.map(s=>({kind:s.kind,name:s.name}))})}
-    else if(m.t==='input179'&&state.seats[1].id===m.from)state.inputs[1]=m.input||{};
+     if(state.phase==='playing'||state.phase==='over'){
+      if(!wasHuman213||!state.game||state.game.state.players.length<2){
+       // v213房主先开单人局客人后到:双人重建sim并广播,客人不再观战
+       state.phase='playing';
+       state.game=knightSim179({stage:state.stage,
+        seed:state.seed||(1+Math.floor(Math.random()*2147483646)),
+        profiles:[state.hostProf||knightFresh179(),state.seats[1].prof]});
+       state.startSeq213++;state.inputs=[{},{}];state.inputAt213=state.clock213}
+      send({t:'start179',from:id,stage:state.stage,
+       seed:state.seed,seq213:state.startSeq213,
+       seats:state.seats.map(s=>({kind:s.kind,name:s.name}))})}}
+    else if(m.t==='input179'&&state.seats[1].id===m.from){state.inputs[1]=m.input||{};state.inputAt213=state.clock213}
     else if(m.t==='bye179'&&state.seats[1].id===m.from){
      state.seats[1]={kind:'open',id:null,name:'等朋友',prof:null};state.inputs[1]={}}
    }else{
@@ -26968,6 +27046,8 @@ function knightSession179({role,id,send}){
      if(m.seats)state.seats=m.seats}
     else if(m.t==='full179'&&m.to===id)state.full=true;
     else if(m.t==='start179'){state.stage=m.stage;state.seed=m.seed;state.phase='playing';
+     state.startSeq213=(m.seq213!==undefined?m.seq213:state.startSeq213+1); // v213新局序号,场景据此复位
+     state.snap=null;
      if(m.seats)state.seats=m.seats}
     else if(m.t==='snap179'){state.snap=m.snap;
      if(m.snap&&m.snap.over)state.phase='over'}
@@ -27357,27 +27437,27 @@ function knightCampArt184(g,w,h,prof){ // 营地场景:黄昏/帐篷/篝火/旗�
 function knightGearPage184(){ // 装备页减法:六件一屏网格小卡,点任意件进单件放大换装/升级,X回营地
  const prof=knightProfile179(),st=knightStats179(prof);
  panel('🎒 装备<br><small>🪙'+prof.gold183+'</small>',[['↩ 返回',knightCamp183]]);
- const pill=document.createElement('div');
+ const pill=document.createElement('div');pill.className='setPill213';
  pill.style.cssText='display:table;margin:0 auto 12px;background:#fff3d6;color:#5a3418;'+
   'border:2px solid #c99a5a;border-radius:999px;padding:3px 14px;font-size:13px;font-weight:bold';
  pill.textContent=knightSetSummary184(prof);P.appendChild(pill);
  const grid=document.createElement('div');grid.className='knightGearGrid185';
  const card=(slot,label,star,draw)=>{const b=document.createElement('button');
   b.className='knightStageCard183';
-  const cv=document.createElement('canvas');cv.width=96;cv.height=72;
-  cv.style.cssText='position:static;width:96px;height:72px';
+  const cv=document.createElement('canvas');cv.width=160;cv.height=120;cv.className='gearCv213';
+  cv.style.cssText='position:static;display:block;margin:0 auto';
   draw(cv.getContext('2d'));b.appendChild(cv);
   const t=document.createElement('b');t.textContent=label;b.appendChild(t);
   const d=document.createElement('small');d.textContent='★'+star+'/5';b.appendChild(d);
   b.onclick=knightNav186(()=>slot==='weapon'?knightEquip179(knightGearPage184):knightUpgradeSlot184(slot));
   grid.appendChild(b)};
  card('weapon',st.weapon.name+'·'+KNIGHT_GRADES189[st.grade189].name+'品',st.weaponLv,
-  g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,96,72);
-   drawKnightSword179(g,14,40,-.5,st.weapon,1.9,st.grade189)});
+  g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,160,120);
+   drawKnightSword179(g,26,68,-.5,st.weapon,3.1,st.grade189)});
  for(const slot in KNIGHT_GEAR184){const it=knightGearItem184(prof,slot);
   card(slot,it.name,it.star,
-   g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,96,72);
-    drawKnightGearIcon184(g,slot,it,48,36,.92)})}
+   g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,160,120);
+    drawKnightGearIcon184(g,slot,it,80,60,1.5)})}
  P.appendChild(grid)}
 function knightUpgradeSlot184(slot){ // 单件放大+唯一升级选项,极简
  const prof=knightProfile179(),st=knightStats179(prof);
@@ -27493,7 +27573,7 @@ function knightCamp183(){knightBgmSet194('camp'); // campLayout202:人物中间,
  const prof=knightProfile179(),st=knightStats179(prof);
  panel('🏕️ 番茄骑士营地<br><small>Lv'+prof.level+' · 🪙'+prof.gold183+'</small>',[['↩ 返回',arcadeMenu100]]);
  const slotCard202=(slot)=>{
-  const b=document.createElement('button');b.className='knightStageCard183';
+  const b=document.createElement('button');b.className='knightStageCard183 campSlot213';
   b.style.cssText='width:86px;padding:3px 2px;min-height:0';
   const cv=document.createElement('canvas');cv.width=80;cv.height=52;
   cv.style.cssText='position:static;width:72px;height:47px;display:block;margin:0 auto';
@@ -27510,24 +27590,25 @@ function knightCamp183(){knightBgmSet194('camp'); // campLayout202:人物中间,
   t.textContent=label;b.appendChild(t); // campLayout202只显示品级名称,点开放大介绍
   b.onclick=knightNav186(()=>knightUpgradeSlot184(slot));
   return b};
- const main202=document.createElement('div');
+ const main202=document.createElement('div');main202.className='campMain213';
  main202.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;max-width:680px;margin:0 auto';
  const colL=document.createElement('div'),colR=document.createElement('div');
+ colL.className=colR.className='campCol213';
  colL.style.cssText=colR.style.cssText='display:flex;flex-direction:column;gap:7px';
  for(const slot of['weapon','gloves','chest'])colL.appendChild(slotCard202(slot));
  for(const slot of['helmet','necklace','boots'])colR.appendChild(slotCard202(slot));
- const cv=document.createElement('canvas');cv.width=420;cv.height=250;
- cv.style.cssText='position:static;width:auto;max-width:52vw;height:min(230px,32dvh);border-radius:14px';
+ const cv=document.createElement('canvas');cv.width=420;cv.height=250;cv.className='campArt213';
+ cv.style.cssText='position:static;width:min(420px,52vw,54dvh);height:auto;border-radius:14px'; // v213保42/25比例,竖屏不压扁
  knightCampArt184(cv.getContext('2d'),420,250,prof);
  main202.appendChild(colL);main202.appendChild(cv);main202.appendChild(colR);
  P.appendChild(main202);
- const info=document.createElement('div');
+ const info=document.createElement('div');info.className='setPill213';
  info.style.cssText='display:table;margin:5px auto 2px;background:#fff3d6;color:#5a3418;'+
   'border:2px solid #c99a5a;border-radius:999px;padding:2px 14px;font-size:12px;font-weight:bold';
  info.textContent=knightSetSummary184(prof);
  P.appendChild(info);
  // campBag202:下面所有获得装备横排自由挑选,点武器/备选直接换上
- const bag202=document.createElement('div');
+ const bag202=document.createElement('div');bag202.className='campBag213';
  bag202.style.cssText='display:flex;gap:8px;overflow-x:auto;max-width:680px;margin:6px auto 0;padding:2px';
  const bagCard202=(label,draw,fn,cur)=>{
   const b=document.createElement('button');b.className='knightStageCard183';
@@ -27559,7 +27640,7 @@ function knightCamp183(){knightBgmSet194('camp'); // campLayout202:人物中间,
     ()=>{if(knightSwapGear185(prof,slot,idx)){save();say('换上 '+altIt.name)}
      knightCamp183()},false)})}
  P.appendChild(bag202);
- const col=document.createElement('div');
+ const col=document.createElement('div');col.className='campBtns213';
  col.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;max-width:680px;margin:8px auto 0';
  const btn=(label,fn,big)=>{const b=document.createElement('button');
   b.className='knightStageCard183';
@@ -27872,6 +27953,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  let killHud192=-1,killPop192=0,killMile192=0,killMileN192=0; // killHud192剑+击杀数跳动里程碑
  function pushPop184(a){pops.push(a);if(pops.length>8)pops.splice(0,pops.length-8)} // pop191飘字上限8不遮主角
  let sim=null,session=null,client=null,snapDisp=null;
+ let lastStartSeq213=0,overSnap213=0; // v213新局复位/结算快照降频计数
  const queued={atk:false,dodge:false,skill:false,choose:undefined};
  if(mode==='solo'){const run183=knightResume183(prof,stage);
   sim=knightSim179({stage,seed:1+Math.floor(Math.random()*1e9),profiles:[prof],
@@ -27978,8 +28060,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  function drawKnight(p,i){
   const w=knightWeapon179(p.weapon||(p.prof&&p.prof.weapon)||'wood');
   disk(p.x,p.y+15,11,'rgba(0,0,0,.3)',3.6);
-  if(p.prof){const dom=knightDominantSet184(p.prof);
-   if(dom){ink.strokeStyle=KNIGHT_SETS184[dom].col;ink.globalAlpha=.8;
+  {const dom=p.domSet||(p.prof&&knightDominantSet184(p.prof)); // v213客人用快照domSet
+   if(dom&&KNIGHT_SETS184[dom]){ink.strokeStyle=KNIGHT_SETS184[dom].col;ink.globalAlpha=.8;
     ink.lineWidth=2.6;ink.beginPath();ink.ellipse(p.x,p.y+13,19,6,0,0,6.29);
     ink.stroke();ink.globalAlpha=1}}
   if(p.cloneT>0){ink.globalAlpha=.55;
@@ -28073,16 +28155,17 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   ink.lineTo(p.x,p.y-19+bob*.3);ink.lineTo(p.x+6,p.y-26+bob*.3);
   ink.lineTo(p.x+9,p.y-17+bob*.3);ink.closePath();ink.fill();
   rect(p.x-9,p.y-18+bob*.3,18,3,'#e8a13a');
-  if(p.prof){const helm=knightGearItem184(p.prof,'helmet');
-   ink.strokeStyle=KNIGHT_SETS184[helm.set].col;ink.lineWidth=3.4;
-   ink.beginPath();ink.arc(p.x,p.y-8+bob*.3,13.5,3.4,6.0);ink.stroke();
-   disk(p.x,p.y+7+bob*.3,3.2,KNIGHT_SETS184[knightGearItem184(p.prof,'necklace').set].col)}
+  {const gc213=p.gearCols213||(p.prof?{helmet:KNIGHT_SETS184[knightGearItem184(p.prof,'helmet').set].col,
+    necklace:KNIGHT_SETS184[knightGearItem184(p.prof,'necklace').set].col}:null); // v213装备色
+   if(gc213){ink.strokeStyle=gc213.helmet;ink.lineWidth=3.4;
+    ink.beginPath();ink.arc(p.x,p.y-8+bob*.3,13.5,3.4,6.0);ink.stroke();
+    disk(p.x,p.y+7+bob*.3,3.2,gc213.necklace)}}
   const fx=Math.cos(p.face)>=0?1:-1;
   disk(p.x-4+fx*2,p.y-7+bob*.3,1.7,'#222');disk(p.x+4+fx*2,p.y-7+bob*.3,1.7,'#222');
   ink.strokeStyle='#7a241c';ink.lineWidth=1.6;ink.beginPath();
   ink.arc(p.x+fx*1.5,p.y-3+bob*.3,3.6,.3,2.8);ink.stroke();
   // 小脚
-  const bootCol=p.prof?knightGearItem184(p.prof,'boots').col:'#5a3a1a';
+  const bootCol=(p.gearCols213&&p.gearCols213.boots)||(p.prof?knightGearItem184(p.prof,'boots').col:'#5a3a1a');
   rect(p.x-8+Math.sin(p.step||0)*3,p.y+8,7,4.4,bootCol);
   rect(p.x+2-Math.sin(p.step||0)*3,p.y+8,7,4.4,bootCol);
   // 盾牌(背向武器侧)
@@ -28124,7 +28207,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const swingA=p.skillFx195&&p.skillFx195.kind==='whirl'?p.skillFx195.t*17:
    p.swingT>0?(1-p.swingT/Math.max(.12,w.rate*.55)-.5)*w.arc*.8*(p.swingDir||1):.35; // v195旋风时剑绕身转
   drawKnightSword179(ink,p.x+Math.cos(p.face)*12,p.y-5+Math.sin(p.face)*8,
-   p.face+swingA,w,1.12*Math.min(1.6,p.fxMul186||1),knightGrade189(p.prof,w.id));
+   p.face+swingA,w,1.12*Math.min(1.6,p.fxMul186||1),p.grade189!==undefined?p.grade189:(p.prof?knightGrade189(p.prof,w.id):0)); // v213品级快照
   // hpBar197头顶血条:双人各一条,镜头拉高也清晰(边框+数值)
   if(i===mySeat())txt('▼',p.x,p.y-46,10,'#ffd23f');
   rect(p.x-23,p.y-40,46,9,'rgba(16,20,32,.82)');
@@ -28302,11 +28385,17 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    acc+=dt;
    while(acc>=1/60){acc-=1/60;session.tick(1/60,{...readInput()});commitQueued()}
    snapT-=dt;
-   if(snapT<=0){snapT=.09;client.send({t:'snap179',from:myId,snap:session.snapshot()})}}
+   if(snapT<=0){const over213=session.state.game&&session.state.game.state.over;
+    snapT=over213?1:.09; // v213结算后快照降频到1s,不无限刷流量
+    if(!over213||overSnap213<3){overSnap213=over213?overSnap213+1:0;
+     client.send({t:'snap179',from:myId,snap:session.snapshot()})}}}
   else{helloT-=dt;
    if(helloT<=0){helloT=1;if(session.state.mySeat<0)session.hello(prof)}
    inputT-=dt;
    if(inputT<=0){inputT=.06;session.sendInput({...readInput()});commitQueued()}}
+  if(session&&session.state.startSeq213!==lastStartSeq213){ // v213收到start179新局复位
+   lastStartSeq213=session.state.startSeq213;
+   rewarded=false;snapDisp=null;pops=[];lastWave183=-1;overSnap213=0}
   const v=view();
   knightBgmSet194(!v||paused183?'camp':v.over?null:(v.bossSpawned?'boss':'battle')); // v194战斗/Boss音乐,暂停转营地舒缓
   if(v&&mode==='solo'&&v.waveIdx!==lastWave183){lastWave183=v.waveIdx;
@@ -28617,5 +28706,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v212')){sessionStorage.setItem('pf-reload-v212','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v212').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v213')){sessionStorage.setItem('pf-reload-v213','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v213').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
