@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v263">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v264">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -632,7 +632,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v263 · 2026-12-31';
+const VERSION='v264 · 2026-12-31';
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5395,8 +5395,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v263'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v263'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v264'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v264'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13850,11 +13850,13 @@ function session45({role,id,send,now=()=>Date.now()}){ // gidSeq238合成对称g
   onMessage(m){
    if(!m||m.from===id)return;
    if(m.t==='hello'&&role==='host'){
-    if(state.peer238&&m.from!==state.peer238)return; // from绑定:只认已绑客人
+    if(state.peer238&&m.from!==state.peer238&&now()-state.lastSeen<8000)return; /*rebind264客人刷新stale后可重绑*/
+    if(m.from!==state.peer238)state.phase='lobby';
     if(state.phase!=='lobby')return;
     state.peer238=m.from;state.lastSeen=now();hostBegin238();return}
    if(m.t==='start'&&role==='guest'){
-    if(state.peer238&&m.from!==state.peer238)return; // 绑定房主from不符丢弃
+    if(state.peer238&&m.from!==state.peer238&&now()-state.lastSeen<8000)return; /*rebind264房主刷新stale后可重绑*/
+    if(m.from!==state.peer238){state.hostSeq238=0;state.gid238=null}
     const gate=startGate238(state,m);if(!gate)return; // 旧hostSeq拒绝
     state.peer238=m.from;state.lastSeen=now();
     if(gate==='same')return; // mergeStartSeq226同gid重复start不重置rewarded/分数
@@ -13865,15 +13867,15 @@ function session45({role,id,send,now=()=>Date.now()}){ // gidSeq238合成对称g
    state.lastSeen=now();
    if(m.t==='state'){
     if(!snapGate238(state,m))return; // seq乱序/重复不回退
-    state.oppScore=int238(m.score,0,1e7);state.oppBodies=bodiesClamp238(m.bodies);
+    state.oppScore=Math.min(int238(m.score,0,1e7),5000+Math.max(0,(now()-(state.startedAt226||now()))/1000)*3000);state.oppBodies=bodiesClamp238(m.bodies);/*mergeTimeout264分数按时长钳制防伪造*/
    }else if(m.t==='prop'){ // v57:互动道具同步去重
     if(propById57(m.prop)&&m.id&&!state.propIds.has(m.id)){
      state.propIds.add(str238(m.id,64));state.propEvents.push({prop:m.prop,id:m.id})}
    }else if(m.t==='attack'){
-    if(state.phase==='playing')state.pendingAttack=Math.min(5,state.pendingAttack+Math.max(0,Math.min(5,int238(m.n,0,5)))); // mergeCap232攻击总量封顶
+    if(state.phase==='playing'){const t264=now();state.attackLog264=(state.attackLog264||[]).filter(x=>t264-x<2000);const n264=Math.max(0,Math.min(5,int238(m.n,0,5)));if(state.attackLog264.length<3){for(let i=0;i<n264;i++)state.attackLog264.push(t264);state.pendingAttack=Math.min(5,state.pendingAttack+n264)}} /*mergeAttack264干扰果限速防无限续杯*/
    }else if(m.t==='timeoutReq244'){ // 房主权威判定唯一final
-    if(role==='host'&&state.phase==='playing'&&!state.final244){
-     state.oppScore=Math.max(state.oppScore,int238(m.score,0,1e7));
+    if(role==='host'&&state.phase==='playing'&&!state.final244&&now()-(state.startedAt226||0)>=175000){ /*mergeTimeout264未到时拒绝提前超时*/
+     state.oppScore=Math.max(state.oppScore,Math.min(int238(m.score,0,1e7),5000+Math.max(0,(now()-(state.startedAt226||now()))/1000)*3000));
      const result244=state.myScore>state.oppScore?'host':state.myScore<state.oppScore?'guest':'draw';
      state.final244=result244;
      state.phase=result244==='host'?'won':result244==='guest'?'lost':'draw';
@@ -13888,7 +13890,7 @@ function session45({role,id,send,now=()=>Date.now()}){ // gidSeq238合成对称g
    }else if(m.t==='rematch'){
     state.rematchOpp=true;api.checkRematch();
    }else if(m.t==='bye'){
-    if(state.phase==='playing')state.phase=(now()-(state.startedAt226||0)>20000)?'won':'draw'; // mergeByeGate226开局20秒内离开不判胜防刷
+    if(state.phase==='playing'){if(now()-(state.startedAt226||0)>20000&&state.myScore>0)state.phase='won';else{state.phase='draw';state.cancelled264=true}} /*mergeBye264秒退取消不发奖防循环刷*/
    }},
   checkRematch(){
    if(state.rematchMe&&state.rematchOpp&&role==='host')hostBegin238()},
@@ -13956,7 +13958,7 @@ function suikaLobby45(role,code){
 // --- 对战场景 ---
 function suikaBattle45(role,code,client95){
  const {X0,X1,TOP,FLOOR}=SUIKA_GEOM;
- const myId=role+'-'+Math.random().toString(36).slice(2,9);
+ let myId=role+'-'+Math.random().toString(36).slice(2,9);try{if(role==='guest'&&code){const k264='merge-id264-'+code;myId=sessionStorage.getItem(k264)||myId;sessionStorage.setItem(k264,myId)}}catch(e){} /*guestId264客人刷新夺回座位*/
  let status='连接中…',bodies=[],score=0,combo=0,lastMerge=-9,cool=0,aimX=192;
  let seq=[],seqIdx=0,cur=0,next=0,curExpr=0,nextExpr=0,over=false,started=false,countdown=0;
  let timeLeft=180,stateT=0,helloT=0,attackT=0,banner=null,particles=[];
@@ -13983,8 +13985,8 @@ function suikaBattle45(role,code,client95){
  }
  function finish(result){
   if(rewarded)return;rewarded=true; // suikaFinish207
-  const gold=arcadeGold32(result==='won'?60:result==='draw'?30:15);save();
-  banner=[result==='won'?'🏆 你赢啦 +'+gold+'金':result==='draw'?'🤝 平局 +'+gold+'金':'💪 输了 +'+gold+'金',3];
+  const gold=session.state.cancelled264?0:arcadeGold32(result==='won'?60:result==='draw'?30:15);save(); /*mergeBye264*/
+  banner=[session.state.cancelled264?'对方离开了,这局不算':result==='won'?'🏆 你赢啦 +'+gold+'金':result==='draw'?'🤝 平局 +'+gold+'金':'💪 输了 +'+gold+'金',3];
  }
  function drop(){
   if(!started||countdown>0||over||cool>0||session.state.phase!=='playing'||timeLeft<=0)return false; /*suikaAim257超时锁落果*/
@@ -19098,6 +19100,8 @@ function balloon95({seed,role='host',send=()=>{}}){
    .map(b=>({...b,y:196-(t-b.t0)*b.speed,
     bx:b.x+Math.sin(t*1.7+b.sway)*7}))},
   shoot(id,by,now){ // balloonSync210房主权威:连击在判定端算,客人不再少分
+   if(!Number.isInteger(id)||id<0||id>=schedule.length)return{ok:false}; /*balloonRate264畸形id不抛错*/
+   {const t264=typeof now==='number'?now:0;state.shootLog264=state.shootLog264||{};const log264=(state.shootLog264[by]||[]).filter(x=>t264-x<1);if(log264.length>=8)return{ok:false};log264.push(t264);state.shootLog264[by]=log264} /*balloonRate264射击限速*/
    const b=schedule[id];if(!b||state.hit[id]||state.over)return{ok:false};
    if(typeof now==='number'&&(now<b.t0-.3||196-(now-b.t0)*b.speed<=-24))return{ok:false}; // balloonShootGate228未来/已飞走不可打
    state.hit[id]=by;delete state.pending210[id];
@@ -19480,9 +19484,8 @@ music67=function(){
  const total=violinSong96.reduce((a,n)=>a+n[1],0);
  function settle(finished){
   if(settled)return;settled=true;
-  const frac261=Math.min(1,t/total),got=recoverSta(Math.round(10*frac261),'music');like(npc(8),Math.round(3*frac261)); /*musicText261提前离场按比例*/save();hud();
-  say(finished?'🎻 一曲拉完,体力 +'+got+',好感 +3':
-   '🎻 先听到这儿,体力 +'+got+',好感 +3')}
+  const frac261=Math.min(1,t/total),got=recoverSta(Math.round(10*frac261),'music'),like264=Math.round(3*frac261);like(npc(8),like264); /*musicLike264文案报实际好感*/save();hud();
+  say((finished?'🎻 一曲拉完,体力 +':'🎻 先听到这儿,体力 +')+got+(like264?',好感 +'+like264:''))}
  function leave(){
   settle(t>=total-.2);
   if(fromRoom)returnHome147();else{homeCtx=null;exitScene()}}
@@ -21716,7 +21719,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
      state.lastSeen[seat]=now();
      send({t:'welcome',from:id,gid:state.gid238,to:m.from,seat,mode:state.mode,seats:roster()});
      send({t:'roster',from:id,gid:state.gid238,seats:roster()});
-     if(state.phase==='over'){send(startMsg238());const sn257=snapshot();if(sn257)send({t:'snap',from:id,gid:sn257.gid,seq:sn257.seq,snap:sn257})} /*snowSeat257终局加入补终局快照不卡playing*/
+     /*snowSettle264终局后新加入只等下一局,不补发可结算终局快照白领奖*/
      if(state.phase==='playing'){ // snowMidJoin229中途加入不继承AI成绩:个人字段重置回出生点
       const pl229=state.game.state.players[seat],sp229=SNOW116.spawns[seat];
       Object.assign(pl229,{ai:false,name:'朋友'+(seat+1),x:sp229[0],y:sp229[1],vx:0,vy:0,kx:0,ky:0,hp:100,score:0,ball:SNOW116.minBall,alive:true,respawnT:0,iframes:1.5,combo:0,comboT:0,shieldT:0,powerT:0,chillT:0});
@@ -21757,6 +21760,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     else if(m.t==='snap'){
      if(!snapGate238(state,m))return; // gid匹配+seq递增,旧终局迟到不重复发奖
      const snap=snapClamp238('snow',m.snap);if(!snap)return;
+     state.lastSnapAt261=Date.now();/*snowSnap264守卫时间戳真赋值防第三方劫持*/
      state.snap=snap;if(snap.over)state.phase='over'}
     else if(m.t==='bye'){if(!state.gid238||m.gid===state.gid238)state.phase='hostleft'}}}};
  return api}
@@ -21863,7 +21867,7 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
   if(mid217){const me220=viewNow.players[mySeat()]||{};
    if(viewNow.timeLeft>SNOW116.time-20||!(me220.score>0||me220.ko>0))return} // snowMidGate220中途结算须打满20秒且有得分/KO,防2秒刷名次奖
   rewarded=true;
-  if(!settleOnce241('snow',(session&&session.state.gid238)||soloGid241,mySeat()))return say('❄️ 这局奖金已经领过啦'); // settleOnce241重进同房不重复结算
+  if(!settleOnce241('snow',(session&&session.state.gid238)||soloGid241,myId)) /*snowSettle264结算绑持久身份换座不重领*/return say('❄️ 这局奖金已经领过啦'); // settleOnce241重进同房不重复结算
   let rank,gold;
   if(viewNow.mode==='2v2'){const myTeam=viewNow.players[mySeat()].team;
    rank=(viewNow.teamScores||[]).findIndex(t=>t.team===myTeam)+1;
@@ -22742,7 +22746,9 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
       send({t:'roster',from:id,gid:state.gid238,seats:roster()})}}
    }else{ // guest绑定房主from
     if(m.t==='welcome'&&m.to===id){
-     if(state.hostId238&&m.from!==state.hostId238)return;
+     if(state.hostId238&&m.from!==state.hostId238&&Date.now()-(state.lastSnapAt264||0)<8000)return; /*rebind264房主刷新stale后可重绑*/
+     if(m.from!==state.hostId238){state.hostSeq238=0;state.gid238=null;state.snap=null}
+     state.full=false; /*fullClear264入座清满房*/
      state.hostId238=m.from;state.mySeat=int238(m.seat,0,3,-1);
      if(Array.isArray(m.seats))state.seats=m.seats.slice(0,4);
      if(['easy','normal','hard'].includes(m.difficulty))state.difficulty=m.difficulty;
@@ -22767,7 +22773,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
     else if(m.t==='snap'){
      if(!snapGate238(state,m))return;
      const snap=snapClamp238('zombie',m.snap);if(!snap)return;
-     state.snap=snap;if(snap.over)state.phase='over'}
+     state.lastSnapAt264=Date.now();state.snap=snap;if(snap.over)state.phase='over'}
     else if(m.t==='bye'){if(!state.gid238||m.gid===state.gid238)state.phase='hostleft'}}}};
  return api}
 let zombieSel165={difficulty:'normal',map:'farm'};
@@ -27319,8 +27325,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   if(state.over)return;
   if(state.hitstop>0){state.hitstop-=dt;dt*=.25} // 命中停顿
   state.time+=dt;
-  if(state.phase==='choice'){
-   const inp=inputs[0]||{};
+  if(state.phase==='choice'){state.choiceT264=(state.choiceT264||0)+dt; /*knightChoice264任一玩家可选+30秒超时不软锁*/
+   const inp=(inputs.find(q=>q&&q.choose!==undefined)||(state.choiceT264>30?{choose:0}:{}));
    if(inp.choose!==undefined&&state.choices[inp.choose]){
     state.choice=state.choices[inp.choose].id;
     state.over=true;state.won=true;state.phase='over';
@@ -27835,7 +27841,9 @@ function knightSession179({role,id,send}){
       gp.ghost223=true;gp.dead=false;gp.hp=Math.max(gp.hp,gp.maxHp*.5)}} // knightByeGhost223离开化身无敌不触发死亡弹窗
    }else{ // guest绑定房主from
     if(m.t==='welcome179'&&m.to===id){
-     if(state.hostId238&&m.from!==state.hostId238)return;
+     if(state.hostId238&&m.from!==state.hostId238&&Date.now()-(state.lastSnapAt264||0)<8000)return; /*rebind264*/
+     if(m.from!==state.hostId238){state.hostSeq238=0;state.gid238=null;state.snap=null}
+     state.full=false; /*fullClear264*/
      state.hostId238=m.from;state.mySeat=int238(m.seat,0,1,-1);
      state.stage=int238(m.stage,1,10,state.stage);
      if(Array.isArray(m.seats))state.seats=m.seats.slice(0,2)}
@@ -27852,7 +27860,7 @@ function knightSession179({role,id,send}){
     else if(m.t==='snap179'){
      if(!snapGate238(state,m))return; // gid+seq,旧终局迟到不重复发奖
      const snap=snapClamp238('knight',m.snap);if(!snap)return;
-     state.snap=snap;if(snap.over)state.phase='over'}
+     state.lastSnapAt264=Date.now();state.snap=snap;if(snap.over)state.phase='over'}
     else if(m.t==='bye179'){if(!state.gid238||m.gid===state.gid238)state.phase='hostleft'}}}};
  return api}
 
@@ -28762,7 +28770,7 @@ function knightLite214(ema,prev){ // v214与全局quality联动:流畅强制lite
  return ema>19?true:ema<17.2?false:prev}
 function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client176=null}={}){
  const prof=knightProfile179();
- const myId=mode+'-'+Math.random().toString(36).slice(2,9);
+ let myId=mode+'-'+Math.random().toString(36).slice(2,9);try{if(mode==='guest'&&code){const k264='knight-id264-'+code;myId=sessionStorage.getItem(k264)||myId;sessionStorage.setItem(k264,myId)}}catch(e){} /*guestId264*/
  let status=mode==='solo'?'':mode==='host'?'等朋友加入…':'连接中…';
  let closed=false,rewarded=false,pops=[],shake=0,acc=0,helloT=0,snapT=0,inputT=0,paused183=false,lastWave183=-1;
  let cam184=null,zoom197=.64,frameEma197=16,lite197=false;const lastPop184={}; // camZoom197镜头平滑/lite197动态画质
@@ -29235,7 +29243,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     if(!over213||overSnap213<3){overSnap213=over213?overSnap213+1:0;
      {const sn238=session.snapshot();if(sn238)client.send({t:'snap179',from:myId,gid:sn238.gid,seq:sn238.seq,snap:sn238})}}}}
   else{helloT-=dt;
-   if(helloT<=0){helloT=1;if(session.state.mySeat<0)session.hello(prof)}
+   if(helloT<=0){helloT=session.state.mySeat<0?1:4;session.hello(prof)} /*rebind264入座后也周期hello房主刷新可重绑*/
    inputT-=dt;chooseResendT238-=dt;
    {const snap238=session.state.snap;
     if(queued.choose!==undefined)pendingChoose238={choose:queued.choose,
@@ -29457,7 +29465,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     txt(c.name,x+48,128,12.5,'#4a3520','center',92);
     if(c.for186)txt('★超级进化',x+48,142,9,'#7c3aed');
     else if(c.lv198)txt('Lv'+c.lv198,x+48,142,9.5,'#b45309');
-    hot.push({x,y:86,w:96,h:62,label:c.name,fn:()=>{queued.choose=i;inputT=0}})})}
+    hot.push({x,y:86,w:96,h:62,label:c.name,fn:()=>{if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');return}queued.choose=i;inputT=0}}) /*knightChoice264非本人不假点*/})}
   if(v&&v.over){
    rect(62,46,260,126,'rgba(24,32,48,.96)');
    txt(v.won?'🏆 通关!':'🍅 倒下了…',192,64,16,v.won?sun:'#ff8fa3');
@@ -29879,5 +29887,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v263')){sessionStorage.setItem('pf-reload-v263','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v263').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v264')){sessionStorage.setItem('pf-reload-v264','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v264').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
