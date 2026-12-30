@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v253">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v254">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -631,7 +631,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v253 · 2026-12-31';
+const VERSION='v254 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -5390,8 +5390,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v253'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v253'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v254'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v254'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -22229,7 +22229,7 @@ const ZOMBIE165={arena:{x0:24,x1:1128,y0:24,y1:624},world:{w:1152,h:648},view:{w
   {id:'pierce',icon:'🏹',name:'穿透弹',desc:'子弹多穿1只僵尸'},
   {id:'multi',icon:'🎆',name:'双管火力',desc:'每发多1颗弹丸'},
   {id:'leech',icon:'🩸',name:'击杀回血',desc:'击杀回2点生命'},
-  {id:'magnet',icon:'🧲',name:'补给磁铁',desc:'拾取范围翻倍'},
+  {id:'magnet',icon:'🧲',name:'补给磁铁',desc:'拾取范围大涨' /*magnetText254*/},
   {id:'dashcd',icon:'💨',name:'冲刺精通',desc:'冲刺冷却 -35%'},
   {id:'combo',icon:'🔥',name:'连击大师',desc:'连击时间更长'}],
  events172:{normal:{name:'尸潮来袭',icon:'🧟'},rush:{name:'疾风尸潮',icon:'🌪️'},
@@ -26226,7 +26226,7 @@ const KNIGHT_SKILL_SPECIAL186={ // v186超级进化:技能满级(3级)+对应通
  armorbreak:[{id:'spx_armorbreak_deep',icon:'🪓',name:'碎甲加深',desc:'碎甲持续更久'}],
  pierce:[{id:'spx_pierce_long',icon:'🔱',name:'贯穿延长',desc:'突刺距离大涨'}],
  backthrust:[{id:'spx_backthrust_double',icon:'↩️',name:'回马枪重刺',desc:'反刺伤害大涨'}],
- split:[{id:'spx_split_five',icon:'🏹',name:'五箭齐发',desc:'一箭分五箭'}],
+ split:[{id:'spx_split_five',icon:'🏹',name:'多箭齐发',desc:'箭数大涨'} /*arrows254*/],
  explodearrow:[{id:'spx_explodearrow_big',icon:'💣',name:'爆炸扩圈',desc:'爆炸箭范围大涨'}],
  chain:[{id:'spx_chain_more',icon:'⚡',name:'连锁双跳',desc:'闪电多跳一个目标'}],
  meteor2:[{id:'spx_meteor2_double',icon:'☄️',name:'双倍陨石',desc:'陨石数量翻倍'}],
@@ -28785,7 +28785,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const r=knightReward179(v,prof);save();
   say('🍅 番茄骑士第'+v.stage+'关'+(v.won?'通关!':'失败,经验材料保留')+
    ',营地金币 +'+r.gold+(r.loot?' · 🎁'+(r.loot.copy189?'掉落同名备件 ':'掉落武器 ')+r.loot.name+(r.loot.copy189?'('+KNIGHT_GRADES189[r.loot.grade189].name+'品,可合成升品)':''):'')+
-   (r.lootGear?' · 🎁'+(r.lootGear.dup184?'重复装备拆材料+2':'掉落'+
+   (r.lootGear?' · 🎁'+(r.lootGear.dup184?'重复装备已存入备选栏' /*dupText254*/:'掉落'+
     r.lootGear.slotName+' '+r.lootGear.name+'(已装备)'):'')+
    ' · 局内技能已清空'+(r.leveled?' · 升级到 Lv'+prof.level+'!':''))}
  function leave(){
@@ -29827,5 +29827,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v253')){sessionStorage.setItem('pf-reload-v253','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v253').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v254')){sessionStorage.setItem('pf-reload-v254','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v254').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
