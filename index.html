@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v219">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v220">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -560,7 +560,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v219 · 2026-12-31';
+const VERSION='v220 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -3972,7 +3972,8 @@ function arcade(){
    txt('全部配对成功！',144,87,16,sun);txt('金币 +'+a.reward+'   经验 +10',144,111,10,mint);
    keycap(92,135,104,28,'再来一局',()=>{msg='';wire=null;start()})
   }
- },click)
+ },click);
+ if(scene){scene.cap88=1/60;scene.acc88=0} // linkCap220连连看60fps封顶不费电
 }
 // 逐层保留地形、点亮的灯和找到的遗物。每三层有一件独特藏品。
 const zones=[
@@ -5238,8 +5239,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v219'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v219'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v220'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v220'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -15095,7 +15096,7 @@ function ddzHost48({hostId,send,now=()=>Date.now(),turnMs=30000}){
   rematch(seat){
    if(!st.g||st.g.phase!=='over')return;
    st.rematchVotes.add(seat);
-   const humans=seats.map((s,i)=>s.kind==='human'?i:-1).filter(i=>i>=0);
+   const humans=seats.map((s,i)=>s.kind==='human'&&(i===0||s.connected)?i:-1).filter(i=>i>=0); // rematchOnline220断线座位不挡再来一局
    if(humans.every(i=>st.rematchVotes.has(i)))startGame();
    else broadcast()},
   onMessage(m){
@@ -18862,6 +18863,7 @@ function balloonScene95({seed,role,back}){
    r.bomb?'#ff8fa3':sun])}
  function throwDart113(x,y){
   if(live.over)return closeBalloon100();
+  if(live.t>=DUR)return; // balloonGrace220宽限期只结算在途镖,不再扔新镖
   if(live.darts.length>=4)return;
   live.darts.push({x,y,u:0});
   toneSoft(420,1500,.13,.028,0,'sawtooth')}
@@ -19614,7 +19616,7 @@ function ninja100({seed=1}={}){
     state.combo=0;state.flash=.35;state.hitstop=Math.max(state.hitstop,.09);state.shake=1;
     juice(f.x,f.y,'#ffb347',22);
     state.pops.push([f.x,f.y-14,'💥 炸弹!命-1','#ff8fa3',.9]);
-    if(state.lives<=0)state.over=true;
+    if(state.lives<=0){state.over=true;break} // sliceBreak220炸弹致死立即停切
     continue}
    sliced++;state.sliced++;
    state.combo=state.comboT>0?state.combo+1:1;state.comboT=.4;
@@ -21215,7 +21217,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     vx:Math.round(sh.vx),vy:Math.round(sh.vy),ball:sh.ball,
     r:Math.round(sh.r*10)/10,owner:sh.owner})),
    pickups:g.state.pickups.map(k=>({x:Math.round(k.x),y:Math.round(k.y),kind:k.kind,t:k.t})),
-   events:g.state.events.splice(0)};
+   events:[...g.state.events]}; // eventsCopy220快照拷贝不偷房主事件
   return snap}
  function swapTeam200(seat,team){ // setTeam200:与目标队AI座位交换,满队拒绝
   if(seat<0||seat%2===team)return seat>=0;
@@ -21247,7 +21249,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
      s.kind='ai';s.id=null;
      if(state.game)state.game.state.players[i].ai=true;
      send({t:'roster',from:id,seats:roster()})}});
-   state.game.update(dt,state.inputs);
+   state.game.update(dt,state.inputs);state.inputs.forEach(q=>{if(q)q.choose=undefined}); // chooseClear220选卡消费即清,连升不被旧下标自动选
    if(state.game.state.over)state.phase='over'},
   onMessage(m){
    if(!m||m.from===id)return;
@@ -21393,7 +21395,8 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
      life:.4+Math.random()*.3,r:1.3+Math.random()*2})}}}
  function finish(viewNow,mid217){
   if(rewarded||!viewNow||(!viewNow.over&&!mid217))return;
-  if(mid217&&viewNow.timeLeft>=SNOW116.time-2)return; // snowMidExit217刚开局退出不发,打过按当前名次结算
+  if(mid217){const me220=viewNow.players[mySeat()]||{};
+   if(viewNow.timeLeft>SNOW116.time-20||!(me220.score>0||me220.ko>0))return} // snowMidGate220中途结算须打满20秒且有得分/KO,防2秒刷名次奖
   rewarded=true;
   let rank,gold;
   if(viewNow.mode==='2v2'){const myTeam=viewNow.players[mySeat()].team;
@@ -21515,7 +21518,10 @@ function snowScene116({mode='solo',code='',back=arcadeMenu100,gameMode='ffa',cli
     while(acc>=1/60){acc-=1/60;session.tick(1/60,{...inp});
      inp.throw=false;inp.dodge=false}
     snapT-=dt;
-    if(snapT<=0){snapT=.1;client.send({t:'snap',from:myId,snap:session.snapshot()})}}}
+    if(snapT<=0){snapT=.1;client.send({t:'snap',from:myId,snap:session.snapshot()})}}
+   else if(session.state.phase==='over'&&(session.state.overSnap220||0)<3){ // snowOverSnap220终局补发3次客人能收到结算
+    snapT-=dt;if(snapT<=0){snapT=.15;session.state.overSnap220=(session.state.overSnap220||0)+1;
+     client.send({t:'snap',from:myId,snap:session.snapshot()})}}}
   else{ // guest
    helloT-=dt;
    if(helloT<=0){helloT=1;
@@ -22173,7 +22179,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
    grenades:s.grenades.map(g=>({x:g.x,y:g.y,tx:g.tx,ty:g.ty,t:g.t,dur:g.dur})),
    pickups:s.pickups.map(k=>({id:k.id,kind:k.kind,x:Math.round(k.x),y:Math.round(k.y),t:k.t})),
    barrels:s.barrels.map(b=>({id:b.id,x:b.x,y:b.y,r:b.r,hp:b.hp,alive:b.alive})),
-   events:s.events.splice(0)}}
+   events:[...s.events]}} /*eventsCopy220*/
  const api={state,start,snapshot,
   setSettings(difficulty,map){if(role!=='host')return;
    if(ZOMBIE165.difficulties[difficulty])state.difficulty=difficulty;
@@ -26161,11 +26167,13 @@ function knightStagePlan183(stage){
 function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记到当前波
  if(!prof||!state)return null;
  if(state.over){delete prof.run183;return null}
- prof.run183={stage:state.stage,wave:state.waveIdx||0,gold:state.gold|0,xp:state.xp|0,
-  mat:state.mat|0,kills:state.kills|0,buffs:{...(state.buffs183||{})},
-  runLevel:state.runLevel||1,runXp:state.runXp||0,time:state.time||0,
-  runSkills186:state.runSkills186?{mech:{...state.runSkills186.mech},
-   build:{...state.runSkills186.build},special:{...(state.runSkills186.special||{})}}:{mech:{},build:{},special:{}}}; // v186同一局续局保留已学技能
+ const ws220=state.waveStart220||state; // waveStart220断点回滚到波首,同波反复进出不能刷
+ prof.run183={stage:state.stage,wave:state.waveIdx||0,gold:ws220.gold|0,xp:ws220.xp|0,
+  mat:ws220.mat|0,kills:ws220.kills|0,buffs:{...(state.buffs183||{})},
+  hp220:ws220.hp220,revive220:ws220.revive220,
+  runLevel:ws220.runLevel||1,runXp:ws220.runXp||0,time:ws220.time||0,
+  runSkills186:(ws220.runSkills186||state.runSkills186)?{mech:{...(ws220.runSkills186||state.runSkills186).mech},
+   build:{...(ws220.runSkills186||state.runSkills186).build},special:{...((ws220.runSkills186||state.runSkills186).special||{})}}:{mech:{},build:{},special:{}}}; // v186同一局续局保留已学技能
  return prof.run183}
 function knightResume183(prof,stage){
  const r=prof&&prof.run183;
@@ -26179,10 +26187,10 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
  const rng=rng45(seed),def=KNIGHT_STAGES179[Math.max(0,Math.min(9,stage-1))];
  const players=profiles.map((prof,i)=>{
   const st=knightStats179(prof);
-  return{seat:i,prof:{...prof,mech:{...(prof.mech||{})}},stats:st,x:64,y:i?138:96,vx:0,vy:0,face:0,hp:st.maxHp,maxHp:st.maxHp,
+  return{seat:i,prof:{...prof,mech:{...(prof.mech||{})}},stats:st,x:64,y:i?138:96,vx:0,vy:0,face:0,hp:carry&&carry.hp220?Math.max(1,Math.min(st.maxHp,carry.hp220)):st.maxHp,maxHp:st.maxHp,
    atkCd:0,dodgeCd:0,skillCd:0,iframes:0,swingT:0,swingDir:1,combo:0,shieldT:0,shieldCd:4,
    atkBuffer:0,dodgeBuffer:0,skillBuffer:0,atkPhase:0,atkWindup:0,dodgeT:0,dodgeVx:0,dodgeVy:0,
-   cloneT:0,cloneX:0,cloneY:0,backthrust:0,dead:false,step:0,slowT:0,reviveLeft:1,reviveT:0}});
+   cloneT:0,cloneX:0,cloneY:0,backthrust:0,dead:false,step:0,slowT:0,reviveLeft:carry&&carry.revive220!==undefined?carry.revive220:1,reviveT:0}}); // waveStart220续局复活次数不重置
  const plan183=knightStagePlan183(stage);
  const waveIdx0=Math.max(0,Math.min(plan183.waves.length-1,startWave|0));
  const state={stage,def,plan183,waveIdx:waveIdx0,waves:plan183.waves.length,
@@ -26651,10 +26659,15 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     card.evo186=targets.length?'可触发:'+targets.map(k=>mechName(k)+
      '('+mechLv(k)+'/3级)').join(' ')+'进化':'选了可触发对应技能进化'}
    return card})}
+ function snapWaveStart220(){state.waveStart220={gold:state.gold,xp:state.xp,mat:state.mat,
+   kills:state.kills,runLevel:state.runLevel,runXp:state.runXp,time:state.time,
+   hp220:players[0]?players[0].hp:undefined,revive220:players[0]?players[0].reviveLeft:1,
+   runSkills186:{mech:{...state.runSkills186.mech},build:{...state.runSkills186.build},
+    special:{...(state.runSkills186.special||{})}}}} // waveStart220波首快照
  function startWave183(idx){
   state.waveIdx=idx;const w=plan183.waves[idx];
   state.objective=w.objective;state.waveEvent=w.event;state.waveToSpawn=w.count;
-  state.elitesLeft=w.elites;state.spawnT=.05;
+  state.elitesLeft=w.elites;state.spawnT=.05;snapWaveStart220();
   state.buffs183.dmg*=1.05; // 每推进一波星砂成长,越打越顺不拖沓
   if(w.event==='supply'){const ap=players[0];state.drops.push({id:state.nextId++,kind:'heal',val:50,x:ap.x+36,y:ap.y-24,t:25},
    {id:state.nextId++,kind:'power',val:20,x:ap.x-42,y:ap.y+18,t:25})}
@@ -26668,7 +26681,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='crit')p.stats.crit+=.04;
   else if(id==='range')p.stats.rangeMul+=.12;
   else if(id==='element')p.stats.element=(p.stats.element||0)+1;
-  else if(id==='leech')p.stats.leech+=.7}
+  else if(id==='leech'){p.leechBuild220=(p.leechBuild220||0)+1;p.stats.leech+=.7}} // leechBuild220构筑吸血层数
  function applySpecial186(p,id){ // v186特殊强化/超级进化效果:只在本局,有上限不膨胀
   p.special186=p.special186||{};p.special186[id]=(p.special186[id]||0)+1;
   if(id==='sp_giant'){p.fxMul186=Math.min(2.4,(p.fxMul186||1)*1.4);p.stats.rangeMul+=.15}
@@ -26684,7 +26697,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='spx_dodgecd_long')p.stats.dodgeCd*=.75}
  function refreshMechStats213(p){ // v213:mech等级变化后重算派生stats
   const mech=p.prof.mech||{};
-  p.stats.leech=(mech.leech?0.45+0.45*mech.leech:0)+((p.special186||{}).spx_leech_double?.7:0);
+  p.stats.leech=(mech.leech?0.45+0.45*mech.leech:0)+((p.special186||{}).spx_leech_double?.7:0)+(p.leechBuild220||0)*.7; // leechBuild220刷新不覆盖构筑吸血
   const baseDodge=(mech.dodgecd?.85:1.5)*
    (p.stats.sets&&p.stats.sets.active.star>=4?.8:1);
   p.stats.dodgeCd=baseDodge*((p.special186||{}).spx_dodgecd_long?.75:1)}
@@ -26710,6 +26723,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     for(let i=0;i<n;i++)applyBuild186(p,id);
    for(const[id,n]of Object.entries(state.runSkills186.special||{}))
     for(let i=0;i<n;i++)applySpecial186(p,id)}}
+ snapWaveStart220();
  if(carry&&state.runXp>=state.xpNeed){ // v186退出时待选的升级,续局立刻出三选一不吞
   state.phase='levelup';state.choices=genChoices();
   state.events.push({type:'levelupChoice183',runLevel:state.runLevel+1})}
@@ -26808,6 +26822,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     if(p.whirl195.tick<=0&&p.whirl195.t<p.whirl195.dur){
      p.whirl195.tick=.22;whirlTick195(p)}
     if(p.whirl195.t>=p.whirl195.dur){p.whirl195=null;p.skillFx195=null}}
+   if(p.shieldT>0&&p.shieldT<=5)p.shieldT=Math.max(0,p.shieldT-dt); // shieldDecay220圣光护盾3/5秒真衰减,99秒机制盾不动
    {const setA=p.stats.sets?p.stats.sets.active:{};
     if(setA.holy>=6||setA.field>=6)p.hp=Math.min(p.maxHp,p.hp+dt*1.4);
     p.setT184=(p.setT184||0)-dt;
@@ -27163,7 +27178,7 @@ function knightSession179({role,id,send}){
     life192:R2(z.life192||0),hostile:z.hostile,poison:z.poison,meteor:z.meteor})),
    particles:s.particles.slice(0,60).map(q=>({x:R(q.x),y:R(q.y),r:q.r,col:q.col,
     life:R2(q.life),maxLife:q.maxLife})),
-   events:s.events.splice(0)}}
+   events:[...s.events]}} /*eventsCopy220*/
  const api={state,snapshot,
   hello(prof){if(role==='guest')send({t:'hello179',from:id,prof})},
   sendInput(input){send({t:'input179',from:id,input})},
@@ -28906,5 +28921,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v219')){sessionStorage.setItem('pf-reload-v219','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v219').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v220')){sessionStorage.setItem('pf-reload-v220','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v220').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
