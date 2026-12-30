@@ -370,3 +370,4 @@
 | v262 | 骑士僵尸审计:箭雨朝天假技能/客人死亡弹窗软锁/AI切枪每帧轮换/流派卡无受益人/冲刺封顶假卡/怪潮事件丢失/幽灵接管继承构筑/双管支配/盔甲无封顶/樱花近支配/挥砍弧与判定不一致/剑气巨大化判定不放大/附加文案全燃烧/医疗包满血堵死/热路径filter分配 | arrowRain262/deadTimeout262/zombieAiSwitch262/schoolLabel262/eventCoalesce262/ghostReset262 |
 | v263 | 主世界审计:长按搬移丢src224无限刷金/客人每日上限按房主日/天气同季重随 | lpSrc263/guestDay263/seasonGuard263 |
 | v264 | 街机审计:雪球终局白领/合成秒退刷金伪造分数/房主刷新重绑/客人id持久/气球限速/干扰限速/骑士选奖假钮/雪球劫持守卫/满房标记/演奏文案 | snowSettle264/mergeBye264/rebind264 |
+| v265 | UI审计:水族馆DOM重建/留宿职业重叠/房主时间钳制/邀请未知游戏/邀请盖建造条/经验球分配/名牌链/txt测量 | aquariumDyn265/stayOverlap265/hostTime265 |
