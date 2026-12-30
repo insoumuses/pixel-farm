@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v262">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v263">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -632,7 +632,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v262 · 2026-12-31';
+const VERSION='v263 · 2026-12-31';
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -1374,7 +1374,7 @@ const bHud=hud;hud=function(){bHud();if(bm!=null)A.textContent=bm<0?'拆除':'�
 const bMenu=menu;menu=function(){bMenu();const b=document.createElement('button');b.textContent='🔨 建造与布置';b.onclick=buildMenu;P.appendChild(b)};
 // 每天随机出现的野外物品，走过去就捡起
 function forage(){const s=season(),out=[];let n=G.day*7919;const r=m=>{n=(n*16807)%2147483647;return n%m};for(let i=0;i<60&&out.length<8;i++){const x=1+r(46),y=1+r(45),k=x+','+y;if(at(x,y)=='g'&&!deco()[k]&&!built(x,y)&&!(x>=4&&x<=5&&y>=5&&y<=6))out.push([x,y,k,s==3?'贝壳':['野花','蘑菇','贝壳'][r(3)]])}return out}
-const picked=()=>G.picked&&G.picked.day==G.day?G.picked:(G.picked={day:G.day,k:{}});
+const picked=()=>{const d=localDay228();return G.picked&&G.picked.day==d?G.picked:(G.picked={day:d,k:{}})};/*guestDay263*/
 const wDraw=draw;draw=function(){wDraw();const [cx,cy]=cam(),t=performance.now();
  for(const [x,y,k,item] of forage()){if(picked().k[k])continue;const px=x*16+8-cx,py=y*16+10-cy;if(Math.hypot(x*16+8-G.x,y*16+8-G.y)<11&&!(typeof guest110==='function'&&guest110())){picked().k[k]=1;/*forageGuest219*/const q=G.basket&&Math.random()<.35+.06*profLv(3)?2:1;if(profLv(3)>=4&&Math.random()<.05+.02*profLv(3)){add('蜂蜜',1);say('🌼 采集专业：花丛里还藏着一罐蜂蜜！')}add(item,q);say('捡到'+item+(q>1?'×2（采集篮）':''));if(live())tone(700,1400,.15,'sine',.08);save();continue}
   gnd(()=>{if(item=='蘑菇'){R2('#f4e3c0',px-1,py,3,4);oval('#c9452f',px,py,4,2.5);R2('#fff',px-2,py-1,1,1)}else if(item=='野花'){R2('#3a8a35',px,py,1,5);oval('#c58cff',px,py-1,3,3);R2('#ffe36b',px-.5,py-1.5,1.5,1.5)}else{oval('#f6d5c4',px,py+2,3.5,2.5);R2('#d89a86',px,py,.5,4)}R2('#fff',px+4,py-4+Math.sin(t/200+x)*1.5,1,1)})}
@@ -5395,8 +5395,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v262'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v262'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v263'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v263'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -7313,7 +7313,7 @@ function seasonPanel(){if(typeof guest110==='function'&&guest110())return say('�
  const names=['🌸 春天','☀️ 夏日','🍁 秋天','❄️ 冬天'];
  panel('🌦 自由选择四季 · 现在是'+SE[season()]+'季'+(cur<0?'（自然流转）':'（已锁定）')+'<br>切换立刻生效：景色、作物季节、天气倾向、村民台词和新委托都会变（已接的委托不变）。锁错季节时，不合季的作物会在睡觉结算时枯萎。',
   names.map((n,i)=>[(cur===i?'● ':'')+n,()=>{if(cur===i)return say('已经是'+SE[i]+'季啦'); /*seasonSame225同季节不重随天气*/ G.seasonChoice=i;rerollWeather32();save();chime(523,784);seasonPanel();say('季节切换为'+SE[i]+'季')}])
-  .concat([[cur<0?'● 🔄 自然流转（按天数）':'🔄 恢复自然流转',()=>{G.seasonChoice=-1;rerollWeather32();save();seasonPanel();say('恢复自然流转，现在是'+SE[season()]+'季')}],['↩ 返回菜单',menu]]))
+  .concat([[cur<0?'● 🔄 自然流转（按天数）':'🔄 恢复自然流转',()=>{if(cur<0)return say('已经是自然流转啦');/*seasonGuard263*/G.seasonChoice=-1;rerollWeather32();save();seasonPanel();say('恢复自然流转，现在是'+SE[season()]+'季')}],['↩ 返回菜单',menu]]))
 }
 const menuBatch2=menu;
 menu=function(){
@@ -7929,7 +7929,7 @@ function recoverSta(amount,source){
  clampSta();
  let gain=Math.max(0,Math.floor(amount));
  if(source){
-  if(!G.restUse||G.restUse.day!==G.day)G.restUse={day:G.day,counts:{},swingTotal:0};
+  {const d263=localDay228();if(!G.restUse||G.restUse.day!==d263)G.restUse={day:d263,counts:{},swingTotal:0}}/*guestDay263*/
   if(source==='swing'){
    if(G.restUse.swingTotal>=20)return 0;
    gain=Math.min(gain,20-G.restUse.swingTotal);
@@ -10791,6 +10791,7 @@ function showHudPop24(anchor){
 }
 function rerollWeather32(){const s=season(),r=Math.random();G.w=s==3?(r<.5?4:r<.8?1:0):r<.6?0:r<.75?1:r<.93?2:3} // v32:换季天气同步
 function setSeason24(i){ // i=-1 自然流转;与设置里 seasonPanel 同一状态/存档
+ const cur263=G.seasonChoice==null?-1:G.seasonChoice;if(i===cur263){say(i<0?'已经是自然流转啦':'已经是'+SE[i]+'季啦');return}/*seasonGuard263同季不重随*/
  G.seasonChoice=i;rerollWeather32();save();chime(523,784);hud();
  say(i<0?'恢复自然流转，现在是'+SE[season()]+'季':'季节切换为'+SE[i]+'季');
 }
@@ -11492,7 +11493,7 @@ draw=function(){
  objDraw(36,37,(x,y)=>{oval('#00000030',x,y+6,9,2.4);
   R2('#6b4423',x-8,y-3,16,9);R2('#8a5a30',x-8,y-6,16,4);
   R2('#c99a3a',x-8,y-2.6,16,1.6);R2('#ffd23c',x-1.6,y-3.4,3.2,4.4);
-  if(G.islandChestDay!==G.day)R2('#fff2cc',x-1,y-11+Math.sin(t*3)*1.4,2,2)});
+  if(G.islandChestDay!==localDay228())/*guestDay263*/R2('#fff2cc',x-1,y-11+Math.sin(t*3)*1.4,2,2)});
  for(const [tx,ty] of [[32,40],[10,36],[16,42]])objDraw(tx,ty,(x,y)=>{
   oval('#00000030',x,y+6,10,2.4);R2('#6b4423',x-9,y-2,18,2.6);R2('#a8763f',x-9,y+2,18,3.4);
   R2('#4a2f1c',x-7,y+5.4,2.4,3.4);R2('#4a2f1c',x+4.6,y+5.4,2.4,3.4)});
@@ -16064,7 +16065,7 @@ function lpFire58(){
  if(typeof live==='function'&&live()&&typeof toneSoft==='function')toneSoft(520,780,.14,.03);
  if(m.kind==='deco'){
   const k=m.tx+','+m.ty,old=deco()[k];if(!old){lp58=null;return}
-  bm=-2;moving36={t:old.t,n:old.n||0,ready:old.ready,from:k};lpMode58=true;
+  bm=-2;moving36={t:old.t,n:old.n||0,ready:old.ready,from:k,src224:old.src224}/*lpSrc263*/;lpMode58=true;
   tapSel={x:m.tx,y:m.ty,label:'放这里',at:performance.now()};
   Q.style.visibility='hidden';bar.style.display='block';
   bar.textContent='📦 拿着'+m.name+' · 圆键放下 ✕';
@@ -16376,8 +16377,8 @@ let parkRide66=null,parkLast66=0;
 function parkFavor66(i){
  if(i==null||i<0)return '';
  G.parkFavorDay=G.parkFavorDay||{};
- if(G.parkFavorDay[i]===G.day)return '，'+who(i)+'在另一头陪你玩';
- G.parkFavorDay[i]=G.day;like(npc(i),2);save();
+ if(G.parkFavorDay[i]===localDay228())/*guestDay263*/return '，'+who(i)+'在另一头陪你玩';
+ G.parkFavorDay[i]=localDay228();like(npc(i),2);save();
  return '，'+who(i)+'跳上另一头陪你玩，好感 +2';
 }
 function startPark66(kind,tx,ty,seat){
@@ -19654,7 +19655,7 @@ function catLove97(n){const st=islandCat97();
  st.love=Math.max(0,Math.min(100,st.love+n));return st.love}
 function catPet97(){
  const st=islandCat97();
- if(st.petDay!==G.day){st.petDay=G.day;st.petCount=0}
+ {const d263=localDay228();if(st.petDay!==d263){st.petDay=d263;st.petCount=0}}/*guestDay263*/
  st.petCount++;
  const gain=st.love<5?5:st.petCount<=3?2:st.petCount<=6?1:0;
  catLove97(gain);catHearts97();save();
@@ -19669,10 +19670,10 @@ function catFish97(){
 function catFeed97(){
  const st=islandCat97(),fish=catFish97();
  if(!fish)return say('🐱 岛猫盯着你的手:背包里没有鱼,去湖边钓一条小鱼喂它吧');
- G.bag[fish]--;const gain=st.feedDay===G.day?3:8;st.feedDay=G.day;
+ G.bag[fish]--;const d263=localDay228(),gain=st.feedDay===d263?3:8;st.feedDay=d263;/*guestDay263*/
  catLove97(gain);catHearts97();
  let gift='';
- if(st.love>=20&&st.giftDay!==G.day){st.giftDay=G.day;
+ if(st.love>=20&&st.giftDay!==d263){st.giftDay=d263;
   const g=st.love>=50?'星露草':'贝壳';add(g,1);
   gift=' 吃完它叼来'+g+'×1放在你脚边!'}
  save();say('🐱 岛猫叼走'+fish+'吃得香喷喷,尾巴翘得高高的,好感 +'+gain+
@@ -29878,5 +29879,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v262')){sessionStorage.setItem('pf-reload-v262','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v262').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v263')){sessionStorage.setItem('pf-reload-v263','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v263').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
