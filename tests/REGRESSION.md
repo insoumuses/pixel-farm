@@ -334,3 +334,4 @@
 | v225 | 雪球/僵尸新局清旧快照+终局补发计数重置;宠物好感不衰减回礼可达;保温灯走产物间隔;品质蛋奶可出售;泥塘沙浴每日一次;同季节不重随天气;产物品质只判一次 | staleSnap225/petLove225/warmLamp225/qualitySell225 |
 | v226 | 存档钳制工具等级/委托/数值;孵化满员延迟;回前台场景/客人不重读;合成离开20秒门槛+旧start不重置 | unpackClamp226/hatchCap226/visReload226/mergeByeGate226 |
 | v227 | 房间满员拒绝第三人;data绑已接受客人/房主身份;远程化身3秒无包消失 | roomCap227/roomPeer227/remoteExpire227 |
+| v228 | 客人街机额度/连连看首胜按本地日不借房主日期;气球gid串局包全丢+同seq丢弃+未来/飞走气球不可打+客人提前关房主结算 | localDay228/balloonGid228 |
