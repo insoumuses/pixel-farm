@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v207">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v208">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -513,7 +513,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v207 · 2026-12-31';
+const VERSION='v208 · 2026-12-31';
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
 const DYN=[1,.82,.66,.5];let dynIdx=0,joyId=null,joyRect=null,joyLast22=0; // 动态分辨率档位/摇杆当前手指
@@ -2758,7 +2758,7 @@ function orchard(){
     txt('⏱ 时间到！',x,y-34,14,sun);
     txt('★'.repeat(orchardStars(p.score))+'☆'.repeat(3-orchardStars(p.score))+'  '+p.score+' 分',x,y-15,12,cream);
     txt('最高 '+p.chain+' 连消 · 消除 '+p.elimCount+' 颗 · 最高纪录 '+(G.orchardTimedBest||0),x,y+1,8,mint,'center',164);
-    txt('奖励金币 +'+(p.reward||0)+'（封顶100）',x,y+17,9,cream);
+    txt('奖励金币 +'+(p.reward||0)+'',x,y+17,9,cream);
     txt(orchardStars(p.score)>=3?'三星丰收，手速惊人！':'3连消加时，特殊果组合冲高分',x,y+33,9,sun)
    }else if(p.result==='end'){
     txt('🌟 无尽结算',x,y-34,14,sun);
@@ -2860,6 +2860,7 @@ function orchard(){
   ink.restore()
  }
  wake();enterScene(paint,tap,false);document.body.classList.add('arcadeOpen'); // v25:消消乐隐藏世界顶栏
+ if(scene){scene.cap88=1/60;scene.acc88=0} // cap208
  const cv=scene.cv;cv.onpointerdown=start;cv.onpointermove=move;cv.onpointerup=finish;cv.onpointercancel=cv.onlostpointercapture=()=>{drag=null};
  orchardResetView=()=>{view=null};
  if(!orchardResizeBound){orchardResizeBound=true;addEventListener('resize',()=>orchardResetView&&orchardResetView())}
@@ -3779,13 +3780,14 @@ function suika(){
    suikaDrawFruit(10,192,72,15,Math.sin(clock*3)*.1);
    txt('堆满啦!',192,94,15,sun);
    txt(score+' 分 · 最高 '+Math.max(G.suikaBest||0,score),192,110,11,cream);
-   txt('奖励金币 +'+suikaReward(score)+'（封顶120）',192,124,9,mint);
+   txt('奖励金币 +'+suikaReward(score)+'',192,124,9,mint);
    ink.restore();
    keycap(124,146,64,26,'再来一局',()=>{reset()},mint);
    keycap(196,146,64,26,'回农场',exitScene,'#ffa788');
   }
  }
  globalThis.__suikaGrant32=grant;wake();enterScene(paint,()=>{},false);document.body.classList.add('arcadeOpen'); // v25:合成隐藏世界顶栏
+ if(scene){scene.cap88=1/60;scene.acc88=0} // cap208
  const cv=scene.cv;
  const toLocal=e=>{const r=cv.getBoundingClientRect();
   return [(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
@@ -5147,8 +5149,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v207'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v207'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v208'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v208'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -7863,7 +7865,7 @@ function interactAt(x,y){
  const houses=[[6,3,'我的家'],[25,6,'杂货商店'],[31,6,who(0)+'的家'],[16,4,who(1)+'的家'],[33,2,who(2)+'的家'],[26,1,who(3)+'的家'],[17,9,who(4)+'的家'],[27,13,'村长办公室']];
  for(const [hx,hy,name] of houses)
   if(x>=hx&&x<hx+4&&y>=hy&&y<hy+3&&at(x,y)==='wall')
-   return ['🏠 '+name,()=>{}]; // v151:房屋墙面无横条提示
+   return ['🏠 '+name,()=>{say(name+' · 门在南边');chime(523)}]; // wallSay208敲墙有反馈
  return null
 }
 function decoInteract(x,y,d){
@@ -13281,7 +13283,7 @@ function propTray60(x,y,cd,selId,onThrow){ // v60:道具圆托盘(选中金环/�
    ink.moveTo(b.cx,cy);ink.arc(b.cx,cy,b.r,-1.5708,-1.5708+6.2832*Math.min(1,cd/1.2));
    ink.closePath();ink.fill();ink.restore()}
   if(sel)txt(pr.name,b.cx,y-6,8,'#ffd066');
-  if(cd<=0&&onThrow)hot.push({x:b.cx-b.r-1,y:cy-b.r-1,w:(b.r+1)*2,h:(b.r+1)*2,
+  if(cd<=0&&onThrow)hot.push({x:b.cx-9.5,y:cy-b.r-1,w:19,h:(b.r+1)*2, // propTray208热区不重叠
    label:'扔'+pr.name,fn:()=>onThrow(pr.id)});
  });
  return g;
@@ -13437,7 +13439,7 @@ function session45({role,id,send,now=()=>Date.now()}){
  return api}
 // --- 大厅:单人/创建房间/加入房间 ---
 function suikaMenu45(){
- panel('🍉 合成大西瓜<br>单人练手，或开房间码和朋友同种子对战：大合成/连锁会往对方容器里扔小果，先堆过红线输，3分钟比分数。<br>联机只传游戏状态（果子位置/分数），不传个人信息；房间码随机，分享给朋友即可。',
+ panel('🍉 合成大西瓜<br>单人练手，或开房间码和朋友掉一样的果对战：大合成/连锁会往对方容器里扔小果，先堆过红线输，3分钟比分数。<br>联机只传游戏状态（果子位置/分数），不传个人信息；房间码随机，分享给朋友即可。',
   [['🎮 单人模式',suika],
    ['🏠 创建房间（生成房间码）',()=>suikaLobby45('host',makeCode45())],
    ['🔑 输入房间码加入',suikaJoin45],
@@ -13495,7 +13497,7 @@ function suikaBattle45(role,code,client95){
   seq=tierSeq45(session.state.seed,400);seqIdx=0;
   cur=seq[seqIdx++];next=seq[seqIdx++];curExpr=randomExpr46();nextExpr=randomExpr46();
   started=true;countdown=3;staleWarned=false;
-  banner=['⚔️ 对战开始！同种子果序',1.6];
+  banner=['⚔️ 对战开始！掉一样的果',1.6];
  }
  function finish(result){
   if(rewarded)return;rewarded=true; // suikaFinish207
@@ -15059,12 +15061,12 @@ function ddzGuest48({id,send,now=()=>Date.now()}){
  return api}
 // --- 联机大厅 UI ---
 function ddzOnlineMenu48(){
- panel('🌐 斗地主三人PK<br>创建房间把邀请链接发给两位朋友,满3人自动开局;也可以房主提前开始,AI补空位。安卓/苹果都能进,免注册。。',
+ panel('🌐 斗地主三人PK<br>创建房间把邀请链接发给两位朋友,满3人自动开局;也可以房主提前开始,AI补空位。安卓/苹果都能进,免注册。',
   [['🏠 创建房间（生成房间码）',()=>ddzHostLobby48(makeCode45())],
    ['🔑 输入房间码加入',ddzJoin48],
    ['↩ 返回斗地主',ddzMenu47]])}
 function ddzJoin48(prefill=''){
- panel('🔑 加入斗地主房间<br>输入朋友给的 6 位房间码,或直接点朋友分享的邀请链接。。',
+ panel('🔑 加入斗地主房间<br>输入朋友给的 6 位房间码,或直接点朋友分享的邀请链接。',
   [['↩ 返回',ddzOnlineMenu48]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
@@ -15102,7 +15104,7 @@ function ddzHostLobby48(code,client95){
   if(entered||host.state.started)return;
   panel('🏠 斗地主房间<br><span style="font-size:34px;letter-spacing:8px;color:#ffe580">'+
    code+'</span><br>'+[0,1,2].map(seatLine).join('<br>')+
-   '<br>'+status+' · 满3人自动开局,或提前开始AI补位。。',
+   '<br>'+status+' · 满3人自动开局,或提前开始AI补位。',
    [['📋 复制邀请链接',()=>ddzCopyInvite48(code)],
     ['▶️ 开始游戏（AI补空位）',()=>host.start(true)],
     ['↩ 返回',()=>{host.leave();client.close();ddzOnlineMenu48()}]])}
@@ -18699,6 +18701,7 @@ function balloonScene95({seed,role,back}){
   if(live.darts.length>=4)return;
   live.darts.push({x,y,u:0});
   toneSoft(420,1500,.13,.028,0,'sawtooth')}
+ if(scene){scene.cap88=1/60;scene.acc88=0} // cap208气球
  function tap(x,y){throwDart113(x,y)}
  wake();enterScene(paint,tap,false);
  document.body.classList.add('arcadeOpen');
@@ -18804,7 +18807,7 @@ function drawLakeLife95(){
   if(flee)txt('💦',x,y-11,8,cream)}}
 // --- 入口:合成/斗地主菜单加线下扫码,主菜单加朋友来村里 ---
 suikaMenu45=function(){
- panel('🍉 合成大西瓜<br>单人练手，或和朋友同种子对战：大合成/连锁会往对方容器里扔小果，先堆过红线输，3分钟比分数。<br>联机只传游戏状态（果子位置/分数），不传个人信息。',
+ panel('🍉 合成大西瓜<br>单人练手，或和朋友掉一样的果对战：大合成/连锁会往对方容器里扔小果，先堆过红线输，3分钟比分数。<br>联机只传游戏状态（果子位置/分数），不传个人信息。',
   [['🎮 单人模式',suika],
    ['📷 线下扫码联机(面对面)',()=>localMenu95(1,'合成大西瓜',suikaMenu45,
      adapter=>suikaBattle45(adapter.role95||'host','线下',adapter))],
@@ -19620,6 +19623,7 @@ function ninjaScene100(back,keepGame,keepPhase){
    keycap(144,118,96,26,'🔪 刀具商店',openKnife110,sun);
    keycap(246,118,96,26,'✕ 回街机',closeNinja,cream)}}
  wake();close();enterScene(paint,x=>{},false);
+ if(scene){scene.cap88=1/60;scene.acc88=0} // cap208忍者
  document.body.classList.add('arcadeOpen');
  const cv=scene.cv;
  const toLocal=e=>{const r=cv.getBoundingClientRect();
@@ -19645,9 +19649,11 @@ function ninjaScene100(back,keepGame,keepPhase){
     game.state.pops.push([192,58,'🍉 开始!','#ffe36b',.9]);
     ninjaSliceSound111(30,1400,3);
     if(navigator.vibrate)try{navigator.vibrate(25)}catch(err){}}
-   lastT=now;lastPt=[x,y];trail.push([x,y]);
-   if(trail.length>14)trail.shift();
+   if(Math.hypot(x-lastPt[0],y-lastPt[1])>=12||now-lastT>=90){lastT=now;lastPt=[x,y]} // ninjaAcc208开始西瓜同累积
+   trail.push([x,y]);if(trail.length>14)trail.shift();
    e.preventDefault();return}
+  if(Math.hypot(x-lastPt[0],y-lastPt[1])<12&&now-lastT<90){ // ninjaAcc208高采样率累积再判定
+   trail.push([x,y]);if(trail.length>14)trail.shift();e.preventDefault();return}
   const r=game.slice(lastPt[0],lastPt[1],x,y,(now-lastT)/1000);
   lastT=now;
   if((game.state.lives<livesBefore||r.sliced>=3)&&navigator.vibrate)
@@ -20735,7 +20741,7 @@ updateToolHud115();
 // 玩法:左摇杆移动,走动就会自动滚雪球(v157删滚键),「扔」朝朝向投掷(越大越痛),
 // 「闪」翻滚闪避带无敌帧;命中扣血计分,KO+50并3秒后复活,90秒按分数排名。
 // 联机:房间码走MQTT通道SNOW116,房主权威模拟,客人发输入收快照;
-// 不满4人AI补位,客人断线座位由AI接管。。
+// 不满4人AI补位,客人断线座位由AI接管。
 const SNOW116={minBall:4,maxBall:13,time:90,
  arena:{x0:22,x1:362,y0:46,y1:180},
  obstacles:[{x:112,y:88,r:13,kind:'snowman'},{x:272,y:88,r:13,kind:'tree'},
@@ -21054,7 +21060,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
     else if(m.t==='bye')state.phase='hostleft'}}};
  return api}
 function snowMenu116(){
- panel('❄️ 滚雪球大战<br>走动就会自动滚雪球,走得越快滚得越大:小球快、大球慢而重,大/满档溅射+冰冻减速,连击加分;「扔」投掷、「闪」翻滚有无敌帧。深雪区滚得更快,冰面滑;热可可回血、星星强化、雪盾挡一球。KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。。',
+ panel('❄️ 滚雪球大战<br>走动就会自动滚雪球,走得越快滚得越大:小球快、大球慢而重,大/满档溅射+冰冻减速,连击加分;「扔」投掷、「闪」翻滚有无敌帧。深雪区滚得更快,冰面滑;热可可回血、星星强化、雪盾挡一球。KO +50,90秒排名。<br>单人有3个AI陪打;联机最多4人,房间码发给朋友,不满AI补位。',
   [['🎮 单人混战（AI补满4人）',()=>snowScene116({mode:'solo',gameMode:'ffa'})],
    ['🔴 单人2v2 · 红队',()=>snowScene116({mode:'solo',gameMode:'2v2',soloTeam:0})],
    ['🔵 单人2v2 · 蓝队',()=>snowScene116({mode:'solo',gameMode:'2v2',soloTeam:1})],
@@ -21062,7 +21068,7 @@ function snowMenu116(){
    ['🔑 输入房间码加入',snowJoin116],
    ['↩ 返回街机',arcadeMenu100]])}
 function snowJoin116(prefill=''){
- panel('🔑 加入滚雪球房间<br>输入朋友给的 6 位房间码。。',
+ panel('🔑 加入滚雪球房间<br>输入朋友给的 6 位房间码。',
   [['↩ 返回',snowMenu116]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
@@ -21490,7 +21496,7 @@ globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,snowTier152,
 // ===== v165:方块僵尸幸存者——原创街机生存射击 =====
 // 单人AI队友补满4人;联机2-4人房间码合作,房主权威模拟,客人发输入收快照。
 // 玩法:左摇杆移动、右摇杆瞄准射击,冲刺/切武器/换弹/手雷,守10波尸潮;
-// 倒地可被队友救援,波后三选一强化,补给与爆炸桶都真生效。。
+// 倒地可被队友救援,波后三选一强化,补给与爆炸桶都真生效。
 const ZOMBIE165={arena:{x0:24,x1:1128,y0:24,y1:624},world:{w:1152,h:648},view:{w:480,h:240},zoom174:.8,charScale170:.78,firePos172:{x:350,y:164,r:23},dashPos172:{x:268,y:142,r:16},maxZombies:34,maxBullets:90, // v170:人物比例缩小
  maxParticles:110,maxWave:10,
  weapons:[
@@ -21976,7 +21982,7 @@ let zombieSel165={difficulty:'normal',map:'farm'};
 function zombieMenu165(){
  const d=ZOMBIE165.difficulties[zombieSel165.difficulty],m=ZOMBIE165.maps[zombieSel165.map];
  const best=G.zombie165||{bestWave:0,bestScore:0,wins:0};
- panel('🧟 方块僵尸幸存者<br>原创方块小队守尸潮:左摇杆移动、右下开火摇杆瞄准射击,冲刺穿尸/切武器/换弹/手雷,每波事件+连击暴击+临时强化,倒地等队友救援,每波后三选一强化,守满10波获胜。单人有3名AI队友;联机2-4人房间码合作,不满AI补位。。'+
+ panel('🧟 方块僵尸幸存者<br>原创方块小队守尸潮:左摇杆移动、右下开火摇杆瞄准射击,冲刺穿尸/切武器/换弹/手雷,每波事件+连击暴击+临时强化,倒地等队友救援,每波后三选一强化,守满10波获胜。单人有3名AI队友;联机2-4人房间码合作,不满AI补位。'+
   (best.bestWave?'<br>最佳纪录:第'+best.bestWave+'波 · '+best.bestScore+'分 · 胜利'+best.wins+'次':''),
   [['🎮 单人开打（AI队友）',()=>zombieScene165({mode:'solo',...zombieSel165})],
    ['⚙️ 难度：'+d.name+'（点按切换）',()=>{
@@ -21989,7 +21995,7 @@ function zombieMenu165(){
    ['🔑 输入房间码加入',zombieJoin165],
    ['↩ 返回街机',arcadeMenu100]])}
 function zombieJoin165(prefill=''){
- panel('🔑 加入僵尸合作房间<br>输入朋友给的 6 位房间码。。',
+ panel('🔑 加入僵尸合作房间<br>输入朋友给的 6 位房间码。',
   [['↩ 返回',zombieMenu165]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
@@ -25278,7 +25284,7 @@ invitePanel176=function(game,soloFn,backFn){
 const suikaMenu45178=function(){
  modePage178('🍉 合成大西瓜','merge',
   ['🏠','单机','自己练手，合成大西瓜',suika],
-  ['👫','联机','房间码和朋友同种子对战',()=>modeRows178('🍉 合成大西瓜 · 联机',
+  ['👫','联机','房间码和朋友掉一样的果对战',()=>modeRows178('🍉 合成大西瓜 · 联机',
    [['🏠 创建房间（生成房间码）',()=>suikaLobby45('host',makeCode45())],
     ['🔑 输入房间码加入',suikaJoin45],
     ['📷 线下扫码联机（面对面）',()=>localMenu95(1,'合成大西瓜',suikaMenu45,
@@ -27060,7 +27066,7 @@ function modeRows179(title,rows){ // 选关页大行按钮,两列排布不重叠
   box.appendChild(b)}
  P.appendChild(box)}
 function knightJoin179(prefill=''){
- panel('🔑 加入番茄骑士合作<br>输入朋友给的 6 位房间码。。',
+ panel('🔑 加入番茄骑士合作<br>输入朋友给的 6 位房间码。',
   [['↩ 返回',knightMenu179]]);
  const wrap=document.createElement('div');
  wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
@@ -28510,5 +28516,5 @@ globalThis.__PF187={npcTask187};
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){G.x=7*16+8;G.y=6*16+8}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v207')){sessionStorage.setItem('pf-reload-v207','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v207').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v208')){sessionStorage.setItem('pf-reload-v208','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v208').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
