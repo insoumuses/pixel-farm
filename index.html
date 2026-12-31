@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v319">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v320">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -639,7 +639,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v319 · 2027-01-01'; /*badge294版本号与发布同步*/
+const VERSION='v320 · 2027-01-01'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -735,7 +735,7 @@ function fitHUD(){
   place(P,px,h/2,w-2*px,0);P.style.height='auto';
   P.style.maxHeight='calc(100dvh - 24px)';P.style.transform='translateY(-50%)';
  }else{P.style.transform='';place(P,px,py,w-2*px,h-2*py)}
- const sw=Math.min(w,h*2),sh=sw/2;
+ const port320=typeof scene!=='undefined'&&scene&&scene.portrait320;const sw=port320?w:Math.min(w,h*2),sh=port320?h:sw/2;
  root.style.setProperty('--stage-width',sw+'px');root.style.setProperty('--stage-height',sh+'px');
  root.style.setProperty('--stage-x',ox+'px');root.style.setProperty('--stage-y',oy+'px');
  root.style.setProperty('--play-w',w+'px');root.style.setProperty('--play-h',h+'px');
@@ -1221,8 +1221,40 @@ function setMusicVol51(v){musicVol51=Math.min(1,Math.max(0,+v||0));
 function setSfxVol51(v){sfxVol51=Math.min(1,Math.max(0,+v||0));
  try{localStorage.setItem('pixelfarmSfxVol',String(sfxVol51))}catch(e){}applyAudio51()}
 const TUNE=[0,4,7,9,7,null,4,null,2,4,7,4,2,null,0,null,4,7,9,12,9,null,7,null,9,7,4,2,0,null,null,null],BASS=[0,-3,5,-5,0,-3,-5,0];
+
+// v320:每个游戏独特主题曲——调式/速度/音色/低音型各不同,大胆一点
+const THEMES320={
+ world:{step:.3,wave:'triangle',root:0,vol:.16,mel:TUNE,bass:BASS},
+ arcade:{step:.19,wave:'square',root:5,vol:.07,mel:[12,null,7,9,12,null,16,12,9,null,7,5,7,null,null,null,12,null,7,9,14,null,12,9,7,5,4,2,0,null,null,null],bass:[0,7,5,7,0,7,9,7]},
+ knight:{step:.21,wave:'sawtooth',root:-3,vol:.06,mel:[0,null,0,3,7,null,5,3,0,null,0,3,10,null,7,5,3,null,3,5,7,null,5,3,2,null,0,null,-2,null,null,null],bass:[0,0,-4,-2,0,0,3,2]},
+ zombie:{step:.24,wave:'sawtooth',root:-8,vol:.055,mel:[0,null,null,1,null,null,0,null,-2,null,null,0,null,null,3,null,0,null,null,1,null,null,6,null,5,null,3,null,1,null,null,null],bass:[0,0,1,0,-2,-2,0,0]},
+ royal:{step:.34,wave:'triangle',root:2,vol:.15,mel:[7,null,9,12,null,11,9,7,5,null,7,9,null,null,4,null,7,null,9,12,14,null,12,11,9,null,7,5,4,null,2,null],bass:[0,4,5,7,0,4,2,0]},
+ merge:{step:.22,wave:'sine',root:7,vol:.16,mel:[0,4,7,12,null,7,9,7,4,null,2,4,7,null,null,null,0,4,7,12,16,null,14,12,9,7,4,2,0,null,null,null],bass:[0,5,7,5,0,5,4,7]},
+ snow:{step:.26,wave:'triangle',root:9,vol:.13,mel:[12,null,9,7,9,null,12,null,14,null,12,9,7,null,null,null,12,null,9,7,5,null,7,9,4,null,2,null,0,null,null,null],bass:[0,7,4,7,0,7,5,4]},
+ balloon:{step:.18,wave:'square',root:4,vol:.06,mel:[7,9,12,9,7,9,14,12,9,7,5,7,9,null,null,null,7,9,12,16,14,12,9,12,7,5,4,2,0,null,null,null],bass:[0,7,0,7,5,7,4,7]},
+ ninja:{step:.16,wave:'sawtooth',root:-5,vol:.05,mel:[12,null,12,10,12,null,15,12,10,null,8,10,12,null,null,null,12,null,12,10,17,null,15,12,10,8,7,5,3,null,null,null],bass:[0,0,3,0,5,3,0,0]},
+ link:{step:.28,wave:'sine',root:0,vol:.15,mel:[4,null,7,9,null,7,4,2,0,null,2,4,null,null,null,null,4,null,7,9,12,null,9,7,9,null,7,4,2,null,0,null],bass:[0,4,7,4,0,4,5,7]},
+ match:{step:.2,wave:'triangle',root:5,vol:.13,mel:[7,9,12,null,9,7,5,7,9,null,12,14,12,null,null,null,7,9,12,16,14,12,9,7,5,4,2,4,0,null,null,null],bass:[0,7,5,7,0,7,9,5]},
+ ddz:{step:.27,wave:'triangle',root:-2,vol:.13,mel:[9,null,7,5,7,null,9,12,null,9,7,5,4,null,null,null,9,null,7,5,4,null,5,7,2,null,0,null,-3,null,null,null],bass:[0,5,7,5,0,5,4,2]},
+ sea:{step:.36,wave:'sine',root:-4,vol:.14,mel:[0,null,4,7,null,9,7,4,2,null,4,7,null,null,0,null,0,null,4,7,12,null,9,7,9,null,7,4,2,null,0,null],bass:[0,4,7,4,0,4,5,7]},
+ piano:{step:.4,wave:'sine',root:0,vol:.12,mel:[12,null,null,9,null,null,7,null,9,null,null,4,null,null,null,null,12,null,null,14,null,null,12,null,9,null,7,null,4,null,null,null],bass:[0,4,5,7,0,4,2,0]}};
+let theme320='world',themeBeat320=0,themeNext320=0;
+function setTheme320(id){if(THEMES320[id]&&theme320!==id){theme320=id;themeBeat320=0;themeNext320=0}}
+function themeMusic320(){const th=THEMES320[theme320];if(!th||theme320==='world')return false;
+ if(themeNext320<au.currentTime)themeNext320=au.currentTime+.05;
+ while(themeNext320<au.currentTime+.4){const b=themeBeat320%32,n=th.mel[b];
+  if(n!=null)note(n+th.root,themeNext320,th.step*2.2,th.wave,th.vol);
+  if(b%4===0)note(th.bass[(b>>2)%8]+th.root-12,themeNext320,th.step*3.4,'sine',.15);
+  if(b%2===1)note(th.root+24,themeNext320,.05,'square',.018); // 轻打击点
+  themeBeat320++;themeNext320+=th.step}
+ return true}
+function portraitGeom320(w,h){ // v320竖屏画布吃满:逻辑216宽按屏幕比例拉高,横屏保持384x192
+ if(h>w)return{w,h,logW:216,logH:Math.min(500,Math.round(216*h/w)),portrait:true};
+ return{w:384,h:192,logW:384,logH:192,portrait:false}}
+function modelShadow320(x,y,rx){disk(x,y,rx,'rgba(10,14,24,.30)',Math.max(2,rx*.32));disk(x-rx*.25,y-1,rx*.55,'rgba(10,14,24,.18)',Math.max(1.4,rx*.2))} // v320立体体积阴影:双层椭圆投影
+function depthSort320(arr){return arr.sort((a,b)=>(a.y+(a.r||0))-(b.y+(b.r||0)))} // v320遮挡按脚底深度排序
 function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(bgmBus);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
-function music(){if(typeof knightBgm194!=='undefined'&&knightBgm194.mode){knightMusic194();return} // v194番茄骑士BGM期间主BGM让位
+function music(){if(typeof knightBgm194!=='undefined'&&knightBgm194.mode){knightMusic194();return} if(au&&!mute&&!bgOff&&au.state==='running'&&theme320!=='world'&&theme320!=='knight'&&(globalThis.__m3Until||0)<=performance.now()&&themeMusic320())return; // v320各游戏主题曲 // v194番茄骑士BGM期间主BGM让位
  if(!au||mute||bgOff||au.state!='running'||(globalThis.__m3Until||0)>performance.now())return; // v16:消消乐专属音乐期间主BGM让位
  const night=daylight().dark>.4,key=[0,2,-3,-5][season()];if(next<au.currentTime)next=au.currentTime+.05; // v32:修复注释吞代码,主BGM恢复
  while(next<au.currentTime+.4){const n=TUNE[beat%32];if(n!=null)note(n+key,next,.6,'triangle',night?.10:.17);if(beat%4==0)note(BASS[(beat>>2)%8]+key-12,next,1.2,'sine',.15);beat++;next+=night?.42:.3}}
@@ -1446,7 +1478,7 @@ function purgeSceneDom(){try{document.querySelectorAll('.hotLayer,.stage').forEa
 function registerCleanup243(fn){if(scene&&fn)(scene.cleanups243=scene.cleanups243||[]).push(fn)} // registerCleanup243场景cleanup注册表
 function runCleanups243(sc){if(!sc||!sc.cleanups243)return;const list=sc.cleanups243;sc.cleanups243=[];
  for(const fn of list)try{fn()}catch(e){}}
-function enterScene(paint,tap,autoClose=true){if(typeof inviteEl176!=='undefined'&&inviteEl176)inviteEl176.style.display='none'; /*inviteHide246进场景同理*/
+function enterScene(paint,tap,autoClose=true,opts320){const geom320=opts320&&opts320.portrait320?portraitGeom320(innerWidth||800,innerHeight||400):{logW:384,logH:192,portrait:false};const LOGW320=geom320.logW,LOGH320=geom320.logH;if(typeof inviteEl176!=='undefined'&&inviteEl176)inviteEl176.style.display='none'; /*inviteHide246进场景同理*/
  if(scene)runCleanups243(scene); // v243替换场景先统一清理旧场景(监听/MQTT/BGM/checkpoint)
  if(!scene){if(panelFrame)panelSceneOrigin105={stack:panelStack.slice(),frame:panelFrame,expires:Infinity};else if(panelSceneOrigin105)panelSceneOrigin105.expires=Infinity} // v105:记来源,close会清栈
  close();document.body.classList.add('sceneOpen'); // v32:场景里顶栏不再盖关闭键
@@ -1454,15 +1486,16 @@ function enterScene(paint,tap,autoClose=true){if(typeof inviteEl176!=='undefined
  if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();
  const node=document.createElement('div'),cv=document.createElement('canvas');
  node.className='stage';
- const dispW=Math.min(innerWidth||800,(innerHeight||400)*2);
+ const dispW=geom320.portrait?(innerWidth||800):Math.min(innerWidth||800,(innerHeight||400)*2);
  const res=Math.max(1.6, // perfDraw252流畅档真降填充
-  Math.min(6,dispW*hdEff(dispW,dispW/2,devicePixelRatio||1)/384)); // 场景后备像素随画质档/动态降档
- cv.width=Math.round(384*res);cv.height=Math.round(192*res);node.appendChild(cv);document.body.appendChild(node);
+  Math.min(6,dispW*hdEff(dispW,dispW*LOGH320/LOGW320,devicePixelRatio||1)/LOGW320)); // 场景后备像素随画质档/动态降档
+ cv.width=Math.round(LOGW320*res);cv.height=Math.round(LOGH320*res);node.appendChild(cv);document.body.appendChild(node);
+ if(geom320.portrait){cv.style.width='100dvw';cv.style.height='100dvh';node.style.padding='0'} // v320竖屏画布吃满不小画布
  const layer=document.createElement('div');layer.className='hotLayer';document.body.appendChild(layer);
  ink=cv.getContext('2d');ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false;try{ink.textRendering='optimizeLegibility'}catch(e){}
- clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,dispW,cap88:1/60,acc88:0,err239:0,coord:{w:384,h:192,ox:0,oy:0}}; // v239默认60fps封顶(钓鱼/图鉴/矿洞等不再120Hz全速),需120的场景显式scene.cap88=0 opt-out,已有显式cap赋值照常覆盖
+ clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,dispW,cap88:1/60,acc88:0,err239:0,coord:{w:LOGW320,h:LOGH320,ox:0,oy:0},portrait320:geom320.portrait}; // v239默认60fps封顶(钓鱼/图鉴/矿洞等不再120Hz全速),需120的场景显式scene.cap88=0 opt-out,已有显式cap赋值照常覆盖
  cv.onpointerdown=e=>{if(e.isPrimary===false||!scene||scene.cv!==cv)return;
-  const r=cv.getBoundingClientRect();pressAt((e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height)};
+  const r=cv.getBoundingClientRect();pressAt((e.clientX-r.left)*LOGW320/r.width,(e.clientY-r.top)*LOGH320/r.height)};
  paintScene(0)
 }
 function hotHash239(list,r,co){ // v239双32位滚动哈希:坐标量化+label字符+视口,不拼字符串
@@ -1561,11 +1594,11 @@ function paintScene(dt,force294){ /*hostBg294后台强制tick*/
   if(scene.errWin243.length>=5){exitScene();try{say('画面出了点问题,已回到村庄')}catch(_){}return}}
  scene.acc88=0;
  ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
- if(paintErr239)hot=[]; /*paintHot302抛错先清旧热区再注入兜底退出*/ if(scene?.autoClose||paintErr239)keycap(356,3,25,21,'关闭',exitScene,cream) // closeBig249尺寸不压选项,竖屏靠pressExpand249扩边命中; // v239抛错帧仍注入兜底退出热区
+ if(paintErr239)hot=[]; /*paintHot302抛错先清旧热区再注入兜底退出*/ if(scene?.autoClose||paintErr239)keycap((scene.coord?scene.coord.w:384)-28,3,25,21,'关闭',exitScene,cream) // closeBig249尺寸不压选项,竖屏靠pressExpand249扩边命中; // v239抛错帧仍注入兜底退出热区
  if(!force294){if(paintErr239){syncHot()} /*paintHot302抛错帧只剩兜底退出热区*/ else{hotGuard213();syncHot()}} /*hostBg294后台不重建DOM热区*/
 }
 try{setInterval(()=>{if(document.hidden&&scene)paintScene(.2,true)},200)}catch(e){} /*hostBg294房主切后台/锁屏局内时钟与AI接管继续推进不冻客人*/
-function exitScene(){try{globalThis.__pagehideSettle288=null}catch(e){} /*pagehideClear294退出场景清旧结算注册不串局*/ if(panelSceneOrigin105)panelSceneOrigin105.expires=performance.now()+1500; // v105:只给紧接着的返回面板用,防stale
+function exitScene(){setTheme320('world');try{globalThis.__pagehideSettle288=null}catch(e){} /*pagehideClear294退出场景清旧结算注册不串局*/ if(panelSceneOrigin105)panelSceneOrigin105.expires=performance.now()+1500; // v105:只给紧接着的返回面板用,防stale
  runCleanups243(scene); // v243退出/崩溃退出统一调用cleanup
  document.body.classList.remove('arcadeOpen','sceneOpen','roomOpen','zombie170');if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();scene=null;hot=[];open=false;save(true);stop();try{resize(true)}catch(e){}hud();if(typeof pendingInvite176!=='undefined'&&pendingInvite176&&typeof showInvite176==='function')setTimeout(()=>{if(!open&&!scene&&pendingInvite176)showInvite176(pendingInvite176)},50)} /*inviteReshow311退场景邀请重现不被自动拒绝*/
 function shuffled(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -5416,8 +5449,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v319'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v319'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v320'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v320'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -19850,9 +19883,11 @@ const ARCADE_GAMES154=[ // v183:番茄骑士排第一张,其余顺延
  {id:'piano',art:'piano',name:'🎹 钢琴演奏',tag:'点琴键自己弹'},
  {id:'ninja',art:'ninja',name:'🍉 切水果',tag:'滑动切果别切炸弹'},
  {id:'link',art:'link',name:'🐟 鱼塘连连看',tag:'连线消同款鱼'},
- {id:'zombie',art:'zombie',name:'🧟 方块僵尸幸存者',tag:'单人AI · 四人合作'}];
+ {id:'zombie',art:'zombie',name:'🧟 方块僵尸幸存者',tag:'自动开火 · 四人合作'},
+ {id:'royal',art:'royal',name:'♟️ 皇家翻棋',tag:'翻棋吃子 · 单机/联机'},
+ {id:'sea',art:'sea',name:'🌊 海上漂流',tag:'木筏生存 · 独立存档'}];
 function arcadeGeom154(w,h){ // v181:一排三个——面板收窄居中,3列大卡纵向滚动(旧5列太宽第二排被切)
- const cols=3,rows=Math.ceil(ARCADE_GAMES154.length/cols);
+ const cols=w<h?2:3,rows=Math.ceil(ARCADE_GAMES154.length/cols); // v320竖屏2列大卡
  const panelW=w>=h?Math.min(640,w-96):Math.min(560,w-16);
  const cardW=(panelW-24-(cols-1)*10)/cols;
  const cardH=cardW*176/288+52;
@@ -19952,6 +19987,38 @@ function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不�
   block(262,110,'#6b5a7a','#7fae62',-20,1.05);
   R(212,72,4,4,'#ffdf6b');R(256,94,4,4,'#ffdf6b');
   R(200,80,16,4,'#3d5a34');R(244,100,15,4,'#3d5a34')}
+ else if(id==='royal'){ // v320皇家翻棋卡:棋盘+红蓝立体棋子+金冠暗棋
+  R(0,0,288,176,'#2b2340');E(144,150,150,40,'#1c1630');
+  R(54,18,180,140,'#5a3a22');R(54,154,180,6,'#3a2412');
+  for(let i=0;i<36;i++){const cx=58+(i%6)*29,cy=22+((i/6)|0)*22;
+   R(cx,cy,27,20,((i%6)+((i/6)|0))%2?'#e8d5ae':'#f6ead0')}
+  const piece=(x,y,r,base,lite,dark,crown)=>{E(x,y+r*.8,r*.95,r*.3,'rgba(0,0,0,.35)');
+   C(x,y+r*.14,r,dark);C(x,y,r,base);E(x-r*.28,y-r*.34,r*.5,r*.36,lite);
+   g.strokeStyle='#ffe9be';g.lineWidth=2;g.beginPath();g.arc(x,y,r*.84,0,6.29);g.stroke();
+   if(crown){g.fillStyle='#ffd166';g.beginPath();g.moveTo(x-r*.45,y+r*.3);
+    g.lineTo(x-r*.45,y-r*.25);g.lineTo(x-r*.18,y);g.lineTo(x,y-r*.52);
+    g.lineTo(x+r*.18,y);g.lineTo(x+r*.45,y-r*.25);g.lineTo(x+r*.45,y+r*.3);
+    g.closePath();g.fill()}};
+  piece(100,58,21,'#b83a2e','#e86a5a','#7a241c',true);
+  piece(188,58,21,'#2e5aa8','#5a8ad8','#1c3a6e',true);
+  piece(144,112,25,'#3a2f5a','#5a4a8a','#241c3e',true);
+  piece(72,124,16,'#2e5aa8','#5a8ad8','#1c3a6e',false);
+  piece(216,124,16,'#b83a2e','#e86a5a','#7a241c',false)}
+ else if(id==='sea'){ // v320海上漂流卡:海面木筏鲨鱼鳍
+  const sg=g.createLinearGradient(0,0,0,176);sg.addColorStop(0,'#7fd4f7');
+  sg.addColorStop(.45,'#2e9ac8');sg.addColorStop(1,'#146a9e');
+  g.fillStyle=sg;g.fillRect(0,0,288,176);C(248,30,17,'#fff3b0');
+  for(let i=0;i<26;i++){const wx=(i*67)%288,wy=70+(i*37)%96;
+   g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2.4;g.beginPath();
+   g.arc(wx,wy,9,.15,2.6);g.stroke()}
+  R(84,108,120,12,'#8a5a34');R(84,120,120,7,'#6b4426');
+  for(let i=0;i<6;i++)R(88+i*20,108,3,12,'#5a3a22');
+  R(128,76,8,34,'#6b4a2a');g.fillStyle='#fff8ec';g.beginPath();
+  g.moveTo(136,78);g.lineTo(168,104);g.lineTo(136,104);g.closePath();g.fill();
+  C(112,96,11,'#f2c49b');R(102,106,20,16,'#e0452f');
+  g.fillStyle='#5a6b7a';g.beginPath();g.moveTo(216,138);
+  g.quadraticCurveTo(232,112,246,138);g.closePath();g.fill();
+  E(231,142,26,6,'rgba(255,255,255,.55)')}
  else if(id==='knight'){ // v183精修:金冠长剑盾牌大番茄1号,田园奇幻,缩略图可辨
   const sky=g.createLinearGradient(0,0,0,176);
   sky.addColorStop(0,'#7ec8f7');sky.addColorStop(.55,'#c8ecff');sky.addColorStop(1,'#e8f7d8');
@@ -20005,11 +20072,26 @@ function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不�
   g.moveTo(112,66);g.lineTo(144,66);g.lineTo(144,40);g.lineTo(176,40);g.lineTo(176,66);g.stroke();
   C(112,66,6,'#ffd166');C(176,66,6,'#ffd166')}
  return cv}
-function arcadeMenu100(){if(typeof knightBgmStop194==='function')knightBgmStop194(); // v194回街机停骑士乐
+
+function seaPanel320(){setTheme320('sea'); // v320海上漂流进街机:同站sea.html,独立存档sea-drift-save
+ panel('🌊 海上漂流<br>木筏生存:钩物资、净水做饭、扩建木筏,小心鲨鱼。进度独立保存。',
+ [['🌊 进入海上漂流',()=>{
+   close();
+   const wrap=document.createElement('div');wrap.id='seaWrap320';
+   wrap.style.cssText='position:fixed;inset:0;z-index:30;background:#04263c';
+   const fr=document.createElement('iframe');fr.src='sea.html';
+   fr.style.cssText='width:100%;height:100%;border:0;display:block';
+   fr.setAttribute('title','海上漂流');
+   const btn=document.createElement('button');btn.textContent='✕ 回街机';
+   btn.style.cssText='position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #ffd166;background:rgba(10,40,60,.85);color:#ffe9b8;font-weight:700';
+   btn.onclick=()=>{wrap.remove();arcadeMenu100()};
+   wrap.appendChild(fr);wrap.appendChild(btn);document.body.appendChild(wrap)}],
+  ['↩ 返回街机',arcadeMenu100]])}
+function arcadeMenu100(){setTheme320('arcade');if(typeof knightBgmStop194==='function')knightBgmStop194(); // v194回街机停骑士乐
  const fns={match:orchard,merge:suikaMenu45,ddz:ddzMenu47,
   balloon:()=>coopLive95?invitePanel176('balloon',()=>balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100}),arcadeMenu100):balloonScene95({seed:1+Math.floor(Math.random()*1e9),role:'solo',back:arcadeMenu100}), /*balloonBusy257街机气球同村联动*/
   snow:snowMenu116,piano:()=>pianoScene96(arcadeMenu100,'↩ 回街机'),
-  ninja:()=>ninjaScene100(arcadeMenu100),link:arcade,zombie:zombieMenu165,knight:knightMenu179};
+  ninja:()=>ninjaScene100(arcadeMenu100),link:arcade,zombie:zombieMenu165,knight:knightMenu179,royal:royalMenu320,sea:seaPanel320};
  panel('🎮 杂货店街机 · 选个游戏吧',[]);
  if(P.classList)P.classList.add('arcade154');
  const grid=document.createElement('div');grid.className='arcadeGrid154';
@@ -20022,15 +20104,15 @@ function arcadeMenu100(){if(typeof knightBgmStop194==='function')knightBgmStop19
   const t=document.createElement('div');
   t.innerHTML='<div class="nm">'+gm.name+'</div><div class="tg">'+gm.tag+'</div>';
   el.appendChild(t);
-  el.onclick=()=>{panelPending=panelFrame;panelCreator=fns[gm.id];fns[gm.id]();
+  el.onclick=()=>{setTheme320(gm.id);panelPending=panelFrame;panelCreator=fns[gm.id];fns[gm.id]();
    queueMicrotask(()=>{panelPending=null})}; // v154:卡片点击进导航栈,✕回街机/世界不变
   grid.appendChild(el)}
  P.appendChild(grid);
  const hint181=document.createElement('div');hint181.className='arcadeScrollHint181';
- hint181.textContent='⬇ 向下滑动看更多游戏 · 共10个';
+ hint181.textContent='⬇ 向下滑动看更多游戏 · 共'+ARCADE_GAMES154.length+'个';
  P.appendChild(hint181); // v181:明确滚动提示,滑到底变已到底
  P.onscroll=()=>{const end=P.scrollTop+P.clientHeight>=P.scrollHeight-24;
-  hint181.textContent=end?'⬆ 已经到底啦 · 向上滑回顶部':'⬇ 向下滑动看更多游戏 · 共10个'};
+  hint181.textContent=end?'⬆ 已经到底啦 · 向上滑回顶部':'⬇ 向下滑动看更多游戏 · 共'+ARCADE_GAMES154.length+'个'};
  fitHUD();P.scrollTop=0}
 globalThis.__PF154={games154:ARCADE_GAMES154,arcadeGeom154,arcadeArt154};
 // v100:切水果——滑动切半/汁液/连击/炸弹/3命/60秒/大番茄特殊果。
@@ -22352,10 +22434,283 @@ globalThis.__PF116={SNOW116,snow116,snowDamage116,snowSession116,snowTier152,sno
 
 // ===== v165:方块僵尸幸存者——原创街机生存射击 =====
 // 单人AI队友补满4人;联机2-4人房间码合作,房主权威模拟,客人发输入收快照。
+// ===== v320:皇家翻棋(原创翻棋吃子) =====
+// 刺客8/禁卫4/弓2/骑士2/将军1/国王1,6x6全暗开局;翻棋定边,相邻移动吃子;
+// 高吃低、同级互吃、刺客专吃国王(国王吃不了刺客),吃掉国王直接获胜。
+const ROYAL320={names:['','刺客','禁卫','弓手','骑士','将军','国王'],
+ counts:[0,8,4,2,2,1,1],value:[0,3,4,5,6,9,100]};
+function royalCan320(a,d){if(a===1&&d===6)return 1;if(a===6&&d===1)return -1;
+ return a>d?1:a===d?0:-1}
+function royal320({seed=1}={}){
+ const rng=rng45(seed),deck=[];
+ for(let side=0;side<2;side++)for(let r=1;r<=6;r++)
+  for(let k=0;k<ROYAL320.counts[r];k++)deck.push({side,rank:r,open:false});
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));
+  [deck[i],deck[j]]=[deck[j],deck[i]]}
+ const state={board:deck,turn:0,sides:[null,null],over:false,winner:null,
+  last:-1,lastFrom:-1,moves:0,captured:[[],[]]};
+ const adj=i=>{const x=i%6,y=(i/6)|0,out=[];
+  if(x>0)out.push(i-1);if(x<5)out.push(i+1);
+  if(y>0)out.push(i-6);if(y<5)out.push(i+6);return out};
+ function moves(player){
+  if(state.over||state.turn!==player)return[];
+  const out=[];
+  state.board.forEach((c,i)=>{if(c&&!c.open)out.push({type:'flip',i})});
+  if(state.sides[player]===null)return out;
+  const my=state.sides[player];
+  state.board.forEach((c,i)=>{
+   if(!c||!c.open||c.side!==my)return;
+   for(const j of adj(i)){const d=state.board[j];
+    if(!d)out.push({type:'move',from:i,to:j});
+    else if(d.open&&d.side!==my&&royalCan320(c.rank,d.rank)>=0)
+     out.push({type:'capture',from:i,to:j})}});
+  return out}
+ function alive(side){return state.board.some(c=>c&&c.side===side)}
+ function apply(m){
+  const legal=moves(state.turn).some(x=>x.type===m.type&&
+   (m.type==='flip'?x.i===m.i:x.from===m.from&&x.to===m.to));
+  if(!legal)return false;
+  const player=state.turn;state.moves++;
+  if(m.type==='flip'){const c=state.board[m.i];c.open=true;
+   state.last=m.i;state.lastFrom=-1;
+   if(state.sides[player]===null){state.sides[player]=c.side;
+    state.sides[1-player]=1-c.side}}
+  else{const a=state.board[m.from],d=state.board[m.to];
+   state.last=m.to;state.lastFrom=m.from;
+   if(m.type==='move'){state.board[m.to]=a;state.board[m.from]=null}
+   else{const r=royalCan320(a.rank,d.rank);
+    state.captured[player].push(d.rank);
+    if(d.rank===6){state.board[m.to]=a;state.board[m.from]=null;
+     state.over=true;state.winner=player}
+    else if(r>0){state.board[m.to]=a;state.board[m.from]=null}
+    else{state.captured[1-player].push(a.rank);
+     state.board[m.to]=null;state.board[m.from]=null}}}
+  if(!state.over&&state.sides[0]!==null){
+   for(let p=0;p<2;p++)if(!alive(state.sides[p])){
+    state.over=true;state.winner=1-p}}
+  state.turn=1-player;
+  if(!state.over&&moves(state.turn).length===0){
+   state.over=true;state.winner=player}
+  return true}
+ return{state,moves,apply,adj}}
+function royalAi320(g){
+ const st=g.state,me=st.turn,ms=g.moves(me);
+ if(!ms.length)return null;
+ let best=null,bs=-1e9;
+ for(const m of ms){let sc=Math.random()*1.6;
+  if(m.type==='flip'){sc+=2.2;
+   // 靠近自己明子的暗棋更值得翻(能立刻吃/护)
+   const near=g.adj(m.i).some(j=>{const c=st.board[j];
+    return c&&c.open&&st.sides[me]!==null&&c.side===st.sides[me]});
+   if(near)sc+=1.1}
+  else if(m.type==='capture'){const a=st.board[m.from],d=st.board[m.to];
+   sc+=d.rank===6?1000:ROYAL320.value[d.rank]*2-
+    (royalCan320(a.rank,d.rank)===0?ROYAL320.value[a.rank]*1.6:0)}
+  else{const a=st.board[m.from];
+   // 刺客往敌国王方向靠,国王躲刺客
+   const king=st.board.findIndex(c=>c&&c.open&&c.rank===6&&
+    st.sides[me]!==null&&c.side!==st.sides[me]);
+   if(a.rank===1&&king>=0)sc+=8-Math.abs(m.to%6-king%6)-Math.abs(((m.to/6)|0)-((king/6)|0));
+   const danger=g.adj(m.to).some(j=>{const c=st.board[j];
+    return c&&c.open&&st.sides[me]!==null&&c.side!==st.sides[me]&&
+     royalCan320(c.rank,a.rank)>0});
+   if(danger)sc-=ROYAL320.value[a.rank]*1.3;
+   sc+=.4}
+  if(sc>bs){bs=sc;best=m}}
+ return best}
+function royalSfx320(kind){if(typeof live!=='function'||!live())return;
+ if(kind==='flip'){toneSoft(520,880,.12,.05,0,'triangle');toneSoft(1040,1320,.1,.03,.05,'sine')}
+ else if(kind==='capture'){toneSoft(220,90,.16,.07,0,'triangle');toneSoft(880,440,.12,.04,.03,'square')}
+ else if(kind==='king')[392,523,659,784,1046].forEach((f,i)=>toneSoft(f,f*1.02,.3,.06,i*.09,'triangle'));
+ else if(kind==='select')toneSoft(700,760,.06,.03,0,'sine');
+ else if(kind==='bad')toneSoft(240,180,.12,.04,0,'triangle')}
+function royalMenu320(){setTheme320('royal');
+ panel('♟️ 皇家翻棋<br>翻开暗棋定边,相邻吃子:高吃低、同级互吃,刺客专吃国王,吃掉国王获胜。',
+ [['🤖 单机对AI',()=>royalScene320({mode:'solo'})],
+  ['🏠 创建房间（房间码）',()=>royalScene320({mode:'host',code:makeCode45()})],
+  ['🔑 输入房间码加入',royalJoin320],
+  ['↩ 返回街机',arcadeMenu100]])}
+function royalJoin320(){
+ panel('🔑 加入皇家翻棋房间<br>输入朋友给的 6 位房间码。',[['↩ 返回',royalMenu320]]);
+ const wrap=document.createElement('div');
+ wrap.style.cssText='display:flex;gap:8px;justify-content:center;margin:14px 0';
+ const input=document.createElement('input');input.maxLength=6;input.placeholder='房间码';
+ input.style.cssText='font-size:26px;letter-spacing:6px;text-align:center;width:190px;padding:8px;border-radius:10px;border:2px solid #c9a24a;background:#fffaf0;color:#4a3520;text-transform:uppercase';
+ const btn=document.createElement('button');btn.textContent='加入对局';
+ btn.onclick=()=>{const code=input.value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))return say('房间码是 6 位字母数字,再核对一下');
+  royalScene320({mode:'guest',code})};
+ wrap.appendChild(input);wrap.appendChild(btn);P.appendChild(wrap);
+ setTimeout(()=>{try{input.focus()}catch(e){}},50)}
+function drawRoyalPiece320(c,x,y,r,sel,flipP){
+ modelShadow320(x,y+r*.82,r*.92);
+ const side=c?c.side:0;
+ const base=!c||!c.open?'#3a2f5a':side===0?'#b83a2e':'#2e5aa8';
+ const lite=!c||!c.open?'#5a4a8a':side===0?'#e86a5a':'#5a8ad8';
+ const dark=!c||!c.open?'#241c3e':side===0?'#7a241c':'#1c3a6e';
+ const sq=flipP!==undefined?Math.max(.12,Math.abs(Math.cos(flipP*Math.PI))):1;
+ ink.save();ink.translate(x,y);ink.scale(sq,1);
+ disk(0,r*.16,r,dark,r*.92); // 棋子侧壁厚度
+ disk(0,0,r,base,r*.92);
+ disk(-r*.28,-r*.34,r*.52,lite,r*.4); // 高光体积
+ ink.strokeStyle=sel?'#ffd23f':'rgba(255,235,190,.85)';
+ ink.lineWidth=sel?3:1.6;ink.beginPath();ink.ellipse(0,0,r*.86,r*.79,0,0,6.29);ink.stroke();
+ if(!c||!c.open){ // 暗棋背面:金冠纹
+  ink.fillStyle='#ffd166';ink.beginPath();
+  ink.moveTo(-r*.42,r*.22);ink.lineTo(-r*.42,-r*.18);ink.lineTo(-r*.18,r*.02);
+  ink.lineTo(0,-r*.34);ink.lineTo(r*.18,r*.02);ink.lineTo(r*.42,-r*.18);
+  ink.lineTo(r*.42,r*.22);ink.closePath();ink.fill();
+  rect(-r*.42,r*.3,r*.84,r*.12,'#ffd166')}
+ else{const rank=c.rank;
+  ink.strokeStyle='#fff3d6';ink.fillStyle='#fff3d6';ink.lineCap='round';
+  if(rank===6){ink.beginPath();ink.moveTo(-r*.45,r*.3);ink.lineTo(-r*.45,-r*.25);
+   ink.lineTo(-r*.18,0);ink.lineTo(0,-r*.5);ink.lineTo(r*.18,0);
+   ink.lineTo(r*.45,-r*.25);ink.lineTo(r*.45,r*.3);ink.closePath();ink.fill();
+   disk(0,-r*.58,r*.13,'#ffd23f')}
+  else if(rank===5){ink.lineWidth=r*.16;ink.beginPath();
+   ink.moveTo(-r*.4,r*.42);ink.lineTo(r*.34,-r*.34);ink.stroke();
+   ink.beginPath();ink.moveTo(r*.34,-r*.52);ink.lineTo(r*.52,-r*.3);
+   ink.lineTo(r*.2,-r*.22);ink.closePath();ink.fill();
+   rect(-r*.46,r*.3,r*.3,r*.14,'#ffd166')}
+  else if(rank===4){ink.beginPath(); // 骑士马头剪影
+   ink.moveTo(-r*.3,r*.5);ink.lineTo(-r*.34,-r*.05);ink.lineTo(-r*.05,-r*.48);
+   ink.lineTo(r*.14,-r*.4);ink.lineTo(r*.44,-r*.02);ink.lineTo(r*.3,r*.16);
+   ink.lineTo(r*.05,r*.08);ink.lineTo(r*.12,r*.5);ink.closePath();ink.fill();
+   disk(-r*.02,-r*.22,r*.07,base)}
+  else if(rank===3){ink.lineWidth=r*.13;ink.beginPath(); // 弓
+   ink.arc(-r*.12,0,r*.48,-1.25,1.25);ink.stroke();
+   ink.lineWidth=r*.06;ink.beginPath();
+   ink.moveTo(-r*.12+Math.cos(-1.25)*r*.48,Math.sin(-1.25)*r*.48);
+   ink.lineTo(-r*.12+Math.cos(1.25)*r*.48,Math.sin(1.25)*r*.48);ink.stroke();
+   ink.lineWidth=r*.1;ink.beginPath();ink.moveTo(-r*.42,0);ink.lineTo(r*.42,0);ink.stroke();
+   ink.beginPath();ink.moveTo(r*.42,0);ink.lineTo(r*.2,-r*.14);ink.lineTo(r*.2,r*.14);ink.closePath();ink.fill()}
+  else if(rank===2){ink.beginPath(); // 禁卫盾
+   ink.moveTo(0,-r*.52);ink.lineTo(r*.42,-r*.34);ink.lineTo(r*.42,r*.08);
+   ink.quadraticCurveTo(r*.42,r*.42,0,r*.56);
+   ink.quadraticCurveTo(-r*.42,r*.42,-r*.42,r*.08);
+   ink.lineTo(-r*.42,-r*.34);ink.closePath();ink.fill();
+   ink.strokeStyle=base;ink.lineWidth=r*.1;ink.beginPath();
+   ink.moveTo(0,-r*.4);ink.lineTo(0,r*.42);ink.stroke()}
+  else{ink.lineWidth=r*.13;ink.beginPath(); // 刺客双匕
+   ink.moveTo(-r*.42,r*.42);ink.lineTo(r*.3,-r*.34);ink.stroke();
+   ink.beginPath();ink.moveTo(r*.42,r*.42);ink.lineTo(-r*.3,-r*.34);ink.stroke();
+   disk(0,-r*.42,r*.12,'#ffd23f')}
+  txt(ROYAL320.names[rank],0,r*.72,Math.max(8,r*.42),'#fff3d6')}
+ ink.restore()}
+function royalScene320({mode='solo',code='',back=arcadeMenu100}={}){
+ setTheme320('royal');
+ let game=royal320({seed:1+Math.floor(Math.random()*1e9)});
+ let sel=-1,aiT=0,anim=null,closed=false,rewarded=false,status='';
+ let client=null,guestJoined=mode!=='host',helloT=0;
+ const myPlayer=mode==='guest'?1:0;
+ const snap=()=>({board:game.state.board,turn:game.state.turn,
+  sides:game.state.sides,over:game.state.over,winner:game.state.winner,
+  last:game.state.last,captured:game.state.captured});
+ function sendSnap(){if(client)client.send({t:'snap',snap:snap()})}
+ if(mode!=='solo'){
+  client=mqttClient45('ROYAL320'+code,m=>{
+   if(!m||closed)return;
+   if(mode==='host'&&m.t==='hello'){guestJoined=true;status='朋友已加入';sendSnap()}
+   else if(mode==='host'&&m.t==='move'&&game.state.turn===1){
+    if(game.apply(m.move)){royalSfx320(m.move.type==='capture'?'capture':'flip');sendSnap()}}
+   else if(mode==='guest'&&m.t==='snap'&&m.snap){
+    Object.assign(game.state,m.snap);sel=-1;status='已连接'}},
+   s=>{status=s})}
+ function finish(){if(rewarded||!game.state.over)return;rewarded=true;
+  const win=game.state.winner===myPlayer;
+  const gold=arcadeGold32(win?60:15);
+  say('♟️ 皇家翻棋 '+(win?'获胜!':'惜败')+',奖金 +'+gold+'金');save()}
+ function doMove(m){if(game.state.over||game.state.turn!==myPlayer)return;
+  if(mode==='host'&&!guestJoined){say('等朋友加入房间再开局');return}
+  if(mode==='guest'){if(client)client.send({t:'move',move:m});sel=-1;return}
+  const before=game.state.board[m.to]||game.state.board[m.i];
+  if(game.apply(m)){sel=-1;anim={i:m.type==='flip'?m.i:m.to,t:0};
+   royalSfx320(game.state.over?'king':m.type==='capture'?'capture':m.type==='flip'?'flip':'select');
+   if(mode==='host')sendSnap();finish()}}
+ function geom(){const KW=scene&&scene.coord?scene.coord.w:384,
+   KH=scene&&scene.coord?scene.coord.h:192;
+  if(KH>KW){const bw=KW-20;return{KW,KH,x:10,y:44,cell:bw/6,bw,portrait:true}}
+  const bw=172;return{KW,KH,x:12,y:10,cell:bw/6,bw,portrait:false}}
+ function paint(dt){
+  const st=game.state,G320=geom(),{KW,KH}=G320;
+  if(mode==='solo'&&!st.over&&st.turn===1){aiT+=dt;
+   if(aiT>.65){aiT=0;const m=royalAi320(game);
+    if(m&&game.apply(m)){anim={i:m.type==='flip'?m.i:m.to,t:0};
+     royalSfx320(st.over?'king':m.type==='capture'?'capture':'flip');finish()}}}
+  if(mode==='guest'){helloT-=dt;
+   if(helloT<=0){helloT=1.2;if(client)client.send({t:'hello'})}}
+  if(anim){anim.t+=dt*2.6;if(anim.t>=1)anim=null}
+  const bg=ink.createLinearGradient(0,0,0,KH);
+  bg.addColorStop(0,'#2b2340');bg.addColorStop(1,'#171226');
+  ink.fillStyle=bg;ink.fillRect(0,0,KW,KH);
+  txt('♟️ 皇家翻棋',KW/2,16,14,'#ffd98a');
+  const mySide=st.sides[myPlayer];
+  const turnTxt=st.over?(st.winner===myPlayer?'🏆 你赢了!':'对方获胜')
+   :mode==='host'&&!guestJoined?'房间 '+code+' · 等朋友加入'
+   :st.turn===myPlayer?'轮到你'+(mySide===null?' · 翻一张定边':'')
+   :mode==='solo'?'AI思考中…':'等对方…';
+  txt(turnTxt,KW/2,32,10.5,st.turn===myPlayer&&!st.over?'#72f2ca':cream,'center',KW-70);
+  // 棋盘:木框+格纹+厚度
+  rect(G320.x-4,G320.y-4,G320.bw+8,G320.bw+8,'#5a3a22');
+  rect(G320.x-4,G320.y+G320.bw+2,G320.bw+8,5,'rgba(0,0,0,.4)');
+  for(let i=0;i<36;i++){const cx=G320.x+(i%6)*G320.cell,
+    cy=G320.y+((i/6)|0)*G320.cell;
+   rect(cx+1,cy+1,G320.cell-2,G320.cell-2,
+    ((i%6)+((i/6)|0))%2?'#e8d5ae':'#f6ead0');
+   if(i===st.last)rect(cx+1,cy+1,G320.cell-2,G320.cell-2,'rgba(255,210,63,.35)');
+   if(sel>=0&&game.adj(sel).includes(i)){
+    const d=st.board[i];
+    if(!d||(d.open&&mySide!==null&&d.side!==mySide&&
+     royalCan320(st.board[sel].rank,d.rank)>=0))
+     disk(cx+G320.cell/2,cy+G320.cell/2,4,'rgba(46,158,91,.75)')}
+   const c=st.board[i];
+   if(c)drawRoyalPiece320(c,cx+G320.cell/2,cy+G320.cell/2-1,
+    G320.cell*.4,i===sel,anim&&anim.i===i?anim.t:undefined)}
+  const infoY=G320.portrait?G320.y+G320.bw+18:44;
+  const infoX=G320.portrait?KW/2:G320.x+G320.bw+52;
+  if(mySide!==null)txt('你是'+(mySide===0?'🔴红方':'🔵蓝方'),infoX,infoY,11,cream);
+  txt('高吃低 · 同级互吃',infoX,infoY+18,9.5,'#cbb8e8');
+  txt('刺客专吃国王',infoX,infoY+33,9.5,'#ffd98a');
+  const cap=st.captured[myPlayer].map(r=>ROYAL320.names[r]).join(' ');
+  txt('吃掉:'+(cap||'—'),infoX,infoY+52,9,mint,'center',G320.portrait?KW-24:104);
+  if(mode!=='solo')txt('房间 '+code,infoX,infoY+70,10,'#ffd98a');
+  if(status&&mode!=='solo')txt(status,infoX,infoY+86,8.5,'#9a8ab8','center',110);
+  const btnY=G320.portrait?KH-30:KH-24;
+  keycap(KW/2-52,btnY-11,104,22,st.over?'↻ 再来一局':'✕ 回街机',()=>{
+   if(st.over&&mode==='solo'){game=royal320({seed:1+Math.floor(Math.random()*1e9)});
+    sel=-1;rewarded=false;anim=null}
+   else leave()},cream)}
+ function leave(){if(closed)return;closed=true;
+  try{client&&client.close()}catch(e){}
+  exitScene();if(back)back()}
+ function tap(x,y){const st=game.state,G320=geom();
+  if(st.over||st.turn!==myPlayer)return;
+  const cx=Math.floor((x-G320.x)/G320.cell),cy=Math.floor((y-G320.y)/G320.cell);
+  if(cx<0||cx>5||cy<0||cy>5){sel=-1;return}
+  const i=cy*6+cx,c=st.board[i],mySide=st.sides[myPlayer];
+  if(sel>=0&&game.adj(sel).includes(i)){
+   const a=st.board[sel];
+   if(!c)return doMove({type:'move',from:sel,to:i});
+   if(c.open&&mySide!==null&&c.side!==mySide){
+    if(royalCan320(a.rank,c.rank)>=0)return doMove({type:'capture',from:sel,to:i});
+    royalSfx320('bad');say(ROYAL320.names[a.rank]+'吃不了'+ROYAL320.names[c.rank]);return}}
+  if(c&&!c.open)return doMove({type:'flip',i});
+  if(c&&c.open&&mySide!==null&&c.side===mySide){
+   sel=sel===i?-1:i;royalSfx320('select');return}
+  sel=-1}
+ wake();close();enterScene(paint,tap,false,{portrait320:true});
+ registerCleanup243(()=>{closed=true;try{client&&client.close()}catch(e){}});
+ document.body.classList.add('arcadeOpen');
+ if(scene){scene.node.style.zIndex='14';if(scene.layer)scene.layer.style.zIndex='15'}
+ return{game:()=>game,leave}}
+globalThis.__PF320={royal320,royalCan320,royalAi320,royalMenu320,royalScene320,
+ portraitGeom320,THEMES320,setTheme320,modelShadow320,depthSort320};
+
+// v320僵尸简化:自动瞄准开火,玩家只走位/冲刺/救援
 // 玩法:左摇杆移动、右摇杆瞄准射击,冲刺/切武器/换弹/手雷,守10波尸潮;
 // 倒地可被队友救援,波后三选一强化,补给与爆炸桶都真生效。
 let zombieArenaCache210=null; // zombieArenaCache210静态地面只预渲染一次,每帧只贴图
-const PICKUP239={med:['#e0455f','❤️'],ammo:['#e8a13a','🔋'],grenade:['#5ab8e8','🧨'],rapid:['#ff5f3a','🔥'],power:['#ffb340','💪'],shield:['#5ab8e8','🛡️'],speed:['#37d67a','👟']}; // v239补给映射模块常量,不每帧建对象
+const PICKUP239={med:['#e0455f','❤️'],weapon:['#e8a13a','🔫']}; // v320只剩医疗包+限时武器 // v239补给映射模块常量,不每帧建对象
 const BARREL239=['#b83a2e','#e8c25a','#7a241c']; // v239油桶配色模块常量
 let zombieLight239Cache=null;
 function zombieLight239(){ // v239暗角(屏幕空间480x240)+暖光光晕(r190)预渲染贴图,paint内零渐变创建
@@ -22421,8 +22776,8 @@ function gunPose174(ax,ay){ // v174:朝左镜像翻转,握把永远朝下不倒�
  return{angle:a,flip,gripDown:Math.sin(grip)>=-.01}}
 function ammoHead174(p){ // v174:头顶只显示当前弹匣剩余,不显示总数/备弹
  return p.reloadT>0?'换弹中':String(Math.max(0,p.ammo|0))}
-function zombieCamera167(p){ // v167:大地图镜头跟随,钳制不露地图外
- const A=ZOMBIE165.arena,V=ZOMBIE165.view;
+function zombieCamera167(p,vw,vh){ // v167:大地图镜头跟随,钳制不露地图外 v320竖屏视野随画布
+ const A=ZOMBIE165.arena,V={w:vw||ZOMBIE165.view.w,h:vh||ZOMBIE165.view.h};
  return{x:Math.max(0,Math.min(A.x1+24-V.w,(p?p.x:576)-V.w/2)),
   y:Math.max(0,Math.min(A.y1+24-V.h,(p?p.y:324)-V.h/2))}}
 function zombieReward165(state,me271){ /*zombieReward271波次进度加权:速死/AFK不饱和,打满仍95*/
@@ -22447,7 +22802,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   name:names&&names[i]?names[i]:(i===0?'你':aiNames[i-1]),aiInput:{},strafe:rng()<.5?-1:1}));
  const state={seed,difficulty,map,players,zombies:[],bullets:[],grenades:[],pickups:[],
   particles:[],events:[],obstacles:mapDef.obstacles.map(o=>({...o})),
-  barrels:mapDef.barrels.map((b,i)=>({id:i,x:b[0],y:b[1],r:8,hp:24,alive:true})),
+  barrels:[], // v320删油桶炸弹道具
   wave:0,toSpawn:0,spawnT:0,phase:'fight',upgradeT:0,choices:[],chosen:{},
   score:0,kills:0,time:0,over:false,won:false,nextId:1,event:ZOMBIE165.events172.normal,supplyT:6,downsWave:0,waveT:0};
  const clampArena=p=>{const A=ZOMBIE165.arena;
@@ -22471,7 +22826,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   const gate=mapDef.gates[Math.floor(rng()*mapDef.gates.length)];
   const roll=rng();let type='normal';const ev=state.event&&state.event.id;
   if((ev==='golden'&&roll<.16)||roll<.018)type='golden';
-  else if(state.wave>=5&&roll<.10)type='exploder';
+  else if(state.wave>=5&&roll<.10)type='charger'; // v320删自爆僵尸
   else if(state.wave>=3&&roll<.20)type='charger';
   else if(state.wave>=2&&roll<(ev==='elite'?.34:.30))type='fast';
   else if(state.wave>=3&&roll<(ev==='elite'?.46:.40))type='spitter';
@@ -22491,9 +22846,9 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    const sp=mapDef.spawns[i];p.dead=false;p.downed=false;p.hp=p.hpCard268?p.maxHp:Math.round(p.maxHp*.45);p.hpCard268=false; /*zombieDown268*/
    p.x=sp[0];p.y=sp[1];p.bleedT=0;p.reviveP=0;p.iframes=1.2;
    state.events.push({type:'revive',x:p.x,y:p.y-20,seat:i})}});
-  const evId=['normal','rush','supply','elite','golden','barrels','rush','elite','supply','golden'][w-1]||'normal';
+  const evId=['normal','rush','supply','elite','golden','supply','rush','elite','supply','golden'][w-1]||'normal'; // v320删爆桶事件
   state.event={id:evId,...ZOMBIE165.events172[evId]};state.supplyT=5;state.downsWave=0;state.waveT=0;
-  if(evId==='barrels')state.barrels.forEach(b=>{b.alive=true;b.hp=14});
+  
   state.events.push({type:'event172',x:576,y:250,event:state.event});
   const total=Math.round((11+w*5)*diff.count*(evId==='rush'?1.18:evId==='elite'?.88:1));
   const initial=Math.min(total,6+w);
@@ -22504,9 +22859,8 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   state.events.push({type:'wave',wave:w})}
  function dropPickup(x,y,force){
   if(!force&&rng()>.22)return;
-  const kinds=['med','ammo','grenade','rapid','power','shield','speed','ammo','med'];
-  const kind=force||kinds[Math.floor(rng()*kinds.length)];
-  state.pickups.push({id:state.nextId++,kind,x,y,t:18})}
+  const kind=force||(rng()<.45?'med':'weapon');
+  state.pickups.push({id:state.nextId++,kind,weapon:1+Math.floor(rng()*3),x,y,t:18})} // v320地图掉落限时武器
  function damageZombie(z,amt,seat,kx=0,ky=0){
   if(z.hp<=0)return;z.hp-=amt;z.flash=.12;z.hitBy=seat;
   z.x+=kx;z.y+=ky;burst(z.x,z.y-6,3,'#9ed07a',42);
@@ -22521,14 +22875,13 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    state.score+=gain;z.score=gain;
    burst(z.x,z.y-6,z.type==='tank'?24:12,'#7fae62',72);
    state.events.push({type:'kill',x:z.x,y:z.y-14,score:z.score,ztype:z.type});
-   dropPickup(z.x,z.y,z.type==='golden'?(rng()<.5?'med':'grenade'):undefined)}}
+   dropPickup(z.x,z.y,z.type==='golden'?(rng()<.5?'med':'weapon'):undefined)}}
  function explode(x,y,radius,dmg,seat){if(state.event.id==='barrels'){radius*=1.3;dmg*=1.25}
   burst(x,y,26,'#ffb340',105);burst(x,y,14,'#e0452f',76);
   state.events.push({type:'boom',x,y});
   for(const z of [...state.zombies]){const d=Math.hypot(z.x-x,z.y-y);
    if(d<radius+z.r)damageZombie(z,dmg*(1-d/(radius*1.7)),seat,(z.x-x)*.08,(z.y-y)*.08)}
-  for(const b of state.barrels)if(b.alive&&Math.hypot(b.x-x,b.y-y)<radius&&Math.hypot(b.x-x,b.y-y)>4){
-   b.alive=false;setTimeout(()=>{},0);explode(b.x,b.y,48,58,seat)}}
+}
  function hurtPlayer(p,amt,x,y){
   if(p.downed||p.dead||p.iframes>0||p.shieldT>0||state.phase!=='fight')return;
   const real=amt*(1-p.armor);p.hp-=real;p.hitFlashT=.18;p.iframes=Math.max(p.iframes||0,.3); /*zombieIframe306围殴不瞬叠*/
@@ -22552,13 +22905,10 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   else if(id==='dashcd'){if(p.dashCdMul<=.37){if(p.hp<p.maxHp)p.hp=Math.min(p.maxHp,p.hp+30);else p.grenades+=2 /*zombieFake280*/}else p.dashCdMul=Math.max(.36,p.dashCdMul*.65)} /*dashCap262封顶转治疗不假卡*/ /*dashFloor256冲刺冷却下限*/
   else if(id==='combo')p.comboWindow+=1.6;
   state.events.push({type:'upgrade',x:p.x,y:p.y-22,seat:p.seat,id})}
- function beginUpgrade(){state.bullets=[];state.grenades=[]; /*upgradeClear309升级期不清弹不留到下一波*/
-  state.phase='upgrade';state.upgradeT=15;state.chosen={};
-  const pool=ZOMBIE165.upgrades.filter(u=>(u.id!=='armor'||players.some(q=>q.armor<.56||q.hp<q.maxHp))&&(u.id!=='dashcd'||players.some(q=>q.dashCdMul>.37||q.hp<q.maxHp))); /*zombieHeal277封顶满血不出假治疗卡*/ /*zombieDash259冲刺封顶不出假卡*/ /*armorFilter247厚外套封顶不出假卡*/ state.choices=[];
-  while(state.choices.length<3){const i=Math.floor(rng()*pool.length);const u274=pool.splice(i,1)[0];
-   state.choices.push((u274.id==='armor'&&players.every(q=>q.armor>=.55))||(u274.id==='dashcd'&&players.every(q=>q.dashCdMul<=.37))?{...u274,name:u274.name+(players.some(q=>q.hp<q.maxHp)?'·满级转治疗':'·满级转手雷')}:u274) /*zombieCard289改名与实际转换一致*/} /*capCard274卡面标注转治疗*/
-  players.forEach((p,i)=>{if(!p.dead)dropPickup(p.x,p.y+10,['med','ammo','grenade','med'][i%4])}); /*zombieRescue256 supplyNear292补给落拾取半径内站着就捡到*/
-  state.events.push({type:'upgradePhase',wave:state.wave})}
+ function beginUpgrade(){state.bullets=[];state.grenades=[]; /*upgradeClear309 v320波间休息不清弹*/
+  state.phase='clear';state.clearT320=.9;state.choices=[];state.chosen={};
+  players.forEach((p,i)=>{if(!p.dead)dropPickup(p.x,p.y+10,i%2?'weapon':'med')});
+  state.events.push({type:'waveClear320',wave:state.wave})} // v320删强化选择,守住自动进下一波
  function los289(x1,y1,x2,y2){for(const o of state.obstacles){const steps=Math.ceil(Math.hypot(x2-x1,y2-y1)/14);for(let i=1;i<steps;i++){const t=i/steps,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;if(x>o.x-4&&x<o.x+o.w+4&&y>o.y-4&&y<o.y+o.h+4)return o}}return null} /*zombieAi289视线检查*/
  function aiMove289(p,tx,ty){const o=los289(p.x,p.y,tx,ty);let gx=tx,gy=ty;
   if(o){const cs=[[o.x-16,o.y-16],[o.x+o.w+16,o.y-16],[o.x-16,o.y+o.h+16],[o.x+o.w+16,o.y+o.h+16]];
@@ -22591,10 +22941,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   const input={mx,my,aimX:ux+(z.vx||0)*lead/dist,aimY:uy+(z.vy||0)*lead/dist,
    fire:dist<275&&!blocked299}; /*zombieAi289无视线不开火耗弹*/
   if(blocked299){const mv289=aiMove289(p,z.x,z.y);input.mx=mv289[0];input.my=mv289[1]}
-  if(p.ammo<=0)input.reload=true;
-  if(p.unlocked&&p.unlocked.some((u,i)=>u&&i!==p.weapon)&&(dist<70&&p.weapon!==1&&p.unlocked[1]&&p.reserves[1]>0||p.ammo<=0&&p.reserves[p.weapon]<=0))input.switch=true;if(dist<70&&p.unlocked[1]&&((p.mags&&p.mags[1]>0)||p.reserves[1]>0))input.switchTo292=1; /*aiSwitch309不切空散弹*/ /*zombieAiFire292近身直切散弹不轮换*/ // zombieAiSwitch252近身切散弹/没弹切枪
   if(dist<34&&p.dashCd<=0&&rng()<.5)input.dash=true;
-  if(z.type==='tank'&&dist>80&&dist<180&&p.grenades>0&&!(p.grenadeCd244>0)&&rng()<.012)input.grenade=true;
   return input}
  function syncIn(p){ // 测试/外部改ammo/reserve时同步到当前武器
   if(p.ammo!==p.mags[p.weapon])p.mags[p.weapon]=Math.max(0,p.ammo);
@@ -22602,6 +22949,9 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   else if(p.reserve!==p.reserves[p.weapon])p.reserves[p.weapon]=Math.max(0,p.reserve)}
  function syncOut(p){p.ammo=p.mags[p.weapon];p.reserve=p.reserves[p.weapon]}
  function updatePlayer(p,input,dt){
+  if(p.weaponT320>0){p.weaponT320-=dt; // v320限时武器到期回原武器
+   if(p.weaponT320<=0){p.weapon=p.baseWeapon320||0;p.reloadT=0;
+    state.events.push({type:'weaponBack320',seat:p.seat})}}
   syncIn(p);
   p.fireCd-=dt;p.dashCd-=dt;p.switchCd262=Math.max(0,(p.switchCd262||0)-dt);p.iframes-=dt;p.hitFlashT-=dt;p.rapidT-=dt;p.powerT-=dt;p.shieldT-=dt;p.speedT-=dt;if(p.comboT>0){p.comboT-=dt;if(p.comboT<=0)p.combo=0}
   if(p.dashT>0)p.dashT-=dt;
@@ -22635,12 +22985,8 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   if(p.dashT>0)for(const z of state.zombies)if(z.hp>0&&!p.dashHits[z.id]&&Math.hypot(z.x-p.x,z.y-p.y)<25){
    p.dashHits[z.id]=1;damageZombie(z,24*p.dmgMul,p.seat,(z.x-p.x)*.22,(z.y-p.y)*.22);
    state.events.push({type:'dashHit',x:z.x,y:z.y-16,seat:p.seat})}
-  if(input.switch&&!(p.switchCd262>0)){p.switchCd262=.5;let n=p.weapon; /*zombieAiSwitch262切枪一次性不每帧轮换*/
-   if(input.switchTo292!==undefined&&p.unlocked[input.switchTo292])n=input.switchTo292; /*zombieAiFire292直切目标枪*/ else for(let k=0;k<4;k++){n=(n+1)%4;if(p.unlocked[n])break}
-   if(n!==p.weapon){p.weapon=n;p.reloadT=0;p.fireCd=Math.max(p.fireCd,.18);
-    state.events.push({type:'switch',seat:p.seat,weapon:n})}}
   const w=ZOMBIE165.weapons[p.weapon];
-  if(input.reload&&p.reloadT<=0&&p.mags[p.weapon]<w.mag&&p.reserves[p.weapon]>0){
+  if(p.mags[p.weapon]<=0&&p.reloadT<=0&&p.reserves[p.weapon]>0){ // v320子弹有限,自动换弹不手动
    p.reloadT=w.reload;state.events.push({type:'reload',seat:p.seat})}
   if(fire303&&p.fireCd<=0&&p.reloadT<=0){
    if(p.mags[p.weapon]<=0){if(p.reserves[p.weapon]>0)p.reloadT=w.reload}
@@ -22653,50 +22999,16 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
       vx:Math.cos(a)*w.speed,vy:Math.sin(a)*w.speed,life:1.05,
       dmg:w.dmg*p.dmgMul*(p.powerT>0?1.6:1)*Math.max(Math.pow(.78,p.multi) /*zombieDouble274*/,((w.pellets||1)*1.02+p.multi*.28)/((w.pellets||1)+p.multi) /*multiBal262双管不再碾压火力卡*/) /*multiMul247 multiMono256双管总伤单调不减*/,owner:p.seat,kind:w.id,splash:w.splash||0,hostile:false,pierce:p.pierce,hitIds:{}})}
     state.events.push({type:'shot',seat:p.seat,weapon:w.id,x:p.x,y:p.y})}}
-  p.grenadeCd244=Math.max(0,(p.grenadeCd244||0)-dt);
-  if(input.grenade&&p.grenades>0&&p.grenadeCd244<=0){p.grenades--;p.grenadeCd244=.9; // grenadeCd244连帧不扔光
-   state.grenades.push({x:p.x,y:p.y-8,tx:p.x+p.aimX*112,ty:p.y+p.aimY*86,
-    t:0,dur:.48,owner:p.seat});
-   state.events.push({type:'grenade',seat:p.seat})}
+  p.grenadeCd244=0; /*grenadeCd244 v320删手雷*/
   syncOut(p)}
  function update(dt,inputs=[]){
   dt=Math.min(.05,dt);if(state.over)return;
   state.time+=dt;state.waveT+=dt;
   if(state.phase==='fight'&&state.event.id==='supply'){state.supplyT-=dt;
-   if(state.supplyT<=0){state.supplyT=7;{let sx306=220+rng()*710,sy306=160+rng()*320;for(let t306=0;t306<8&&state.obstacles.some(o=>sx306>o.x-14&&sx306<o.x+o.w+14&&sy306>o.y-14&&sy306<o.y+o.h+14);t306++){sx306=220+rng()*710;sy306=160+rng()*320}dropPickup(sx306,sy306,['med','ammo','rapid','power','shield'][Math.floor(rng()*5)])} /*spitterLos306空投不落障碍*/
+   if(state.supplyT<=0){state.supplyT=7;{let sx306=220+rng()*710,sy306=160+rng()*320;for(let t306=0;t306<8&&state.obstacles.some(o=>sx306>o.x-14&&sx306<o.x+o.w+14&&sy306>o.y-14&&sy306<o.y+o.h+14);t306++){sx306=220+rng()*710;sy306=160+rng()*320}dropPickup(sx306,sy306,rng()<.5?'med':'weapon')} /*spitterLos306空投不落障碍*/
     state.events.push({type:'supply172',x:576,y:230})}}
-  if(state.phase==='fight'&&state.event.id==='barrels')for(const b of state.barrels)if(!b.alive){
-   b.respawnT=(b.respawnT||8)-dt;if(b.respawnT<=0){b.alive=true;b.hp=14;b.respawnT=8}}
-  if(state.phase==='upgrade'){
-   state.upgradeT-=dt;
-   for(const p of players)if(p.downed&&!p.dead){ /*zombieRescue256升级期救援仍需队友在旁,不无条件自救*/
-    const helper256=players.find(q=>q!==p&&!q.downed&&!q.dead&&Math.hypot(q.x-p.x,q.y-p.y)<25 /*reviveRange283*/);
-    if(!helper256)continue;
-    p.reviveP+=dt/2.8;
-    if(p.reviveP>=1){p.downed=false;p.hp=p.hpCard268?p.maxHp:Math.round(p.maxHp*.45);p.hpCard268=false; /*hpRescue283*/p.reviveP=0;p.bleedT=0;
-     p.iframes=1.2;state.events.push({type:'revive',x:p.x,y:p.y-20,seat:p.seat})}}
-   players.forEach((p,i)=>{
-    if(p.dead){state.chosen[i]=-1;return} /*zombieRescue256死者不选卡不阻塞开波*/
-    if(state.chosen[i]!==undefined)return;
-    let choice=null;
-    if(p.ai)choice=Math.floor(rng()*state.choices.length);
-    else if(inputs[i]&&inputs[i].choose!==undefined)choice=inputs[i].choose;
-    else if(state.upgradeT<=0)choice=0;
-    if(choice!==null&&state.choices[choice]){state.chosen[i]=choice;
-     applyUpgrade(p,state.choices[choice].id)}});
-   players.forEach((p,i)=>{if(p.downed||p.dead)return;const inp312=p.ai?null:(inputs[i]||{}); /*upgradeMove312升级期可移动救援拾取*/
-    if(inp312&&(inp312.mx||inp312.my)){const l312=Math.hypot(inp312.mx,inp312.my)||1;p.x+=inp312.mx/l312*88*p.speedMul*dt;p.y+=inp312.my/l312*88*p.speedMul*dt;collide(p,9)}});
-   for(const k of state.pickups){k.t-=dt;let p=null,pd312=1e9;
-    for(const q of players){if(q.downed||q.dead)continue;const dd312=Math.hypot(q.x-k.x,q.y-k.y);
-     if(dd312<17+q.magnet*17&&dd312<pd312&&!(k.kind==='med'&&q.hp>=q.maxHp)){pd312=dd312;p=q}}
-    if(p){k.t=0;if(k.kind==='med')p.hp=Math.min(p.maxHp,p.hp+38);
-     else if(k.kind==='ammo'){p.reserves[1]+=18;p.reserves[2]+=60;p.reserves[3]+=8;syncOut(p)}
-     else if(k.kind==='grenade')p.grenades+=2;else if(k.kind==='rapid')p.rapidT=8;
-     else if(k.kind==='power')p.powerT=8;else if(k.kind==='shield')p.shieldT=6;else if(k.kind==='speed')p.speedT=8;
-     state.events.push({type:'pickup',kind:k.kind,x:k.x,y:k.y-14,seat:p.seat})}}
-   compact262(state.pickups,k=>k.t>0);
-   if(players.every((p,i)=>state.chosen[i]!==undefined))startWave(state.wave+1);
-   return}
+  if(state.phase==='clear'){state.clearT320-=dt; /*upgradeMove312波间可移动救援拾取*/
+   if(state.clearT320<=0)startWave(state.wave+1)}
   if(state.toSpawn>0){state.spawnT-=dt;
    let aliveZombie215=0;for(const z of state.zombies)if(z.hp>0)aliveZombie215++; // v218计数不filter分配
    if(state.spawnT<=0&&aliveZombie215<ZOMBIE165.maxZombies){
@@ -22704,10 +23016,11 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   players.forEach((p,i)=>{
    let input=inputs[i]||{};
    if(p.ai){p.thinkT-=dt;if(p.thinkT<=0){p.thinkT=.14;p.aiInput=aiThink(p)}input=p.aiInput}
+   else input={...input,fire:true,autoAim:true,grenade:false,reload:false,switch:false}; // v320自动瞄准开火,玩家只走位冲刺救援
    updatePlayer(p,input,dt)});
   // 救援
   for(const p of players)if(p.downed&&!p.dead){
-   p.bleedT-=dt;
+   if(state.phase!=='clear')p.bleedT-=dt; // v320波间暂停流血
    const helper=players.find(q=>q!==p&&!q.downed&&!q.dead&&
     Math.hypot(q.x-p.x,q.y-p.y)<25);
    if(helper){p.reviveP+=dt/2.8;
@@ -22769,12 +23082,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    if(b.hostile){for(const p of players)if(!p.downed&&!p.dead&&
      Math.hypot(p.x-b.x,p.y-7-b.y)<10){hurtPlayer(p,b.dmg,b.x,b.y);b.life=0;break}}
    else{
-    for(const barrel of state.barrels)if(barrel.alive&&
-     Math.hypot(barrel.x-b.x,barrel.y-5-b.y)<barrel.r+3){
-      barrel.hp-=b.dmg;b.life=0;
-      if(barrel.hp<=0){barrel.alive=false;explode(barrel.x,barrel.y,52,62,b.owner)}
-      break}
-    if(b.life>0)for(const z of state.zombies)if(z.hp>0&&!(b.hitIds&&b.hitIds[z.id])&&
+    for(const z of state.zombies)if(z.hp>0&&!(b.hitIds&&b.hitIds[z.id])&&
      Math.hypot(z.x-b.x,z.y-7-b.y)<z.r+3){
       const crit=rng()<.12,dmg=b.dmg*(crit?1.8:1);
       if(b.hitIds)b.hitIds[z.id]=1;
@@ -22794,12 +23102,9 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    if(p&&k.kind==='med'&&p.hp>=p.maxHp)p=null; /*magnet259满血不吃医疗包*/
    if(p){k.t=0;
     if(k.kind==='med')p.hp=Math.min(p.maxHp,p.hp+38);
-    else if(k.kind==='ammo'){p.reserves[1]+=18;p.reserves[2]+=60;p.reserves[3]+=8;syncOut(p)}
-    else if(k.kind==='grenade')p.grenades+=2;
-    else if(k.kind==='rapid')p.rapidT=8;
-    else if(k.kind==='power')p.powerT=8;
-    else if(k.kind==='shield')p.shieldT=6;
-    else if(k.kind==='speed')p.speedT=8;
+    else if(k.kind==='weapon'){p.baseWeapon320=p.baseWeapon320||0;
+     p.weapon=k.weapon||1;p.weaponT320=20;p.reloadT=0; // 限时20秒,到期回原武器
+     p.mags[p.weapon]=ZOMBIE165.weapons[p.weapon].mag;p.reserves[p.weapon]=999;syncOut(p)}
     state.events.push({type:'pickup',kind:k.kind,x:k.x,y:k.y-14,seat:p.seat})}}
   compact262(state.pickups,k=>k.t>0);
   compact262(state.zombies,z=>z.hp>0);
@@ -22841,7 +23146,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
    players:s.players.map(p=>({x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,
     hp:Math.round(p.hp),maxHp:p.maxHp,downed:p.downed,dead:p.dead,
     bleedT:Math.round(p.bleedT*10)/10,reviveP:Math.round(p.reviveP*100)/100,
-    score:p.score,kills:p.kills,joinWave229:p.joinWave229||0,weapon:p.weapon,unlocked:p.unlocked,
+    score:p.score,kills:p.kills,joinWave229:p.joinWave229||0,weapon:p.weapon,weaponT320:Math.round((p.weaponT320||0)*10)/10,unlocked:p.unlocked,
     ammo:p.ammo,reserve:p.reserve,reloadT:Math.round(p.reloadT*100)/100,
     dashCd:Math.round(p.dashCd*100)/100,dashCdMul:p.dashCdMul,armor:p.armor||0, /*armorSnap286客人封顶改名*/comboWindow:p.comboWindow,grenades:p.grenades,ai:p.ai,combo:p.combo,comboT:Math.round(p.comboT*100)/100, /*hudDen271客人HUD分母随强化同步*/rapidT:Math.round(p.rapidT*100)/100,powerT:Math.round(p.powerT*100)/100,shieldT:Math.round(p.shieldT*100)/100,speedT:Math.round(p.speedT*100)/100,fireCd:Math.round(p.fireCd*100)/100, // zombieRound251浮点取整
     faceX:Math.round(p.faceX*100)/100,faceY:Math.round(p.faceY*100)/100,
@@ -23004,8 +23309,7 @@ function zombieSfx165(type){
  else if(type==='power')[720,960,1280].forEach((f,i)=>toneSoft(f,f*1.05,.1,.035,i*.045,'triangle'));
  else if(type==='upgrade')[659,880,1174].forEach((f,i)=>toneSoft(f,f*1.08,.15,.04,i*.07,'triangle'))}
 function zombieScene165({mode='solo',code='',back=arcadeMenu100,
- difficulty='normal',map='farm',client176=null}={}){
- let myId=mode+'-'+Math.random().toString(36).slice(2,9);try{if(mode==='guest'&&code){const k259='zombie-id259-'+code;myId=sessionStorage.getItem(k259)||myId;sessionStorage.setItem(k259,myId)}}catch(e){} /*zombieSeat259客人身份持久刷新同座*/
+ difficulty='normal',map='farm',client176=null}={}){setTheme320('zombie'); let myId=mode+'-'+Math.random().toString(36).slice(2,9);try{if(mode==='guest'&&code){const k259='zombie-id259-'+code;myId=sessionStorage.getItem(k259)||myId;sessionStorage.setItem(k259,myId)}}catch(e){} /*zombieSeat259客人身份持久刷新同座*/
  let status=mode==='solo'?'单人AI小队':'连接中…',closed=false,rewarded=false,soloGid241=mode==='solo'?'solo'+Date.now().toString(36)+Math.random().toString(36).slice(2,8):null; /*zombieSolo277首局即生成gid中途结算不重复领*/
  let game=null,session=null,client=null,snapDisp=null;
  let pops=[],particles=[],helloT=0,snapT=0,inputT=0,acc=0,lastSeed165=0,shotSfxT=0,shake172=0,hitSfxT=0,pendingChoose201=undefined,chooseResendT201=0;
@@ -23052,19 +23356,19 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    else if(e.type==='revive')pops.push([e.x,e.y,'救起来了','#72f2ca',1]);
    else if(e.type==='boom')zombieSfx165('boom');
    else if(e.type==='pickup'&&e.seat===mySeat()){
-    pops.push([e.x,e.y,({med:'❤️ +38',ammo:'🔋 弹药',grenade:'🧨 手雷+2',rapid:'🔥 射速!',power:'💪 火力!',shield:'🛡️ 护盾!',speed:'👟 疾风!'}[e.kind]||'补给'),cream,.9]);
+    pops.push([e.x,e.y,({med:'❤️ +38',weapon:'🔫 限时武器20秒'}[e.kind]||'补给'),cream,.9]);
     zombieSfx165(['rapid','power','shield','speed'].includes(e.kind)?'power':'pickup')}
-   else if(e.type==='wave'){pops.push([cam167.x+240,cam167.y+78,'第 '+e.wave+' 波','#ffd066',1.35]);
+   else if(e.type==='wave'){pops.push([cam167.x+(KW320()/1.6),cam167.y+90,'第 '+e.wave+' 波','#ffd066',1.35]);
     zombieSfx165('wave')}
-   else if(e.type==='upgradePhase')pops.push([cam167.x+240,cam167.y+78,'波次守住!选强化','#72f2ca',1.2]);
+   else if(e.type==='waveClear320')pops.push([cam167.x+(KW320()/1.6),cam167.y+90,'🎉 波次守住!','#72f2ca',1.2]);
    else if(e.type==='upgrade'&&e.seat===mySeat())zombieSfx165('upgrade');
    else if(e.type==='hit'&&e.seat===mySeat()){
     if(e.crit||pops.length<14)pops.push([e.x+(Math.random()-.5)*8,e.y,(e.crit?'暴击 ':'')+e.dmg,e.crit?'#ffd23f':'#ffffff',.55]);
     if(hitSfxT<=0){zombieSfx165(e.crit?'crit':'hit');hitSfxT=e.crit?.12:.05}}
    else if(e.type==='combo'&&e.seat===mySeat()){pops.push([e.x,e.y,'🔥 '+e.combo+'连杀!','#ffb340',1.15]);zombieSfx165('power')}
-   else if(e.type==='event172')pops.push([cam167.x+240,cam167.y+78,e.event.icon+' '+e.event.name,'#ffd066',1.5]);
-   else if(e.type==='supply172')pops.push([cam167.x+240,cam167.y+78,'📦 补给空投!','#72f2ca',1]);
-   else if(e.type==='waveBonus172')pops.push([cam167.x+240,cam167.y+78,(e.flawless?'✨ 无倒地奖励 +':'⚡ 速通奖励 +')+e.bonus,'#ffd23f',1.2]);
+   else if(e.type==='event172')pops.push([cam167.x+(KW320()/1.6),cam167.y+90,e.event.icon+' '+e.event.name,'#ffd066',1.5]);
+   else if(e.type==='supply172')pops.push([cam167.x+(KW320()/1.6),cam167.y+90,'📦 补给空投!','#72f2ca',1]);
+   else if(e.type==='waveBonus172')pops.push([cam167.x+(KW320()/1.6),cam167.y+90,(e.flawless?'✨ 无倒地奖励 +':'⚡ 速通奖励 +')+e.bonus,'#ffd23f',1.2]);
    else if(e.type==='charge172')pops.push([e.x,e.y,'⚠️ 冲锋!','#ff8fa3',.7]);
    else if(e.type==='dashHit'&&e.seat===mySeat())pops.push([e.x,e.y,'💨 冲撞!','#bfe6ff',.6]);
    if(e.type==='boom'||e.type==='exploder172')shake172=Math.max(shake172,5);
@@ -23099,17 +23403,13 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   session.start()}
  const pointers=new Map();
  let joyBase=null,joyVec=[0,0],aimBase=null,aimVec=[0,0],aimLatch170=0,joyId217=null,aimId217z=null; // joyId217双摇杆pointerId归属,同侧第二指不劫持 // v170:短点右屏锁存开火,松手在帧前也不丢
- const BTNS165=[{id:'dash',x:ZOMBIE165.dashPos172.x,y:ZOMBIE165.dashPos172.y,r:ZOMBIE165.dashPos172.r,label:'冲',icon:'💨'}, // v172:冲与开火交换位置
-  {id:'switch',x:304,y:174,r:13,label:'换枪',icon:'🔀'},
-  {id:'reload',x:364,y:116,r:13,label:'换弹',icon:'🔋'},
-  {id:'grenade',x:328,y:126,r:13,label:'手雷',icon:'🧨'}];
+ const KW320=()=>scene&&scene.coord?scene.coord.w:384,KH320=()=>scene&&scene.coord?scene.coord.h:192;
+ const BTNS165=[{id:'dash',r:22,label:'冲刺',icon:'💨',
+  get x(){return KW320()-38},get y(){return KH320()-42}}]; // v320只剩冲刺钮,自动开火
  let cam167={x:192,y:120},camInit167=false; // v167:镜头平滑跟随
  const keys=new Set();
  const keyDown=e=>{const k=e.key.toLowerCase();keys.add(k);
-  if(k===' '||k==='l')queued.dash=true;
-  if(k==='q')queued.switch=true;
-  if(k==='r')queued.reload=true;
-  if(k==='e')queued.grenade=true};
+  if(k===' '||k==='l')queued.dash=true};
  const keyUp=e=>keys.delete(e.key.toLowerCase());
  const blurClear221=()=>keys.clear(); // blurClear221切后台丢keyup不粘键
  function removeKeys(){try{removeEventListener('keydown',keyDown);
@@ -23124,23 +23424,17 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(keys.has('w')||keys.has('arrowup'))my-=1;
   if(keys.has('s')||keys.has('arrowdown'))my+=1;
   const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
-  const aimLen=Math.hypot(aimVec[0],aimVec[1]);
-  let aimHeld=false;for(const pv302 of pointers.values())if(pv302==='aim'){aimHeld=true;break} /*hotPath299*/ // v167:右手按住开火,不必先拖过阈值
-  const firing=aimHeld||performance.now()<aimLatch170||keys.has('j'); // v170:短点也真开火
-  const out={mx,my,aimX:aimVec[0],aimY:aimVec[1],
-   fire:firing,autoAim:firing&&aimLen<=.28,
-   dash:queued.dash,switch:queued.switch,reload:queued.reload,
-   grenade:queued.grenade,choose:queued.choose};
+  const out={mx,my,aimX:mx,aimY:my,fire:true,autoAim:true, // v320自动瞄准开火
+   dash:queued.dash};
   if(mode==='guest'){
-   if(queued.dash||queued.switch||queued.reload||queued.grenade)
-    oneShot217={seq217:++oneShotSeq217,dash:queued.dash,switch:queued.switch,
-     reload:queued.reload,grenade:queued.grenade,sends:0};
+   if(queued.dash)oneShot217={seq217:++oneShotSeq217,dash:true,sends:0};
    if(oneShot217){Object.assign(out,oneShot217);delete out.sends;
     if(++oneShot217.sends>=3)oneShot217=null}}
   return out} // v170:queued只在真正进模拟/发给房主后清,paintScene(0)不吞强化选择
  function commitQueued170(){queued.dash=queued.switch=queued.reload=queued.grenade=false;queued.choose=undefined}
  function blockFigure(x,y,body,head,leg,faceX,step,scale=1,opts={}){
   const s=scale,sw=Math.sin(step||0)*2.2*s,dir=faceX>=0?1:-1;
+  modelShadow320(x,y+19*s,13*s); // v320立体投影不纸片
   // v167:幸存者细节——鞋/裤腿/腰带/背心口袋/头发/脸,不再是光方块
   rect(x-8*s+sw,y+10*s,6*s,8*s,leg);rect(x+2*s-sw,y+10*s,6*s,8*s,leg);
   rect(x-9*s+sw,y+17*s,8*s,3*s,'#20242e');rect(x+1*s-sw,y+17*s,8*s,3*s,'#20242e');
@@ -23385,15 +23679,16 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(v&&v.over)finish(v);
   const me0=v?v.players[mySeat()]:null;
   const spec295=(me0&&(me0.downed||me0.dead)&&v)?(v.players.find(q=>q!==me0&&!q.downed&&!q.dead)||me0):me0; /*zombieDown295倒地镜头跟队友不盯尸体*/
-  const camT=zombieCamera167(spec295?{x:spec295.x+spec295.aimX*26,y:spec295.y+spec295.aimY*18}:null);
+  const viewW320=KW320()/ZOMBIE165.zoom174,viewH320=KH320()/ZOMBIE165.zoom174;
+  const camT=zombieCamera167(spec295?{x:spec295.x+spec295.aimX*26,y:spec295.y+spec295.aimY*18}:null,viewW320,viewH320);
   if(!camInit167){cam167=camT;camInit167=true}
   else{const k=1-Math.exp(-dt*7);cam167.x+=(camT.x-cam167.x)*k;cam167.y+=(camT.y-cam167.y)*k;
    if(Math.hypot(camT.x-cam167.x,camT.y-cam167.y)>260)cam167=camT}
   ink.save();ink.scale(ZOMBIE165.zoom174,ZOMBIE165.zoom174);ink.translate(-Math.round(cam167.x)+(Math.random()-.5)*shake172,-Math.round(cam167.y)+(Math.random()-.5)*shake172); // v174:镜头拉远看更多战场 v172:屏幕震动
   drawArena(v);
-  var inView212=(x,y,m=56)=>x>cam167.x-m&&x<cam167.x+480+m&&y>cam167.y-m&&y<cam167.y+240+m; /*zombieParticle312无快照粒子不崩帧*/
+  var inView212=(x,y,m=56)=>x>cam167.x-m&&x<cam167.x+viewW320+m&&y>cam167.y-m&&y<cam167.y+viewH320+m; /*zombieParticle312无快照粒子不崩帧*/
   if(v){
-   var inView212=(x,y,m=56)=> /*zombieKill300大厅粒子引用不越作用域*/x>cam167.x-m&&x<cam167.x+480+m&&y>cam167.y-m&&y<cam167.y+240+m; // zombieCull212视口剔除,屏外指示器独立循环不受影响
+   var inView212=(x,y,m=56)=> /*zombieKill300大厅粒子引用不越作用域*/x>cam167.x-m&&x<cam167.x+viewW320+m&&y>cam167.y-m&&y<cam167.y+viewH320+m; // zombieCull212视口剔除,屏外指示器独立循环不受影响
    entN239=0;ents239.length=0; // v239池化数据项+静态comparator+switch分发
    for(const o of v.obstacles||[])if(inView212(o.x+o.w/2,o.y+o.h/2,110))ent239(o.y+o.h,0,o);
    for(const k of v.pickups)if(inView212(k.x,k.y))ent239(k.y,1,k);
@@ -23407,9 +23702,6 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     case 2:drawBarrel239(e.ref);break;
     case 3:drawZombie(e.ref);break;
     default:drawPlayer(e.ref,e.idx)}
-   for(const g of v.grenades||[]){const u=g.t/g.dur;
-    const x=g.x+(g.tx-g.x)*u,y=g.y+(g.ty-g.y)*u-Math.sin(u*Math.PI)*24;
-    ink.strokeStyle='rgba(255,90,60,.55)';ink.lineWidth=1.6;ink.beginPath();ink.arc(g.tx,g.ty+4,46,0,6.29) /*blastCircle280*/;ink.stroke();disk(g.tx,g.ty+4,7,'rgba(255,90,60,.35)',3);txt('🧨',x,y,12,cream) /*blastRing277爆炸范围预告=判定*/}
    for(const b of v.bullets){if(!inView212(b.x,b.y,30))continue; /*bulletCull268子弹视口剔除*/ // v174:枪口火光曳光——外发光+白芯弹道
     ink.lineCap='round';
     ink.strokeStyle=b.hostile?'rgba(150,220,80,.45)':'rgba(255,190,70,.45)';
@@ -23428,37 +23720,40 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    const light239=zombieLight239(),meL=v?v.players[mySeat()]:null;
    ink.imageSmoothingEnabled=true;
    if(meL)ink.drawImage(light239.warm,Math.round((meL.x-190)/2)*2,Math.round((meL.y-8-190)/2)*2,380,380);
-   ink.drawImage(light239.vig,Math.round(cam167.x),Math.round(cam167.y),480,240);
+   ink.drawImage(light239.vig,Math.round(cam167.x),Math.round(cam167.y),viewW320,viewH320);
    ink.imageSmoothingEnabled=false}
   ink.restore();
   // v167:紧凑HUD——顶栏34高,队友血条小片,不压战场
-  rr200(4,3,80,30,10,'rgba(24,32,48,.78)');rr200(88,3,124,30,10,'rgba(24,32,48,.78)');rr200(216,3,134,30,10,'rgba(24,32,48,.78)'); // zombieHud200分段
-  txt('🧟 方块僵尸',40,10,9.5,'#bfe6a8');
-  txt(mode==='solo'?'单人AI小队':'房间 '+code,40,24,8,mint,'center',76);
-  if(v){txt('第 '+v.wave+' / 10 波',150,10,11.5,sun);
-   txt('僵尸 '+(v.zombies.length+v.toSpawn)+' · 击杀 '+v.kills,150,24,8.5,cream,'center',116); // zombieHud200限宽不压队友
-   v.players.forEach((p,i)=>{const x=222+i*29;
+  const hudW320=KW320(); // v320竖屏HUD分段随宽
+  rr200(4,3,Math.min(80,hudW320*.34),30,10,'rgba(24,32,48,.78)');
+  rr200(hudW320*.36,3,hudW320*.3,30,10,'rgba(24,32,48,.78)');
+  rr200(hudW320*.68,3,hudW320*.3-28,30,10,'rgba(24,32,48,.78)');
+  txt('🧟 方块僵尸',Math.min(40,hudW320*.18),10,9.5,'#bfe6a8');
+  txt(mode==='solo'?'单人AI小队':'房间 '+code,Math.min(40,hudW320*.18),24,8,mint,'center',76);
+  if(v){txt('第 '+v.wave+' / 10 波',hudW320*.51,10,11.5,sun);
+   txt('僵尸 '+(v.zombies.length+v.toSpawn)+' · 击杀 '+v.kills,hudW320*.51,24,8.5,cream,'center',116);
+   v.players.forEach((p,i)=>{const x=hudW320*.72+i*(hudW320*.065);
     disk(x,11,4.5,['#3a7bd5','#e0455f','#37a85c','#e8a13a'][i]);
     rect(x-11,18,22,4,'rgba(255,255,255,.18)');
     rect(x-11,18,22*Math.max(0,p.hp)/p.maxHp,4,p.downed?'#ff8fa3':'#5ad67a');
     txt(p.dead?'💀':p.downed?'🆘':Math.ceil(p.hp),x,29,7.5,i===mySeat()?'#ffd23f':cream)})}
-  keycap(356,4,24,24,'✕',leave,cream);
+  keycap(KW320()-28,4,24,24,'✕',leave,cream);
   if(!v){ // 大厅
-   rect(34,50,316,122,'rgba(244,250,255,.95)');
+   rect(Math.max(8,KW320()/2-158),50,Math.min(316,KW320()-16),122,'rgba(244,250,255,.95)');
    if(mode==='guest'&&session.state.full){
-    txt('😢 房间满了(最多4人)',192,92,15,'#33506e');
-    txt('让朋友再开一间,或者打单人AI局',192,114,10,'#5a7a9a');
-    keycap(142,128,100,26,'✕ 回街机',leave,cream)}
+    txt('😢 房间满了(最多4人)',KW320()/2,92,15,'#33506e');
+    txt('让朋友再开一间,或者打单人AI局',KW320()/2,114,10,'#5a7a9a');
+    keycap(KW320()/2-50,128,100,26,'✕ 回街机',leave,cream)}
    else{
-    txt(mode==='host'?'🏠 幸存者房间 '+code:'🔑 加入房间 '+code,192,66,15,'#33506e');
-    txt(status,192,83,10,'#5a7a9a');
-    session.state.seats.forEach((s,i)=>{const x=58+i*72;
+    txt(mode==='host'?'🏠 幸存者房间 '+code:'🔑 加入房间 '+code,KW320()/2,66,15,'#33506e');
+    txt(status,KW320()/2,83,10,'#5a7a9a');
+    session.state.seats.forEach((s,i)=>{const x=KW320()/2-134+i*Math.min(72,(KW320()-40)/4);
      disk(x+24,103,11,['#3a7bd5','#e0455f','#37a85c','#e8a13a'][i]);
      txt(i===mySeat()?'你':s.name,x+24,121,10,'#33506e');
      txt(s.kind==='human'?'真人':'AI队友',x+24,131,8.5, /*lobbyText309*/
       s.kind==='human'?'#2e9e5b':'#8aa4ba')});
     txt('难度 '+ZOMBIE165.difficulties[session.state.difficulty].name+
-     ' · 战场 '+ZOMBIE165.maps[session.state.map].name,192,143,9.5,'#33506e'); /*zombieLobby260文案不被按钮盖*/
+     ' · 战场 '+ZOMBIE165.maps[session.state.map].name,KW320()/2,143,9.5,'#33506e'); /*zombieLobby260文案不被按钮盖*/
     if(mode==='host'){
      keycap(44,148,76,22,'⚙️ 换难度' /*zombieLobby253*/,()=>{
       const keys=Object.keys(ZOMBIE165.difficulties);
@@ -23468,7 +23763,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
       session.setSettings(session.state.difficulty,
        session.state.map==='farm'?'station':'farm')},cream);
      keycap(208,148,132,22,'▶ 开始守尸潮',startHost,'#2e9e5b')}
-    else txt(session.state.mySeat>=0?'等房主开始…':'正在找房主…',192,163,11,'#33506e')}}
+    else txt(session.state.mySeat>=0?'等房主开始…':'正在找房主…',KW320()/2,163,11,'#33506e')}}
   if(v){
    const me=v.players[mySeat()];
    if(me&&!v.over&&v.phase==='fight'){
@@ -23476,29 +23771,25 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     rect(6,37,108,26,'rgba(24,32,48,.66)');
     txt(w.icon+' '+w.name+(me.reloadT>0?' · 换弹中':''), // v174:武器卡不显示弹药总数,看头顶
      60,45,8.5,me.ammo===0?'#ff8fa3':cream,'center',104); /*textOverlap289武器卡文字不溢出底片*/
-    txt('🧨×'+me.grenades+' '+(me.reloadT>0?'换弹中…':'❤️'+Math.ceil(me.hp)+'/'+me.maxHp)+(me.rapidT>0?' 🔥'+Math.ceil(me.rapidT):'')+(me.powerT>0?' 💪'+Math.ceil(me.powerT):'')+(me.shieldT>0?' 🛡️'+Math.ceil(me.shieldT):''),
-     60,56,8,mint,'center',104); /*textOverlap289*/
+    txt((me.reloadT>0?'自动换弹中…':'❤️'+Math.ceil(me.hp)+'/'+me.maxHp)+(me.weaponT320>0?' · 限时'+Math.ceil(me.weaponT320)+'秒':' · 自动开火'),
+     60,56,8,mint,'center',104);
     // 屏外队友/僵尸边缘指示,大地图不迷路
     v.players.forEach((p,i)=>{if(i===mySeat())return;
      const sx=(p.x-cam167.x)*ZOMBIE165.zoom174,sy=(p.y-cam167.y)*ZOMBIE165.zoom174;
-     if(sx>=-10&&sx<=394&&sy>=-10&&sy<=202)return;
-     disk(Math.max(10,Math.min(374,sx)),Math.max(42,Math.min(182,sy)),5,
+     if(sx>=-10&&sx<=KW320()+10&&sy>=-10&&sy<=KH320()+10)return;
+     disk(Math.max(10,Math.min(KW320()-10,sx)),Math.max(42,Math.min(KH320()-10,sy)),5,
       ['#3a7bd5','#e0455f','#37a85c','#e8a13a'][i])});
     for(const z of v.zombies){const sx=(z.x-cam167.x)*ZOMBIE165.zoom174,sy=(z.y-cam167.y)*ZOMBIE165.zoom174;
-     if(sx>=-8&&sx<=392&&sy>=-8&&sy<=200)continue;
-     disk(Math.max(7,Math.min(377,sx)),Math.max(40,Math.min(185,sy)),3,'rgba(255,90,80,.85)')}
-    if(me.downed)txt('🆘 倒地了,等队友救援!',192,82,14,'#ff8fa3');
-    if(me.combo>=2){txt('🔥 '+me.combo+'连击'+(me.combo>=12?' ×3':me.combo>=5?' ×2':''),192,48,13,'#ffb340'); // v172:连击火焰
-     rect(162,54,60,4,'rgba(255,255,255,.25)');rect(162,54,60*Math.max(0,Math.min(1,(me.comboT||0)/(me.comboWindow||3.5) /*hudDen271连击条按实际窗口*/)),4,'#ff7a3a')}
+     if(sx>=-8&&sx<=KW320()+8&&sy>=-8&&sy<=KH320()+8)continue;
+     disk(Math.max(7,Math.min(KW320()-7,sx)),Math.max(40,Math.min(KH320()-7,sy)),3,'rgba(255,90,80,.85)')}
+    if(me.downed)txt('🆘 倒地了,等队友救援!',KW320()/2,82,14,'#ff8fa3');
+    if(me.combo>=2){txt('🔥 '+me.combo+'连击'+(me.combo>=12?' ×3':me.combo>=5?' ×2':''),KW320()/2,48,13,'#ffb340'); // v172:连击火焰
+     rect(KW320()/2-30,54,60,4,'rgba(255,255,255,.25)');rect(KW320()/2-30,54,60*Math.max(0,Math.min(1,(me.comboT||0)/(me.comboWindow||3.5) /*hudDen271连击条按实际窗口*/)),4,'#ff7a3a')}
     // 双摇杆
     if(joyBase){disk(joyBase[0],joyBase[1],24,'rgba(90,150,200,.25)');
      disk(joyBase[0]+joyVec[0]*17,joyBase[1]+joyVec[1]*17,11,'rgba(255,255,255,.85)')}
     else if(v.time<7){ink.globalAlpha=Math.max(0,Math.min(1,(7-v.time)/2)); // v167:教程淡出
-     rect(14,158,88,18,'rgba(24,32,48,.55)');txt('👆 左边移动',58,167,9,'#ffffff');ink.globalAlpha=1}
-    if(aimBase){disk(aimBase[0],aimBase[1],24,'rgba(224,90,70,.25)');
-     disk(aimBase[0]+aimVec[0]*17,aimBase[1]+aimVec[1]*17,11,'rgba(255,220,190,.92)')}
-    else if(!(me.downed||me.dead)){const fp=ZOMBIE165.firePos172;disk(fp.x,fp.y,fp.r,'rgba(224,90,70,.22)');disk(fp.x,fp.y,11,'rgba(255,220,190,.6)'); /*zombieDown295*/
-     txt('开火',fp.x,fp.y,9,'#ffffff')} // v172:开火移到右下角原冲刺位
+     rect(14,KH320()-34,150,18,'rgba(24,32,48,.55)');txt('👆 拖动走位 · 自动开火',89,KH320()-25,9,'#ffffff');ink.globalAlpha=1}
     for(const b of (me.downed||me.dead)?[]:BTNS165){ /*zombieDown295倒地不画无用战斗钮*/
      let active=false;for(const pv302 of pointers.values())if(pv302===b.id){active=true;break} /*hotPath299不展开Map*/
      disk(b.x,b.y,b.r,active?'rgba(255,180,90,.9)':'rgba(255,255,255,.78)');
@@ -23511,46 +23802,36 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
       ink.moveTo(b.x,b.y);ink.arc(b.x,b.y,b.r,-1.57,-1.57+6.29*frac);
       ink.closePath();ink.fill();
       txt(me.dashCd.toFixed(1),b.x,b.y+2,9.5,'#ffffff')}
-     if(b.id==='grenade')txt('×'+me.grenades,b.x+13,b.y-12,9,'#ffd23f')}}
-   if(v.phase==='upgrade'&&!v.over){
-    rect(42,52,300,116,'rgba(24,32,48,.95)');
-    txt('🎉 第 '+v.wave+' 波守住!选一个强化',192,68,14,sun);
-    txt('队友也在选 · '+Math.ceil(v.upgradeT||0)+'秒',192,84,9.5,mint);
-    const chosen=v.chosen&&v.chosen[mySeat()]!==undefined;
-    (v.choices||[]).forEach((c,i)=>{const x=56+i*96;
-     rect(x,94,86,52,chosen&&v.chosen[mySeat()]===i?'#3a6b4a':'#fff8ec');
-     txt(c.icon,x+43,112,26,cream); // v198只留图标+名字
-     txt((c.id==='armor'&&v.players[mySeat()]&&v.players[mySeat()].armor>=.55)?('厚外套·'+(v.players[mySeat()].hp<v.players[mySeat()].maxHp?'转治疗':'转手雷')):(c.id==='dashcd'&&v.players[mySeat()]&&v.players[mySeat()].dashCdMul<=.37)?('冲刺·'+(v.players[mySeat()].hp<v.players[mySeat()].maxHp?'转治疗':'转手雷')):c.name /*zombieCard300卡面按本人封顶与血量与实际转换一致*/,x+43,136,12, /*zombieCard283*/chosen&&v.chosen[mySeat()]===i?'#ffffff':'#4a3520','center',82);
-     if(!chosen)hot.push({x,y:94,w:86,h:52,label:c.name,
-      fn:()=>{queued.choose=i}})}); // v165:波后三选一真生效
-    if(chosen)txt('已选,等队友…',192,158,10,mint)}
+}}
+   if(v.phase==='clear'&&!v.over)
+    txt('🎉 第 '+v.wave+' 波守住!下一波马上来',KW320()/2,68,14,sun);
    if(v.over){
-    rect(72,46,240,124,'rgba(24,32,48,.95)'); /*uiFix294结算按钮不贴面板底*/
-    txt(v.won?'🏆 守满10波,小队胜利!':'🧟 小队倒在第 '+v.wave+' 波',192,68,15,
+    rect(KW320()/2-120,46,240,124,'rgba(24,32,48,.95)');
+    txt(v.won?'🏆 守满10波,小队胜利!':'🧟 小队倒在第 '+v.wave+' 波',KW320()/2,68,15,
      v.won?sun:'#ff8fa3');
     [...v.players].map((p,i)=>({p,i}))
      .sort((a,b)=>b.p.score-a.p.score)
      .forEach((r,k)=>txt((k+1)+'. '+seatName(r.i)+' · 击杀'+r.p.kills+' · '+r.p.score+'分',
-      192,88+k*13.5,11,r.i===mySeat()?'#ffd23f':cream));
+      KW320()/2,88+k*13.5,11,r.i===mySeat()?'#ffd23f':cream));
     if(mode==='guest')txt('等房主再来一局…',132,154,10,mint); /*overText286不压排行*/ /*zombieOver280不被按钮盖*/
-    else keycap(96,140,92,24,'▶ 再来一局',startHost,mint);
-    keycap(196,140,92,24,'✕ 回街机',leave,cream)}} /*uiFix294*/
+    else keycap(KW320()/2-96,140,92,24,'▶ 再来一局',startHost,mint);
+    keycap(KW320()/2+4,140,92,24,'✕ 回街机',leave,cream)}} /*uiFix294*/
   particles=particles.filter(q=>(q.life-=dt)>0);
   for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=170*dt}
   pops=pops.filter(p=>(p[4]-=dt)>0);
   for(const p of pops)p[1]-=16*dt;
   if(session&&session.state.phase==='hostleft'&&!closed){
-   rect(92,72,200,58,'rgba(244,250,255,.95)');
-   txt('房主离开了房间',192,94,14,'#33506e');
-   keycap(142,106,100,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalHot277遮罩下底层热区不可点*/
+   rect(KW320()/2-100,72,200,58,'rgba(244,250,255,.95)');
+   txt('房主离开了房间',KW320()/2,94,14,'#33506e');
+   keycap(KW320()/2-50,106,100,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalHot277遮罩下底层热区不可点*/
   if(mode==='guest'&&session&&session.state.snap&&!closed){ /*snapTimeout271房主静默消失不再冻屏*/
    const snapAge271=Date.now()-(session.state.lastSnapAt264||Date.now());
-   if(snapAge271>5000&&!(v&&v.over)){rect(92,66,200,66,'rgba(24,32,48,.94)');
-    txt('📡 连接中断,等房主…',192,88,13,sun);
-    txt(Math.floor(snapAge271/1000)+'秒没收到房主画面',192,104,9.5,mint);
-    keycap(132,112,120,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalBlock280 modalExit292断线遮罩立刻可退出不干等*/}}
+   if(snapAge271>5000&&!(v&&v.over)){rect(KW320()/2-100,66,200,66,'rgba(24,32,48,.94)');
+    txt('📡 连接中断,等房主…',KW320()/2,88,13,sun);
+    txt(Math.floor(snapAge271/1000)+'秒没收到房主画面',KW320()/2,104,9.5,mint);
+    keycap(KW320()/2-60,112,120,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalBlock280 modalExit292断线遮罩立刻可退出不干等*/}}
  zombieLight239();ensureArena239(map==='station'?'station':'farm'); // v239预热光影/地面,首帧paint零渐变
- wake();close();enterScene(paint,()=>{},false);
+ wake();close();enterScene(paint,()=>{},false,{portrait320:true});
 registerCleanup243(()=>{if(closed)return;closed=true; // cleanupZombie243僵尸leave清理
   try{finish(view(),true)}catch(e){}try{session&&session.bye()}catch(e){}
   try{client&&client.close()}catch(e){}removeKeys();document.body.classList.remove('arcadeOpen','zombie170')});
@@ -23558,17 +23839,13 @@ registerCleanup243(()=>{if(closed)return;closed=true; // cleanupZombie243僵尸l
  if(scene){scene.cap88=1/60;scene.acc88=0;scene.node.style.zIndex='14';if(scene.layer)scene.layer.style.zIndex='15'}
  const cv=scene.cv;
  const toLocal=e=>{const r=cv.getBoundingClientRect();
-  return[(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
+  return[(e.clientX-r.left)*KW320()/r.width,(e.clientY-r.top)*KH320()/r.height]};
  cv.onpointerdown=e=>{
   wake();const[x,y]=toLocal(e);
-  if(x>=350&&y<=32){pressAt(x,y);return}
+  if(x>=KW320()-34&&y<=32){pressAt(x,y);return}
   const v=view();
   if(session&&session.state.phase==='hostleft'){pressAt(x,y);return} /*modalTouch286遮罩直触不可选卡*/
   if(mode==='guest'&&session&&session.state.snap&&Date.now()-(session.state.lastSnapAt264||Date.now())>5000&&!(v&&v.over)){pressAt(x,y);return}
-  if(v&&v.phase==='upgrade'&&!v.over){ // v167:强化卡直触,不依赖热区层刷新
-   for(let i=0;i<3;i++){const cx=56+i*96;
-    if(x>=cx&&x<cx+86&&y>=94&&y<146){queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0;e.preventDefault();return}}
-   pressAt(x,y);return}
   if(!v||v.over){pressAt(x,y);return}
   {const me314=v.players[mySeat()];if(me314&&(me314.downed||me314.dead)){e.preventDefault();return}} /*downedBtn314倒地按钮热区失效*/
   for(const b of BTNS165)
@@ -23576,11 +23853,7 @@ registerCleanup243(()=>{if(closed)return;closed=true; // cleanupZombie243僵尸l
     pointers.set(e.pointerId,b.id);queued[b.id]=true;if(b.id==='dodge')queued.dodgeSeq277=(queued.dodgeSeq277||0)+1; /*dodgeSeq280触摸闪避带序号*/ inputT=0;
     try{cv.setPointerCapture(e.pointerId)}catch(err){}
     e.preventDefault();return}
-  if(x<190){if(joyId217!==null)return;joyId217=e.pointerId;pointers.set(e.pointerId,'joy');joyBase=[x,y];joyVec=[0,0]}
-  else{if(aimId217z!==null)return;aimId217z=e.pointerId;pointers.set(e.pointerId,'aim');aimBase=[x,y];aimLatch170=performance.now()+420; // v170:点一下也开火
-   const me=v.players[mySeat()]; // v167:点右屏定向——先朝点按方向开火,拖动再微调
-   if(me){const dx=x-(me.x-cam167.x)*ZOMBIE165.zoom174,dy=y-(me.y-cam167.y)*ZOMBIE165.zoom174,l=Math.hypot(dx,dy)||1;
-    aimVec=[dx/l*.72,dy/l*.72]}else aimVec=[0,0]} // v165:右摇杆瞄准射击
+  if(joyId217!==null)return;joyId217=e.pointerId;pointers.set(e.pointerId,'joy');joyBase=[x,y];joyVec=[0,0]; // v320任意位置拖动走位
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   e.preventDefault()};
  cv.onpointermove=e=>{
@@ -23588,17 +23861,16 @@ registerCleanup243(()=>{if(closed)return;closed=true; // cleanupZombie243僵尸l
   if(kind==='joy'&&e.pointerId!==joyId217)return;
   if(kind==='aim'&&e.pointerId!==aimId217z)return;
   if(kind!=='joy'&&kind!=='aim')return;
-  const[x,y]=toLocal(e),base=kind==='joy'?joyBase:aimBase;
+  const[x,y]=toLocal(e),base=joyBase;
   if(!base)return;
   let dx=(x-base[0])/26,dy=(y-base[1])/26;
   const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
   if(l<.12){dx=0;dy=0}
-  if(kind==='joy')joyVec=[dx,dy];else aimVec=[dx,dy];
+  joyVec=[dx,dy];
   e.preventDefault()};
  const endPtr=e=>{
   const kind=pointers.get(e.pointerId);
   if(kind==='joy'&&e.pointerId===joyId217){joyBase=null;joyVec=[0,0];joyId217=null}
-  if(kind==='aim'&&e.pointerId===aimId217z){aimBase=null;aimId217z=null;if(performance.now()>=aimLatch170)aimVec=[0,0]} // v170:锁存期内保留瞄准方向
   pointers.delete(e.pointerId)};
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endPtr;
  save();
@@ -27316,9 +27588,9 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    burst(e.x,e.y-6,e.boss?34:14,e.col,86);
    state.events.push({type:'kill179',x:e.x,y:e.y-18,score:e.score,boss:!!e.boss});
    dropLoot(e);
-   {const ev319=state.evt319;if(ev319&&!e.treasure189){ev319.streak++;ev319.streakT=3; // streak319连杀窗口
-     if(ev319.trial)ev319.trial.got++;
-     if([30,60,100,150].includes(ev319.streak)){state.events.push({type:'evt319',x:e.x,y:e.y-34,text:'🔥 '+ev319.streak+'连杀!奖励掉落'});
+   {const ev320=state.evt319;if(ev320&&!e.treasure189){ev320.streak++;ev320.streakT=3; // streak319连杀窗口
+     if(ev320.trial)ev320.trial.got++;
+     if([30,60,100,150].includes(ev320.streak)){state.events.push({type:'evt319',x:e.x,y:e.y-34,text:'🔥 '+ev320.streak+'连杀!奖励掉落'});
       state.drops.push({id:state.nextId++,kind:'xp',val:4,big:1,x:e.x,y:e.y,t:25},
        {id:state.nextId++,kind:'gold',val:4+stage,x:e.x+14,y:e.y+6,t:25})}
      if(e.mini319)state.events.push({type:'evt319',x:e.x,y:e.y-44,text:'👑 小Boss倒下!大奖励'})}}
@@ -27800,21 +28072,21 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
       atkCd:9,shootCd:9,blinkCd:9,flash:0,walk:0,freezeT:0,burnT:0,burnDps:0,brokenT:0,
       shieldT:0,chargeT:9,summonT:9,meteorT:9,telegraph:0,fuse:0,face:1,chargeCd:9,diveCd:9,sporeCd:9,stateT:0,slowT:0});
      state.events.push({type:'treasure189',kind:type189,x:anchor189.x,y:anchor189.y-70})}}}
-  if(state.phase==='fight'&&!state.bossSpawned){const ev319=state.evt319; // mapEvent319 trial319事件节奏不抢走位
-   ev319.streakT-=dt;if(ev319.streakT<=0)ev319.streak=0;
-   if(ev319.trial){ev319.trial.t-=dt;
-    if(ev319.trial.got>=ev319.trial.need){const ap319=players.find(q=>!q.dead&&!q.ghost223)||players[0];
+  if(state.phase==='fight'&&!state.bossSpawned){const ev320=state.evt319; // mapEvent319 trial319事件节奏不抢走位
+   ev320.streakT-=dt;if(ev320.streakT<=0)ev320.streak=0;
+   if(ev320.trial){ev320.trial.t-=dt;
+    if(ev320.trial.got>=ev320.trial.need){const ap319=players.find(q=>!q.dead&&!q.ghost223)||players[0];
      state.drops.push({id:state.nextId++,kind:'gold',val:9+stage,x:ap319.x+30,y:ap319.y-20,t:25},
       {id:state.nextId++,kind:'xp',val:6,big:1,x:ap319.x-30,y:ap319.y-14,t:25},
       {id:state.nextId++,kind:'heal',val:40,x:ap319.x,y:ap319.y+24,t:25});
-     state.events.push({type:'evt319',x:ap319.x,y:ap319.y-86,text:'⏱️ 限时挑战完成!奖励掉落'});ev319.trial=null}
-    else if(ev319.trial.t<=0){state.events.push({type:'evt319',x:players[0].x,y:players[0].y-86,text:'⏱️ 挑战没完成,继续打'});ev319.trial=null}}
-   ev319.next-=dt;
-   if(ev319.next<=0&&state.time>18){ev319.next=42+rng()*16;const kind319=ev319.kind++%3;
+     state.events.push({type:'evt319',x:ap319.x,y:ap319.y-86,text:'⏱️ 限时挑战完成!奖励掉落'});ev320.trial=null}
+    else if(ev320.trial.t<=0){state.events.push({type:'evt319',x:players[0].x,y:players[0].y-86,text:'⏱️ 挑战没完成,继续打'});ev320.trial=null}}
+   ev320.next-=dt;
+   if(ev320.next<=0&&state.time>18){ev320.next=42+rng()*16;const kind319=ev320.kind++%3;
     const ap319=players.find(q=>!q.dead&&!q.ghost223)||players[0];
-    if(kind319===0&&!ev319.trial){ev319.trial={t:20,got:0,need:26+stage*3+state.waveIdx*4};
-     state.events.push({type:'evt319',x:ap319.x,y:ap319.y-86,text:'⏱️ 限时挑战:20秒击杀'+ev319.trial.need+'只'})}
-    else if(kind319===1){state.treasureT189=Math.min(state.treasureT189,.01);ev319.mapN++; // mapEvent319宝箱番茄事件
+    if(kind319===0&&!ev320.trial){ev320.trial={t:20,got:0,need:26+stage*3+state.waveIdx*4};
+     state.events.push({type:'evt319',x:ap319.x,y:ap319.y-86,text:'⏱️ 限时挑战:20秒击杀'+ev320.trial.need+'只'})}
+    else if(kind319===1){state.treasureT189=Math.min(state.treasureT189,.01);ev320.mapN++; // mapEvent319宝箱番茄事件
      state.events.push({type:'evt319',x:ap319.x,y:ap319.y-86,text:'🎁 地图事件:宝箱番茄出现了'})}
     else{for(let i319=0;i319<8;i319++){const a319=i319/8*6.283; // mapEvent319星砂雨掉经验球
       state.drops.push({id:state.nextId++,kind:'xp',val:1,big:0,x:ap319.x+Math.cos(a319)*70,y:ap319.y+Math.sin(a319)*44,t:22})}
@@ -29276,6 +29548,8 @@ function knightLite214(ema,prev){ // v214与全局quality联动:流畅强制lite
  if(quality==='hd')return false;
  return ema>19?true:ema<17.2?false:prev}
 function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client176=null,diff319=null}={}){ // diff319
+ setTheme320('knight');
+ const KW320=()=>scene&&scene.coord?scene.coord.w:384,KH320=()=>scene&&scene.coord?scene.coord.h:192;
  const prof=knightProfile179();
  let myId=mode+'-'+Math.random().toString(36).slice(2,9);try{if(mode==='guest'&&code){const k264='knight-id264-'+code;myId=sessionStorage.getItem(k264)||myId;sessionStorage.setItem(k264,myId)}}catch(e){} /*guestId264*/
  let status=mode==='solo'?'':mode==='host'?'等朋友加入…':'连接中…';
@@ -29401,7 +29675,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
   return{mx,my,dodge:queued.dodge,choose:queued.choose,dodgeSeq277:queued.dodgeSeq277||0,chooseLv277:queued.chooseLv277}} /*deadKey303 dodgeResend277 choiceSeq277*/
  function commitQueued(){queued.atk=queued.dodge=queued.skill=false;queued.choose=undefined}
- function drawKnight(p,i){
+ function drawKnight(p,i){modelShadow320(p.x,p.y+15,16); // v320英雄立体投影
   const w=knightWeapon179(p.weapon||(p.prof&&p.prof.weapon)||'wood');
   const _hk283=(p.domSet||'')+'|'+(p.weapon||'')+'|'+(p.grade189||0)+'|'+(p.gearCols213?(p.gearCols213.helmet+p.gearCols213.necklace+p.gearCols213.boots):'') /*hotAlloc286不每帧序列化*/;if(p._heroKey283!==_hk283){p._heroKey283=_hk283;p.heroCache214=null} /*heroCache283接管失效*/
   if(!p.heroCache214){ // v214套装/装备色/品级一局不变,预计算不每帧重算
@@ -29715,7 +29989,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   {const bw319=e.boss?54:e.mini319?48:e.elite?40:26; // eliteBar319厚血精英血条加宽
    rect(e.x-bw319/2,e.y-e.r-14,bw319,e.elite?5.4:3.6,'rgba(20,20,30,.65)');
    rect(e.x-bw319/2+1,e.y-e.r-13.2,(bw319-2)*Math.max(0,e.hp)/e.maxHp,e.elite?3.8:2,e.boss||e.mini319?'#ff5f6e':e.elite?'#ffb340':'#9ed07a')}}
- function drawEnemy(e){drawKnightEnemy180(e)}
+ function drawEnemy(e){modelShadow320(e.x,e.y+(e.r||12)*.85,(e.r||12)*1.05);drawKnightEnemy180(e)} // v320敌人立体投影
 
  function drawKnightArena194(a){ // v194 Boss结界:金色双线+符文/立柱,圈外压暗
   const t=now214/1000,pulse=.75+Math.sin(t*3)*.25;
@@ -29790,7 +30064,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const zoom184=zoom197;
   if(sim)sim.state.viewZoom214=zoom184; // v214刷怪环/飞剑视野随镜头
   if(session&&session.state.game)session.state.game.state.viewZoom214=zoom184;
-  const view184={w:384/zoom184,h:192/zoom184,zoom:zoom184}; // 视野随镜头放大
+  const view184={w:KW320()/zoom184,h:KH320()/zoom184,zoom:zoom184}; // v320竖屏视野随画布 // 视野随镜头放大
   const me0raw271=v&&v.players[mySeat()];
   const me0=me0raw271&&me0raw271.dead?v.players.find(q=>!q.dead)||me0raw271:me0raw271; /*spectate271自己倒下镜头跟队友不钉尸体*/
   if(me0){let tx=me0.x+(me0.vx||0)*.32,ty=me0.y+(me0.vy||0)*.32;
@@ -29801,10 +30075,10 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const skipFill214=!!v; // v214战斗地面贴图已盖满,跳过重复全屏填充;大厅才填底色
   if(!skipFill214){ink.fillStyle=['#79b657','#5d8a52','#e3b959','#5f8a72','#8d8a94','#d7e6f2',
    '#5a4038','#453d63','#c9a95e','#7a5a3e'][stg-1]||'#79b657';
-  ink.fillRect(0,0,384,192)}
+  ink.fillRect(0,0,KW320(),KH320())}
   // v200:远景画完被地面全盖,删掉省全屏填充
   ink.save();
-  ink.translate(192+(Math.random()-.5)*shake,108+(Math.random()-.5)*shake);
+  ink.translate(KW320()/2+(Math.random()-.5)*shake,KH320()/2+(Math.random()-.5)*shake);
   ink.scale(zoom184,zoom184);ink.translate(-camX,-camY);
   knightGround184(ink,camX,camY,view184.w+90,view184.h+90,stg);
   const decor190=lite197?[]:knightDecor190(ink,stg,camX,camY,view184.w+90,view184.h+90); // lite197卡顿时先舍装饰保帧率
@@ -29933,8 +30207,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   knightBackdrop186(ink,stg,now214/1000); // 现代光影/氛围,主世界像素风不变
   if(v){const boss=(v.enemies||[]).find(e=>e.boss); // Boss在屏外给边缘指示
    if(boss&&!inView184(boss.x,boss.y,0)){
-    const bx=Math.max(18,Math.min(366,192+(boss.x-camX)*zoom184));
-    const by=Math.max(38,Math.min(176,108+(boss.y-camY)*zoom184));
+    const bx=Math.max(18,Math.min(KW320()-18,KW320()/2+(boss.x-camX)*zoom184));
+    const by=Math.max(38,Math.min(KH320()-16,KH320()/2+(boss.y-camY)*zoom184));
     disk(bx,by,11,'rgba(24,32,48,.75)');txt('👑',bx,by,11,cream)}}
   // HUD精简一排:血/经验/关卡波次/剑击杀数/Boss倒计时,目标只在波次飘字出现
   rr200(4,3,120,20,10,'rgba(24,32,48,.72)');rr200(132,3,128,20,10,'rgba(24,32,48,.72)');rr200(264,3,62,20,10,'rgba(24,32,48,.72)'); // v200顶栏分段小片无整宽条
@@ -29951,15 +30225,15 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
       killMile192=now192;killMileN192=Math.floor(k192/100)*100}
      killHud192=k192;killPop192=now192}
     const pop192=Math.max(0,1-(now192-killPop192)/320);
-    txt('⚔️'+k192,295,13-Math.sin(pop192*3.14)*2.5,10+2.6*pop192,pop192>.3?'#ffd23f':cream,'center',58); // knightHud200击杀独占小片
+    txt('⚔️'+k192,KW320()-46,13-Math.sin(pop192*3.14)*2.5,10+2.6*pop192,pop192>.3?'#ffd23f':cream,'center',58); // knightHud200击杀独占小片
     txt(v.bossSpawned?'👑 Boss':'👑 '+knightClock184((v.bossAt||360)-v.time),295,32,9,'#ffb3a0','center',62);
     txt(v.diff319==='normal'?'⚔️正常':'🌱简易',196,32,8.5,'rgba(255,255,255,.8)','center',62); // diff319难度标记
     if(v.trial319)txt('⏱️ '+v.trial319.got+'/'+v.trial319.need+' · '+v.trial319.t+'秒',196,44,9.5,'#ffd23f'); // trial319限时挑战进度
     else if((v.streak319||0)>=20)txt('🔥 '+v.streak319+'连杀',196,44,9.5,'#ffb340'); // streak319
     if(now192-killMile192<1400&&killMileN192)
-     txt('⚔️ '+killMileN192+'斩!',192,42,15,'#ffd23f')}
+     txt('⚔️ '+killMileN192+'斩!',KW320()/2,42,15,'#ffd23f')}
    } // v197双人血量各在头顶,顶部不再重复
-  else txt('🍅 番茄骑士',192,13,11,'#ffb3a0');
+  else txt('🍅 番茄骑士',KW320()/2,13,11,'#ffb3a0');
   keycap(330,3,22,22,paused183?'▶':'⏸',()=>{ // pauseSolo242暂停只单人,联机不假暂停
    if(mode!=='solo')return say('⏸ 联机不能暂停,战斗继续');
    paused183=!paused183;
@@ -29967,34 +30241,34 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   keycap(356,3,22,22,'✕',leave,cream);
   if(paused183&&v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice'||v.over))paused183=false; /*pauseCover274选卡结算不被暂停盖*/
   if(paused183){rect(92,56,200,86,'rgba(24,32,48,.96)');
-   txt('⏸ 已暂停 · 进度已保存',192,76,13,sun);
-   txt('退出后可从当前波继续',192,92,9.5,mint);
+   txt('⏸ 已暂停 · 进度已保存',KW320()/2,76,13,sun);
+   txt('退出后可从当前波继续',KW320()/2,92,9.5,mint);
    keycap(112,104,72,26,'▶ 继续',()=>paused183=false,mint);
    keycap(200,104,72,26,'✕ 退出保留',leave,cream)}
   if(!v){ // 合作大厅
    rect(52,44,280,140,'rgba(244,250,255,.96)'); /*lobbyFit303按钮在面板内*/
    if(mode==='guest'&&session.state.full){
-    txt('😢 房间满了(双人合作)',192,96,15,'#33506e');
+    txt('😢 房间满了(双人合作)',KW320()/2,96,15,'#33506e');
     keycap(142,122,100,26,'✕ 回街机',leave,cream)}
    else{
-    txt(mode==='host'?'🏠 骑士房间 '+code:'🔑 加入房间 '+code,192,72,15,'#33506e');
-    txt(status,192,90,10,'#5a7a9a');
+    txt(mode==='host'?'🏠 骑士房间 '+code:'🔑 加入房间 '+code,KW320()/2,72,15,'#33506e');
+    txt(status,KW320()/2,90,10,'#5a7a9a');
     session.state.seats.forEach((s,i)=>{const x=118+i*92;
      disk(x,112,13,i===0?'#e0452f':'#37d67a');txt('🍅',x,112,13,cream);
      txt(i===mySeat()?'你':s.name,x,129,10,'#33506e'); /*lobbyText309*/
      txt(s.kind==='human'?'真人':'等朋友',x,141,8.5,s.kind==='human'?'#2e9e5b':'#8aa4ba')});
     if(mode==='host'&&session.state.seats[1].kind==='human'&&session.state.phase!=='playing'&&session.state.phase!=='over'){session.start(stage,null,prof)} /*knightLobby292朋友加入自动开打*/
     if(mode==='host'&&session.state.seats[1].kind!=='human'){
-     txt('把房间码发给朋友,加入后自动开打',192,151,9.5,'#5a7a9a');
+     txt('把房间码发给朋友,加入后自动开打',KW320()/2,151,9.5,'#5a7a9a');
      keycap(142,158,100,22,'▶ 先单人打',()=>session.start(stage,null,prof),mint)} /*knightLobby292*/}}
   if(v&&v.phase==='fight'&&!v.over){
    const me=v.players[mySeat()];
    if(me&&v.time<7){ink.globalAlpha=Math.max(0,Math.min(1,(7-v.time)/2));
-    txt('👆 推轮盘走位',52,167,10,'#ffffff'); // v200提示无横条底
+    txt('👆 推轮盘走位',52,KH320()-25,10,'#ffffff'); // v200提示无横条底
     ink.globalAlpha=1}
    if(joyBase){disk(joyBase[0],joyBase[1],24,'rgba(90,150,200,.25)');
     disk(joyBase[0]+joyVec[0]*17,joyBase[1]+joyVec[1]*17,11,'rgba(255,255,255,.85)')}
-   for(const b of KNIGHT179.buttons){
+   for(const b0 of KNIGHT179.buttons){const b=KW320()<300?{...b0,x:KW320()-34,y:KH320()-42}:b0; // v320竖屏闪避钮右下
     let active=false;for(const pv302 of pointers.values())if(pv302===b.id){active=true;break} /*hotPath299不展开Map*/
     const cd=b.id==='dodge'&&me?me.dodgeCd:b.id==='skill'&&me?me.skillCd:0;
     disk(b.x,b.y,b.r,active?'rgba(255,180,90,.92)':'rgba(255,255,255,.80)');
@@ -30008,58 +30282,58 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      ink.closePath();ink.fill();
      txt(cd.toFixed(1),b.x,b.y+2,9.5,'#ffffff')}}}
   if(v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice')){
-   rect(14,26,356,152,'rgba(24,32,48,.96)'); /*panelFill315升级面板填满*/
-   txt(v.phase==='deadchoice'?'倒下了!':v.phase==='levelup'?'升级!选一个':'第 '+v.stage+' 关通关!选一个强化',192,44,15,sun);
-   if(v.phase==='deadchoice')txt('原地复活只有一次,再死就输',192,60,9.5,mint);
-   (v.choices||[]).forEach((c,i)=>{const x=(v.choices.length===2?92:34)+i*116; /*card318缩小留间距防误触*/
-    if(c.special186)rect(x-2,58,96,106,c.for186?'#c084fc':'#f5b942');
-    rect(x,60,92,102,c.special186?'#fff3cf':'#fff8ec');
-    drawSkillIcon315(ink,c.id,x+46,92,1.25); /*icon315精绘图标无emoji*/
+   rect(8,26,KW320()-16,Math.min(152,KH320()-40),'rgba(24,32,48,.96)');
+   txt(v.phase==='deadchoice'?'倒下了!':v.phase==='levelup'?'升级!选一个':'第 '+v.stage+' 关通关!选一个强化',KW320()/2,44,15,sun);
+   if(v.phase==='deadchoice')txt('原地复活只有一次,再死就输',KW320()/2,60,9.5,mint);
+   (v.choices||[]).forEach((c,i)=>{const port320=KW320()<300;const x=port320?18:(v.choices.length===2?92:34)+i*116;const cy320=port320?64+i*86:60;const cw320=port320?KW320()-36:92;const ch320=port320?78:102; /*v320竖屏卡片竖排不遮挡*/
+    if(c.special186)rect(x-2,cy320-2,cw320+4,ch320+4,c.for186?'#c084fc':'#f5b942');
+    rect(x,cy320,cw320,ch320,c.special186?'#fff3cf':'#fff8ec');
+    drawSkillIcon315(ink,c.id,x+cw320/2,cy320+32,1.25); /*icon315精绘图标无emoji*/
     if(v.phase!=='deadchoice'){const tag317=c.tag317||(c.for186?'进化':c.special186?'强化':c.cls?'技能':'强化'); /*cardTag317左上小标签不遮图标名字*/
-     rect(x+5,65,30,14,tag317==='进化'?'#7c3aed':tag317==='强化'?'#d97706':'#2e8b6e');
-     txt(tag317,x+20,72,9,'#ffffff')}
-    txt(c.name,x+46,122,12.5,'#4a3520','center',88);txt((c.desc||'').slice(0,14),x+46,136,8.5,'#7a5a3a','center',88); /*card318一句介绍*/
-    if(c.for186)txt('★超级进化',x+46,150,9.5,'#7c3aed');
-    else if(c.lv198)txt('Lv'+c.lv198,x+46,150,10,'#b45309');
-    hot.push({x,y:60,w:92,h:102,label:c.name,fn:()=>{if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');return}queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0}}) /*knightChoice264非本人不假点*/})}
+     rect(x+5,cy320+5,30,14,tag317==='进化'?'#7c3aed':tag317==='强化'?'#d97706':'#2e8b6e');
+     txt(tag317,x+20,cy320+12,9,'#ffffff')}
+    txt(c.name,x+cw320/2,cy320+62,12.5,'#4a3520','center',cw320-4);txt((c.desc||'').slice(0,14),x+cw320/2,cy320+76,8.5,'#7a5a3a','center',cw320-4); /*card318一句介绍*/
+    if(c.for186)txt('★超级进化',x+cw320/2,cy320+90,9.5,'#7c3aed');
+    else if(c.lv198)txt('Lv'+c.lv198,x+cw320/2,cy320+90,10,'#b45309');
+    hot.push({x,y:cy320,w:cw320,h:ch320,label:c.name,fn:()=>{if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');return}queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0}}) /*knightChoice264非本人不假点*/})}
   if(v&&v.over&&v.won&&chest315&&!chest315.opened){ // bossChest315开箱动画:宝箱跳动+光圈
-   rect(62,40,260,138,'rgba(24,32,48,.96)');
-   txt('🏆 Boss倒下!',192,60,16,sun);
+   rect(KW320()/2-Math.min(130,KW320()/2-8),40,Math.min(260,KW320()-16),138,'rgba(24,32,48,.96)');
+   txt('🏆 Boss倒下!',KW320()/2,60,16,sun);
    const bob315=Math.abs(Math.sin(now214/220))*6;
    ink.strokeStyle='rgba(255,210,63,.8)';ink.lineWidth=3;ink.beginPath();
-   ink.ellipse(192,128,44+Math.sin(now214/300)*5,10,0,0,6.29);ink.stroke();
-   txt('🎁',192,112-bob315,52,cream);
-   txt('✨',150,84-bob315,16,sun);txt('✨',234,88-bob315,13,sun);
-   keycap(132,140,120,28,'🎁 开宝箱',openChest315,mint)}
+   ink.ellipse(KW320()/2,KH320()/2+20,44+Math.sin(now214/300)*5,10,0,0,6.29);ink.stroke();
+   txt('🎁',KW320()/2,112-bob315,52,cream);
+   txt('✨',KW320()/2-42,84-bob315,16,sun);txt('✨',KW320()/2+42,88-bob315,13,sun);
+   keycap(KW320()/2-60,140,120,28,'🎁 开宝箱',openChest315,mint)}
   else if(v&&v.over){
-   rect(62,46,260,126,'rgba(24,32,48,.96)');
-   txt(v.won?'🏆 通关!':'🍅 倒下了…',192,64,16,v.won?sun:'#ff8fa3');
-   txt('击杀 '+v.kills+' · 🪙'+v.gold+' ⭐'+v.xp+' 🔩'+v.mat,192,84,11,cream);
+   rect(KW320()/2-Math.min(130,KW320()/2-8),46,Math.min(260,KW320()-16),126,'rgba(24,32,48,.96)');
+   txt(v.won?'🏆 通关!':'🍅 倒下了…',KW320()/2,64,16,v.won?sun:'#ff8fa3');
+   txt('击杀 '+v.kills+' · 🪙'+v.gold+' ⭐'+v.xp+' 🔩'+v.mat,KW320()/2,84,11,cream);
    txt(v.won&&chest315&&chest315.r?('🎁 🪙+'+chest315.r.gold+' 🔩+'+Math.min(v.mat||0,10+v.stage*2)+
      (chest315.r.loot?' · '+KNIGHT_GRADES189[chest315.r.loot.grade189||0].name+'品 '+chest315.r.loot.name:'')+
      (chest315.r.lootGear?' · '+chest315.r.lootGear.slotName+' '+chest315.r.lootGear.name:''))
-    :v.won?'金币已带回村庄':'经验材料保留,变强再来',192,100,9.5,mint);
+    :v.won?'金币已带回村庄':'经验材料保留,变强再来',KW320()/2,100,9.5,mint);
    if(mode!=='guest'){
-    if(v.won&&v.stage<10)keycap(76,116,72,26,'▶ 下一关',()=>restart(v.stage+1),mint);
-    keycap(v.won&&v.stage<10?154:96,116,72,26,'↻ 再打一次',()=>restart(v.stage),cream);
-    keycap(232,116,72,26,'✕ 回街机',leave,cream);
-    keycap(142,146,100,22,'🗡️ 装备/流派',()=>{leave();knightEquip179()},cream)}
-   else txt('等房主再来一局…',192,132,10,mint)}
+    if(v.won&&v.stage<10)keycap(KW320()/2-116,116,72,26,'▶ 下一关',()=>restart(v.stage+1),mint);
+    keycap(v.won&&v.stage<10?KW320()/2-38:KW320()/2-76,116,72,26,'↻ 再打一次',()=>restart(v.stage),cream);
+    keycap(KW320()/2+40,116,72,26,'✕ 回街机',leave,cream);
+    keycap(KW320()/2-50,146,100,22,'🗡️ 装备/流派',()=>{leave();knightEquip179()},cream)}
+   else txt('等房主再来一局…',KW320()/2,132,10,mint)}
   pops=pops.filter(p=>(p[4]-=dt)>0);
   for(const p of pops)p[1]-=16*dt;
   if(session&&session.state.phase==='hostleft'&&!closed){
-   rect(92,72,200,58,'rgba(244,250,255,.96)');
-   txt('房主离开了房间',192,94,14,'#33506e');
-   keycap(142,106,100,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalHot277遮罩下底层热区不可点*/
+   rect(KW320()/2-100,72,200,58,'rgba(244,250,255,.96)');
+   txt('房主离开了房间',KW320()/2,94,14,'#33506e');
+   keycap(KW320()/2-50,106,100,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalHot277遮罩下底层热区不可点*/
   if(mode==='guest'&&session&&session.state.snap&&!closed){ /*snapTimeout271房主静默消失不再冻屏*/
    const snapAge271=Date.now()-(session.state.lastSnapAt264||Date.now());
-   if(snapAge271>5000&&!(v&&v.over)){rect(92,66,200,66,'rgba(24,32,48,.94)');
-    txt('📡 连接中断,等房主…',192,88,13,sun);
-    txt(Math.floor(snapAge271/1000)+'秒没收到房主画面',192,104,9.5,mint);
-    keycap(132,112,120,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalBlock280 uiFix294骑士断线遮罩立刻可退出*/}
+   if(snapAge271>5000&&!(v&&v.over)){rect(KW320()/2-100,66,200,66,'rgba(24,32,48,.94)');
+    txt('📡 连接中断,等房主…',KW320()/2,88,13,sun);
+    txt(Math.floor(snapAge271/1000)+'秒没收到房主画面',KW320()/2,104,9.5,mint);
+    keycap(KW320()/2-60,112,120,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalBlock280 uiFix294骑士断线遮罩立刻可退出*/}
   if(v&&v.players[mySeat()]&&v.players[mySeat()].dead&&!v.over&&v.phase==='fight'&&!(mode==='guest'&&session&&session.state.snap&&Date.now()-(session.state.lastSnapAt264||Date.now())>5000)) /*uiFix294观战字不盖断线遮罩*/
-   txt('👀 观战队友 · '+(v.players[mySeat()].spectate271?Math.ceil(v.players[mySeat()].spectate271)+'秒后回场':'等队友'),192,58,11,'#7ae0ff') /*textOverlap289不与百斩里程碑叠字*/} /*spectate271观战提示*/
- wake();close();enterScene(paint,()=>{},false);
+   txt('👀 观战队友 · '+(v.players[mySeat()].spectate271?Math.ceil(v.players[mySeat()].spectate271)+'秒后回场':'等队友'),KW320()/2,58,11,'#7ae0ff') /*textOverlap289不与百斩里程碑叠字*/} /*spectate271观战提示*/
+ wake();close();enterScene(paint,()=>{},false,{portrait320:true});
 registerCleanup243(()=>{if(closed)return;closed=true;knightBgmStop194(); // cleanupKnight243骑士leave清理:BGM/checkpoint/MQTT/监听
   if(mode==='solo'&&sim&&!sim.state.over){try{knightCheckpoint183(prof,sim.state);save()}catch(e){}}
   try{session&&session.bye()}catch(e){}try{client&&client.close()}catch(e){}
@@ -30069,24 +30343,24 @@ registerCleanup243(()=>{if(closed)return;closed=true;knightBgmStop194(); // clea
   if(scene.layer)scene.layer.style.zIndex='15'}
  const cv=scene.cv;
  const toLocal=e=>{const r=cv.getBoundingClientRect();
-  return[(e.clientX-r.left)*384/r.width,(e.clientY-r.top)*192/r.height]};
+  return[(e.clientX-r.left)*KW320()/r.width,(e.clientY-r.top)*KH320()/r.height]};
  cv.onpointerdown=e=>{
   wake();const[x,y]=toLocal(e);
-  if(x>=322&&y<=34){pressAt(x,y);return} /*pauseExpand306竖屏暂停扩边不被摇杆吞*/
+  if(x>=KW320()-62&&y<=34){pressAt(x,y);return} /*pauseExpand306竖屏暂停扩边不被摇杆吞*/
   const v=view();
   if(session&&session.state.phase==='hostleft'){pressAt(x,y);return} /*hostleftTouch288*/
   if(mode==='guest'&&session&&session.state.snap&&Date.now()-(session.state.lastSnapAt264||Date.now())>5000&&!(v&&v.over)){pressAt(x,y);return} /*modalTouch286*/
   if(v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice')){ // 强化卡直触
-   for(let i=0;i<3;i++){const cx=((v.choices||[]).length===2?76:26)+i*116; /*panelFill315触摸与卡面一致*/
-    if(x>=cx&&x<cx+108&&y>=56&&y<170){if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');e.preventDefault();return} /*deadTouch274直触也校验本人*/ queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0;e.preventDefault();return}}
+   for(let i=0;i<3;i++){const port320=KW320()<300;const cx=port320?18:((v.choices||[]).length===2?92:34)+i*116;const cy320=port320?64+i*86:60;const cw320=port320?KW320()-36:92;const ch320=port320?78:102;
+    if(x>=cx&&x<cx+cw320&&y>=cy320&&y<cy320+ch320){if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');e.preventDefault();return} /*deadTouch274直触也校验本人*/ queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0;e.preventDefault();return}}
    pressAt(x,y);return}
   if(!v||v.over){pressAt(x,y);return}
-  for(const b of KNIGHT179.buttons)
+  for(const b0 of KNIGHT179.buttons){const b=KW320()<300?{...b0,x:KW320()-34,y:KH320()-42}:b0;
    if(Math.hypot(x-b.x,y-b.y)<=b.r+5){
     pointers.set(e.pointerId,b.id);queued[b.id]=true;inputT=0;
     if(b.id==='atk')atkLatch=now214+260; // 短点也真挥剑
     try{cv.setPointerCapture(e.pointerId)}catch(err){}
-    e.preventDefault();return}
+    e.preventDefault();return}}
   if(joyId!==null&&joyId!==e.pointerId){e.preventDefault();return} /*joyGuard314第二指不抢轮盘*/ pointers.set(e.pointerId,'joy');joyId=e.pointerId;joyBase=[x,y];joyVec=[0,0];
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   e.preventDefault()};
@@ -30558,11 +30832,11 @@ hud=function(){hud315base(); /*questEmpty315最终兜底:空任务栏隐藏,放�
  if(empty||bm!==null||buildPlace||(typeof aquaMove159!=='undefined'&&aquaMove159)||(typeof lpMode58!=='undefined'&&lpMode58))Q.style.display='none';
  else Q.style.display=''};
 buildBarGeom244=function(w,h,boxes){ /*buildChip315紧凑条居中顶部,不再长横条*/
- const len=(bar.textContent||'').length,bw=Math.min(w-16,Math.max(150,len*13+36));
+ const len=(bar.textContent||'').length;let bw=Math.min(340,w-16,Math.max(150,len*13+36)); // v320建造条封顶不成长横条
  const gapL=boxes.L[0]+boxes.L[2],gapR=boxes.R[0];
  if(bw<=gapR-gapL-8)return [gapL+(gapR-gapL-bw)/2,boxes.Q[1],bw,40]; // 顶栏空隙居中
  let x=Math.max(8,(w-bw)/2);const y=boxes.Q[1]+boxes.Q[3]+6; // 窄屏下移
- const qr=boxes.QR97;if(x<qr[0]+qr[2]&&y<qr[1]+qr[3])x=Math.min(w-bw-8,qr[0]+qr[2]+4); // 让开联机钮
+ const qr=boxes.QR97;if(x<qr[0]+qr[2]&&y<qr[1]+qr[3]){x=qr[0]+qr[2]+4;bw=Math.min(bw,w-x-8)} // v320让开联机钮并收缩
  return [x,y,bw,40]};
 function shortenBar315(){ /*placeCancel315所有放置模式明显取消*/
  let name='放置';
@@ -30907,5 +31181,5 @@ knightCamp183=function(){knightBgmSet194('camp');
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v319')){sessionStorage.setItem('pf-reload-v319','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v319').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v320')){sessionStorage.setItem('pf-reload-v320','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v320').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
