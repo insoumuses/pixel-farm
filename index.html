@@ -634,7 +634,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v280 · 2026-12-31';
+const VERSION='v281 · 2026-12-31';
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -9273,7 +9273,7 @@ function completeWish(i,how){
  const n=npc(i);n.happy=(n.happy||0)+1;like(n,4);
  const gold=30+Math.floor(Math.random()*50);G.gold+=gold;
  chime(659,784,1047);save();
- const _w275=todaysWish(i);if(typeof wishSnap275!=='undefined'&&wishSnap275){_w275.item=wishSnap275;wishSnap275=null} /*wishAlt275交付快照*/
+ const _w275=todaysWish(i)||{type:0,item:(typeof wishSnap275!=='undefined'?wishSnap275:null),icon:'💗'};if(typeof wishSnap275!=='undefined'&&wishSnap275){_w275.item=wishSnap275;wishSnap275=null} /*wishNull281发奖后不崩 wishSnap281*/
  wishResult137(WISH_TYPES[_w275.type][0]+' '+who(i)+'的愿望满足啦！<br>'+how+'<br>'+wishStory93(i,_w275).close+
   '<br>幸福度 +1（累计 '+(n.happy||0)+'）· 好感 +4 · 温暖值 +10（现有 '+G.warmth+'）· 谢礼 '+gold+'金');
 }
@@ -9863,7 +9863,7 @@ wishPanel=function(i){
  if(w.item){const have=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0); /*baitUnified255愿望认单轨*/
   items.push({icon:w.item,cls:have?'wishBtn':'',label:(have?'🎯 交付 ':'还缺 · ')+w.item+' ×1（背包有 '+have+'）'+(have?'':'，先按上面方法去拿'),
    fn:()=>{const hv=w.item==='鱼饵'?(G.bait||0):(G.bag[w.item]||0);if(!(hv>0))return say('还没有'+w.item+'：'+itemSource(w.item));
-    wishSnap275=w.item;if(w.item==='鱼饵')G.bait--;else G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」')}});
+    wishSnap275=w.item;wishSnap275=w.item;if(w.item==='鱼饵')G.bait--;else G.bag[w.item]--;completeWish(i,'「就是这个！谢谢你记得我。」') /*wishSnap281交付前快照*/}});
   items.push({icon:w.item,label:'🎁 去送礼界面（'+w.item+'会标🎯排最前）',fn:()=>give(i)});}
  if(w.type===2)items.push(
   {label:'💬 陪'+who(i)+'聊聊今天的事',fn:()=>completeWish(i,'你听'+who(i)+'把今天的烦心事一件件说完，又陪着吐槽了两句。说出来，心里就轻了一半。')},
@@ -9937,7 +9937,7 @@ give=function(i){
     if(n.gift===G.day||!G.bag[k])return say(n.gift===G.day?'今天已经送过礼啦，明天再来':'背包里没有'+k);
     G.bag[k]--;n.gift=G.day;
     if(couture.includes(k))wear90(i,k); // v90:送服装真换上
-    if(isWish){n.gifts=(n.gifts||0)+1;n.lastGift=k;save();
+    if(isWish){wishSnap275=k;n.gifts=(n.gifts||0)+1; /*wishSnap281送礼交付快照*/n.lastGift=k;save();
      return completeWish(i,'「就是这个！你把我的愿望记在心里了。」'+(couture.includes(k)?'（已经换上啦）':'')+'（送礼界面🎯交付）')}
     const v=isFav?14:isSp?10:5;
     n.gifts=(n.gifts||0)+1;like(n,v);

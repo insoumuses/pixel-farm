@@ -9270,5 +9270,15 @@ console.log('== v239 光影缓存/实体池/帧率封顶/崩溃隔离 ==');
 { // v280骑士僵尸审计
  for(const k of ['knightCheckpoint280','dodgeSeq280','knightSettle280','buildShare280','zombieFake280','blastCircle280','modalBlock280','acidScale280','takeoverReset280','skillAim280','zombieOver280','perfHot280'])has('v280'+k,k);
 }
+
+{ // v281主世界审计
+ for(const k of ['wishSnap281','wishNull281'])has('v281'+k,k);
+}
+{ // v282街机审计
+ for(const k of ['mergeResume282','welcomeTo282','timeoutClear282','balloonT0282','mqttMulti282','connack282','scoreClamp282','balloonPending282','rejectReason282','ddzFast282','inviteTimer282','roomCode282','scanToken282','orchardTime282','snowOverBtn282','fishHold282','lateJoin282'])has('v282'+k,k);
+}
+{ // v283骑士僵尸审计
+ for(const k of ['mechCatch283','overJoin283','ghostDrop283','stillMove283','arrowRain283','zombieCard283','skillMul283','spawnAnchor283','spitter283','fuse283','hpRescue283','heroCache283','bossClear283','pumpkinKill283','bossFreeze283','reviveRange283','downLifesteal283','txtFast283','snapOrbit283','zombieOverText283'])has('v283'+k,k);
+}
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
