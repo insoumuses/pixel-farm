@@ -385,3 +385,4 @@
 | v286 | 骑士僵尸审计:僵尸选卡pending阶段清/观战队友幽灵自回场/终局快照慢速补发/零参与无奖励掉落胜场/厚外套armor同步/贯穿弧箭雨判定=视觉/热路径预计算/接管清换弹站位/暴击封顶假卡/终局文案/遮罩直触 | zombieChoose286/spectate286/overSnap286/zeroPart286/armorSnap286/arcDraw286 |
 | v287 | 审计:客人点按矿口绕守卫借房主日期刷矿/新日天气换季重随/未绑定客人假start劫持/斗地主叫抢顶AI座/ MQTT畸形包流失步/气球seq分数毒化/雪球快照半径冻屏 | guestCave287/weatherDay287/hostBind287/ddzBidSeat287/mqttBad287/balloonClamp287/snowClamp287 |
 | v288 | 审计:合成超时双赢/错过终局丢奖/邀请队列TTL/斗地主冻屏引导/遮罩直触/单人刷新丢结算/弹窗tip不可见 | mergeFinal288/finalResend288/inviteTtl288/ddzStale288/hostleftTouch288/pagehideSettle288/modalTip288 |
+| v289 | 审计:进化卡主人断线白浪费/僵尸AI顶墙隔墙开火/接管继承冷却站桩/构筑封顶连坐/封顶卡改名反/补学热路径/文字重叠溢出/同流派误标 | evoWaste289/zombieAi289/takeover289/buildSome289/zombieCard289/hotDirty289/textOverlap289/schoolLabel289 |
