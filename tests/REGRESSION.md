@@ -388,3 +388,5 @@
 | v289 | 审计:进化卡主人断线白浪费/僵尸AI顶墙隔墙开火/接管继承冷却站桩/构筑封顶连坐/封顶卡改名反/补学热路径/文字重叠溢出/同流派误标 | evoWaste289/zombieAi289/takeover289/buildSome289/zombieCard289/hotDirty289/textOverlap289/schoolLabel289 |
 | v290 | 主世界审计:客人点按interactAt与圆键一致(花坛岛屿岛猫只读,公园放行)/名字簿只读本地名不污染客人存档/雪人格四季保留/前6委托当天可获得+牛奶口径 | guestTap290/namesLocal290/snowReserve290/wishPool290 |
 | v291 | 街机审计:气球settleOnce+已结算不重开+排队去重过期/雪球departed新局清+bye记+回原座/合成终局宣判房主重算+over门槛/消消乐闪电无目标不扣+限时不停表/阿弦cleanup结算/邀请原型键+撤邀请带code | balloonSettle291/snowDeparted291/mergeClaim291/orchardSkill291 |
+
+- v292 骑士/僵尸审计:骑士房主大厅看码等朋友加入自动开打(或先单人),战斗HUD常驻房间码,终局入座等再来;骑士/僵尸同身份重连回原座不重置击杀/复活/强化,hello刷新存活;骑士双人首次倒下观战8秒自动复活不冻结全队;Boss结界r185纵向完整可见;分裂箭总伤单调;僵尸AI救援/找药途中还击+近身直切散弹,波间补给落拾取半径;断线遮罩立刻可退出。回归3812。

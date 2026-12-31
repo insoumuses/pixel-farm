@@ -22514,7 +22514,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   const pool=ZOMBIE165.upgrades.filter(u=>(u.id!=='armor'||players.some(q=>q.armor<.56||q.hp<q.maxHp))&&(u.id!=='dashcd'||players.some(q=>q.dashCdMul>.37||q.hp<q.maxHp))); /*zombieHeal277封顶满血不出假治疗卡*/ /*zombieDash259冲刺封顶不出假卡*/ /*armorFilter247厚外套封顶不出假卡*/ state.choices=[];
   while(state.choices.length<3){const i=Math.floor(rng()*pool.length);const u274=pool.splice(i,1)[0];
    state.choices.push((u274.id==='armor'&&players.every(q=>q.armor>=.55))||(u274.id==='dashcd'&&players.every(q=>q.dashCdMul<=.37))?{...u274,name:u274.name+(players.some(q=>q.hp<q.maxHp)?'·满级转治疗':'·满级转手雷')}:u274) /*zombieCard289改名与实际转换一致*/} /*capCard274卡面标注转治疗*/
-  players.forEach((p,i)=>{if(!p.dead)dropPickup(p.x,p.y+18,['med','ammo','grenade','med'][i%4])}); /*zombieRescue256波间补给落脚下*/
+  players.forEach((p,i)=>{if(!p.dead)dropPickup(p.x,p.y+10,['med','ammo','grenade','med'][i%4])}); /*zombieRescue256 supplyNear292补给落拾取半径内站着就捡到*/
   state.events.push({type:'upgradePhase',wave:state.wave})}
  function los289(x1,y1,x2,y2){for(const o of state.obstacles){const steps=Math.ceil(Math.hypot(x2-x1,y2-y1)/14);for(let i=1;i<steps;i++){const t=i/steps,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;if(x>o.x-4&&x<o.x+o.w+4&&y>o.y-4&&y<o.y+o.h+4)return o}}return null} /*zombieAi289视线检查*/
  function aiMove289(p,tx,ty){const o=los289(p.x,p.y,tx,ty);let gx=tx,gy=ty;
@@ -22522,15 +22522,16 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    cs.sort((a,b)=>(Math.hypot(a[0]-p.x,a[1]-p.y)+Math.hypot(a[0]-tx,a[1]-ty))-(Math.hypot(b[0]-p.x,b[1]-p.y)+Math.hypot(b[0]-tx,b[1]-ty)));
    gx=cs[0][0];gy=cs[0][1]} /*zombieAi289绕障碍角点不顶墙*/
   const dx=gx-p.x,dy=gy-p.y,d=Math.hypot(dx,dy)||1;return[dx/d,dy/d]}
+ function aiFire292(p){let z=null,bd=275*275;for(const q of state.zombies){if(q.hp<=0)continue;const dd=(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y);if(dd<bd){bd=dd;z=q}} if(!z||los289(p.x,p.y,z.x,z.y))return{};const d=Math.hypot(z.x-p.x,z.y-p.y)||1;return{aimX:(z.x-p.x)/d,aimY:(z.y-p.y)/d,fire:true}} /*zombieAiFire292救援/找药途中也还击*/
  function aiThink(p){
   const downMate=players.find(q=>q!==p&&q.downed&&!q.dead);
   if(downMate){const dx=downMate.x-p.x,dy=downMate.y-p.y,d=Math.hypot(dx,dy)||1;
    const mv289=d>15?aiMove289(p,downMate.x,downMate.y):[0,0];
-   return{mx:mv289[0],my:mv289[1],aimX:dx/d,aimY:dy/d}}
+   return{mx:mv289[0],my:mv289[1],aimX:dx/d,aimY:dy/d,...aiFire292(p)}} /*zombieAiFire292*/
   if(p.hp<42){const med=state.pickups.find(k=>k.kind==='med');
    if(med){const dx=med.x-p.x,dy=med.y-p.y,d=Math.hypot(dx,dy)||1;
     const mv289=aiMove289(p,med.x,med.y);
-    return{mx:mv289[0],my:mv289[1],aimX:dx/d,aimY:dy/d}}}
+    return{mx:mv289[0],my:mv289[1],aimX:dx/d,aimY:dy/d,...aiFire292(p)}}} /*zombieAiFire292*/
   let z=null,nearZombie215=1e18; // v218线性选最近僵尸,不filter+sort
   for(const q of state.zombies){if(q.hp<=0)continue;
    const dd=(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y);
@@ -22547,7 +22548,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    fire:dist<275&&!los289(p.x,p.y,z.x,z.y)}; /*zombieAi289无视线不开火耗弹*/
   if(los289(p.x,p.y,z.x,z.y)){const mv289=aiMove289(p,z.x,z.y);input.mx=mv289[0];input.my=mv289[1]}
   if(p.ammo<=0)input.reload=true;
-  if(p.unlocked&&p.unlocked.some((u,i)=>u&&i!==p.weapon)&&(dist<70&&p.weapon!==1&&p.unlocked[1]&&p.reserves[1]>0||p.ammo<=0&&p.reserves[p.weapon]<=0))input.switch=true; // zombieAiSwitch252近身切散弹/没弹切枪
+  if(p.unlocked&&p.unlocked.some((u,i)=>u&&i!==p.weapon)&&(dist<70&&p.weapon!==1&&p.unlocked[1]&&p.reserves[1]>0||p.ammo<=0&&p.reserves[p.weapon]<=0))input.switch=true;if(dist<70&&p.unlocked[1])input.switchTo292=1; /*zombieAiFire292近身直切散弹不轮换*/ // zombieAiSwitch252近身切散弹/没弹切枪
   if(dist<34&&p.dashCd<=0&&rng()<.5)input.dash=true;
   if(z.type==='tank'&&dist>80&&dist<180&&p.grenades>0&&!(p.grenadeCd244>0)&&rng()<.012)input.grenade=true;
   return input}
@@ -22589,7 +22590,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    p.dashHits[z.id]=1;damageZombie(z,24*p.dmgMul,p.seat,(z.x-p.x)*.22,(z.y-p.y)*.22);
    state.events.push({type:'dashHit',x:z.x,y:z.y-16,seat:p.seat})}
   if(input.switch&&!(p.switchCd262>0)){p.switchCd262=.5;let n=p.weapon; /*zombieAiSwitch262切枪一次性不每帧轮换*/
-   for(let k=0;k<4;k++){n=(n+1)%4;if(p.unlocked[n])break}
+   if(input.switchTo292!==undefined&&p.unlocked[input.switchTo292])n=input.switchTo292; /*zombieAiFire292直切目标枪*/ else for(let k=0;k<4;k++){n=(n+1)%4;if(p.unlocked[n])break}
    if(n!==p.weapon){p.weapon=n;p.reloadT=0;p.fireCd=Math.max(p.fireCd,.18);
     state.events.push({type:'switch',seat:p.seat,weapon:n})}}
   const w=ZOMBIE165.weapons[p.weapon];
@@ -22767,7 +22768,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
   map:state.map,seats:roster(),gid:state.gid238,hostSeq:state.hostSeq238});
  function start(seed){
   state.seed=seed||(1+Math.floor(Math.random()*2147483646));
-  state.phase='playing';state.inputs=[{},{},{},{}];state.snap=null;
+  state.phase='playing';state.inputs=[{},{},{},{}];state.snap=null;state.departed292={}; /*reconnect292新局清离场记录*/
   state.lastOneShot217={}; // gid变清lastOneShot
   if(role==='host')hostStart238(state);
   state.game=zombie165({seed:state.seed,difficulty:state.difficulty,map:state.map,
@@ -22809,7 +22810,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
    state.inputs[0]=inputClamp238(localInput); // inputClamp238 NaN不软锁
    state.seats.forEach((s,i)=>{
     if(i!==state.mySeat&&s.kind==='human'&&state.lastSeen[i]&&now()-state.lastSeen[i]>6000){
-     s.kind='ai';s.id=null;
+     (state.departed292=state.departed292||{})[s.id]=i; /*reconnect292僵尸记住离场座位*/ s.kind='ai';s.id=null;
      if(state.game)state.game.state.players[i].ai=true;
      send({t:'roster',from:id,gid:state.gid238,seats:roster()})}});
    state.seats.forEach((s,i)=>{if(i!==state.mySeat&&s.kind==='human'&&state.lastSeen[i]&&now()-state.lastSeen[i]>500)state.inputs[i]={}}); /*zombieInput277客人断线0.5秒清输入不继续开火*/
@@ -22831,7 +22832,8 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
        map:state.map,seats:roster()});
       if(state.phase==='playing'||state.phase==='over')send(startMsg238());
       return}
-     const seat=state.seats.findIndex((s,i)=>i!==state.mySeat&&s.kind==='ai'); /*snowSeat257任意AI座可补*/
+     const back292=state.departed292&&state.departed292[m.from]; /*reconnect292同身份回原座不重置成绩强化*/
+     const seat=(back292!==undefined&&state.seats[back292]&&state.seats[back292].kind==='ai')?back292:state.seats.findIndex((s,i)=>i!==state.mySeat&&s.kind==='ai'); /*snowSeat257任意AI座可补*/
      if(seat<0){send({t:'full',from:id,gid:state.gid238,to:m.from});return}
      state.seats[seat]={kind:'human',id:m.from,name:'朋友'+(seat+1)};
      state.lastSeen[seat]=now();
@@ -22839,7 +22841,8 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
       map:state.map,seats:roster()});
      send({t:'roster',from:id,gid:state.gid238,seats:roster()});
      if(state.phase==='over'){const pl283=state.game.state.players[seat];pl283.joinWave229=state.game.state.wave+1;pl283.score=0;pl283.kills=0} /*overJoin283终局加入不结算*/
-     if(state.phase==='playing'){ // zombieMidJoin229中途加入不继承AI成绩/强化/武器
+     if(state.phase==='playing'&&seat===back292){state.game.state.players[seat].ai=false;send(startMsg238())} /*reconnect292恢复原样不重置*/
+     else if(state.phase==='playing'){ // zombieMidJoin229中途加入不继承AI成绩/强化/武器
       const pl229=state.game.state.players[seat];
       Object.assign(pl229,{ai:false,name:'朋友'+(seat+1),hp:100,maxHp:100,downed:false,dead:false,bleedT:0,reviveP:0,score:0,kills:0,weapon:0,unlocked:[true,true,state.game.state.wave>=3,state.game.state.wave>=6],mags:[12,6,30,5],reserves:[999,24,90,15],ammo:12,reserve:999,grenades:2,dmgMul:1,speedMul:1,rateMul:1,armor:0,combo:0,comboT:0,rapidT:0,powerT:0,shieldT:0,speedT:0,pierce:0,multi:0,leech:0,magnet:0,dashCdMul:1,comboWindow:3.5,hpCard268:false,dashCd:0,fireCd:0,reloadT:0,switchCd262:0,grenadeCd244:0,x:state.game.state.players[0].x+34,y:state.game.state.players[0].y, /*takeover286不清换弹站位*/dashHits:{},iframes:1.5,joinWave229 /*hpCard271中途加入不继承前任生命卡/冷却*/:state.game.state.wave}); // unlockWave244中途加入按波次补解锁步枪/番茄枪
       delete state.game.state.chosen[seat];
@@ -22849,7 +22852,7 @@ function zombieSession165({role,id,send,now=()=>Date.now()}){
      if(seat>=0&&seat!==state.mySeat&&state.gid238&&m.gid===state.gid238){state.inputs[seat]=inputClamp238(m.input);state.lastSeen[seat]=now()}
     }else if(m.t==='bye'){
      const seat=state.seats.findIndex(s=>s.id===m.from);
-     if(seat>=0&&seat!==state.mySeat&&(!state.gid238||m.gid===state.gid238)){state.seats[seat].kind='ai';state.seats[seat].id=null;
+     if(seat>=0&&seat!==state.mySeat&&(!state.gid238||m.gid===state.gid238)){(state.departed292=state.departed292||{})[m.from]=seat; /*reconnect292bye记座*/ state.seats[seat].kind='ai';state.seats[seat].id=null;
       state.inputs[seat]={};
       if(state.game)state.game.state.players[seat].ai=true;
       send({t:'roster',from:id,gid:state.gid238,seats:roster()})}}
@@ -23485,7 +23488,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    if(snapAge271>5000&&!(v&&v.over)){rect(92,66,200,66,'rgba(24,32,48,.94)');
     txt('📡 连接中断,等房主…',192,88,13,sun);
     txt(Math.floor(snapAge271/1000)+'秒没收到房主画面',192,104,9.5,mint);
-    if(snapAge271>15000)keycap(132,112,120,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalBlock280遮罩下选卡不可点*/}}
+    keycap(132,112,120,24,'✕ 回街机',leave,cream);hot=hot.filter(h=>String(h.label||'').includes('回街机'))} /*modalBlock280 modalExit292断线遮罩立刻可退出不干等*/}}
  zombieLight239();ensureArena239(map==='station'?'station':'farm'); // v239预热光影/地面,首帧paint零渐变
  wake();close();enterScene(paint,()=>{},false);
 registerCleanup243(()=>{if(closed)return;closed=true; // cleanupZombie243僵尸leave清理
@@ -26439,7 +26442,7 @@ const KNIGHT179={weapons:KNIGHT_WEAPONS179,classes:KNIGHT_CLASSES179,
  view184:{w:600,h:300,zoom:.64}, // v184无限地图:视角拉远看怪群预警,人物缩小但清晰
  buttons:[{id:'dodge',x:354,y:162,r:19,label:'闪避'}]}; // v184闪避钮适中
 function knightCamZoom197(alive,waveIdx,waves,arena){ // v197怪少视角正常,怪越多镜头平滑拉高有上限
- if(arena)return .49; // Boss圈适配:660直径占屏宽约84%
+ if(arena)return .52; /*bossArena292结界直径370纵向也完整可见*/
  const d=Math.max(0,Math.min(1,(alive-8)/32));
  const wv=waves>1?Math.max(0,Math.min(1,waveIdx/(waves-1))):0;
  const t=Math.max(0,Math.min(1,d*d*(3-2*d)+wv*.15));
@@ -26964,12 +26967,12 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const alive=players.filter(q=>!q.dead);
   const cx=alive.length?alive.reduce((t,q)=>t+q.x,0)/alive.length:players[0].x;
   const cy=alive.length?alive.reduce((t,q)=>t+q.y,0)/alive.length:players[0].y;
-  state.arena194={shape:stage%2?'circle':'square',x:cx,y:cy,r:330}; // 约一屏多一点
+  state.arena194={shape:stage%2?'circle':'square',x:cx,y:cy,r:185}; /*bossArena292边界不出屏*/
   state.enemies=[];state.projectiles=(state.projectiles||[]).filter(pr=>!pr.hostile);state.zones=(state.zones||[]).filter(z=>!z.hostile); /*bossClear283清敌弹毒圈*/
   state.toSpawn=0;state.waveToSpawn=0;state.objective='打倒Boss!';
   spawnEnemy(true);state.bossSpawned=true;
   const boss=state.enemies.find(e=>e.boss);
-  if(boss){boss.x=cx+215;boss.y=cy-46;clampArena194(boss,26)} // Boss在圈内对侧登场
+  if(boss){boss.x=cx+120;boss.y=cy-30;clampArena194(boss,26)} /*bossArena292*/ // Boss在圈内对侧登场
   for(const q of players)clampArena194(q);
   burst(cx,cy-10,30,'#ffd23f',120);
   state.events.push({type:'bossTime183',x:cx,y:cy-86})}
@@ -27088,6 +27091,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   p.hp-=real;p.iframes=.42; /*stand271受击无敌缩短,被围真掉血*/burst(p.x,p.y-8,6,'#ff8fa3',52);
   state.events.push({type:'hurt179',x:p.x,y:p.y-20,amt:Math.round(real),seat:p.seat});
   if(p.hp<=0){p.hp=0;p.dead=true;
+   if(players.length>1&&players.every(q=>q.dead||q.ghost223)){state.over=true;state.won=false;state.phase='over';state.events.push({type:'over179',won:false});return} /*deadDuo292双人全倒直接结束*/
+   if(p.reviveLeft>0&&players.length>1&&players.some(q=>q!==p&&!q.dead&&!q.ghost223)){p.spectate271=8;p.revivePending292=true;state.events.push({type:'spectate271',seat:p.seat,x:p.x,y:p.y-24});return} /*deadDuo292双人首次倒下观战8秒自动复活不冻结全队不能一票重开*/
    if(p.reviveLeft>0){state.phase='deadchoice';state.deadSeat=p.seat;
     state.choices=[{id:'restart',icon:'↻',name:'重新开始',desc:'重开本关,经验材料保留'},
      {id:'revive',icon:'✨',name:'原地复活',desc:'只有一次 · 原地站起短无敌'}];
@@ -27118,7 +27123,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const backstabLv242=mechLv242(p,'backstab'); // v242背刺逐目标判定,只对背后目标暴击不全弧
   if(w.proj==='arrow'){
    const n=mech.split?(2+(mech.split||1)+((p.special186||{}).spx_split_five?2:0)):1; // v190分裂箭随等级
-   for(let i=0;i<n;i++)fireProjectile(p,'arrow',p.face+(i-(n-1)/2)*.13,p.stats.dmg*Math.pow(.78,Math.max(0,n-1)) /*splitDecay247分裂箭单支衰减不数倍支配*/*state.buffs183.dmg*(state.powerT>0?1.35:1),
+   for(let i=0;i<n;i++)fireProjectile(p,'arrow',p.face+(i-(n-1)/2)*.13,p.stats.dmg*(n>1?(n>=7?2.2:1.85)/n:1) /*splitDecay247 splitMono292全命中总伤随箭数单调不降*/*state.buffs183.dmg*(state.powerT>0?1.35:1),
     {life:Math.max(.55,w.range*p.stats.rangeMul/270*1.25),splash:(mech.explodearrow?(((p.special186||{}).spx_explodearrow_big?52:34)+10*(mechLv242(p,'explodearrow')-1)):0)*p.stats.rangeMul}); /*rangeProj259范围强化真加箭射程*/ // v242爆炸箭范围随等级
    if(mech.split)state.events.push({type:'mech179',kind:'split',x:p.x,y:p.y-18});
    return}
@@ -27493,7 +27498,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   state.time+=dt; /*choiceTime277*/
   state.powerT=Math.max(0,state.powerT-dt);
   for(const p of players)if(p.dead&&p.spectate271>0){p.spectate271-=dt; /*spectate271观战倒计时*/
-   if(p.spectate271<=0){const mate271=players.find(q=>q!==p&&!q.dead&&!q.ghost223);
+   if(p.spectate271<=0){if(p.revivePending292){p.revivePending292=false;p.reviveLeft=Math.max(0,p.reviveLeft-1)} /*deadDuo292观战回场消耗复活次数*/ const mate271=players.find(q=>q!==p&&!q.dead&&!q.ghost223);
     if(mate271){p.dead=false;p.hp=p.maxHp*.4;p.x=mate271.x+26;p.y=mate271.y+10;p.iframes=2.5;
      burst(p.x,p.y-8,22,'#7ae0ff',92);
      state.events.push({type:'revived183',seat:p.seat,x:p.x,y:p.y-24})}
@@ -27941,7 +27946,7 @@ function knightSession179({role,id,send}){
   start(stage,seed,hostProf){
    state.stage=stage||state.stage;state.seed=seed||(1+Math.floor(Math.random()*2147483646));
    if(hostProf)state.hostProf=hostProf;
-   state.phase='playing';
+   state.phase='playing';state.departed292=null; /*reconnect292新局清离场记录*/
    const profs=[state.hostProf||knightFresh179()];
    if(state.seats[1].kind==='human')profs.push(state.seats[1].prof||knightFresh179());
    state.game=knightSim179({stage:state.stage,seed:state.seed,profiles:profs});
@@ -27955,7 +27960,7 @@ function knightSession179({role,id,send}){
     state.game.state.players[1]&&!state.game.state.players[1].ghost223){ /*spectate271客人静默断线6秒化幽灵,怪不追不拖死房主局*/
     const gp271=state.game.state.players[1];gp271.ghost223=true;gp271.dead=false;
     gp271.hp=Math.max(gp271.hp,gp271.maxHp*.5);state.inputs[1]={};
-    state.seats[1]={kind:'open',id:null,name:'等朋友',prof:null}}
+    state.departed292={id:state.seats[1].id}; /*reconnect292记住离场客人同身份回来恢复不重置*/ state.seats[1]={kind:'open',id:null,name:'等朋友',prof:null}}
    state.inputs[0]=inputClamp238(localInput); // inputClamp238
    const gi277=state.inputs[1];if(gi277){if(gi277.dodgeSeq277){if(gi277.dodgeSeq277<=(state.lastDodge277||0))gi277.dodge=false;else state.lastDodge277=gi277.dodgeSeq277} /*dodgeResend277房主去重*/ if(gi277.choose!==undefined&&gi277.chooseLv277!==undefined&&state.game.state.phase==='levelup'&&gi277.chooseLv277!==state.game.state.runLevel)gi277.choose=undefined /*choiceSeq277旧选卡包不误选新卡*/}
    state.game.update(dt,state.inputs);state.inputs.forEach(q=>{if(q)q.choose=undefined}); // chooseClear223骑士选卡消费即清
@@ -27966,10 +27971,9 @@ function knightSession179({role,id,send}){
     if(m.t==='hello179'){
      if(state.seats[1].kind==='human'&&state.seats[1].id!==m.from){
       send({t:'full179',from:id,gid:state.gid238,to:m.from});return}
-     const wasHuman213=state.seats[1].kind==='human'&&state.seats[1].id===m.from;
-     if(!wasHuman213&&state.game&&state.phase==='playing'&&state.game.state.time>20&&
-      state.game.state.players.length<2){ // knightMidJoin223打到中途新客人加入不重置整局,请等下一局
-      send({t:'full179',from:id,gid:state.gid238,to:m.from});return}
+     const wasHuman213=(state.seats[1].kind==='human'&&state.seats[1].id===m.from)||(state.departed292&&state.departed292.id===m.from&&state.game&&state.game.state.players.length>=2); /*reconnect292同身份重连认原座击杀复活不重置*/
+     if(wasHuman213)state.inputAt213=state.clock213; /*reconnect292hello也刷新存活*/
+     if(!wasHuman213&&state.phase==='over'&&state.game&&state.game.state.players.length<2){state.seats[1]={kind:'human',id:m.from,name:'朋友',prof:knightProfClamp232(m.prof)};send({t:'welcome179',from:id,gid:state.gid238,to:m.from,seat:1,stage:state.stage,seats:state.seats.map(s=>({kind:s.kind,name:s.name}))});return} /*knightLobby292终局入座等房主再来不自动开局冲结果页*/
      state.seats[1]={kind:'human',id:m.from,name:'朋友',prof:knightProfClamp232(m.prof)};
      send({t:'welcome179',from:id,gid:state.gid238,to:m.from,seat:1,stage:state.stage,
       seats:state.seats.map(s=>({kind:s.kind,name:s.name}))});
@@ -27993,7 +27997,7 @@ function knightSession179({role,id,send}){
     else if(m.t==='input179'&&state.seats[1].id===m.from&&state.gid238&&m.gid===state.gid238){
      state.inputs[1]=inputClamp238(m.input);state.inputAt213=state.clock213} // 房主校验input gid
     else if(m.t==='bye179'&&state.seats[1].id===m.from&&(!state.gid238||m.gid===state.gid238)){
-     state.seats[1]={kind:'open',id:null,name:'等朋友',prof:null};state.inputs[1]={};
+     state.departed292={id:m.from}; /*reconnect292bye同记*/ state.seats[1]={kind:'open',id:null,name:'等朋友',prof:null};state.inputs[1]={};
      if(state.game&&state.game.state.players[1]){const gp=state.game.state.players[1];
       gp.ghost223=true;gp.dead=false;gp.hp=Math.max(gp.hp,gp.maxHp*.5)}} // knightByeGhost223离开化身无敌不触发死亡弹窗
    }else{ // guest绑定房主from
@@ -28946,7 +28950,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  else{session=knightSession179({role:mode,id:myId,send:m=>client&&client.send(m)});
   client=client176?client176(m=>session.onMessage(m),s=>{status=s})
    :mqttClient45('KNIGHT179'+code,m=>session.onMessage(m),s=>{status=s});
-  if(mode==='host')session.start(stage,null,prof)}
+  /*knightLobby292房主先在大厅看房间码等朋友,不自动开局*/}
  const mySeat=()=>mode==='solo'?0:Math.max(0,session.state.mySeat);
  let knightSeq250=-1;const knightPool250=new Map(),knightPPool250=new Map();
  function view(dt){
@@ -29560,7 +29564,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    if(me){ // v197左上不显示血量/技能读条:血在头顶,技能到时自动放
     rect(8,9,78,7,'rgba(255,255,255,.16)');
     rect(9,10,76*Math.min(1,(v.runXp||0)/(v.xpNeed||42)),5,'#ffd23f');
-    txt('Lv'+(v.runLevel||1),99,13,9,'#ffd23f')}
+    txt('Lv'+(v.runLevel||1),99,13,9,'#ffd23f');
+    if(mode!=='solo'&&code)txt('房间 '+code,8,32,9,'rgba(255,255,255,.75)','left')} /*knightCode292战斗中房间码常驻可见*/
    txt('第'+v.stage+'关 · '+((v.waveIdx||0)+1)+'/'+(v.waves||8)+'波',
     196,13,10,sun,'center',118); // knightHud200顶栏只留关卡波次
    {const k192=v.kills||0,now192=now214; // killHud192顶部剑+击杀数,删存活怪数
@@ -29597,8 +29602,10 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      disk(x,112,13,i===0?'#e0452f':'#37d67a');txt('🍅',x,112,13,cream);
      txt(i===mySeat()?'你':s.name,x,132,10,'#33506e');
      txt(s.kind==='human'?'真人':'等朋友',x,145,8.5,s.kind==='human'?'#2e9e5b':'#8aa4ba')});
-    if(mode==='host'&&session.state.seats[1].kind!=='human')
-     txt('朋友输房间码加入后自动开打,也可以先单人打',192,158,9.5,'#5a7a9a')}}
+    if(mode==='host'&&session.state.seats[1].kind==='human'&&session.state.phase!=='playing'&&session.state.phase!=='over'){session.start(stage,null,prof)} /*knightLobby292朋友加入自动开打*/
+    if(mode==='host'&&session.state.seats[1].kind!=='human'){
+     txt('把房间码发给朋友,加入后自动开打',192,154,9.5,'#5a7a9a');
+     keycap(142,158,100,22,'▶ 先单人打',()=>session.start(stage,null,prof),mint)} /*knightLobby292*/}}
   if(v&&v.phase==='fight'&&!v.over){
    const me=v.players[mySeat()];
    if(me&&v.time<7){ink.globalAlpha=Math.max(0,Math.min(1,(7-v.time)/2));

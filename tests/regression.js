@@ -7176,7 +7176,7 @@ console.log('== 怪潮与新技能 v190 ==');
   simA.state.time=simA.state.bossAt;simA.update(1/60,[{}]);
   const ar=simA.state.arena194;
   ok('v194Boss出现生成圆形结界',!!ar&&ar.shape==='circle',JSON.stringify(ar));
-  ok('v194结界约一屏多一点',!!ar&&ar.r>=300&&ar.r<=360,'r='+(ar&&ar.r));
+  ok('v194结界约一屏多一点',!!ar&&ar.r>=170&&ar.r<=200,'r='+(ar&&ar.r)); /*bossArena292纵向完整可见*/
   ok('v194小怪全部消失只剩Boss',simA.state.enemies.length===1&&simA.state.enemies[0].boss,
    simA.state.enemies.map(e=>e.type).join(','));
   ok('v194经验球保留',simA.state.drops.some(d=>d.kind==='xp'&&d.val===5));
@@ -8222,7 +8222,7 @@ console.log('== 主动优化批次 v213 ==');
 
 // ===== v227 骑士联机加入/离开 =====
 {
- ok('v227骑士中途加入不重置整局',src.includes('knightMidJoin223'));
+ ok('v227骑士中途加入不重置整局',src.includes('knightLobby292')); /*v292大厅等朋友加入自动开打取代20秒拒绝*/
  ok('v227骑士客人离开化身无敌',src.includes('knightByeGhost223'));
 }
 
@@ -9307,6 +9307,10 @@ console.log('== v239 光影缓存/实体池/帧率封顶/崩溃隔离 ==');
 
 { // v291街机审计
  for(const k of ['balloonSettle291','snowDeparted291','mergeClaim291','orchardSkill291','musicCleanup291','inviteOwn291','balloonQueue291'])has('v291'+k,k);
+}
+
+{ // v292骑士僵尸审计
+ for(const k of ['knightLobby292','knightCode292','reconnect292','deadDuo292','bossArena292','splitMono292','zombieAiFire292','supplyNear292','modalExit292'])has('v292'+k,k);
 }
 
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
