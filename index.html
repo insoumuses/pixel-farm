@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v294">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v295">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -634,7 +634,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v294 · 2026-12-31'; /*badge294版本号与发布同步*/
+const VERSION='v295 · 2026-12-31'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5406,8 +5406,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v294'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v294'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v295'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v295'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -23327,7 +23327,8 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    pendingChoose201=undefined;oneShot217=null;oneShotSeq217=0;queued.choose=undefined} // gidSeq238 gid变清lastOneShot/oneShotSeq/pendingChoose
   if(v&&v.over)finish(v);
   const me0=v?v.players[mySeat()]:null;
-  const camT=zombieCamera167(me0?{x:me0.x+me0.aimX*26,y:me0.y+me0.aimY*18}:null);
+  const spec295=(me0&&(me0.downed||me0.dead)&&v)?(v.players.find(q=>q!==me0&&!q.downed&&!q.dead)||me0):me0; /*zombieDown295倒地镜头跟队友不盯尸体*/
+  const camT=zombieCamera167(spec295?{x:spec295.x+spec295.aimX*26,y:spec295.y+spec295.aimY*18}:null);
   if(!camInit167){cam167=camT;camInit167=true}
   else{const k=1-Math.exp(-dt*7);cam167.x+=(camT.x-cam167.x)*k;cam167.y+=(camT.y-cam167.y)*k;
    if(Math.hypot(camT.x-cam167.x,camT.y-cam167.y)>260)cam167=camT}
@@ -23438,9 +23439,9 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
      rect(14,158,88,18,'rgba(24,32,48,.55)');txt('👆 左边移动',58,167,9,'#ffffff');ink.globalAlpha=1}
     if(aimBase){disk(aimBase[0],aimBase[1],24,'rgba(224,90,70,.25)');
      disk(aimBase[0]+aimVec[0]*17,aimBase[1]+aimVec[1]*17,11,'rgba(255,220,190,.92)')}
-    else{const fp=ZOMBIE165.firePos172;disk(fp.x,fp.y,fp.r,'rgba(224,90,70,.22)');disk(fp.x,fp.y,11,'rgba(255,220,190,.6)');
+    else if(!(me.downed||me.dead)){const fp=ZOMBIE165.firePos172;disk(fp.x,fp.y,fp.r,'rgba(224,90,70,.22)');disk(fp.x,fp.y,11,'rgba(255,220,190,.6)'); /*zombieDown295*/
      txt('开火',fp.x,fp.y,9,'#ffffff')} // v172:开火移到右下角原冲刺位
-    for(const b of BTNS165){
+    for(const b of (me.downed||me.dead)?[]:BTNS165){ /*zombieDown295倒地不画无用战斗钮*/
      const active=[...pointers.values()].includes(b.id);
      disk(b.x,b.y,b.r,active?'rgba(255,180,90,.9)':'rgba(255,255,255,.78)');
      ink.strokeStyle='#8fbf6a';ink.lineWidth=2;ink.beginPath();
@@ -27374,10 +27375,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    card.lv198=(KNIGHT_CHOICES179.some(m=>m.id===c.id)?mechMin268(c.id,c.cls):
     c.special186?spCount(c.id):(state.runSkills186.build[c.id]||0))+1; /*evo271卡面等级按受益最低者,不虚报Lv4*/ // v198卡面只留图标+名字+等级
    if(c.cls&&c.cls!=='any'&&players.length>1){const ows289=active256.filter(q=>q.stats.weapon.cls===c.cls);if(ows289.length>1)card.name='双人·'+card.name;else if(ows289[0])card.name='P'+(ows289[0].seat+1)+'·'+card.name} /*schoolLabel262 schoolLabel289同流派双人受益不误标*/ if(c.for186){const ows256=active256.filter(q=>(q.prof.mech[c.for186]||0)>=3);if(ows256.length>1&&players.length>1)card.name='双人·'+card.name;else if(ows256[0]&&players.length>1)card.name='P'+(ows256[0].seat+1)+'·'+card.name; /*evolveOwner256进化卡标注受益人*/ card.evo186='条件已满足:'+mechName(c.for186)+'满级✓+'+reqName(c.req186)+'✓'}
-   else if(KNIGHT_EVO_REQ186[c.id]){const req=KNIGHT_EVO_REQ186[c.id];
+   if(players.length>1&&!c.cls&&!c.for186){const ben295=active256.filter(q=>c.id!=='shield'||q.stats.block<.55).filter(q=>c.id!=='crit'&&c.id!=='sp_crit'||q.stats.crit<.9).filter(q=>c.id!=='element'||((q.stats.element||0)<5&&(q.prof.mech.freeze||q.prof.mech.burn)));if(ben295.length===1)card.name='P'+(ben295[0].seat+1)+'·'+card.name;else if(ben295.length>1)card.name='双人·'+card.name} /*buildLabel295构筑卡标注受益人封顶者不误以为有效*/
+   if(!card.evo186&&KNIGHT_EVO_REQ186[c.id]){const req=KNIGHT_EVO_REQ186[c.id]; /*buildLabel295不打断进化卡链*/
     card.evo186='进化进度 '+mechName(c.id)+' '+mechLv(c.id)+'/3级·'+
      (spCount(req)>=1?reqName(req)+'✓':'缺'+reqName(req))}
-   else if(c.special186){const targets=Object.keys(KNIGHT_EVO_REQ186)
+   else if(!card.evo186&&c.special186){const targets=Object.keys(KNIGHT_EVO_REQ186) /*buildLabel295进化卡不被特殊分支覆盖*/
      .filter(k=>KNIGHT_EVO_REQ186[k]===c.id&&mechLv(k)>0);
     card.evo186=targets.length?'可触发:'+targets.map(k=>mechName(k)+
      '('+mechLv(k)+'/3级)').join(' ')+'进化':'选了可触发对应技能进化'}
@@ -29106,7 +29108,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   if(p.skillFx195){const fx195=p.skillFx195,pr195=Math.min(1,fx195.t/fx195.dur);
    ink.save();ink.lineCap='round';
    if(fx195.kind==='whirl'){ // fx197旋风:三道剑气弧+渐变拖尾消散+圈沿火花,大圈保留
-    const grow197=.82+.18*pr195,fade197=1-pr195*.35;
+    const grow197=1,fade197=1-pr195*.35; /*skillVisual295旋风绘制半径=判定半径不先小后大*/
     for(let i197=0;i197<3;i197++){const a197=fx195.t*17+i197*2.09;
      for(let seg=0;seg<7;seg++){ // 拖尾:越往后越淡越细,动态消散不是贴图
       const a0=a197-seg*.30,a1=a0+.34,k197=1-seg/7;
@@ -29141,7 +29143,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      for(let i=0;i<4;i++){ink.strokeStyle='rgba(255,255,255,'+(.7*fade202*(1-i*.2))+')';
       ink.lineWidth=3.4-i*.6;ink.beginPath();
       ink.moveTo(p.x-Math.cos(p.face)*(20+i*16),p.y-6-Math.sin(p.face)*(12+i*10)+(i-1.5)*5);
-      ink.lineTo(p.x+Math.cos(p.face)*30,p.y-6+Math.sin(p.face)*18+(i-1.5)*5);ink.stroke()}}
+      ink.lineTo(p.x+Math.cos(p.face)*fx195.r,p.y-6+Math.sin(p.face)*fx195.r*.62+(i-1.5)*5);ink.stroke()}} /*skillVisual295贯穿枪线长=判定距离*/
     else if(fx195.kind==='rain'){
      for(let i=0;i<(fx195.drops280?fx195.drops280.length:9);i++){const ax=fx195.drops280?p.x+fx195.drops280[i][0]:p.x+((i*53)%170-85),ay=fx195.drops280?p.y+fx195.drops280[i][1]:p.y+((i*37)%80-40); /*skillAim280*/
       ink.strokeStyle='rgba(255,220,150,'+(.75*fade202)+')';ink.lineWidth=1.8;
@@ -29154,7 +29156,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      ink.globalAlpha=1}
     else{
      ink.fillStyle='rgba(255,220,120,'+(.55*fade202)+')';ink.beginPath();
-     for(let i=0;i<16;i++){const a=i*Math.PI/8,r=(i%2?fx195.r*.45:fx195.r)*(.3+.7*pr195);
+     for(let i=0;i<16;i++){const a=i*Math.PI/8,r=(i%2?fx195.r*.45:fx195.r); /*skillVisual295星爆绘制=判定半径*/
       const x=p.x+Math.cos(a)*r,y=p.y-6+Math.sin(a)*r*.62;
       i?ink.lineTo(x,y):ink.moveTo(x,y)}
      ink.closePath();ink.fill();
@@ -30070,5 +30072,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v294')){sessionStorage.setItem('pf-reload-v294','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v294').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v295')){sessionStorage.setItem('pf-reload-v295','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v295').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
