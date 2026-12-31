@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v317">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v318">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -639,7 +639,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v317 · 2027-01-01'; /*badge294版本号与发布同步*/
+const VERSION='v318 · 2027-01-01'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5416,8 +5416,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v317'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v317'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v318'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v318'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -28524,9 +28524,42 @@ function drawKnightGearOnBody185(g,prof){ // 头盔护颊+额带/胸甲正面/�
   g.fillStyle=KNIGHT_SETS184[glove.set].col;
   g.fillRect(x-10,y+8,20,6);g.strokeRect(x-10,y+8,20,6)};
  mitt(-27,33,-1);mitt(33,15,1)}
+
+const JOB_LOOK318={sword:{sx:1.12,sy:1.02,skin:'#f2604a',hair:'#ffd166',kind:'tomato'},axe:{sx:1.38,sy:1.08,skin:'#e8a06a',hair:'#5a2e18',kind:'brute'},spear:{sx:.92,sy:1.16,skin:'#ffd9b0',hair:'#2e6a8a',kind:'elf'},bow:{sx:.96,sy:1.05,skin:'#f2c894',hair:'#6a4a22',kind:'ranger'},staff:{sx:.94,sy:1.12,skin:'#d8c8ff',hair:'#e8e8f2',kind:'mage'},dagger:{sx:.78,sy:.92,skin:'#c8d0dc',hair:'#22222e',kind:'shadow'}}; /*jobLook318六职业种族体型剪影*/
+function drawJobSilhouette318(g,cls){const L=JOB_LOOK318[cls]||JOB_LOOK318.sword,c=KNIGHT_CLASSES179[cls];g.save();g.lineCap='round';
+ if(cls==='bow'||cls==='dagger'){g.fillStyle=c.dark;g.beginPath();g.moveTo(-28,-18);g.quadraticCurveTo(-52,28,-38,58);g.lineTo(38,58);g.quadraticCurveTo(50,20,28,-18);g.closePath();g.fill()} // 披风
+ if(cls==='staff'){g.fillStyle=c.col;g.beginPath();g.moveTo(-24,8);g.lineTo(24,8);g.lineTo(46,62);g.lineTo(-46,62);g.closePath();g.fill();g.strokeStyle='#ffe36b';g.lineWidth=3;g.beginPath();g.moveTo(-38,52);g.lineTo(38,52);g.stroke()} // 长袍
+ if(cls==='axe'){g.strokeStyle=L.skin;g.lineWidth=20;for(const d of[-1,1]){g.beginPath();g.moveTo(d*30,22);g.quadraticCurveTo(d*52,30,d*56,48);g.stroke()}g.fillStyle='#3a2a1e';g.fillRect(-38,38,76,18)} // 裸臂壮硕
+ if(cls==='sword'){g.fillStyle='#c8d4e2';g.beginPath();g.ellipse(-34,28,17,25,.2,0,6.29);g.ellipse(34,28,17,25,-.2,0,6.29);g.fill()} // 重甲肩
+ if(cls==='spear'){g.strokeStyle='#ff8fa3';g.lineWidth=7;for(const d of[-1,1]){g.beginPath();g.moveTo(d*18,-30);g.quadraticCurveTo(d*48,-6,d*42,44);g.stroke()}} // 长缎带
+ g.restore()}
+function drawJobFace318(g,cls){const L=JOB_LOOK318[cls];if(cls==='sword')return;g.save();
+ if(cls==='axe'){g.fillStyle=L.hair;g.beginPath();g.ellipse(0,18,24,18,0,0,3.14);g.fill();g.fillRect(-24,-2,10,28);g.fillRect(14,-2,10,28)} // 胡子
+ if(cls==='spear'||cls==='bow'){g.fillStyle=L.skin;for(const d of[-1,1]){g.beginPath();g.moveTo(d*32,-8);g.lineTo(d*52,-20);g.lineTo(d*34,6);g.closePath();g.fill()}} // 精灵耳
+ if(cls==='staff'){g.fillStyle=L.hair;g.beginPath();g.ellipse(0,24,13,24,0,0,6.29);g.fill()} // 白胡
+ if(cls==='dagger'){g.fillStyle='#1e1e2a';g.fillRect(-30,-10,60,16);g.fillStyle='#ff5f6e';g.beginPath();g.arc(-11,-2,3.4,0,6.29);g.arc(13,-2,3.4,0,6.29);g.fill()} // 面罩红眼
+ if(cls==='bow'){g.fillStyle=L.hair;g.beginPath();g.arc(0,-18,34,3.14,6.29);g.fill()}
+ g.restore()}
+
+function drawJobBattle318(cls,p,bob,fx){const L=JOB_LOOK318[cls]||JOB_LOOK318.sword;ink.save();ink.translate(p.x,p.y-6+bob*.3);ink.scale(L.sx,L.sy);ink.translate(-p.x,-(p.y-6+bob*.3));
+ if(cls==='bow'||cls==='dagger'){ink.fillStyle=KNIGHT_CLASSES179[cls].dark;ink.beginPath();ink.moveTo(p.x-10,p.y-16);ink.lineTo(p.x-18,p.y+14);ink.lineTo(p.x+18,p.y+14);ink.lineTo(p.x+10,p.y-16);ink.closePath();ink.fill()}
+ if(cls==='staff'){ink.fillStyle=KNIGHT_CLASSES179[cls].col;ink.beginPath();ink.moveTo(p.x-9,p.y-2);ink.lineTo(p.x+9,p.y-2);ink.lineTo(p.x+17,p.y+15);ink.lineTo(p.x-17,p.y+15);ink.closePath();ink.fill()}
+ if(cls==='axe'){ink.strokeStyle=L.skin;ink.lineWidth=7;ink.lineCap='round';for(const d of[-1,1]){ink.beginPath();ink.moveTo(p.x+d*10,p.y);ink.lineTo(p.x+d*18,p.y+9);ink.stroke()}}
+ if(cls==='spear'){ink.strokeStyle='#ff8fa3';ink.lineWidth=3;for(const d of[-1,1]){ink.beginPath();ink.moveTo(p.x+d*7,p.y-18);ink.quadraticCurveTo(p.x+d*18,p.y-4,p.x+d*15,p.y+12);ink.stroke()}}
+ if(cls==='sword'){ink.fillStyle='#c8d4e2';disk(p.x-13,p.y+2,6,'#c8d4e2');disk(p.x+13,p.y+2,6,'#c8d4e2')}
+ ink.restore();
+ // 头饰/脸型
+ if(cls==='axe'){ink.strokeStyle='#e8dcc2';ink.lineWidth=3.4;for(const d of[-1,1]){ink.beginPath();ink.moveTo(p.x+d*9,p.y-16+bob*.3);ink.quadraticCurveTo(p.x+d*19,p.y-22+bob*.3,p.x+d*17,p.y-29+bob*.3);ink.stroke()}disk(p.x,p.y+1+bob*.3,8,'#5a2e18',6)}
+ if(cls==='spear'||cls==='bow'){ink.fillStyle=L.skin;for(const d of[-1,1]){ink.beginPath();ink.moveTo(p.x+d*12,p.y-10+bob*.3);ink.lineTo(p.x+d*21,p.y-16+bob*.3);ink.lineTo(p.x+d*13,p.y-3+bob*.3);ink.closePath();ink.fill()}}
+ if(cls==='bow'){ink.strokeStyle=KNIGHT_CLASSES179.bow.dark;ink.lineWidth=5;ink.beginPath();ink.arc(p.x,p.y-7+bob*.3,14,3.4,6.0);ink.stroke()}
+ if(cls==='staff'){ink.fillStyle=KNIGHT_CLASSES179.staff.dark;ink.beginPath();ink.moveTo(p.x-13,p.y-16+bob*.3);ink.lineTo(p.x+4,p.y-36+bob*.3);ink.lineTo(p.x+13,p.y-16+bob*.3);ink.closePath();ink.fill();disk(p.x,p.y+3+bob*.3,6,'#e8e8f2',9)}
+ if(cls==='dagger'){rect(p.x-12,p.y-11+bob*.3,24,7,'#1e1e2a');disk(p.x-4+fx*2,p.y-7+bob*.3,1.8,'#ff5f6e');disk(p.x+4+fx*2,p.y-7+bob*.3,1.8,'#ff5f6e');
+  ink.strokeStyle='#dfe8f2';ink.lineWidth=2.6;ink.beginPath();ink.moveTo(p.x-14,p.y+4);ink.lineTo(p.x-22,p.y-4);ink.stroke()} // 双匕第二把
+ if(cls==='sword'){ink.strokeStyle='#ff5f6e';ink.lineWidth=3;ink.beginPath();ink.moveTo(p.x,p.y-25+bob*.3);ink.quadraticCurveTo(p.x+10,p.y-31+bob*.3,p.x+15,p.y-23+bob*.3);ink.stroke()}
+}
 function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:职业形象 jobLook316
  const st=knightStats179(prof),w=st.weapon,job316=KNIGHT_CLASSES179[knightJob316(prof)];
- g.save();g.translate(cx,cy);g.scale(sc,sc);
+ g.save();g.translate(cx,cy);g.scale(sc*JOB_LOOK318[knightJob316(prof)].sx,sc*JOB_LOOK318[knightJob316(prof)].sy);drawJobSilhouette318(g,knightJob316(prof)); /*jobLook318营地卡剪影*/
  g.fillStyle='rgba(40,70,30,.3)';g.beginPath();g.ellipse(0,52,44,10,0,0,6.29);g.fill();
  g.fillStyle='rgba(255,236,170,.45)';g.beginPath();g.arc(0,0,58,0,6.29);g.fill();
  // 盾牌:盾等级决定颜色/宝石
@@ -28542,15 +28575,15 @@ function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:职业形象 
  g.strokeStyle='rgba(30,40,70,.8)';g.lineWidth=2.6;g.stroke();
  g.fillStyle='#ffd166';g.fillRect(-34,44,68,7);
  g.fillStyle='#8a5a2e';g.fillRect(-8,43,16,9);
- {const bg316=g.createRadialGradient(-13,-15,4,0,2,42);bg316.addColorStop(0,'#ffb199');bg316.addColorStop(.45,'#f2604a');bg316.addColorStop(1,'#b92c1e');g.fillStyle=bg316} /*model316现代手游渐变本体*/ g.beginPath();g.arc(0,0,36,0,6.29);g.fill();g.strokeStyle='rgba(110,28,20,.55)';g.lineWidth=2.4;g.stroke();
+ {const bg316=g.createRadialGradient(-13,-15,4,0,2,42);bg316.addColorStop(0,'#ffb199');bg316.addColorStop(.45,(JOB_LOOK318[knightJob316(prof)]||{}).skin||'#f2604a');bg316.addColorStop(1,'#b92c1e');g.fillStyle=bg316} /*model316现代手游渐变本体*/ g.beginPath();g.arc(0,0,36,0,6.29);g.fill();g.strokeStyle='rgba(110,28,20,.55)';g.lineWidth=2.4;g.stroke();
  g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(-15,-17,10,6,-.6,0,6.29);g.fill();
  g.fillStyle='#ff8a6c';g.beginPath();g.arc(-13,-13,12,0,6.29);g.fill();
- g.fillStyle='#ffd166';g.beginPath();g.moveTo(-26,-24);g.lineTo(-20,-54);g.lineTo(-7,-38);
+ if(knightJob316(prof)==='sword'){g.fillStyle='#ffd166';g.beginPath();g.moveTo(-26,-24);g.lineTo(-20,-54);g.lineTo(-7,-38);
  g.lineTo(3,-58);g.lineTo(13,-38);g.lineTo(24,-54);g.lineTo(27,-24);g.closePath();g.fill();
  g.strokeStyle='#e8a13a';g.lineWidth=2.6;g.stroke();g.fillStyle='#f2b83a';g.fillRect(-28,-26,56,8);
  g.fillStyle='#ff5f6e';g.beginPath();g.arc(-14,-22,3.6,0,6.29);g.fill();
  g.fillStyle='#5ad6ff';g.beginPath();g.arc(0,-22,3.6,0,6.29);g.fill();
- g.fillStyle='#7be495';g.beginPath();g.arc(14,-22,3.6,0,6.29);g.fill();
+ g.fillStyle='#7be495';g.beginPath();g.arc(14,-22,3.6,0,6.29);g.fill()}drawJobFace318(g,knightJob316(prof));
  {const hat316=job316.hat;g.strokeStyle=job316.dark;g.fillStyle=job316.col;g.lineWidth=5;g.lineCap='round'; // jobLook316职业帽饰
   if(hat316==='plume'){g.strokeStyle='#ff5f6e';g.beginPath();g.moveTo(0,-56);g.quadraticCurveTo(18,-66,30,-52);g.stroke()}
   else if(hat316==='horns'){g.strokeStyle='#e8dcc2';for(const dx of[-1,1]){g.beginPath();g.moveTo(dx*24,-28);g.quadraticCurveTo(dx*44,-42,dx*40,-58);g.stroke()}}
@@ -29413,16 +29446,16 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      ink.strokeStyle='rgba(255,255,255,'+(.8*fade202)+')';ink.lineWidth=2;ink.stroke()}}
    ink.restore()}
   // 番茄身体+金冠(无披风)
-  {const bg316=ink.createRadialGradient(p.x-5,p.y-12+bob*.3,2,p.x,p.y-6+bob*.3,16);bg316.addColorStop(0,'#ffb199');bg316.addColorStop(.5,'#f2604a');bg316.addColorStop(1,'#b92c1e');ink.fillStyle=bg316;ink.beginPath();ink.arc(p.x,p.y-6+bob*.3,13.5,0,6.29);ink.fill();ink.strokeStyle='rgba(110,28,20,.6)';ink.lineWidth=1.6;ink.stroke();ink.fillStyle='rgba(255,255,255,.55)';ink.beginPath();ink.ellipse(p.x-6,p.y-13+bob*.3,4.6,2.8,-.6,0,6.29);ink.fill()} /*model316战斗渐变高光描边*/
+  {const bg316=ink.createRadialGradient(p.x-5,p.y-12+bob*.3,2,p.x,p.y-6+bob*.3,16);bg316.addColorStop(0,'#ffb199');bg316.addColorStop(.5,(JOB_LOOK318[w.cls]||{}).skin||'#f2604a');bg316.addColorStop(1,'#b92c1e');ink.fillStyle=bg316;ink.beginPath();ink.arc(p.x,p.y-6+bob*.3,13.5,0,6.29);ink.fill();ink.strokeStyle='rgba(110,28,20,.6)';ink.lineWidth=1.6;ink.stroke();ink.fillStyle='rgba(255,255,255,.55)';ink.beginPath();ink.ellipse(p.x-6,p.y-13+bob*.3,4.6,2.8,-.6,0,6.29);ink.fill()} /*model316战斗渐变高光描边*/
   ink.fillStyle=KNIGHT_CLASSES179[w.cls].col; // jobLook316战斗职业外衣ink.beginPath();
   ink.ellipse(p.x,p.y+6+bob*.3,11.5,6.4,0,0,6.29);ink.fill();
   rect(p.x-11,p.y+8+bob*.3,22,3,'#ffd166');
   disk(p.x-4,p.y-11+bob*.3,4.5,'#ff8a6c');
-  ink.fillStyle='#ffd166';ink.beginPath();
+  if(w.cls==='sword'){ink.fillStyle='#ffd166';ink.beginPath();
   ink.moveTo(p.x-9,p.y-17+bob*.3);ink.lineTo(p.x-6,p.y-26+bob*.3);
   ink.lineTo(p.x,p.y-19+bob*.3);ink.lineTo(p.x+6,p.y-26+bob*.3);
   ink.lineTo(p.x+9,p.y-17+bob*.3);ink.closePath();ink.fill();
-  rect(p.x-9,p.y-18+bob*.3,18,3,'#e8a13a');
+  rect(p.x-9,p.y-18+bob*.3,18,3,'#e8a13a')}drawJobBattle318(w.cls,p,bob,Math.cos(p.face)>=0?1:-1); /*jobLook318战斗联机同模型*/
   {const gc213=heroCache214.gearCols; // v214预计算装备色
    if(gc213){ink.strokeStyle=gc213.helmet;ink.lineWidth=3.4;
     ink.beginPath();ink.arc(p.x,p.y-8+bob*.3,13.5,3.4,6.0);ink.stroke();
@@ -29914,17 +29947,17 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    rect(14,26,356,152,'rgba(24,32,48,.96)'); /*panelFill315升级面板填满*/
    txt(v.phase==='deadchoice'?'倒下了!':v.phase==='levelup'?'升级!选一个':'第 '+v.stage+' 关通关!选一个强化',192,44,15,sun);
    if(v.phase==='deadchoice')txt('原地复活只有一次,再死就输',192,60,9.5,mint);
-   (v.choices||[]).forEach((c,i)=>{const x=(v.choices.length===2?76:26)+i*116;
-    if(c.special186)rect(x-2,54,112,118,c.for186?'#c084fc':'#f5b942');
-    rect(x,56,108,114,c.special186?'#fff3cf':'#fff8ec');
-    drawSkillIcon315(ink,c.id,x+54,94,1.55); /*icon315精绘图标无emoji*/
+   (v.choices||[]).forEach((c,i)=>{const x=(v.choices.length===2?92:34)+i*116; /*card318缩小留间距防误触*/
+    if(c.special186)rect(x-2,58,96,106,c.for186?'#c084fc':'#f5b942');
+    rect(x,60,92,102,c.special186?'#fff3cf':'#fff8ec');
+    drawSkillIcon315(ink,c.id,x+46,92,1.25); /*icon315精绘图标无emoji*/
     if(v.phase!=='deadchoice'){const tag317=c.tag317||(c.for186?'进化':c.special186?'强化':c.cls?'技能':'强化'); /*cardTag317左上小标签不遮图标名字*/
-     rect(x+6,62,32,15,tag317==='进化'?'#7c3aed':tag317==='强化'?'#d97706':'#2e8b6e');
-     txt(tag317,x+22,70,9.5,'#ffffff')}
-    txt(c.name,x+54,136,13.5,'#4a3520','center',102);
-    if(c.for186)txt('★超级进化',x+54,156,10,'#7c3aed');
-    else if(c.lv198)txt('Lv'+c.lv198,x+54,156,10.5,'#b45309');
-    hot.push({x,y:56,w:108,h:114,label:c.name,fn:()=>{if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');return}queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0}}) /*knightChoice264非本人不假点*/})}
+     rect(x+5,65,30,14,tag317==='进化'?'#7c3aed':tag317==='强化'?'#d97706':'#2e8b6e');
+     txt(tag317,x+20,72,9,'#ffffff')}
+    txt(c.name,x+46,122,12.5,'#4a3520','center',88);txt((c.desc||'').slice(0,14),x+46,136,8.5,'#7a5a3a','center',88); /*card318一句介绍*/
+    if(c.for186)txt('★超级进化',x+46,150,9.5,'#7c3aed');
+    else if(c.lv198)txt('Lv'+c.lv198,x+46,150,10,'#b45309');
+    hot.push({x,y:60,w:92,h:102,label:c.name,fn:()=>{if(v.phase==='deadchoice'&&v.deadSeat!==undefined&&mySeat()!==v.deadSeat){say('等倒下的队友选');return}queued.choose=i;queued.chooseLv277=v.runLevel;inputT=0}}) /*knightChoice264非本人不假点*/})}
   if(v&&v.over&&v.won&&chest315&&!chest315.opened){ // bossChest315开箱动画:宝箱跳动+光圈
    rect(62,40,260,138,'rgba(24,32,48,.96)');
    txt('🏆 Boss倒下!',192,60,16,sun);
@@ -30810,5 +30843,5 @@ knightCamp183=function(){knightBgmSet194('camp');
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v317')){sessionStorage.setItem('pf-reload-v317','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v317').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v318')){sessionStorage.setItem('pf-reload-v318','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v318').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
