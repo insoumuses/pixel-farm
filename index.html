@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v315">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v316">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -639,7 +639,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v315 · 2026-12-31'; /*badge294版本号与发布同步*/
+const VERSION='v316 · 2027-01-01'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5416,8 +5416,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v315'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v315'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v316'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v316'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -26372,13 +26372,13 @@ globalThis.__PF178={modeGeom178,modePage178,modeRows178};
 // 数值只作辅助,每个强化画面看得见。10关递进,每5关Boss带机制。
 // 永久成长:等级/武器(外观轨迹节奏全变)/机制构筑,存档保存;失败保留经验材料;
 // 通关金币带回村庄(街机当日减半规则)。双人合作房间码+同村一键邀请。
-const KNIGHT_CLASSES179={
- sword:{name:'⚔️ 剑',desc:'均衡连斩'},
- axe:{name:'🪓 斧',desc:'重击破甲'},
- spear:{name:'🔱 枪',desc:'长距突刺'},
- bow:{name:'🏹 弓',desc:'远程风筝'},
- staff:{name:'🪄 法杖',desc:'范围爆发'},
- dagger:{name:'🗡️ 匕首',desc:'攻速暴击'}};
+const KNIGHT_CLASSES179={ // job316六职业:选职业定武器外观打法技能池,不再单独换武器系列
+ sword:{name:'骑士',weaponName:'剑',desc:'均衡连斩 · 旋风斩',col:'#3a5a8a',dark:'#243a5e',hat:'plume',icon:'⚔️'},
+ axe:{name:'狂战',weaponName:'斧',desc:'重击破甲 · 震地砸',col:'#a83a2e',dark:'#6e241c',hat:'horns',icon:'🪓'},
+ spear:{name:'枪兵',weaponName:'枪',desc:'长距突刺 · 贯穿',col:'#2e7a5a',dark:'#1c4e3a',hat:'ribbon',icon:'🔱'},
+ bow:{name:'游侠',weaponName:'弓',desc:'远程风筝 · 箭雨',col:'#5a7a2e',dark:'#3a521c',hat:'hood',icon:'🏹'},
+ staff:{name:'法师',weaponName:'法杖',desc:'范围爆发 · 新星',col:'#6a4a9a',dark:'#422e66',hat:'wizard',icon:'🪄'},
+ dagger:{name:'刺客',weaponName:'匕首',desc:'攻速暴击 · 影分身',col:'#3a3a4a',dark:'#1e1e2a',hat:'mask',icon:'🗡️'}};
 const KNIGHT_WEAPONS179=[
  // v183同预算取舍:价格=解锁/外观/机制稀有度,不是全面更强。快必低伤,附加必让移速/范围/防御。
  {id:'wood',cls:'sword',name:'🪵 木剑',dmg:11,rate:.34,range:60,arc:2.2,len:22,blade:'#d9b078',trail:'rgba(220,190,140,.55)',skill:'whirl',skillName:'旋风斩',cost:0,crit:.05,knock:7,move:1.04,guard:.05,elem:0,windup:.035,lunge:7,pros:'均衡·走位稳',cons:'无附加效果',next:['iron','sakura']},
@@ -26425,20 +26425,30 @@ const KNIGHT_CHOICES179=[
  {id:'meteor2',cls:'staff',icon:'☄️',name:'陨石术',desc:'技能召唤陨石砸落'},
  {id:'clone2',cls:'dagger',icon:'👥',name:'影分身',desc:'分身帮打,升级更强更久' /*evoText277*/},
  {id:'backstab',cls:'dagger',icon:'🗡️',name:'背刺',desc:'背后攻击必暴击'},
- {id:'leech',cls:'any',icon:'🩸',name:'吸血',desc:'打中怪回血'},
- {id:'shieldring',cls:'any',icon:'🛡️',name:'护盾环',desc:'周期生成护盾挡伤害'},
- {id:'dodgecd',cls:'any',icon:'💨',name:'疾风闪',desc:'闪避冷却大幅缩短'},
- {id:'killexplode',cls:'any',icon:'🎆',name:'击杀爆炸',desc:'怪死了会爆炸伤同伴'},
- {id:'freeze',cls:'any',icon:'❄️',name:'冰冻',desc:'攻击有概率冻住怪'},
- {id:'burn',cls:'any',icon:'🔥',name:'燃烧',desc:'攻击点燃怪持续掉血'},
- {id:'flysword190',cls:'any',icon:'🗡️',name:'飞剑',desc:'飞剑自动飞出斩怪,升级加伤害加剑'},
- {id:'orbitshield190',cls:'any',icon:'🛡️',name:'环绕盾',desc:'每5秒出现环绕盾3秒,击退格挡'},
- {id:'tomatofall190',cls:'any',icon:'🍅',name:'番茄陨落',desc:'番茄从天砸向怪群'},
- {id:'vine190',cls:'any',icon:'🌿',name:'藤蔓缠绕',desc:'藤蔓捆住附近怪'},
- {id:'vortex190',cls:'any',icon:'🌀',name:'星砂旋涡',desc:'旋涡把怪群吸到一起'},
- {id:'harvest190',cls:'any',icon:'🌾',name:'丰收光环',desc:'击杀回血,周期治愈'},
- {id:'thorn190',cls:'any',icon:'🌵',name:'荆棘甲',desc:'受击反伤击退周围怪'},
- {id:'critnova190',cls:'any',icon:'💥',name:'暴击冲击',desc:'暴击引发冲击波'}];
+ {id:'leech',cls:'axe',icon:'🩸',name:'吸血',desc:'打中怪回血'},
+ {id:'shieldring',cls:'sword',icon:'🛡️',name:'护盾环',desc:'周期生成护盾挡伤害'},
+ {id:'dodgecd',cls:'dagger',icon:'💨',name:'影闪冷却',desc:'闪避冷却大幅缩短'},
+ {id:'killexplode',cls:'axe',icon:'🎆',name:'击杀爆炸',desc:'怪死了会爆炸伤同伴'},
+ {id:'freeze',cls:'staff',icon:'❄️',name:'冰冻',desc:'攻击有概率冻住怪'},
+ {id:'burn',cls:'staff',icon:'🔥',name:'燃烧',desc:'攻击点燃怪持续掉血'},
+ {id:'flysword190',cls:'sword',icon:'🗡️',name:'飞剑',desc:'飞剑自动飞出斩怪,升级加伤害加剑'},
+ {id:'orbitshield190',cls:'sword',icon:'🛡️',name:'环绕盾',desc:'每5秒出现环绕盾3秒,击退格挡'},
+ {id:'tomatofall190',cls:'staff',icon:'🍅',name:'番茄陨落',desc:'番茄从天砸向怪群'},
+ {id:'vine190',cls:'spear',icon:'🌿',name:'藤蔓缠绕',desc:'藤蔓捆住附近怪'},
+ {id:'vortex190',cls:'staff',icon:'🌀',name:'星砂旋涡',desc:'旋涡把怪群吸到一起'},
+ {id:'harvest190',cls:'axe',icon:'🌾',name:'丰收光环',desc:'击杀回血,周期治愈'},
+ {id:'thorn190',cls:'sword',icon:'🌵',name:'荆棘甲',desc:'受击反伤击退周围怪'},
+ {id:'critnova190',cls:'axe',icon:'💥',name:'暴击冲击',desc:'暴击引发冲击波'},
+ {id:'spearshadow316',cls:'spear',icon:'🔱',name:'枪影连刺',desc:'枪影自动连刺前方怪'},
+ {id:'spearsweep316',cls:'spear',icon:'🌪️',name:'旋枪横扫',desc:'长枪横扫一圈击退'},
+ {id:'windarrow316',cls:'bow',icon:'🍃',name:'追风箭',desc:'风箭自动追打最近的怪'},
+ {id:'trap316',cls:'bow',icon:'🪤',name:'猎手陷阱',desc:'脚边布陷阱炸怪群'},
+ {id:'poisonarrow316',cls:'bow',icon:'🧪',name:'毒箭',desc:'箭命中中毒持续掉血'},
+ {id:'frostarrow316',cls:'bow',icon:'❄️',name:'寒冰箭',desc:'箭命中概率冻住怪'},
+ {id:'dart316',cls:'dagger',icon:'🎯',name:'飞镖连射',desc:'飞镖自动射向怪群'},
+ {id:'spearwall316',cls:'spear',icon:'🛡️',name:'枪阵',desc:'枪影守在身边刺退近怪'},
+ {id:'shadowveil316',cls:'dagger',icon:'🌑',name:'影幕',desc:'影幕周期护身减伤'},
+ {id:'bleed316',cls:'dagger',icon:'🩸',name:'割裂',desc:'周期割裂附近怪流血'}];
 const KNIGHT_BUILD179=[
  {id:'shield',icon:'🛡️',name:'盾牌强化',desc:'格挡减伤提升'},
  {id:'armor',icon:'🥋',name:'盔甲强化',desc:'生命上限提升'},
@@ -26453,8 +26463,10 @@ const KNIGHT_SPECIAL186=[ // v186通用特殊强化:混入每级三选一,单局
  {id:'sp_power',icon:'⚔️',name:'攻击强化',desc:'攻击力+10%',rare186:'稀有',special186:1,max186:4},
  {id:'sp_range',icon:'📏',name:'范围精通' /*dupCard277同名卡可区分*/,desc:'攻击范围+15%',rare186:'稀有',special186:1,max186:3},
  {id:'sp_crit',icon:'🎯',name:'暴击精通' /*dupCard277*/,desc:'暴击率+6%',rare186:'稀有',special186:1,max186:3},
- {id:'sp_swift',icon:'💨',name:'疾风步',desc:'移动速度+8%',rare186:'稀有',special186:1,max186:3},
+ {id:'sp_swift',icon:'💨',name:'移速强化',desc:'移动速度+8%',rare186:'稀有',special186:1,max186:3},
  {id:'sp_wisdom',icon:'⭐',name:'经验涌泉',desc:'局内经验+20%',rare186:'稀有',special186:1,max186:3},
+ {id:'sp_haste',icon:'⏩',name:'攻速强化',desc:'攻击速度+12%',rare186:'稀有',special186:1,max186:4},
+ {id:'sp_hp',icon:'❤️',name:'血量强化',desc:'生命上限+25%',rare186:'稀有',special186:1,max186:4},
  {id:'sp_magnet',icon:'🧲',name:'吸附强化',desc:'经验球/金币/材料吸附范围大涨',rare186:'稀有',special186:1,max186:3}];
 const KNIGHT_SKILL_SPECIAL186={ // v186超级进化:技能满级(3级)+对应通用强化,双条件缺一不可
  swordwave:[{id:'spx_swordwave_giant',icon:'🌊',name:'剑气巨大化',desc:'剑气变巨大,伤害大涨'},
@@ -26484,6 +26496,16 @@ const KNIGHT_SKILL_SPECIAL186={ // v186超级进化:技能满级(3级)+对应通
  vortex190:[{id:'spx_vortex190_big',icon:'🌀',name:'旋涡扩圈',desc:'吸力范围大涨'}],
  harvest190:[{id:'spx_harvest190_bloom',icon:'🌾',name:'丰收绽放',desc:'回血翻倍'}],
  thorn190:[{id:'spx_thorn190_spike',icon:'🌵',name:'荆棘爆发',desc:'反伤范围大涨'}],
+ spearshadow316:[{id:'spx_spearshadow316_more',icon:'🔱',name:'枪影千重',desc:'枪影更多更痛'}],
+ spearsweep316:[{id:'spx_spearsweep316_big',icon:'🌪️',name:'横扫扩圈',desc:'横扫范围大涨'}],
+ spearwall316:[{id:'spx_spearwall316_wide',icon:'🛡️',name:'枪阵扩圈',desc:'枪阵范围大涨'}],
+ windarrow316:[{id:'spx_windarrow316_more',icon:'🍃',name:'追风连箭',desc:'追风箭更多'}],
+ trap316:[{id:'spx_trap316_big',icon:'🪤',name:'陷阱扩圈',desc:'陷阱范围大涨'}],
+ poisonarrow316:[{id:'spx_poisonarrow316_hot',icon:'🧪',name:'剧毒箭',desc:'中毒伤害大涨'}],
+ frostarrow316:[{id:'spx_frostarrow316_deep',icon:'❄️',name:'深寒箭',desc:'冰冻更久'}],
+ dart316:[{id:'spx_dart316_more',icon:'🎯',name:'飞镖齐射',desc:'飞镖更多'}],
+ bleed316:[{id:'spx_bleed316_deep',icon:'🩸',name:'深割裂',desc:'流血伤害大涨'}],
+ shadowveil316:[{id:'spx_shadowveil316_long',icon:'🌑',name:'影幕延长',desc:'影幕更久更硬'}],
  critnova190:[{id:'spx_critnova190_big',icon:'💥',name:'冲击扩圈',desc:'暴击冲击范围大涨'}]};
 const KNIGHT_EVO_REQ186={swordwave:'sp_power',whirl2:'sp_range',quake:'sp_giant',
  armorbreak:'sp_power',pierce:'sp_range',backthrust:'sp_swift',split:'sp_crit',
@@ -26492,7 +26514,7 @@ const KNIGHT_EVO_REQ186={swordwave:'sp_power',whirl2:'sp_range',quake:'sp_giant'
  killexplode:'sp_giant',freeze:'sp_wisdom',burn:'sp_power',
  flysword190:'sp_power',orbitshield190:'sp_guard',tomatofall190:'sp_giant',
  vine190:'sp_range',vortex190:'sp_magnet',harvest190:'sp_regen',
- thorn190:'sp_guard',critnova190:'sp_crit'};
+ thorn190:'sp_guard',critnova190:'sp_crit',spearshadow316:'sp_haste',spearsweep316:'sp_giant',spearwall316:'sp_guard',windarrow316:'sp_haste',trap316:'sp_giant',poisonarrow316:'sp_power',frostarrow316:'sp_wisdom',dart316:'sp_haste',bleed316:'sp_power',shadowveil316:'sp_hp'}; /*fusion316满级+通用=超级进化*/
 for(const[forId,list]of Object.entries(KNIGHT_SKILL_SPECIAL186))
  for(const c of list){c.for186=forId;c.req186=KNIGHT_EVO_REQ186[forId];
   c.special186=1;c.rare186='超级进化';c.max186=1}
@@ -26509,6 +26531,25 @@ function knightCamZoom197(alive,waveIdx,waves,arena){ // cam315刚开始怪少�
  const t=Math.max(0,Math.min(1,d*d*(3-2*d)*.88+wv*.12));
  return .78-.30*t} // cam315近.78(视野492x246)到上限.48(800x400),渐进不跳
 function knightWeapon179(id){return KNIGHT_WEAPONS179.find(w=>w.id===id)||KNIGHT_WEAPONS179[0]}
+function knightJob316(prof){const j=prof&&prof.job316;return KNIGHT_CLASSES179[j]?j:knightWeapon179(prof&&prof.weapon).cls} // job316
+function knightBestWeapon316(prof,cls){const owned=(prof.owned||[]).map(id=>knightWeapon179(id)).filter(w=>w.cls===cls);
+ if(!owned.length)return KNIGHT_WEAPONS179.find(w=>w.cls===cls);
+ return owned.sort((a,b)=>((knightGrade189(prof,b.id)*100+(((prof.weaponLv183||{})[b.id]|0)*10)+b.cost)-
+  (knightGrade189(prof,a.id)*100+(((prof.weaponLv183||{})[a.id]|0)*10)+a.cost)))[0]}
+function knightLockedJob316(prof){ // jobLock316有未完本局断点就锁定职业
+ const runs=[];if(prof&&prof.run183)runs.push(prof.run183);
+ if(prof&&prof.runs242)for(const k in prof.runs242)if(prof.runs242[k])runs.push(prof.runs242[k]);
+ if(!runs.length)return null;
+ const r=runs[0];return KNIGHT_CLASSES179[r.job316]?r.job316:knightJob316(prof)}
+function knightSelectJob316(prof,cls){if(!prof||!KNIGHT_CLASSES179[cls])return false;
+ const locked=knightLockedJob316(prof); // jobLock316续玩期间不能切换职业
+ if(locked&&locked!==cls)return false;
+ prof.job316=cls;const w=knightBestWeapon316(prof,cls);
+ prof.owned=prof.owned||[];if(!prof.owned.includes(w.id))prof.owned.push(w.id); // jobMigrate316新职业起始武器直接可用,旧武器品级装备金币全保留
+ prof.weapon=w.id;return true}
+function knightAbandonRun316(prof){if(!prof)return false; // jobLock316放弃本局后才能换职业
+ const had=!!(prof.run183||(prof.runs242&&Object.keys(prof.runs242).length));
+ delete prof.run183;prof.runs242={};return had}
 
 // ===== v184:六装备位+多套装2/4/6(营地永久;局内技能单局) =====
 const KNIGHT_SETS184={ // 主题分工:熔浆攻击/圣光防御/雪原移速冰冻/星砂暴击连锁/田园生命拾取
@@ -26674,7 +26715,7 @@ function drawKnightGearIcon184(g,slot,item,cx,cy,sc){ // 装备图标:部位造�
   g.fillStyle='#e0452f';g.beginPath();g.arc(0,24,7,0,6.29);g.fill();
   g.fillStyle='#4da653';g.fillRect(-2,14,4,5)}
  g.restore()}
-function knightFresh179(){return{level:1,xp:0,mat:0,weapon:'wood',owned:['wood'],
+function knightFresh179(){return{level:1,xp:0,mat:0,job316:'sword',weapon:'wood',owned:['wood'],
  stage:1,cleared:{},shield:0,armor:0,skill:0,crit:0,leech:0,range:0,element:0,mech:{},wins:0,
  gold183:0,points183:{hp:0,atk:0,speed:0,crit:0},weaponLv183:{},gear184:knightGearDefault184(),gearBag184:{},gearAlt185:{},weaponGrade189:{},weaponCopies189:{}}}
 function knightProfile179(freshOnly){
@@ -26704,6 +26745,10 @@ function knightProfile179(freshOnly){
  p.gold183=Math.max(0,p.gold183|0);
  p.owned=[...new Set(p.owned.filter(id=>KNIGHT_WEAPONS179.some(w=>w.id===id)))];if(!p.owned.length)p.owned=['wood']; /*profClamp303*/
  if(!p.owned.includes(p.weapon))p.weapon=p.owned[0];
+ {const runJob316=(p.run183&&p.run183.job316)||(p.runs242&&Object.values(p.runs242).find(r=>r&&r.job316)||{}).job316; // jobMigrate316旧档按当前武器定职业,断点职业优先
+  p.job316=KNIGHT_CLASSES179[runJob316]?runJob316:KNIGHT_CLASSES179[p.job316]?p.job316:knightWeapon179(p.weapon).cls;
+  if(knightWeapon179(p.weapon).cls!==p.job316){const bw316=knightBestWeapon316(p,p.job316);
+   if(!p.owned.includes(bw316.id))p.owned.push(bw316.id);p.weapon=bw316.id}}
  p.level=Math.max(1,Math.min(99,p.level|0||1));p.stage=Math.max(1,Math.min(10,p.stage|0||1));
  p.mat=Math.max(0,p.mat|0);p.xp=Math.max(0,p.xp|0);
  return p}
@@ -26713,6 +26758,9 @@ function knightProfClamp232(raw){ // knightProfClamp232客人档案白名单钳�
  if(Array.isArray(raw.owned))p.owned=[...new Set(raw.owned.filter(id=>KNIGHT_WEAPONS179.some(w=>w.id===id)))].slice(0,24); /*profClamp303伪造武器过滤去重*/
  if(!p.owned.length)p.owned=['wood'];
  p.weapon=p.owned.includes(raw.weapon)?raw.weapon:p.owned[0];
+ p.job316=KNIGHT_CLASSES179[raw.job316]?raw.job316:knightWeapon179(p.weapon).cls; // jobMigrate316客人职业白名单
+ if(knightWeapon179(p.weapon).cls!==p.job316){const bw316=knightBestWeapon316(p,p.job316);
+  if(!p.owned.includes(bw316.id))p.owned.push(bw316.id);p.weapon=bw316.id}
  for(const k of['hp','atk','speed','crit'])p.points183[k]=Math.max(0,Math.min(10,(raw.points183||{})[k]|0));
  for(const slot in KNIGHT_GEAR184){const g=(raw.gear184||{})[slot]||{};
   p.gear184[slot]={set:KNIGHT_SETS184[g.set]?g.set:'field',tier:Math.max(0,Math.min(3,g.tier|0)),star:Math.max(0,Math.min(5,g.star|0))}}
@@ -26789,7 +26837,7 @@ function upgradeWeapon179(prof,targetId){
  let target;
  if(targetId)target=knightWeapon179(targetId);
  else target=knightRoute182(prof).sort((a,b)=>a.cost-b.cost)[0];
- if(!target||target.id===prof.weapon)return false;
+ if(!target||target.id===prof.weapon||target.cls!==knightJob316(prof))return false; // job316武器只在本职业内进化,不单独换系列
  if(prof.owned.includes(target.id)){prof.weapon=target.id;return true}
  const cur=knightWeapon179(prof.weapon);
  const starter=KNIGHT_WEAPONS179.find(w=>w.cls===target.cls);
@@ -27024,7 +27072,7 @@ function knightCheckpoint183(prof,state){ // 中途退出/暂停保留进度:记
  if(!prof||!state)return null;
  if(state.over){knightClearCheckpoint242(prof,state.stage);return null}
  const ws220=state.waveStart220||{gold:0,xp:0,mat:0,kills:0,runLevel:1,runXp:0,time:0,hp220:players0hp277(state),revive220:state.players&&state.players[0]?state.players[0].reviveLeft:1,runSkills186:{mech:{},build:{},special:{}}}; /*knightCheckpoint280第一波也回滚波首防反复刷+复活不重置*/ // waveStart220断点回滚到波首,同波反复进出不能刷
- prof.run183={stage:state.stage,wave:state.waveIdx||0,gold:ws220.gold|0,xp:ws220.xp|0,
+ prof.run183={stage:state.stage,wave:state.waveIdx||0,job316:prof.job316,weapon316:prof.weapon,gold:ws220.gold|0,xp:ws220.xp|0, // jobLock316断点存职业武器
   mat:ws220.mat|0,kills:ws220.kills|0,buffs:{...(state.buffs183||{})},
   hp220:ws220.hp220,revive220:ws220.revive220,
   runLevel:ws220.runLevel||1,runXp:ws220.runXp||0,time:ws220.time||0,
@@ -27204,6 +27252,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    else if(kind==='flame'||kind==='bleed'){e.burnT=2.2;e.burnDps=Math.max(e.burnDps,dmg*.18);e.burnBy213=p.seat}
    state.events.push({type:'mech179',kind:kind==='frost'?'freeze':kind==='petal'?'petal':kind==='star'?'starsand' /*starProc268星砂不误报燃烧*/:kind==='shadow'?'shadow':kind==='arcane'?'arcane':'burn',x:e.x,y:e.y-22}); /*procName262附加触发文案对种类*/
    if(e.hp>0)damageEnemy(e,dmg*.45,p,{chained:true,elemProc:true,angle:ang,knock:2})}
+  if(p&&mech.poisonarrow316&&rng()<.3+.08*mechLv242(p,'poisonarrow316')){e.burnT=Math.max(e.burnT,2.6);e.burnBy213=p.seat;e.burnDps=Math.max(e.burnDps,dmg*(((p.special186||{}).spx_poisonarrow316_hot?.5:.3)+.08*(mechLv242(p,'poisonarrow316')-1)))} /*jobSkill316毒箭*/
+  if(p&&mech.frostarrow316&&rng()<.12+.06*mechLv242(p,'frostarrow316'))e.freezeT=Math.max(e.freezeT,(e.boss?.35:1)*(((p.special186||{}).spx_frostarrow316_deep?1.9:1.1)+.3*(mechLv242(p,'frostarrow316')-1))); /*jobSkill316寒冰箭*/
   if(p&&mech.burn&&rng()<.15+.05*mechLv242(p,'burn')+Math.min(.25,(p.stats.element||0)*.05)){e.burnT=Math.max(e.burnT,2.4+.5*(mechLv242(p,'burn')-1));e.burnBy213=p.seat;e.burnDps=Math.max(e.burnDps,dmg*(((p.special186||{}).spx_burn_hot?.38:.22)+.07*(mechLv242(p,'burn')-1))); // v242燃烧概率/持续/伤害随等级
    state.events.push({type:'mech179',kind:'burn',x:e.x,y:e.y-20})}
   if(mech.chain&&!opts.chained){const chainN186=(mech.chain||1)+((p.special186||{}).spx_chain_more?1:0); // chainLinear201线性取最近不排序
@@ -27290,7 +27340,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    if(opts.hostile)return false;
    let ei=state.projectiles.findIndex(pr=>pr.hostile);if(ei<0)ei=0;
    state.projectiles.splice(ei,1)}
-  const spd=kind==='arrow'?270:kind==='wave'?230:kind==='orb'?190:150;
+  const spd=opts.speed||(kind==='arrow'?270:kind==='wave'?230:kind==='orb'?190:150); /*jobSkill316投射速度*/
   state.projectiles.push({id:state.nextId++,kind,seat:p?p.seat:-1,
    x:opts.x!==undefined?opts.x:p.x+Math.cos(angle)*14,
    y:opts.y!==undefined?opts.y:p.y-6+Math.sin(angle)*10,
@@ -27395,7 +27445,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     let da=Math.atan2(dy,dx)-p.face;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
     if(dist<thrustR214&&Math.abs(da)<.42)
      damageEnemy(e,sd,p,{angle:p.face,skill:true,knock:14})}
-   p.x=tx;p.y=ty;p.iframes=Math.max(p.iframes,.3)}
+   p.iframes=Math.max(p.iframes,.3)} /*noDash316技能不位移主角,玩家只靠走位*/
   else if(w.skill==='rain'){const drops280=Array.from({length:14},()=>[(rng()-.5)*260*p.stats.rangeMul,(rng()-.5)*110*p.stats.rangeMul]); /*arrowEvo300*/p.skillFx195={kind:'rain',t:0,dur:.8,r:90,drops280,ox306:p.x,oy306:p.y}; /*skillSnap306*/ /*skillAim280落点与箭矢同一组*/
    for(const[dx280,dy280]of drops280){const a=Math.PI/2+(rng()-.5)*.12; /*arrowRain283 arrowRain262落点一致*/
     fireProjectile(p,'arrow',a,sd*.42,{x:p.x+dx280,y:p.y+dy280-170,life:.63,
@@ -27516,6 +27566,18 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
      if(dd>34&&!e.rooted){e.x+=dx/dd*105*dt;e.y+=dy/dd*105*dt} // v213扎根不被吸走
      if(tick213)damageEnemy(e,p.stats.dmg*(.3+.18*xLv),p,{chained:true,
       angle:Math.atan2(p.y-e.y,p.x-e.x),knock:0,noHitstop:true})}}}
+  // jobSkill316新主技能:全部自动释放,不位移主角 noDash316
+  p.t316=p.t316||{shadow:1,sweep:2,wall:1.4,wind:1.2,trap:2.4,dart:1.1,bleed:1.6,veil:3};
+  const near316=(maxD)=>{let t=null,td=1e18;for(const e of state.enemies){if(e.hp<=0||e.treasure189)continue;const dd=(e.x-p.x)**2+(e.y-p.y)**2;if(dd<td&&dd<maxD*maxD){td=dd;t=e}}return t};
+  const lv316=id=>mech[id]||0;
+  if(lv316('spearshadow316')){p.t316.shadow-=dt;if(p.t316.shadow<=0){const t=near316(260);if(!t)p.t316.shadow=.3;else{p.t316.shadow=2.6-.3*lv316('spearshadow316');const n=2+lv316('spearshadow316')+(sp.spx_spearshadow316_more?2:0);for(let i=0;i<n;i++){const a=Math.atan2(t.y-p.y,t.x-p.x)+(i-(n-1)/2)*.16;fireProjectile(p,'arrow',a,p.stats.dmg*(.55+.2*lv316('spearshadow316'))*(sp.spx_spearshadow316_more?1.4:1),{life:.5,speed:560})}}}}
+  if(lv316('spearsweep316')){p.t316.sweep-=dt;if(p.t316.sweep<=0){p.t316.sweep=3.6-.3*lv316('spearsweep316');const R=(86+12*lv316('spearsweep316')+(sp.spx_spearsweep316_big?34:0))*p.stats.rangeMul;p.skillFx195={kind:'whirl',t:0,dur:.4,r:R};for(const e of state.enemies)if(e.hp>0&&ellipseHit214(e.x-p.x,e.y-p.y,R+e.r,.62))damageEnemy(e,p.stats.dmg*(.7+.25*lv316('spearsweep316')),p,{angle:Math.atan2(e.y-p.y,e.x-p.x),skill:true,knock:15,noHitstop:true});burst(p.x,p.y-8,22,'#bfe6ff',100)}}
+  if(lv316('spearwall316')){p.t316.wall-=dt;if(p.t316.wall<=0){p.t316.wall=2.2;const R=(64+10*lv316('spearwall316')+(sp.spx_spearwall316_wide?30:0))*p.stats.rangeMul;for(const e of state.enemies)if(e.hp>0&&ellipseHit214(e.x-p.x,e.y-p.y,R+e.r,.62))damageEnemy(e,p.stats.dmg*(.45+.18*lv316('spearwall316')),p,{angle:Math.atan2(e.y-p.y,e.x-p.x),knock:13,noHitstop:true});burst(p.x,p.y-8,14,'#8ad6ff',80)}}
+  if(lv316('windarrow316')){p.t316.wind-=dt;if(p.t316.wind<=0){const t=near316(340);if(!t)p.t316.wind=.3;else{p.t316.wind=2.4-.25*lv316('windarrow316');const n=1+lv316('windarrow316')+(sp.spx_windarrow316_more?2:0);for(let i=0;i<n;i++){const a=Math.atan2(t.y-8-p.y,t.x-p.x)+(i-(n-1)/2)*.13;fireProjectile(p,'arrow',a,p.stats.dmg*(.6+.22*lv316('windarrow316')),{life:.8,speed:520})}}}}
+  if(lv316('trap316')){p.t316.trap-=dt;if(p.t316.trap<=0){p.t316.trap=4-.3*lv316('trap316');const t=near316(220);const tx=t?t.x:p.x+(rng()-.5)*120,ty=t?t.y:p.y+(rng()-.5)*70;state.zones.push({x:tx,y:ty,r:(40+8*lv316('trap316')+(sp.spx_trap316_big?22:0))*p.stats.rangeMul,t:.8,tTot214:.8,dmg:p.stats.skillDmg*(.6+.25*lv316('trap316')),seat:p.seat,meteor:true});state.events.push({type:'mech179',kind:'trap316',x:tx,y:ty-16})}}
+  if(lv316('dart316')){p.t316.dart-=dt;if(p.t316.dart<=0){const t=near316(300);if(!t)p.t316.dart=.3;else{p.t316.dart=2.2-.25*lv316('dart316');const n=2+lv316('dart316')+(sp.spx_dart316_more?2:0);for(let i=0;i<n;i++){const a=Math.atan2(t.y-8-p.y,t.x-p.x)+(i-(n-1)/2)*.18;fireProjectile(p,'arrow',a,p.stats.dmg*(.5+.2*lv316('dart316')),{life:.55,speed:620})}}}}
+  if(lv316('bleed316')){p.t316.bleed-=dt;if(p.t316.bleed<=0){p.t316.bleed=3-.3*lv316('bleed316');let n=0;for(const e of state.enemies){if(e.hp<=0||e.treasure189)continue;if(Math.hypot(e.x-p.x,e.y-p.y)<150+20*lv316('bleed316')){e.burnT=Math.max(e.burnT,2.8);e.burnBy213=p.seat;e.burnDps=Math.max(e.burnDps,p.stats.dmg*(((sp.spx_bleed316_deep)?.55:.32)+.1*lv316('bleed316')));if(++n>=4+lv316('bleed316'))break}}if(n)burst(p.x,p.y-10,16,'#ff5f6e',80)}}
+  if(lv316('shadowveil316')){p.t316.veil-=dt;if(p.t316.veil<=0){p.t316.veil=7-0.6*lv316('shadowveil316');p.shieldT=Math.max(p.shieldT||0,1.6+.5*lv316('shadowveil316')+(sp.spx_shadowveil316_long?1.2:0));burst(p.x,p.y-10,18,'rgba(150,120,255,.9)',70)}}
   // 丰收光环周期治愈
   const hLv=mech.harvest190||0;
   if(hLv>0){p.t190.har-=dt;
@@ -27530,7 +27592,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const clsSet214=new Set(active256.map(q=>q.stats.weapon.cls));
   const mechLv214=id=>Math.max(0,...active256.map(q=>q.prof.mech[id]||0));
   const mechMin268=(id,cls)=>Math.min(...active256.filter(q=>!cls||q.stats.weapon.cls===cls).map(q=>q.prof.mech[id]||0),3); /*mechMin268按最低者进池低等级能补学*/
-  const classMech=KNIGHT_CHOICES179.filter(c=>clsSet214.has(c.cls)&&mechMin268(c.id,c.cls)<3);
+  const learned316=cls=>Object.keys(state.runSkills186.mech||{}).filter(id=>{const c=KNIGHT_CHOICES179.find(x=>x.id===id);return c&&c.cls===cls}).length; /*mainCap316局内最多学6个主技能*/
+  const classMech=KNIGHT_CHOICES179.filter(c=>clsSet214.has(c.cls) /*jobPool316技能池按职业*/&&mechMin268(c.id,c.cls)<3&&(learned316(c.cls)<6||(state.runSkills186.mech[c.id]||0)>0));
   const generic=KNIGHT_CHOICES179.filter(c=>c.cls==='any'&&mechMin268(c.id)<3);
   const pick=arr=>arr.length?arr[Math.floor(rng()*arr.length)]:null;
   const out=[]; // v190:流派机制+通用机制(飞剑/环绕盾等)+构筑,技能池真能学满
@@ -27602,6 +27665,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='sp_crit')p.stats.crit=Math.min(.95,p.stats.crit+.06); /*critCap259*/
   else if(id==='sp_swift')p.stats.speed*=1.08;
   else if(id==='sp_wisdom')p.xpMul186=(p.xpMul186||1)+.2;
+  else if(id==='sp_haste')p.stats.rate*=.88; /*fusion316攻速融合*/
+  else if(id==='sp_hp'){const add316=Math.round(p.maxHp*.25);p.maxHp+=add316;p.hp+=add316} /*fusion316血量融合*/
   else if(id==='sp_magnet')p.magnet188=Math.min(135,(p.magnet188||0)+45);
   else if(id==='spx_leech_double')p.stats.leech+=.7;
   else if(id==='spx_dodgecd_long')p.stats.dodgeCd*=.75}
@@ -28051,7 +28116,7 @@ function knightReward179(state,prof){
    const cands=[...knightRoute182(prof),
     ...KNIGHT_WEAPONS179.filter(w=>!KNIGHT_WEAPONS179.some(o=>(o.next||[]).includes(w.id)))]
     .filter((w,i,a)=>w&&!prof.owned.includes(w.id)&&a.findIndex(x=>x.id===w.id)===i);
-   if(cands.length){loot=cands[0];prof.owned.push(loot.id)}
+   if(cands.length){loot=cands[0];prof.owned.push(loot.id);if(loot.cls===knightJob316(prof))prof.weapon=knightBestWeapon316(prof,loot.cls).id} // job316本职业新武器自动装备
    else{const cw=knightWeapon179(prof.weapon),cg=knightGrade189(prof,cw.id);
     knightCopies189(prof,cw.id)[cg]++; // 同名同品级备件,用于合成升品
     loot={...cw,copy189:true,grade189:cg}}}
@@ -28103,7 +28168,7 @@ function knightSession179({role,id,send}){
     swingT:R2(p.swingT),fxMul186:p.fxMul186||1,
     swingDir:p.swingDir,cloneT:R2(p.cloneT),cloneX:R(p.cloneX),cloneY:R(p.cloneY),
     shieldT:R2(p.shieldT),vortex190T:R2(p.vortex190T||0),step:R2(p.step),
-    dodgeT:R2(p.dodgeT),vx:R(p.vx),vy:R(p.vy),weapon:prof.weapon,level:prof.level,
+    dodgeT:R2(p.dodgeT),vx:R(p.vx),vy:R(p.vy),weapon:prof.weapon,job316:knightJob316(prof),level:prof.level,
     domSet:knightDominantSet184(prof), // v213客人同画面:主套装/装备色/武器品级
     gearCols213:{helmet:KNIGHT_SETS184[helm.set].col,
      necklace:KNIGHT_SETS184[neck.set].col,boots:boot.col},
@@ -28279,55 +28344,34 @@ function knightSfx179(type){
   else if(type==='hurt')toneSoft(220,110,.14,.05,0,'sawtooth',null,1200);
   else if(type==='boom')toneSoft(140,50,.3,.07,0,'triangle',null,700);
  }catch(e){}}
-let knightCls179='sword';
-function knightEquip179(back){
- const prof=knightProfile179(),st=knightStats179(prof);
- panel('🍅 武器 · 🔩'+prof.mat,
+function knightEquip179(back){ // job316职业页:选职业定武器,不再单独换武器系列
+ const prof=knightProfile179(),st=knightStats179(prof),locked316=knightLockedJob316(prof);
+ panel('🍅 职业 · '+KNIGHT_CLASSES179[knightJob316(prof)].name+(locked316?' 🔒续玩中':''),
   [['↩ 返回',()=>{const fn=back||knightGearPage184;fn()}]]);
  const grid=document.createElement('div');grid.className='knightGrid179';
- const card=(entry)=>{
-  const w=entry.weapon,b=document.createElement('button');
-  if(entry.state==='silhouette'){
-   b.className='knightCard179 knightSilhouette182';
-   const q=document.createElement('div');q.className='q182';q.textContent='？';b.appendChild(q);
-   const t=document.createElement('b');t.textContent=KNIGHT_CLASSES179[w.cls].name;b.appendChild(t);
-   const d=document.createElement('small'); // card191未知卡只留流派一句+材料
-   d.textContent=KNIGHT_CLASSES179[w.cls].desc+' · 🔩'+w.cost;b.appendChild(d);
-  }else{
-   b.className='knightCard179'+(entry.state==='current'?' cur179':'');
-   const cv=document.createElement('canvas');cv.width=150;cv.height=88;
-   const g=cv.getContext('2d');const grd191=g.createLinearGradient(0,0,0,88);
-   grd191.addColorStop(0,'#3a2f56');grd191.addColorStop(1,'#241c3a');
-   g.fillStyle=grd191;g.fillRect(0,0,150,88);
-   g.strokeStyle=w.trail;g.lineWidth=7;g.lineCap='round';
-   g.beginPath();g.arc(62,46,40,-.9,.5);g.stroke();
-   const gr189=knightGrade189(prof,w.id);
-   b.style.border='3px solid '+KNIGHT_GRADES189[gr189].col;
-   drawKnightSword179(g,62,46,-.35,w,1.45,gr189);b.appendChild(cv);
-   const t=document.createElement('b');
-   t.textContent=w.name+' · '+KNIGHT_GRADES189[gr189].name+'品';b.appendChild(t);
-   const d=document.createElement('small'); // card191只留一句:优点·代价,状态并入同行
-   d.textContent=(w.pros+' · '+w.cons+' · '+(entry.state==='current'?'✓ 在用': /*weaponPros268优缺点卡面可见*/
-    prof.owned.includes(w.id)?'备件×'+knightCopies189(prof,w.id)[knightGrade189(prof,w.id)]
-    :'🔩'+w.cost));b.appendChild(d);
-  }
-  b.onclick=()=>{
-   if(entry.state==='current')return say('✓ 这把正在用'); /*weaponCur246当前武器点击有反馈*/
-   if(upgradeWeapon179(prof,w.id)){save();say('装备 '+w.name+' · 新路线已开放');knightEquip179(back)}
-   else say(prof.owned.includes(w.id)?'先装备它的前置武器':'材料不够,还差 '+(w.cost-prof.mat)+' 个')};
-  grid.appendChild(b)};
- for(const entry of knightVisibleWeapons182(prof))
-  if(entry.state!=='owned'||knightRoute182(prof).some(w=>w.id===entry.weapon.id))card(entry);
+ for(const cls in KNIGHT_CLASSES179){const job=KNIGHT_CLASSES179[cls];
+  const bw=knightBestWeapon316(prof,cls),cur=knightJob316(prof)===cls;
+  const b=document.createElement('button');
+  b.className='knightCard179'+(cur?' cur179':'');
+  if(locked316&&locked316!==cls)b.style.opacity='.55';
+  const cv=document.createElement('canvas');cv.width=150;cv.height=88;
+  const g=cv.getContext('2d');const grd=g.createLinearGradient(0,0,0,88);
+  grd.addColorStop(0,job.dark);grd.addColorStop(1,'#241c3a');
+  g.fillStyle=grd;g.fillRect(0,0,150,88);
+  drawKnightHero183(g,{...prof,job316:cls,weapon:bw.id},66,50,.62); // jobLook316职业形象
+  b.appendChild(cv);
+  const t=document.createElement('b');t.textContent=job.icon+' '+job.name+(cur?' ✓':'')+(locked316&&locked316!==cls?' 🔒':'');b.appendChild(t);
+  const d=document.createElement('small');
+  d.textContent=job.desc+' · '+bw.name.replace(/^\S+\s/,'');b.appendChild(d);
+  b.onclick=()=>{if(knightSelectJob316(prof,cls)){save();say('职业：'+job.name+' · '+knightWeapon179(prof.weapon).name)}
+   else say('🔒 本局未打完，续玩或放弃本局后才能换职业');knightEquip179(back)};
+  grid.appendChild(b)}
  P.appendChild(grid);
- const shown298=new Set(knightVisibleWeapons182(prof).filter(e=>e.state!=='owned'||knightRoute182(prof).some(w=>w.id===e.weapon.id)).map(e=>e.weapon.id));
- const owned=prof.owned.filter(id=>id!==prof.weapon&&!shown298.has(id)); /*weaponDup298已拥有行不与路线卡重复*/
- if(owned.length){
-  const row=document.createElement('div');row.className='knightOwned182';
-  const lab=document.createElement('span');lab.textContent='已拥有:';row.appendChild(lab);
-  for(const id of owned){const w=knightWeapon179(id),b=document.createElement('button');
-   b.textContent=w.name;b.onclick=()=>{upgradeWeapon179(prof,id);save();knightEquip179(back)};
-   row.appendChild(b)}
-  P.appendChild(row)}
+ if(locked316){const ab=document.createElement('button');ab.className='modeRow178';
+  ab.style.cssText='display:block;margin:12px auto 0;min-width:min(320px,84vw);min-height:52px;font-size:16px';
+  ab.textContent='放弃本局（解锁职业）';
+  ab.onclick=()=>{knightAbandonRun316(prof);save();say('已放弃本局，可以换职业了');knightEquip179(back)};
+  P.appendChild(ab)}
  const btnRow191=document.createElement('div'); // knightBtnRow191升级/合成并排填满,不留大空
  btnRow191.style.cssText='display:flex;gap:12px;max-width:720px;margin:14px auto 0';
  const upBtn=document.createElement('button');
@@ -28479,25 +28523,26 @@ function drawKnightGearOnBody185(g,prof){ // 头盔护颊+额带/胸甲正面/�
   g.fillStyle=KNIGHT_SETS184[glove.set].col;
   g.fillRect(x-10,y+8,20,6);g.strokeRect(x-10,y+8,20,6)};
  mitt(-27,33,-1);mitt(33,15,1)}
-function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:武器/盾/盔甲外观随装备立刻变化
- const st=knightStats179(prof),w=st.weapon;
+function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:职业形象 jobLook316
+ const st=knightStats179(prof),w=st.weapon,job316=KNIGHT_CLASSES179[knightJob316(prof)];
  g.save();g.translate(cx,cy);g.scale(sc,sc);
  g.fillStyle='rgba(40,70,30,.3)';g.beginPath();g.ellipse(0,52,44,10,0,0,6.29);g.fill();
  g.fillStyle='rgba(255,236,170,.45)';g.beginPath();g.arc(0,0,58,0,6.29);g.fill();
  // 盾牌:盾等级决定颜色/宝石
  const shieldCol=['#8a94a2','#3a7bd5','#2f6fd0','#7a4ad6','#e8a13a'][Math.min(4,prof.shield|0)];
- g.fillStyle=shieldCol;g.beginPath();g.moveTo(-52,-8);g.lineTo(-26,-8);g.lineTo(-26,24);
+ if(knightJob316(prof)==='sword'){g.fillStyle=shieldCol;g.beginPath();g.moveTo(-52,-8);g.lineTo(-26,-8);g.lineTo(-26,24);
  g.quadraticCurveTo(-26,44,-39,54);g.quadraticCurveTo(-52,44,-52,24);g.closePath();g.fill();
  g.strokeStyle='#ffd166';g.lineWidth=3.4;g.stroke();
  g.fillStyle='#e0452f';g.beginPath();g.arc(-39,14,8,0,6.29);g.fill();
- if((prof.shield|0)>=2){g.fillStyle='#5ad6ff';g.beginPath();g.arc(-39,-1,4,0,6.29);g.fill()}
+ if((prof.shield|0)>=2){g.fillStyle='#5ad6ff';g.beginPath();g.arc(-39,-1,4,0,6.29);g.fill()}}
  // heroRemodel202:骑士外衣+腰带+披肩领,不是土豆;手臂伸出持剑离脸
- g.fillStyle='#3a5a8a';g.beginPath();g.moveTo(-30,16);g.quadraticCurveTo(0,28,30,16);
+ g.fillStyle=job316.col;g.beginPath();g.moveTo(-30,16); // jobLook316职业外衣色g.quadraticCurveTo(0,28,30,16);
  g.lineTo(36,52);g.quadraticCurveTo(0,62,-36,52);g.closePath();g.fill();
  g.strokeStyle='rgba(30,40,70,.8)';g.lineWidth=2.6;g.stroke();
  g.fillStyle='#ffd166';g.fillRect(-34,44,68,7);
  g.fillStyle='#8a5a2e';g.fillRect(-8,43,16,9);
- g.fillStyle='#e0452f';g.beginPath();g.arc(0,0,36,0,6.29);g.fill();
+ {const bg316=g.createRadialGradient(-13,-15,4,0,2,42);bg316.addColorStop(0,'#ffb199');bg316.addColorStop(.45,'#f2604a');bg316.addColorStop(1,'#b92c1e');g.fillStyle=bg316} /*model316现代手游渐变本体*/ g.beginPath();g.arc(0,0,36,0,6.29);g.fill();g.strokeStyle='rgba(110,28,20,.55)';g.lineWidth=2.4;g.stroke();
+ g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(-15,-17,10,6,-.6,0,6.29);g.fill();
  g.fillStyle='#ff8a6c';g.beginPath();g.arc(-13,-13,12,0,6.29);g.fill();
  g.fillStyle='#ffd166';g.beginPath();g.moveTo(-26,-24);g.lineTo(-20,-54);g.lineTo(-7,-38);
  g.lineTo(3,-58);g.lineTo(13,-38);g.lineTo(24,-54);g.lineTo(27,-24);g.closePath();g.fill();
@@ -28505,6 +28550,14 @@ function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:武器/盾/�
  g.fillStyle='#ff5f6e';g.beginPath();g.arc(-14,-22,3.6,0,6.29);g.fill();
  g.fillStyle='#5ad6ff';g.beginPath();g.arc(0,-22,3.6,0,6.29);g.fill();
  g.fillStyle='#7be495';g.beginPath();g.arc(14,-22,3.6,0,6.29);g.fill();
+ {const hat316=job316.hat;g.strokeStyle=job316.dark;g.fillStyle=job316.col;g.lineWidth=5;g.lineCap='round'; // jobLook316职业帽饰
+  if(hat316==='plume'){g.strokeStyle='#ff5f6e';g.beginPath();g.moveTo(0,-56);g.quadraticCurveTo(18,-66,30,-52);g.stroke()}
+  else if(hat316==='horns'){g.strokeStyle='#e8dcc2';for(const dx of[-1,1]){g.beginPath();g.moveTo(dx*24,-28);g.quadraticCurveTo(dx*44,-42,dx*40,-58);g.stroke()}}
+  else if(hat316==='ribbon'){g.fillStyle='#ff8fa3';for(const dx of[-1,1]){g.beginPath();g.ellipse(dx*30,-34,13,7,dx*.6,0,6.29);g.fill()}}
+  else if(hat316==='hood'){g.strokeStyle=job316.dark;g.lineWidth=10;g.beginPath();g.arc(0,-2,38,3.5,5.9);g.stroke()}
+  else if(hat316==='wizard'){g.fillStyle=job316.dark;g.beginPath();g.moveTo(-30,-30);g.lineTo(8,-78);g.lineTo(30,-30);g.closePath();g.fill();
+   g.fillStyle='#ffe36b';g.beginPath();g.arc(2,-52,4,0,6.29);g.fill()}
+  else if(hat316==='mask'){g.fillStyle='rgba(30,30,42,.88)';g.fillRect(-24,-9,48,13)}}
  g.fillStyle='#26202a';g.beginPath();g.arc(-11,0,4.2,0,6.29);g.arc(13,0,4.2,0,6.29);g.fill();
  g.fillStyle='#fff';g.beginPath();g.arc(-9.6,-1.4,1.5,0,6.29);g.arc(14.4,-1.4,1.5,0,6.29);g.fill();
  g.fillStyle='rgba(255,150,150,.75)';
@@ -28597,7 +28650,7 @@ function knightCampArt184(g,w,h,prof){ // 营地场景:黄昏/帐篷/篝火/旗�
  const st=knightStats179(prof);
  g.font='bold 15px sans-serif';g.textAlign='center';g.fillStyle='#fff8e8';
  g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=5;
- g.fillText('大番茄1号 · '+st.weapon.name+(st.weaponLv?' ★'+st.weaponLv:''),w/2,h-12);
+ g.fillText('大番茄1号 · '+KNIGHT_CLASSES179[knightJob316(prof)].name+' · '+st.weapon.name+(st.weaponLv?' ★'+st.weaponLv:''),w/2,h-12); // job316
  g.shadowBlur=0}
 function knightGearPage184(){ // 装备页减法:六件一屏网格小卡,点任意件进单件放大换装/升级,X回营地
  const prof=knightProfile179(),st=knightStats179(prof);
@@ -28616,7 +28669,7 @@ function knightGearPage184(){ // 装备页减法:六件一屏网格小卡,点任
   const d=document.createElement('small');d.textContent='★'+star+'/5';b.appendChild(d);
   b.onclick=knightNav186(()=>slot==='weapon'?knightEquip179(knightGearPage184):knightUpgradeSlot184(slot));
   grid.appendChild(b)};
- card('weapon',st.weapon.name+'·'+KNIGHT_GRADES189[st.grade189].name+'品',st.weaponLv,
+ card('weapon',KNIGHT_CLASSES179[knightJob316(prof)].name+'·'+st.weapon.name.replace(/^\S+\s/,'')+'·'+KNIGHT_GRADES189[st.grade189].name+'品',st.weaponLv,
   g=>{g.fillStyle='#fdf6e0';g.fillRect(0,0,160,120);
    drawKnightSword179(g,26,68,-.5,st.weapon,3.1,st.grade189)});
  for(const slot in KNIGHT_GEAR184){const it=knightGearItem184(prof,slot);
@@ -28747,7 +28800,7 @@ function knightCamp183(){knightBgmSet194('camp'); // campLayout202:人物中间,
   const g=cv.getContext('2d');g.fillStyle='#fdf6e0';g.fillRect(0,0,80,52);
   let label;
   if(slot==='weapon'){drawKnightSword179(g,16,30,-.5,st.weapon,1.55,knightGrade189(prof));
-   label=KNIGHT_GRADES189[knightGrade189(prof)].name+' · '+st.weapon.name}
+   label=KNIGHT_CLASSES179[knightJob316(prof)].name+'·'+st.weapon.name.replace(/^\S+\s/,'')}
   else{const it=knightGearItem184(prof,slot);
    drawKnightGearIcon184(g,slot,it,40,26,.68);
    label='★'+it.star+' '+it.name}
@@ -28789,11 +28842,7 @@ function knightCamp183(){knightBgmSet194('camp'); // campLayout202:人物中间,
   const t=document.createElement('b');
   t.style.cssText='display:block;font-size:10.5px;line-height:1.25';t.textContent=label;
   b.appendChild(t);b.onclick=fn;bag202.appendChild(b)};
- for(const id of prof.owned||[]){const w=knightWeapon179(id);
-  bagCard202(KNIGHT_GRADES189[knightGrade189(prof,id)].name+' · '+w.name,
-   g=>drawKnightSword179(g,14,26,-.5,w,1.35,knightGrade189(prof,id)),
-   ()=>{if(id!==prof.weapon){upgradeWeapon179(prof,id);save();say('换上 '+w.name)}
-    knightCamp183()},id===prof.weapon)}
+ // job316营地底部只挑装备,武器随职业
  for(const slot in KNIGHT_GEAR184){
   const it=knightGearItem184(prof,slot);
   bagCard202('★'+it.star+' '+it.name,
@@ -29147,6 +29196,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  let lastStartSeq213=0,overSnap213=0,pendingChoose238=null,chooseResendT238=0; // v213+pendingChoose238客人choose补重发到快照确认
  const queued={atk:false,dodge:false,skill:false,choose:undefined,dodgeSeq277:Date.now()%1000000000}; /*seqBase313*/
  if(mode==='solo'){const run183=knightResume183(prof,stage);
+  if(run183&&KNIGHT_CLASSES179[run183.job316]){prof.job316=run183.job316; // jobLock316续玩保留职业技能进度
+   prof.weapon=prof.owned.includes(run183.weapon316)&&knightWeapon179(run183.weapon316).cls===run183.job316?run183.weapon316:knightBestWeapon316(prof,run183.job316).id}
   sim=knightSim179({stage,seed:1+Math.floor(Math.random()*1e9),profiles:[prof],
    startWave:run183?run183.wave:0,carry:run183,buffs:run183&&run183.buffs})}
  else{session=knightSession179({role:mode,id:myId,send:m=>client&&client.send(m)});
@@ -29361,8 +29412,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
      ink.strokeStyle='rgba(255,255,255,'+(.8*fade202)+')';ink.lineWidth=2;ink.stroke()}}
    ink.restore()}
   // 番茄身体+金冠(无披风)
-  disk(p.x,p.y-6+bob*.3,13.5,'#e0452f'); // heroRemodel202战斗同款外衣腰带
-  ink.fillStyle='#3a5a8a';ink.beginPath();
+  {const bg316=ink.createRadialGradient(p.x-5,p.y-12+bob*.3,2,p.x,p.y-6+bob*.3,16);bg316.addColorStop(0,'#ffb199');bg316.addColorStop(.5,'#f2604a');bg316.addColorStop(1,'#b92c1e');ink.fillStyle=bg316;ink.beginPath();ink.arc(p.x,p.y-6+bob*.3,13.5,0,6.29);ink.fill();ink.strokeStyle='rgba(110,28,20,.6)';ink.lineWidth=1.6;ink.stroke();ink.fillStyle='rgba(255,255,255,.55)';ink.beginPath();ink.ellipse(p.x-6,p.y-13+bob*.3,4.6,2.8,-.6,0,6.29);ink.fill()} /*model316战斗渐变高光描边*/
+  ink.fillStyle=KNIGHT_CLASSES179[w.cls].col; // jobLook316战斗职业外衣ink.beginPath();
   ink.ellipse(p.x,p.y+6+bob*.3,11.5,6.4,0,0,6.29);ink.fill();
   rect(p.x-11,p.y+8+bob*.3,22,3,'#ffd166');
   disk(p.x-4,p.y-11+bob*.3,4.5,'#ff8a6c');
@@ -29383,14 +29434,14 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   const bootCol=(heroCache214.gearCols&&heroCache214.gearCols.boots)||'#5a3a1a';
   rect(p.x-8+Math.sin(p.step||0)*3,p.y+8,7,4.4,bootCol);
   rect(p.x+2-Math.sin(p.step||0)*3,p.y+8,7,4.4,bootCol);
-  // 盾牌(背向武器侧)
-  const shX=p.x-Math.cos(p.face)*13,shY=p.y-4-Math.sin(p.face)*6;
+  // 盾牌(骑士专属,背向武器侧) jobLook316
+  if(w.cls==='sword'){const shX=p.x-Math.cos(p.face)*13,shY=p.y-4-Math.sin(p.face)*6;
   ink.fillStyle=i===0?'#3a7bd5':'#37a85c';ink.beginPath();
   ink.moveTo(shX-7,shY-8);ink.lineTo(shX+7,shY-8);ink.lineTo(shX+7,shY+4);
   ink.quadraticCurveTo(shX+7,shY+11,shX,shY+14);
   ink.quadraticCurveTo(shX-7,shY+11,shX-7,shY+4);ink.closePath();ink.fill();
   ink.strokeStyle='#ffd166';ink.lineWidth=1.8;ink.stroke();
-  disk(shX,shY,3.4,'#e0452f');
+  disk(shX,shY,3.4,'#e0452f')}
   if(p.orbit190&&p.orbit190.activeT>0&&p.orbit190.count>0){ // v190环绕盾
    ink.strokeStyle='rgba(138,214,255,.35)';ink.lineWidth=2;
    ink.beginPath();ink.ellipse(p.x,p.y-4,p.orbit190.radius,p.orbit190.radius*.72,0,0,6.29);ink.stroke();
@@ -29561,6 +29612,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     ink.strokeStyle='#3e7a3a';ink.lineWidth=3;ink.beginPath();
     ink.moveTo(e.x,e.y-16*s);ink.quadraticCurveTo(e.x+5*s,e.y-21*s,e.x+9*s,e.y-20*s);ink.stroke()}}
   else{disk(e.x,e.y-6,e.r,col);eye(e.x-4,e.y-8,2,'#c22e2e');eye(e.x+4,e.y-8,2,'#c22e2e')}
+  {ink.fillStyle='rgba(255,255,255,.28)';ink.beginPath();ink.ellipse(e.x-e.r*.38,e.y-e.r*.72,e.r*.42,e.r*.22,-.6,0,6.29);ink.fill();ink.strokeStyle='rgba(30,26,40,.28)';ink.lineWidth=1.4;ink.beginPath();ink.arc(e.x,e.y-6,e.r+1.5,3.6,5.6);ink.stroke()} /*model316怪物高光轮廓光*/
   if(e.freezeT>0)txt('❄️',e.x,e.y-e.r-15,11,cream);
   if(e.burnT>0)txt('🔥',e.x+10,e.y-e.r-13,10,cream);
   if(e.elite)txt('👑',e.x,e.y-e.r-20,12,cream);
@@ -29953,7 +30005,7 @@ registerCleanup243(()=>{if(closed)return;closed=true;knightBgmStop194(); // clea
 globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightSession179,knightMenu179,knightScene179,knightEquip179,upgradeWeapon179,
  applyChoice179,knightReward179,knightWeapon179,knightSwordPose179,drawKnightSword179,
- knightWeaponDps182,knightRoute182,knightVisibleWeapons182,
+ knightWeaponDps182,knightRoute182,knightVisibleWeapons182,knightSelectJob316,knightJob316,knightAbandonRun316,knightLockedJob316,knightBestWeapon316,
  knightStagePlan183,knightCheckpoint183,knightResume183,knightCamp183,
  knightAddPoint183,knightPointCost183,knightUpgradeWeaponLv183,knightWeaponLvCost183,
  drawKnightHero183,KNIGHT_POINTS183,ARCADE_GAMES154,KNIGHT_GEAR184,KNIGHT_SETS184,
@@ -30695,7 +30747,7 @@ function knightMenu315(){const prof=knightProfile179();
  const opts=[['🏕️ 营地',knightCamp183],['⚔️ 出发闯关',knightStagePage179],
   ['✨ 加点',knightPointsPage183],['👫 联机',knightModePage184]];
  if(prof.chest315)opts.unshift(['🎁 未开宝箱',openChestCamp315]);
- panel('🍅 番茄骑士 · Lv'+prof.level+' · 🪙'+prof.gold183,opts)}
+ panel('🍅 番茄骑士 · '+KNIGHT_CLASSES179[knightJob316(prof)].name+' Lv'+prof.level+' · 🪙'+prof.gold183,opts)} // job316
 knightMenu179base=function(){knightMenu315()};
 knightCamp183=function(){knightBgmSet194('camp');
  const prof=knightProfile179(),st=knightStats179(prof);
@@ -30707,7 +30759,7 @@ knightCamp183=function(){knightBgmSet194('camp');
   cv.style.cssText='position:static;width:62px;height:34px;display:block;margin:0 auto';
   const g=cv.getContext('2d');g.fillStyle='#fdf6e0';g.fillRect(0,0,80,44);let label;
   if(slot==='weapon'){drawKnightSword179(g,16,26,-.5,st.weapon,1.4,knightGrade189(prof));
-   label=KNIGHT_GRADES189[knightGrade189(prof)].name+'·'+st.weapon.name.replace(/^\S+\s/,'') /*icon315标签无emoji*/}
+   label=KNIGHT_CLASSES179[knightJob316(prof)].name+'·'+st.weapon.name.replace(/^\S+\s/,'') /*job316*/}
   else{const it=knightGearItem184(prof,slot);drawKnightGearIcon184(g,slot,it,40,22,.6);
    label='★'+it.star+' '+it.name}
   b.appendChild(cv);const t=document.createElement('b');
@@ -30740,10 +30792,7 @@ knightCamp183=function(){knightBgmSet194('camp');
   b.appendChild(c2);const t=document.createElement('b');
   t.style.cssText='display:block;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   t.textContent=label;b.appendChild(t);b.onclick=fn;bag.appendChild(b)};
- for(const id of prof.owned||[]){const w=knightWeapon179(id);
-  bagCard(KNIGHT_GRADES189[knightGrade189(prof,id)].name+'·'+w.name.replace(/^\S+\s/,''),
-   gg=>drawKnightSword179(gg,14,22,-.5,w,1.2,knightGrade189(prof,id)),
-   ()=>{if(id!==prof.weapon){upgradeWeapon179(prof,id);save();say('换上 '+w.name)}knightCamp183()},id===prof.weapon)}
+ // job316营地底部只挑装备,武器随职业
  for(const slot in KNIGHT_GEAR184){const it=knightGearItem184(prof,slot);
   bagCard('★'+it.star+' '+it.name,gg=>drawKnightGearIcon184(gg,slot,it,36,19,.5),
    knightNav186(()=>knightUpgradeSlot184(slot,knightCamp183)),false);
@@ -30757,5 +30806,5 @@ knightCamp183=function(){knightBgmSet194('camp');
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v315')){sessionStorage.setItem('pf-reload-v315','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v315').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v316')){sessionStorage.setItem('pf-reload-v316','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v316').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
