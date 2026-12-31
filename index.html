@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v311">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v312">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -495,7 +495,7 @@ function daylight(m=clockMin(),s=season()){
 function nextDay(){G.day++;G.min=360;G.sta=maxSta();G.gone={};const s=season(),r=Math.random();
  try{for(let i=0;i<10;i++)if(G.npc&&G.npc[i])rollOutfit91(i);clearAvatarCache90()}catch(e){} // v91:新一天NPC随机穿搭
  G.w=s==3?(r<.5?4:r<.8?1:0):r<.6?0:r<.75?1:r<.93?2:3;G.weatherDay272=G.weatherDay272||{};G.weatherDay272[G.day+'_'+s]=G.w;for(const k in G.weatherDay272)if(+k.split('_')[0]<G.day-1)delete G.weatherDay272[k]; /*weatherDay287新日天气入固定记录,换季往返不重随*/
- for(const k in G.soil){const c=G.soil[k];if(c.c!=null){if(!CROPS[c.c][4].includes(s)){delete c.c;delete c.g}else if(c.wet)c.g++}c.wet=G.w==2||G.w==3}
+ for(const k in G.soil){const c=G.soil[k];if(c.c!=null){if(!CROPS[c.c][4].includes(s)){delete c.c;delete c.g;delete c.f} /*fertWilt312枯萎清肥料不免费继承*/else if(c.wet)c.g++}c.wet=G.w==2||G.w==3}
  save()}
 let tired=false;
 // v15 时间与体力挂钩(可调):劳动花满一管体力≈06:00→18:00;走路按距离慢走;站着几乎不走;菜单/对话/教程暂停(open时frame不推进)
@@ -636,7 +636,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v311 · 2026-12-31'; /*badge294版本号与发布同步*/
+const VERSION='v312 · 2026-12-31'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5413,8 +5413,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v311'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v311'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v312'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v312'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -16932,8 +16932,8 @@ PROF.push({name:'🍞 烘焙',desc:'代烤蛋糕与面包',intro:{items:['水稻
   tiers:[[1,'200金'],[2,'野花×3'],[3,'300金'],[5,'500金'],[8,'800金']]},
  {name:'🎻 音乐',desc:'演奏回体力与好感',intro:{items:['贝壳'],qty:1,reward:'演奏一曲'},
   tiers:[[1,'贝壳×2'],[2,'200金'],[3,'野花×3'],[5,'500金'],[8,'800金']]});
-SCHED.push({type:'🌅 早起型',wake:330,sleep:1290},{type:'⏰ 规律型',wake:420,sleep:1320},
- {type:'🦉 夜猫子',wake:540,sleep:1500});
+SCHED.push({type:'🌅 早起型',wake:300,sleep:1320},{type:'⏰ 规律型',wake:360,sleep:1320},
+ {type:'🦉 夜猫子',wake:480,sleep:1500}); /*schedLife312作息与活动表对齐*/
 NPC_DOOR_FRONT.push([8,45],[19,45],[40,61]);
 AWAY_NOTES.push('字条：「去公园摆摊了，面包在篮子里。——小枫」',
  '字条：「出诊去了，急事去公园长椅找我。——林医生」',
@@ -22420,7 +22420,7 @@ function zombieReward165(state,me271){ /*zombieReward271波次进度加权:速�
  let r271=(10+55*prog271+Math.min(20,(state.kills||0)*.08)+
   Math.min(10,(state.score||0)/600)+(state.won?25:0))*d.reward;
  if(me271&&!me271.ai&&(state.kills||0)>20) /*zombieReward271个人击杀门槛,AI带飞AFK只拿三成多*/
-  r271*=Math.min(1,((me271.kills||0)/Math.max(1,state.kills))*2.2); /*partRatio306零击杀零奖励占比挂钩*/ if((me271.kills||0)<=0)return 0;
+  r271*=Math.min(1,((me271.kills||0)/Math.max(1,state.kills))*2.2); /*partRatio306零击杀零奖励占比挂钩*/ if(me271&&(me271.kills||0)<=0)return 0; /*zombieReward312无me不崩*/
  return Math.max(5,Math.min(95,Math.round(r271)))}
 function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',map='farm'}={}){
  const rng=rng45(seed),diff=ZOMBIE165.difficulties[difficulty]||ZOMBIE165.difficulties.normal;
@@ -22673,6 +22673,17 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
     else if(state.upgradeT<=0)choice=0;
     if(choice!==null&&state.choices[choice]){state.chosen[i]=choice;
      applyUpgrade(p,state.choices[choice].id)}});
+   players.forEach((p,i)=>{if(p.downed||p.dead)return;const inp312=p.ai?null:(inputs[i]||{}); /*upgradeMove312升级期可移动救援拾取*/
+    if(inp312&&(inp312.mx||inp312.my)){const l312=Math.hypot(inp312.mx,inp312.my)||1;p.x+=inp312.mx/l312*88*p.speedMul*dt;p.y+=inp312.my/l312*88*p.speedMul*dt;collide(p,9)}});
+   for(const k of state.pickups){k.t-=dt;let p=null,pd312=1e9;
+    for(const q of players){if(q.downed||q.dead)continue;const dd312=Math.hypot(q.x-k.x,q.y-k.y);
+     if(dd312<17+q.magnet*17&&dd312<pd312&&!(k.kind==='med'&&q.hp>=q.maxHp)){pd312=dd312;p=q}}
+    if(p){k.t=0;if(k.kind==='med')p.hp=Math.min(p.maxHp,p.hp+38);
+     else if(k.kind==='ammo'){p.reserves[1]+=18;p.reserves[2]+=60;p.reserves[3]+=8;syncOut(p)}
+     else if(k.kind==='grenade')p.grenades+=2;else if(k.kind==='rapid')p.rapidT=8;
+     else if(k.kind==='power')p.powerT=8;else if(k.kind==='shield')p.shieldT=6;else if(k.kind==='speed')p.speedT=8;
+     state.events.push({type:'pickup',kind:k.kind,x:k.x,y:k.y-14,seat:p.seat})}}
+   compact262(state.pickups,k=>k.t>0);
    if(players.every((p,i)=>state.chosen[i]!==undefined))startWave(state.wave+1);
    return}
   if(state.toSpawn>0){state.spawnT-=dt;
@@ -23358,7 +23369,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    else if(session&&session.state.game)session.state.game.state.events.length=0;
    else if(game)game.state.events.length=0}
   if(session&&session.state.gid238&&session.state.gid238!==lastSeed165){
-   lastSeed165=session.state.gid238;rewarded=false;pops=[];snapDisp=null;
+   lastSeed165=session.state.gid238;rewarded=false;pops=[];particles=[];snapDisp=null; /*zombieParticle312换局清粒子*/
    pendingChoose201=undefined;oneShot217=null;oneShotSeq217=0;queued.choose=undefined} // gidSeq238 gid变清lastOneShot/oneShotSeq/pendingChoose
   if(v&&v.over)finish(v);
   const me0=v?v.players[mySeat()]:null;
@@ -23369,6 +23380,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
    if(Math.hypot(camT.x-cam167.x,camT.y-cam167.y)>260)cam167=camT}
   ink.save();ink.scale(ZOMBIE165.zoom174,ZOMBIE165.zoom174);ink.translate(-Math.round(cam167.x)+(Math.random()-.5)*shake172,-Math.round(cam167.y)+(Math.random()-.5)*shake172); // v174:镜头拉远看更多战场 v172:屏幕震动
   drawArena(v);
+  var inView212=(x,y,m=56)=>x>cam167.x-m&&x<cam167.x+480+m&&y>cam167.y-m&&y<cam167.y+240+m; /*zombieParticle312无快照粒子不崩帧*/
   if(v){
    var inView212=(x,y,m=56)=> /*zombieKill300大厅粒子引用不越作用域*/x>cam167.x-m&&x<cam167.x+480+m&&y>cam167.y-m&&y<cam167.y+240+m; // zombieCull212视口剔除,屏外指示器独立循环不受影响
    entN239=0;ents239.length=0; // v239池化数据项+静态comparator+switch分发
@@ -25922,7 +25934,7 @@ function timeState176(){return{day:G.day,min:Math.round(G.min),w:G.w,
 function beginGuest176(){if(!guestTime176)guestTime176=timeState176()}
 function applyHostTime176(t){if(!t)return;beginGuest176(); /*hostTime265房主时间钳制防undefined/NaN进HUD*/
  const cl265=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.floor(+v))):d;
- G.day=cl265(t.day,1,99999,G.day);G.min=cl265(t.min,0,1439,G.min);G.w=cl265(t.w,0,4,G.w);
+ G.day=cl265(t.day,1,99999,G.day);G.min=cl265(t.min,0,3240,G.min); /*hostTime312通宵时间不卡23:59*/G.w=cl265(t.w,0,4,G.w);
  if(t.seasonChoice==null)delete G.seasonChoice;else if([0,1,2,3].includes(t.seasonChoice))G.seasonChoice=t.seasonChoice;
  hud()}
 function endGuest176(){if(!guestTime176)return;
@@ -26664,17 +26676,23 @@ function knightProfile179(freshOnly){
  if(!p.gear184||typeof p.gear184!=='object')p.gear184=knightGearDefault184();
  for(const k in KNIGHT_GEAR184){const g303=p.gear184[k]; /*profClamp303本地档案清洗防崩*/
   p.gear184[k]=g303&&typeof g303==='object'?{set:KNIGHT_SETS184[g303.set]?g303.set:'field',
-   tier:Math.max(0,Math.min(4,g303.tier|0)),star:Math.max(0,Math.min(5,g303.star|0))}:{set:'field',tier:0,star:0}}
+   tier:Math.max(0,Math.min(3,g303.tier|0)) /*knightProf312*/,star:Math.max(0,Math.min(5,g303.star|0))}:{set:'field',tier:0,star:0}}
  if(!p.gearBag184||typeof p.gearBag184!=='object')p.gearBag184={};
  if(!p.gearAlt185||typeof p.gearAlt185!=='object')p.gearAlt185={};
  if(!p.points183||typeof p.points183!=='object')p.points183={hp:0,atk:0,speed:0,crit:0};
  if(!p.weaponLv183||typeof p.weaponLv183!=='object')p.weaponLv183={};
  if(!p.weaponGrade189||typeof p.weaponGrade189!=='object')p.weaponGrade189={};
  if(!p.weaponCopies189||typeof p.weaponCopies189!=='object')p.weaponCopies189={};
+ for(const k of['hp','atk','speed','crit'])p.points183[k]=Math.max(0,Math.min(10,p.points183[k]|0)); /*knightProf312坏档清洗不崩营地*/
+ for(const id in p.weaponLv183)p.weaponLv183[id]=Math.max(0,Math.min(5,p.weaponLv183[id]|0));
+ for(const id in p.weaponGrade189)p.weaponGrade189[id]=Math.max(0,Math.min(5,p.weaponGrade189[id]|0));
+ for(const id in p.weaponCopies189){const a312=Array.isArray(p.weaponCopies189[id])?p.weaponCopies189[id]:[];p.weaponCopies189[id]=Array.from({length:6},(_,i)=>Math.max(0,Math.min(99,a312[i]|0)))}
+ for(const slot in KNIGHT_GEAR184){const a312=Array.isArray(p.gearAlt185[slot])?p.gearAlt185[slot]:[];
+  p.gearAlt185[slot]=a312.filter(g=>g&&typeof g==='object'&&KNIGHT_SETS184[g.set]).slice(0,12).map(g=>({set:g.set,tier:Math.max(0,Math.min(3,g.tier|0)),star:Math.max(0,Math.min(5,g.star|0))}))}
  p.gold183=Math.max(0,p.gold183|0);
  p.owned=[...new Set(p.owned.filter(id=>KNIGHT_WEAPONS179.some(w=>w.id===id)))];if(!p.owned.length)p.owned=['wood']; /*profClamp303*/
  if(!p.owned.includes(p.weapon))p.weapon=p.owned[0];
- p.level=Math.max(1,p.level|0);p.stage=Math.max(1,Math.min(10,p.stage|0||1));
+ p.level=Math.max(1,Math.min(99,p.level|0||1));p.stage=Math.max(1,Math.min(10,p.stage|0||1));
  p.mat=Math.max(0,p.mat|0);p.xp=Math.max(0,p.xp|0);
  return p}
 function knightProfClamp232(raw){ // knightProfClamp232客人档案白名单钳制,非法套装/等级不打崩房主
@@ -26685,7 +26703,7 @@ function knightProfClamp232(raw){ // knightProfClamp232客人档案白名单钳�
  p.weapon=p.owned.includes(raw.weapon)?raw.weapon:p.owned[0];
  for(const k of['hp','atk','speed','crit'])p.points183[k]=Math.max(0,Math.min(10,(raw.points183||{})[k]|0));
  for(const slot in KNIGHT_GEAR184){const g=(raw.gear184||{})[slot]||{};
-  p.gear184[slot]={set:KNIGHT_SETS184[g.set]?g.set:'field',tier:Math.max(0,Math.min(4,g.tier|0)),star:Math.max(0,Math.min(5,g.star|0))}}
+  p.gear184[slot]={set:KNIGHT_SETS184[g.set]?g.set:'field',tier:Math.max(0,Math.min(3,g.tier|0)),star:Math.max(0,Math.min(5,g.star|0))}}
  for(const id of p.owned){p.weaponLv183[id]=Math.max(0,Math.min(5,(raw.weaponLv183||{})[id]|0));
   p.weaponGrade189[id]=Math.max(0,Math.min(5,(raw.weaponGrade189||{})[id]|0))}
  return p}
@@ -27527,15 +27545,15 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     else{state.over=true;state.won=false;state.phase='over';state.restart183=true;
      state.events.push({type:'over179',won:false,restart:true})}}
    return}
-  if(state.phase==='levelup'){ // 局内每升一级学一次技能:暂停三选一,流派机制优先
-   const inp=inputs.find(q=>q&&q.choose!==undefined)||{}; // v186双人谁点卡谁选,先到先得
+  if(state.phase==='levelup'){state.levelT312=(state.levelT312||0)+dt; /*levelupTimeout312联机选卡30秒超时不冻观战*/
+   const inp=inputs.find(q=>q&&q.choose!==undefined)||(players.length>1&&state.levelT312>30?{choose:0}:{}); // v186双人谁点卡谁选,先到先得
    if(inp.choose!==undefined&&state.choices[inp.choose]){
     applyRunChoice183(state.choices[inp.choose].id);
     state.runXp-=state.xpNeed;state.runLevel++;state.xpNeed=knightXpNeed188(state.runLevel);
     if(state.runXp>=state.xpNeed){ // v186连升多级逐次选:立刻再出三选一,不回战斗不吞
      state.choices=genChoices();
      state.events.push({type:'levelupChoice183',runLevel:state.runLevel+1})}
-    else state.phase='fight'}
+    else{state.phase='fight';state.levelT312=0}}
    return}
   state.time+=dt; /*choiceTime277*/
   state.powerT=Math.max(0,state.powerT-dt);
@@ -30113,5 +30131,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v311')){sessionStorage.setItem('pf-reload-v311','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v311').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v312')){sessionStorage.setItem('pf-reload-v312','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v312').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
