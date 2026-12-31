@@ -380,3 +380,4 @@
 | v278 | 主世界:村庄委托作物量不双算背包/愿望可得性(蛋需母鸡ready果酱需草莓)/客人饲料页不能买/矿洞罗盘不指已点灯/家具上限240不静默删+2px吸附/船钓清理退饵/水族馆门口防堵/保温补产同日品质 | vqQty278 wishObtain278 guestFeed278 lampClue278 freeKeep278 boatBait278 aquaDoor278 warmQuality278 |
 | v279 | 街机:线下直连✕清理/斗地主满房不绑房主/合成刷新恢复棋盘/道具限速/房主离开文案/气球排队同游结束取消/任意门死盘洗牌/雪球2v2溅射真生效/钓鱼第二指/气球结算页不误关/雪球结算字不被盖/邀请面板关后重现 | localLeave279 hostBind279 mergeResume279 propRate279 ddzHostLeft279 balloonQueue279 orchardDoor279 snowSplash279 fishPtr279 balloonRelease279 snowOver279 inviteReshow279 |
 | v280 | 骑士/僵尸:第一波断点回滚波首防刷/触摸闪避序号/结算绑身份+参与度折算/回场补学构筑特殊/僵尸封顶满血转手雷/爆炸圈=判定圆/断线遮罩选卡不可点/站桩酸液递增/接管清技能运行时/震地触发=命中椭圆箭雨落点同组/僵尸结算字/热路径不分配 | knightCheckpoint280 dodgeSeq280 knightSettle280 buildShare280 zombieFake280 blastCircle280 modalBlock280 acidScale280 takeoverReset280 skillAim280 zombieOver280 perfHot280 |
+| v284 | 主世界街机审计:东路合法装饰不删非法退成品/水族馆旧址地形按铺设恢复/客人路灯只读/房间码面板不自关连接/消消乐炸弹交换真爆+分段下落+重生保留种子/船钓连钓/第一竿折扣 | eastDeco284/aquaBase284/guestLamp284/qrPanel284/orchardBomb284 |
