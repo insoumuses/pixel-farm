@@ -374,3 +374,6 @@
 | v269 | 主世界审计:新村民专业加成假交互/扫码新玩家新手链被房主天数误判完成/客人借房主房屋加成做菜/制造品免费放置误报材料不够/矿井藏品重复领取计数超4 | profBonus269/nbGuest269/effHome269/freePlace269/relic269 |
 | v270 | 街机审计:气球邀请忙碌软锁/房间码刷新换id不重绑/合成终局重进软锁/刀具商店norm不一致被踢/气球迟到终局不补差/异常退出不结算/斗地主AI座永久占用/线下客人取消复活/斗地主等待页点画布抛错/岸钓收线不认pointerId | balloonInvite270/roomRebind270/mergeFinal270/knifeNorm270 |
 | v271 | 骑士僵尸审计:死亡弹窗超时选反/站桩挂机通关经济溢出/接管继承前任数值/进化假卡/客人经验钳制/二次死亡永久观战/僵尸奖励饱和/房主消失无提示/装备文案星级/合成文案/HUD分母/hpCard继承 | deadChoice271/stand271/takeover271/evo271 |
+| v275 | 主世界审计:矿区制造蜂箱迁移全额退款刷金/委托作物死单/过期委托预留/诊疗满体力收费刷好感/鱼饵反馈与送礼单轨/愿望替代可食物+交付快照/未建喷泉兑换/客人圆键文案/存档冲突持续提醒/瞬时状态统一清 | mineRefund275/vqQty275/doctor275/giveBait275/wishAlt275/fountain275 |
+| v276 | 街机审计:直连onReady重复关连接/离线队列重放动作包/气球忙碌排队假开局/合成刷新清零/斗地主大厅房主刷新/雪球hostleft不恢复/房间码X不关房/邀请过期与气球双路径/雪球一次性输入重复/FFA队伍色/气球假目标/合成最高分/MQTT CONNACK超时 | localReady276/queueReal276/balloonQueue276/mergeRestore276/snowHostleft276/panelLeave276 |
+| v277 | 骑士僵尸审计:第一波断点不可恢复/匕首技能强化假卡/进化卡名实不符/同名卡/满级治疗假卡/枪弧判定/环绕盾隔空格挡/爆炸无范围预告/遮罩热区/选卡Boss计时/暂停预存输入/闪避重发去重/僵尸客人输入残留/旧选卡包/僵尸首局结算重复 | knightWave277/daggerSkill277/evoText277/shieldBlock277/modalHot277/choiceTime277/zombieSolo277 |
