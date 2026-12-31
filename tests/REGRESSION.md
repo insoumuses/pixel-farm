@@ -381,3 +381,4 @@
 | v279 | 街机:线下直连✕清理/斗地主满房不绑房主/合成刷新恢复棋盘/道具限速/房主离开文案/气球排队同游结束取消/任意门死盘洗牌/雪球2v2溅射真生效/钓鱼第二指/气球结算页不误关/雪球结算字不被盖/邀请面板关后重现 | localLeave279 hostBind279 mergeResume279 propRate279 ddzHostLeft279 balloonQueue279 orchardDoor279 snowSplash279 fishPtr279 balloonRelease279 snowOver279 inviteReshow279 |
 | v280 | 骑士/僵尸:第一波断点回滚波首防刷/触摸闪避序号/结算绑身份+参与度折算/回场补学构筑特殊/僵尸封顶满血转手雷/爆炸圈=判定圆/断线遮罩选卡不可点/站桩酸液递增/接管清技能运行时/震地触发=命中椭圆箭雨落点同组/僵尸结算字/热路径不分配 | knightCheckpoint280 dodgeSeq280 knightSettle280 buildShare280 zombieFake280 blastCircle280 modalBlock280 acidScale280 takeoverReset280 skillAim280 zombieOver280 perfHot280 |
 | v284 | 主世界街机审计:东路合法装饰不删非法退成品/水族馆旧址地形按铺设恢复/客人路灯只读/房间码面板不自关连接/消消乐炸弹交换真爆+分段下落+重生保留种子/船钓连钓/第一竿折扣 | eastDeco284/aquaBase284/guestLamp284/qrPanel284/orchardBomb284 |
+| v285 | 街机联机审计:合成超时等房主20秒+终局补发/MQTT跨帧拼接多包全解/邀请退出撤销/合成恢复果序免倒计时/气球关后迟到补差/bye冲队列 | mergeFinal285/mqttBuf285/inviteCancel285/mergeSeq285/balloonLate285/byeFlush285 |
