@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v308">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v309">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -634,7 +634,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v308 · 2026-12-31'; /*badge294版本号与发布同步*/
+const VERSION='v309 · 2026-12-31'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5411,8 +5411,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v308'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v308'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v309'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v309'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -22442,7 +22442,9 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   for(const o of state.obstacles){
    const nx=Math.max(o.x,Math.min(o.x+o.w,p.x)),ny=Math.max(o.y,Math.min(o.y+o.h,p.y));
    let dx=p.x-nx,dy=p.y-ny;const d=Math.hypot(dx,dy);
-   if(d<r){if(d<.01){p.y=o.y+o.h+r;continue}p.x=nx+dx/d*r;p.y=ny+dy/d*r}}
+   if(d<r){if(d<.01){const dl=p.x-o.x,dr=o.x+o.w-p.x,dt2=p.y-o.y,db=o.y+o.h-p.y,m309=Math.min(dl,dr,dt2,db); /*collideInside309中心进障碍按最近边推出不穿墙*/
+     if(m309===dl)p.x=o.x-r;else if(m309===dr)p.x=o.x+o.w+r;else if(m309===dt2)p.y=o.y-r;else p.y=o.y+o.h+r;continue}
+    p.x=nx+dx/d*r;p.y=ny+dy/d*r}}
   for(const b of state.barrels){if(!b.alive)continue;
    const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);
    if(d<r+b.r&&d>.01){p.x=b.x+dx/d*(r+b.r);p.y=b.y+dy/d*(r+b.r)}}
@@ -22535,7 +22537,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
   else if(id==='dashcd'){if(p.dashCdMul<=.37){if(p.hp<p.maxHp)p.hp=Math.min(p.maxHp,p.hp+30);else p.grenades+=2 /*zombieFake280*/}else p.dashCdMul=Math.max(.36,p.dashCdMul*.65)} /*dashCap262封顶转治疗不假卡*/ /*dashFloor256冲刺冷却下限*/
   else if(id==='combo')p.comboWindow+=1.6;
   state.events.push({type:'upgrade',x:p.x,y:p.y-22,seat:p.seat,id})}
- function beginUpgrade(){
+ function beginUpgrade(){state.bullets=[];state.grenades=[]; /*upgradeClear309升级期不清弹不留到下一波*/
   state.phase='upgrade';state.upgradeT=15;state.chosen={};
   const pool=ZOMBIE165.upgrades.filter(u=>(u.id!=='armor'||players.some(q=>q.armor<.56||q.hp<q.maxHp))&&(u.id!=='dashcd'||players.some(q=>q.dashCdMul>.37||q.hp<q.maxHp))); /*zombieHeal277封顶满血不出假治疗卡*/ /*zombieDash259冲刺封顶不出假卡*/ /*armorFilter247厚外套封顶不出假卡*/ state.choices=[];
   while(state.choices.length<3){const i=Math.floor(rng()*pool.length);const u274=pool.splice(i,1)[0];
@@ -22575,7 +22577,7 @@ function zombie165({seed=1,humans=1,aiFlags=null,names=null,difficulty='normal',
    fire:dist<275&&!blocked299}; /*zombieAi289无视线不开火耗弹*/
   if(blocked299){const mv289=aiMove289(p,z.x,z.y);input.mx=mv289[0];input.my=mv289[1]}
   if(p.ammo<=0)input.reload=true;
-  if(p.unlocked&&p.unlocked.some((u,i)=>u&&i!==p.weapon)&&(dist<70&&p.weapon!==1&&p.unlocked[1]&&p.reserves[1]>0||p.ammo<=0&&p.reserves[p.weapon]<=0))input.switch=true;if(dist<70&&p.unlocked[1])input.switchTo292=1; /*zombieAiFire292近身直切散弹不轮换*/ // zombieAiSwitch252近身切散弹/没弹切枪
+  if(p.unlocked&&p.unlocked.some((u,i)=>u&&i!==p.weapon)&&(dist<70&&p.weapon!==1&&p.unlocked[1]&&p.reserves[1]>0||p.ammo<=0&&p.reserves[p.weapon]<=0))input.switch=true;if(dist<70&&p.unlocked[1]&&((p.mags&&p.mags[1]>0)||p.reserves[1]>0))input.switchTo292=1; /*aiSwitch309不切空散弹*/ /*zombieAiFire292近身直切散弹不轮换*/ // zombieAiSwitch252近身切散弹/没弹切枪
   if(dist<34&&p.dashCd<=0&&rng()<.5)input.dash=true;
   if(z.type==='tank'&&dist>80&&dist<180&&p.grenades>0&&!(p.grenadeCd244>0)&&rng()<.012)input.grenade=true;
   return input}
@@ -23053,8 +23055,7 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
   if(!settleOnce241('zombie',(session&&session.state.gid238)||soloGid241,(typeof myId!=='undefined'&&myId)||mySeat())) /*zombieSeat259结算绑身份不绑座位换座不重领*/return say('🧟 这局奖金已经领过啦'); // settleOnce241
   const share229=me229&&me229.joinWave229>1?(me229.kills<=0?0:Math.max(.2,(v.wave-me229.joinWave229+1)/Math.max(1,v.wave))):1; /*zeroPart286*/const gold=arcadeGold32(Math.round(zombieReward165(v,me229)*share229)); // zombieMidJoin229晚加入奖励按参与波次折算
   const rec=G.zombie165||(G.zombie165={bestWave:0,bestScore:0,wins:0});
-  rec.bestWave=Math.max(rec.bestWave,v.wave);rec.bestScore=Math.max(rec.bestScore,v.score);
-  if(v.won&&share229>0)rec.wins++;save();
+  if(me229&&me229.kills>0&&!(me229.joinWave229>v.wave)){rec.bestWave=Math.max(rec.bestWave,v.wave);rec.bestScore=Math.max(rec.bestScore,v.score);if(v.won&&share229>0)rec.wins++} /*zombieRecord309零击杀不刷纪录胜场*/save();
   say('🧟 方块僵尸幸存者 '+(v.won?'守满10波胜利!':(mid217?'中途结算,':'')+'坚持到第'+v.wave+'波')+',奖金 +'+gold+'金')}
  function leave(){
   if(closed)return;closed=true;
@@ -23426,10 +23427,10 @@ function zombieScene165({mode='solo',code='',back=arcadeMenu100,
     session.state.seats.forEach((s,i)=>{const x=58+i*72;
      disk(x+24,103,11,['#3a7bd5','#e0455f','#37a85c','#e8a13a'][i]);
      txt(i===mySeat()?'你':s.name,x+24,121,10,'#33506e');
-     txt(s.kind==='human'?'真人':'AI队友',x+24,134,8.5,
+     txt(s.kind==='human'?'真人':'AI队友',x+24,131,8.5, /*lobbyText309*/
       s.kind==='human'?'#2e9e5b':'#8aa4ba')});
     txt('难度 '+ZOMBIE165.difficulties[session.state.difficulty].name+
-     ' · 战场 '+ZOMBIE165.maps[session.state.map].name,192,141,9.5,'#33506e'); /*zombieLobby260文案不被按钮盖*/
+     ' · 战场 '+ZOMBIE165.maps[session.state.map].name,192,143,9.5,'#33506e'); /*zombieLobby260文案不被按钮盖*/
     if(mode==='host'){
      keycap(44,148,76,22,'⚙️ 换难度' /*zombieLobby253*/,()=>{
       const keys=Object.keys(ZOMBIE165.difficulties);
@@ -26972,7 +26973,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    ?adv184[Math.floor(rng()*adv184.length)]
    :def.types[Math.floor(rng()*def.types.length)];
   const base=KNIGHT_ENEMIES179[type]||KNIGHT_ENEMIES179.slime;
-  const anchor=players.filter(q=>!q.dead)[0]||players[0];
+  const anchor=players.filter(q=>!q.dead&&!q.ghost223)[0]||players[0]; /*ghostAnchor309*/
   const ang=rng()*6.283; // v184只在屏幕外/安全距离外生成,绝不在人物附近刷
   const rr184=knightSpawnRing214(state.viewZoom214)+rng()*48; // v214圆环按zoom在屏外,绝不在人物附近/屏内刷
   const x=boss?anchor.x+352:anchor.x+Math.cos(ang)*rr184;
@@ -26998,7 +26999,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    ent.y=Math.max(a.y-a.r+pad,Math.min(a.y+a.r-pad,ent.y))}}
  function spawnBoss194(){ // v194 Boss竞技场:结界生成+小怪全清+经验球保留
   if(state.bossSpawned)return;
-  const alive=players.filter(q=>!q.dead);
+  const alive=players.filter(q=>!q.dead&&!q.ghost223); /*ghostAnchor309结界中心不算幽灵*/
   const cx=alive.length?alive.reduce((t,q)=>t+q.x,0)/alive.length:players[0].x;
   const cy=alive.length?alive.reduce((t,q)=>t+q.y,0)/alive.length:players[0].y;
   state.arena194={shape:stage%2?'circle':'square',x:cx,y:cy,r:160}; /*bossArena300结界直径屏上166px纵向完整可见不裁底*/
@@ -27545,7 +27546,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    for(const e of state.enemies)if(e.treasure189){e.lifeT189-=dt;if(e.lifeT189<=0)e.hp=0}
    if(state.treasureT189<=0){state.treasureT189=50+rng()*30;
     if(!state.enemies.some(e=>e.treasure189&&e.hp>0)){
-     const anchor189=players.filter(q=>!q.dead)[0]||players[0];
+     const anchor189=players.filter(q=>!q.dead&&!q.ghost223)[0]||players[0]; /*ghostAnchor309*/
      const ang189=rng()*6.283,dist189=210+rng()*90;
      const type189=rng()<.5?'treasureChest189':'treasureTomato189';
      const base189=KNIGHT_ENEMIES179[type189];
@@ -27563,7 +27564,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
    state.waveIdx>=plan183.waves.length-1){ // endless197最后一波后源源不断补满直到Boss登场
    state.waveToSpawn=70;state.toSpawn+=70;state.elitesLeft=rng()<.2?1:0; // endless197精英稀有防经济爆炸
    state.objective='怪潮不断 · 坚持到Boss登场';state.spawnT=Math.min(state.spawnT,.1)}
-  const anchor197=players.find(q=>!q.dead)||players[0]; // v200anchor只找一次
+  const anchor197=players.find(q=>!q.dead&&!q.ghost223)||players[0]; /*ghostAnchor309*/ // v200anchor只找一次
   for(const e of state.enemies){if(e.boss||e.treasure189||e.rooted||e.hp<=0)continue; // 屏外残怪回收,扎根不挪
    if(Math.hypot(e.x-anchor197.x,e.y-anchor197.y)>900){
     const ang197=rng()*6.283,rr197=knightSpawnRing214(state.viewZoom214)+12+rng()*40; // v214回收也落屏外
@@ -27847,7 +27848,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   compact213(state.zones,z=>!z.done);
   // 掉落磁吸拾取
   for(const d of state.drops){d.t-=dt;d.pop195=Math.max(0,(d.pop195||0)-dt*2.6);
-   let p=null,pd200=1e18;for(const q of players){if(q.dead||q.ghost223)continue; /*ghostDrop283*/ // dropSeek200线性寻人
+   let p=null,pd200=1e18;for(const q of players){if(q.dead||q.ghost223||(d.kind==='heal'&&q.hp>=q.maxHp))continue; /*healSeek309满血不吃回血球*/ /*ghostDrop283*/ // dropSeek200线性寻人
     const qd=(q.x-d.x)*(q.x-d.x)+(q.y-d.y)*(q.y-d.y);if(qd<pd200){pd200=qd;p=q}}
    if(!p)continue;
    const dist=Math.hypot(p.x-d.x,p.y-d.y);
@@ -27866,7 +27867,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   compact213(state.drops,d=>d.t>0);
   for(const q of state.particles){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=140*dt}
   compact262(state.particles,q=>q.life>0);
-  if(!state.over&&state.phase==='fight'&&state.runXp>=state.xpNeed){
+  if(!state.over&&state.phase==='fight'&&!state.bossDefeated&&state.runXp>=state.xpNeed){ /*bossLevel309打死Boss直接结算不弹选卡*/
    state.phase='levelup';state.choices=genChoices();
    state.events.push({type:'levelupChoice183',runLevel:state.runLevel+1});return}
   // endless197补怪在刷怪段统一处理,Boss前不清场空等
@@ -27943,11 +27944,11 @@ function knightSession179({role,id,send}){
     const helm=knightGearItem184(prof,'helmet'),neck=knightGearItem184(prof,'necklace'),
      boot=knightGearItem184(prof,'boots');
     return{x:R(p.x),y:R(p.y),hp:R(p.hp),maxHp:R(p.maxHp),face:R2(p.face),
-    dead:p.dead,kills280:p.kills280||0,spectate271:Math.ceil(p.spectate271||0),still271:Math.ceil(p.still271||0),atkCd:R2(p.atkCd), /*spectate271观战倒计时同步客人*/dodgeCd:R2(p.dodgeCd),skillCd:R2(p.skillCd),
+    dead:p.dead,ghost223:!!p.ghost223,kills280:p.kills280||0, /*ghostAnchor309*/spectate271:Math.ceil(p.spectate271||0),still271:Math.ceil(p.still271||0),atkCd:R2(p.atkCd), /*spectate271观战倒计时同步客人*/dodgeCd:R2(p.dodgeCd),skillCd:R2(p.skillCd),
     skillCdMax195:p.skillCdMax195||4.6,dodgeCdMax214:p.stats?p.stats.dodgeCd:1.5,
     rangeMul214:p.stats?p.stats.rangeMul:1,vortexR214:R(p.vortexR214||0),
     skillFx195:p.skillFx195?{kind:p.skillFx195.kind,t:R2(p.skillFx195.t),
-     dur:p.skillFx195.dur,r:R(p.skillFx195.r),drops280:p.skillFx195.drops280?p.skillFx195.drops280.map(d=>[R(d[0]),R(d[1])]):null}:null, /*arcDraw286箭雨落点同步*/ pierce286:(p.prof&&p.prof.mech&&p.prof.mech.pierce)||0,pierceLong286:!!(p.special186&&p.special186.spx_pierce_long),
+     dur:p.skillFx195.dur,r:R(p.skillFx195.r),ox306:p.skillFx195.ox306!=null?R(p.skillFx195.ox306):undefined,oy306:p.skillFx195.oy306!=null?R(p.skillFx195.oy306):undefined,face306:p.skillFx195.face306!=null?R2(p.skillFx195.face306):undefined,drops280: /*skillSnapGuest309客人特效钉施法点*/p.skillFx195.drops280?p.skillFx195.drops280.map(d=>[R(d[0]),R(d[1])]):null}:null, /*arcDraw286箭雨落点同步*/ pierce286:(p.prof&&p.prof.mech&&p.prof.mech.pierce)||0,pierceLong286:!!(p.special186&&p.special186.spx_pierce_long),
     swingT:R2(p.swingT),fxMul186:p.fxMul186||1,
     swingDir:p.swingDir,cloneT:R2(p.cloneT),cloneX:R(p.cloneX),cloneY:R(p.cloneY),
     shieldT:R2(p.shieldT),vortex190T:R2(p.vortex190T||0),step:R2(p.step),
@@ -29637,8 +29638,8 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     txt(status,192,90,10,'#5a7a9a');
     session.state.seats.forEach((s,i)=>{const x=118+i*92;
      disk(x,112,13,i===0?'#e0452f':'#37d67a');txt('🍅',x,112,13,cream);
-     txt(i===mySeat()?'你':s.name,x,132,10,'#33506e');
-     txt(s.kind==='human'?'真人':'等朋友',x,145,8.5,s.kind==='human'?'#2e9e5b':'#8aa4ba')});
+     txt(i===mySeat()?'你':s.name,x,129,10,'#33506e'); /*lobbyText309*/
+     txt(s.kind==='human'?'真人':'等朋友',x,141,8.5,s.kind==='human'?'#2e9e5b':'#8aa4ba')});
     if(mode==='host'&&session.state.seats[1].kind==='human'&&session.state.phase!=='playing'&&session.state.phase!=='over'){session.start(stage,null,prof)} /*knightLobby292朋友加入自动开打*/
     if(mode==='host'&&session.state.seats[1].kind!=='human'){
      txt('把房间码发给朋友,加入后自动开打',192,151,9.5,'#5a7a9a');
@@ -30106,5 +30107,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v308')){sessionStorage.setItem('pf-reload-v308','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v308').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v309')){sessionStorage.setItem('pf-reload-v309','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v309').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
