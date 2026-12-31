@@ -383,3 +383,4 @@
 | v284 | 主世界街机审计:东路合法装饰不删非法退成品/水族馆旧址地形按铺设恢复/客人路灯只读/房间码面板不自关连接/消消乐炸弹交换真爆+分段下落+重生保留种子/船钓连钓/第一竿折扣 | eastDeco284/aquaBase284/guestLamp284/qrPanel284/orchardBomb284 |
 | v285 | 街机联机审计:合成超时等房主20秒+终局补发/MQTT跨帧拼接多包全解/邀请退出撤销/合成恢复果序免倒计时/气球关后迟到补差/bye冲队列 | mergeFinal285/mqttBuf285/inviteCancel285/mergeSeq285/balloonLate285/byeFlush285 |
 | v286 | 骑士僵尸审计:僵尸选卡pending阶段清/观战队友幽灵自回场/终局快照慢速补发/零参与无奖励掉落胜场/厚外套armor同步/贯穿弧箭雨判定=视觉/热路径预计算/接管清换弹站位/暴击封顶假卡/终局文案/遮罩直触 | zombieChoose286/spectate286/overSnap286/zeroPart286/armorSnap286/arcDraw286 |
+| v287 | 审计:客人点按矿口绕守卫借房主日期刷矿/新日天气换季重随/未绑定客人假start劫持/斗地主叫抢顶AI座/ MQTT畸形包流失步/气球seq分数毒化/雪球快照半径冻屏 | guestCave287/weatherDay287/hostBind287/ddzBidSeat287/mqttBad287/balloonClamp287/snowClamp287 |
