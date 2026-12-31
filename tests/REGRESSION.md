@@ -382,3 +382,4 @@
 | v280 | 骑士/僵尸:第一波断点回滚波首防刷/触摸闪避序号/结算绑身份+参与度折算/回场补学构筑特殊/僵尸封顶满血转手雷/爆炸圈=判定圆/断线遮罩选卡不可点/站桩酸液递增/接管清技能运行时/震地触发=命中椭圆箭雨落点同组/僵尸结算字/热路径不分配 | knightCheckpoint280 dodgeSeq280 knightSettle280 buildShare280 zombieFake280 blastCircle280 modalBlock280 acidScale280 takeoverReset280 skillAim280 zombieOver280 perfHot280 |
 | v284 | 主世界街机审计:东路合法装饰不删非法退成品/水族馆旧址地形按铺设恢复/客人路灯只读/房间码面板不自关连接/消消乐炸弹交换真爆+分段下落+重生保留种子/船钓连钓/第一竿折扣 | eastDeco284/aquaBase284/guestLamp284/qrPanel284/orchardBomb284 |
 | v285 | 街机联机审计:合成超时等房主20秒+终局补发/MQTT跨帧拼接多包全解/邀请退出撤销/合成恢复果序免倒计时/气球关后迟到补差/bye冲队列 | mergeFinal285/mqttBuf285/inviteCancel285/mergeSeq285/balloonLate285/byeFlush285 |
+| v286 | 骑士僵尸审计:僵尸选卡pending阶段清/观战队友幽灵自回场/终局快照慢速补发/零参与无奖励掉落胜场/厚外套armor同步/贯穿弧箭雨判定=视觉/热路径预计算/接管清换弹站位/暴击封顶假卡/终局文案/遮罩直触 | zombieChoose286/spectate286/overSnap286/zeroPart286/armorSnap286/arcDraw286 |
