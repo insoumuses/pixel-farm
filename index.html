@@ -13586,7 +13586,8 @@ function mqttDecode45(bytes){
  const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
  if(b.length<2)return null;
  let i=1,len=0,shift=0,nb287=0;
- while(i<b.length){const x=b[i++];len|=(x&127)<<shift;shift+=7;nb287++;if(nb287>4||len>262144)return{bad287:true}; /*mqttBad287剩余长度畸形/超限关连接重连不流失步*/ if(!(x&128))break}
+ while(i<b.length){const x=b[i++];len|=(x&127)<<shift;shift+=7;nb287++;if(nb287>4)return{bad287:true}; /*mqttBad287剩余长度畸形关连接*/ if(!(x&128))break}
+ if(len>262144)return{skip293:i+len}; /*mqttSkip293超大包跳过整包不反复断线重连*/
  if(i>=b.length&&b.length>1&&(b[b.length-1]&128))return{incomplete285:true};
  if(i+len>b.length)return{incomplete285:true}; /*mqttBuf285不完整包等下一帧*/
  const type=b[0]>>4,body=b.slice(i,i+len);
@@ -13657,7 +13658,7 @@ function snapClamp238(kind,snap){ // snapClamp238客人快照零校验修复:畸
  arr('players');arr('events');
  if(kind==='snow'){arr('shots');arr('pickups');arr('teamScores');
   s.mode=s.mode==='2v2'?'2v2':'ffa';s.timeLeft=num238(s.timeLeft,0,1000);s.over=!!s.over;
-  for(const p of s.players){p.hp=num238(p.hp,0,1000);p.score=int238(p.score,0,1e7);
+  for(const p of s.players){p.x=num238(p.x,-200,2000,0);p.y=num238(p.y,-200,2000,0);p.r=num238(p.r,4,40,12); /*snowClamp293玩家坐标半径钳制*/ p.hp=num238(p.hp,0,1000);p.score=int238(p.score,0,1e7);
    p.ball=num238(p.ball,0,100);p.team=s.mode==='2v2'?(p.team?1:0):int238(p.team,0,3)} /*snowTeam276FFA保留座位色*/
   for(const sh of s.shots){sh.r=num238(sh.r,2,30,6);sh.x=num238(sh.x,-200,2000,0);sh.y=num238(sh.y,-200,2000,0);sh.vx=num238(sh.vx,-2000,2000,0);sh.vy=num238(sh.vy,-2000,2000,0);sh.team=int238(sh.team,0,3)} /*snowClamp287投射物半径坐标钳制防冻屏*/
   for(const pk of s.pickups){pk.x=num238(pk.x,-200,2000,0);pk.y=num238(pk.y,-200,2000,0)}
@@ -13706,7 +13707,7 @@ function mqttClient45(code,onMsg,onStatus){
  const topic='pixel-farm/v45/'+code;
  const clientId='pf-'+Math.random().toString(36).slice(2,12);
  let ws=null,closed=false,retry=0,pingT=null,queue=[],gen230=0,ready230=false,schedT243=null; // connack230+schedT243重连句柄
- let mqttBuf285=null;
+ let mqttBuf285=null,mqttSkip293=0,mqttBufAt293=0; /*mqttSkip293*/
  function connect(){
   if(closed)return;
   if(schedT243){clearTimeout(schedT243);schedT243=null}
@@ -13719,7 +13720,8 @@ function mqttClient45(code,onMsg,onStatus){
   const sock230=ws;ws.binaryType='arraybuffer';
   ws.onopen=()=>{if(myGen230!==gen230)return;try{sock230.send(mqttConnect45(clientId))}catch(e){}};
   ws.onmessage=e=>{if(myGen230!==gen230)return; // connack230旧socket迟到包不处理
-   let _buf282=mqttBuf285&&mqttBuf285.length?(()=>{const _c=new Uint8Array(mqttBuf285.length+new Uint8Array(e.data).length);_c.set(mqttBuf285);_c.set(new Uint8Array(e.data),mqttBuf285.length);return _c})():e.data;mqttBuf285=null;const _pk282=[];for(let _n282=0;_n282<64;_n282++){const _d282=mqttDecode45(_buf282);if(_d282&&_d282.bad287){mqttBuf285=null;try{sock230.close()}catch(e){}schedule();return} /*mqttBad287畸形包关连接走重连*/ if(!_d282||_d282.incomplete285){mqttBuf285=new Uint8Array(_buf282);if(mqttBuf285.length>262144){mqttBuf285=null;try{sock230.close()}catch(e){}schedule();return}break} /*mqttBuf285一帧多包全解+跨帧拼接*/ _pk282.push(_d282);if(!_d282.rest282||!_d282.rest282.length)break;_buf282=_d282.rest282}for(const d of _pk282){ /*mqttMulti282一帧多包*/
+   let _raw293=new Uint8Array(e.data);if(mqttSkip293>0){const _cut293=Math.min(mqttSkip293,_raw293.length);mqttSkip293-=_cut293;_raw293=_raw293.slice(_cut293);if(!_raw293.length)return} /*mqttSkip293跨帧丢弃超大包剩余*/ e={data:_raw293};
+   let _buf282=mqttBuf285&&mqttBuf285.length?(()=>{const _c=new Uint8Array(mqttBuf285.length+new Uint8Array(e.data).length);_c.set(mqttBuf285);_c.set(new Uint8Array(e.data),mqttBuf285.length);return _c})():e.data;mqttBuf285=null;const _pk282=[];for(let _n282=0;_n282<64;_n282++){const _d282=mqttDecode45(_buf282);if(_d282&&_d282.bad287){mqttBuf285=null;try{sock230.close()}catch(e){}schedule();return} /*mqttBad287畸形包关连接走重连*/ if(_d282&&_d282.skip293){mqttSkip293=Math.max(0,_d282.skip293-new Uint8Array(_buf282).length);mqttBuf285=null;break} /*mqttSkip293*/ if(!_d282||_d282.incomplete285){mqttBuf285=new Uint8Array(_buf282);if(!mqttBufAt293)mqttBufAt293=Date.now();if(mqttBuf285.length>262144||Date.now()-mqttBufAt293>10000){mqttBuf285=null;mqttBufAt293=0;try{sock230.close()}catch(e){}schedule();return}break} mqttBufAt293=0; /*mqttBuf285一帧多包全解+跨帧拼接*/ _pk282.push(_d282);if(!_d282.rest282||!_d282.rest282.length)break;_buf282=_d282.rest282}for(const d of _pk282){ /*mqttMulti282一帧多包*/
    if(d.type===2){ // CONNACK
     if(d.body&&d.body[1]!==0){onStatus&&onStatus('连接被拒绝,重连中…');try{sock230.close()}catch(e){}schedule();return} /*connack282*/
     retry=0;ready230=true;onStatus&&onStatus('已连接');
@@ -15617,15 +15619,14 @@ function ddzGuest48({id,send,now=()=>Date.now()}){
    if(m.t==='ddzFull'){st.full=true;if(st.onChange)st.onChange();return}
    if(m.t==='ddzErr'){st.err=m.why||'操作被拒绝';
     if(st.onErr)st.onErr(st.err);return}
-   if(m.t==='ddzPropFx'){st.propEvents.push({prop:m.prop,fromSeat:m.fromSeat,
-     toSeat:m.toSeat,id:m.id});if(st.onChange)st.onChange();return}
+   if(m.t==='ddzPropFx'){if(st.propEvents.length<24)st.propEvents.push({prop:String(m.prop||'').slice(0,16),fromSeat:clampSeat241(m.fromSeat),toSeat:clampSeat241(m.toSeat),id:String(m.id||'').slice(0,24)}); /*ddzClamp293 propEvents有界*/ if(st.onChange)st.onChange();return}
    if(m.t!=='ddzState')return;
-   if(!(m.seq>st.seq))return;st.seq=m.seq;
+   if(!(m.seq>st.seq)||m.seq>st.seq+100000)return;st.seq=m.seq; /*ddzClamp293 seq跳变拒绝*/
    if(clampSeat241(m.seat)>=0)st.seat=m.seat; // seat钳制0..2
    st.gameId241=typeof m.gameId241==='string'?m.gameId241.slice(0,40):st.gameId241;
    st.seats=Array.isArray(m.seats)?m.seats.slice(0,3).map(x=>x&&typeof x==='object'?{...x,name:String(x.name||'玩家').slice(0,16)}:{name:'玩家'}):st.seats; /*ddzClamp248 seats元素钳制*/st.started=!!m.started;
-   st.rematchVotes=m.rematchVotes||[];
-   st.deadline=m.deadlineIn?now()+m.deadlineIn:0;
+   st.rematchVotes=(Array.isArray(m.rematchVotes)?m.rematchVotes:[]).filter(v=>Number.isInteger(v)&&v>=0&&v<=2).slice(0,3); /*ddzClamp293*/
+   st.deadline=Number.isFinite(+m.deadlineIn)&&+m.deadlineIn>0?now()+Math.min(120000,+m.deadlineIn):0; /*ddzClamp293 deadlineIn有界*/
    if(m.g){const s=m.g; // 客人快照钳制:seat/finalMult/mult/winner/landlord/counts/myHand
     const ci241=(v,lo,hi,d)=>Number.isInteger(v)?Math.max(lo,Math.min(hi,v)):d;
     const counts241=[0,1,2].map(i=>ci241(Array.isArray(s.counts)?s.counts[i]:0,0,20,0));
@@ -19182,7 +19183,7 @@ function balloon95({seed,role='host',send=()=>{}}){
   applyRemote(m){ // balloonClamp287 seq/分数/id钳制,畸形包不毒化对账
    if(!m||typeof m!=='object')return;
    const seq287=typeof m.seq==='number'&&isFinite(m.seq)?Math.floor(m.seq):null;
-   if(seq287!=null&&(seq287<0||seq287>state.seq210+10000))return;
+   if(seq287!=null&&(seq287<0||seq287>state.seq210+200))return; /*balloonSeq293 seq跳变不毒化后续真包*/
    if(seq287!=null&&seq287<=state.seq210&&m.t!=='balloonReject')return;
    if(seq287!=null)state.seq210=seq287;
    const sc287=v=>Math.max(-500,Math.min(2000,Math.floor(+v)||0));
@@ -20483,7 +20484,7 @@ globalThis.__PF103={heartStory103,HEART103};
 function qrLink101(game,code){
  return inviteBase99()+'#PF101.'+game+'.'+code}
 function parseQr101(text,gameHint){
- const m=String(text||'').match(/#PF101\.([123])\.([A-Z0-9]{6})/i);
+ const m=String(text||'').match(/#PF101\.([123])\.([A-HJ-NP-Z2-9]{6})/i); /*roomCharset293二维码码字符集与生成/手输一致*/
  if(m)return{game:+m[1],code:m[2].toUpperCase()};
  const c=String(text||'').trim().toUpperCase().match(/^[A-HJ-NP-Z2-9]{6}$/); /*roomCode282字符集*/
  if(c)return{game:gameHint||3,code:c[0]};
@@ -25920,7 +25921,7 @@ function gameAdapter176(game,code291){
   setHandler(fn){gameHandlers176[game]=fn},
   close(){try{if(coopLive95)coopLive95.adapter.send({t:'inviteCancel285',game,code:code291})}catch(e){} /*inviteOwn291撤邀请带code不误撤新邀请*/ /*inviteCancel285退出撤邀请不进空局*/ delete gameHandlers176[game];
    if(currentGame176===game)currentGame176=null}}}
-function joinRole176(inv){return inv&&inv.from==='host'?'guest':'host'}
+function joinRole176(inv){return coopLive95?(coopLive95.role==='host'?'guest':'host'):(inv&&inv.from==='host'?'guest':'host')} /*inviteRole293角色由本地联机身份反推不信邀请自称防双房主*/
 const PF176={onInvite176:null};
 function route176(m){
  if(!m)return false;

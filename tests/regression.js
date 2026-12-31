@@ -9313,5 +9313,9 @@ console.log('== v239 光影缓存/实体池/帧率封顶/崩溃隔离 ==');
  for(const k of ['knightLobby292','knightCode292','reconnect292','deadDuo292','bossArena292','splitMono292','zombieAiFire292','supplyNear292','modalExit292'])has('v292'+k,k);
 }
 
+{ // v293联机通道审计
+ for(const k of ['inviteRole293','mqttSkip293','ddzClamp293','balloonSeq293','roomCharset293','snowClamp293'])has('v293'+k,k);
+}
+
 console.log(`\n回归结果: ${pass} 过 / ${fail} 败` + (fails.length ? ' — 失败: ' + fails.join('; ') : ''));
 process.exit(fail ? 1 : 0);
