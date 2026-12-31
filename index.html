@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v304">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v305">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -634,7 +634,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v304 · 2026-12-31'; /*badge294版本号与发布同步*/
+const VERSION='v305 · 2026-12-31'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -2052,7 +2052,7 @@ function orchardShuffleBoard(p){
   idx.forEach(i=>p.board[i]=fresh[i]);
   if(!orchardRuns(p.board,p).length&&orchardMove(p.board,p))return true
  }
- p.board=orig;return false // shuffle216:失败恢复原盘,调用方不扣道具
+ orig.forEach((v,i)=>p.board[i]=v);return false // shuffleFail305原地恢复不换数组引用
 }
 function orchardFreeSpots(p,filter){
  const out=[];
@@ -2335,7 +2335,7 @@ function orchardTurn(p,a,b,c){
    if(orchardGoalsDone(p))p.result='win';
    else if(!p.steps)p.result='lost';
   }
-  if(!p.result&&!orchardMove(grid,p)){orchardShuffleBoard(p);snap('mix',.45,{label:'无解，自动洗牌'})}
+  if(!p.result&&!orchardMove(grid,p)){const ok305=orchardShuffleBoard(p);snap('mix',.45,{label:ok305?'无解，自动洗牌':'这盘没解了，用道具或重开'})} /*shuffleFail305失败不假提示*/
  }
  function finishTurn(){
   if(p.belt&&!(p.mode!=='endless'&&orchardGoalsDone(p))){
@@ -2801,8 +2801,9 @@ function orchard(){
   box(x,y,w,h,'#372539','#442238');box(x,y,w,h-2,col,cream);
   txt(label,x+w/2,y+h/2-1,size,'#372539','center',w-4);hot.push({x,y,w,h,label,fn:()=>{m3sfx('click');fn()}})
  }
- function reset(){
+ function reset(){const carryProps305=p.mode==='level'?{...p.props}:null; /*orchardProp305通关补给/买的道具带到下一关*/
   p=p.mode==='endless'?(G.orchardFree=orchardFree()):p.mode==='timed'?(G.orchardTimed=orchardTimed()):(G.orchard=orchardLevel(p.level+(p.result==='win'?1:0)));
+  if(carryProps305)p.props={...p.props,...carryProps305};
   sel=-1;guide=false;hints=[];until=0;propSel=null;doorFirst=-1;particles=[];floats=[];save();chime(523,784)
  }
  function hint(){
@@ -5407,8 +5408,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v304'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v304'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v305'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v305'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13708,7 +13709,7 @@ function queue230(q,obj,pkt,now){ // queue230离线队列:实时包TTL500ms同�
 function mqttClient45(code,onMsg,onStatus){
  const topic='pixel-farm/v45/'+code;
  const clientId='pf-'+Math.random().toString(36).slice(2,12);
- let ws=null,closed=false,retry=0,pingT=null,queue=[],gen230=0,ready230=false,schedT243=null; // connack230+schedT243重连句柄
+ let ws=null,closed=false,retry=0,pingT=null,queue=[],gen230=0,ready230=false,schedT243=null,lastIn305=Date.now(); /*mqttWatch305*/ // connack230+schedT243重连句柄
  let mqttBuf285=null,mqttSkip293=0,mqttBufAt293=0; /*mqttSkip293*/
  function connect(){
   if(closed)return;
@@ -13721,9 +13722,9 @@ function mqttClient45(code,onMsg,onStatus){
   try{ws=new WebSocket(brokerFor45(code),['mqtt'])}catch(e){schedule();return}
   const sock230=ws;ws.binaryType='arraybuffer';
   ws.onopen=()=>{if(myGen230!==gen230)return;try{sock230.send(mqttConnect45(clientId))}catch(e){}};
-  ws.onmessage=e=>{if(myGen230!==gen230)return; // connack230旧socket迟到包不处理
+  ws.onmessage=e=>{if(myGen230!==gen230)return;lastIn305=Date.now(); /*mqttWatch305入站看门狗*/ // connack230旧socket迟到包不处理
    let _raw293=new Uint8Array(e.data);if(mqttSkip293>0){const _cut293=Math.min(mqttSkip293,_raw293.length);mqttSkip293-=_cut293;_raw293=_raw293.slice(_cut293);if(!_raw293.length)return} /*mqttSkip293跨帧丢弃超大包剩余*/ e={data:_raw293};
-   let _buf282=mqttBuf285&&mqttBuf285.length?(()=>{const _c=new Uint8Array(mqttBuf285.length+new Uint8Array(e.data).length);_c.set(mqttBuf285);_c.set(new Uint8Array(e.data),mqttBuf285.length);return _c})():e.data;mqttBuf285=null;const _pk282=[];for(let _n282=0;_n282<64;_n282++){const _d282=mqttDecode45(_buf282);if(_d282&&_d282.bad287){mqttBuf285=null;try{sock230.close()}catch(e){}schedule();return} /*mqttBad287畸形包关连接走重连*/ if(_d282&&_d282.skip293){mqttSkip293=Math.max(0,_d282.skip293-new Uint8Array(_buf282).length);mqttBuf285=null;break} /*mqttSkip293*/ if(!_d282||_d282.incomplete285){mqttBuf285=new Uint8Array(_buf282);if(!mqttBufAt293)mqttBufAt293=Date.now();if(mqttBuf285.length>262144||Date.now()-mqttBufAt293>10000){mqttBuf285=null;mqttBufAt293=0;try{sock230.close()}catch(e){}schedule();return}break} mqttBufAt293=0; /*mqttBuf285一帧多包全解+跨帧拼接*/ _pk282.push(_d282);if(!_d282.rest282||!_d282.rest282.length)break;_buf282=_d282.rest282}for(const d of _pk282){ /*mqttMulti282一帧多包*/
+   let _buf282=mqttBuf285&&mqttBuf285.length?(()=>{const _c=new Uint8Array(mqttBuf285.length+new Uint8Array(e.data).length);_c.set(mqttBuf285);_c.set(new Uint8Array(e.data),mqttBuf285.length);return _c})():e.data;mqttBuf285=null;const _pk282=[];for(let _n282=0;_n282<512;_n282++){ /*mqttFrame305上限提高+剩余回存*/const _d282=mqttDecode45(_buf282);if(_d282&&_d282.bad287){mqttBuf285=null;try{sock230.close()}catch(e){}schedule();return} /*mqttBad287畸形包关连接走重连*/ if(_d282&&_d282.skip293){const _bl305=new Uint8Array(_buf282).length;if(_d282.skip293<_bl305){_buf282=new Uint8Array(_buf282).slice(_d282.skip293);continue} /*mqttFrame305超大包同帧后续包继续解*/ mqttSkip293=Math.max(0,_d282.skip293-_bl305);mqttBuf285=null;break} /*mqttSkip293*/ if(!_d282||_d282.incomplete285){mqttBuf285=new Uint8Array(_buf282);if(!mqttBufAt293)mqttBufAt293=Date.now();if(mqttBuf285.length>262144||Date.now()-mqttBufAt293>10000){mqttBuf285=null;mqttBufAt293=0;try{sock230.close()}catch(e){}schedule();return}break} mqttBufAt293=0; /*mqttBuf285一帧多包全解+跨帧拼接*/ _pk282.push(_d282);if(!_d282.rest282||!_d282.rest282.length)break;_buf282=_d282.rest282}if(_pk282.length>=512&&_buf282&&new Uint8Array(_buf282).length&&_pk282[_pk282.length-1].rest282&&_pk282[_pk282.length-1].rest282.length)mqttBuf285=_pk282[_pk282.length-1].rest282; /*mqttFrame305剩余字节回存不丢*/ for(const d of _pk282){ /*mqttMulti282一帧多包*/
    if(d.type===2){ // CONNACK
     if(d.body&&d.body[1]!==0){onStatus&&onStatus('连接被拒绝,重连中…');try{sock230.close()}catch(e){}schedule();return} /*connack282*/
     retry=0;ready230=true;onStatus&&onStatus('已连接');
@@ -13731,7 +13732,7 @@ function mqttClient45(code,onMsg,onStatus){
     const now230=Date.now();for(const q of queue)if(now230-q.at<=q.ttl)try{sock230.send(q.pkt)}catch(err){}
     queue=[];
     clearInterval(pingT);
-    pingT=setInterval(()=>{if(myGen230===gen230)try{sock230.send(new Uint8Array([0xC0,0]))}catch(err){}},25000);
+    lastIn305=Date.now();pingT=setInterval(()=>{if(myGen230!==gen230)return;if(Date.now()-lastIn305>45000){try{sock230.close()}catch(e){}schedule();return} /*mqttWatch305半开连接主动重连*/ try{sock230.send(new Uint8Array([0xC0,0]))}catch(err){}},25000);
    }else if(d.type===3&&d.topic===topic){
     try{onMsg(JSON.parse(d.payload))}catch(err){}
    }}}; /*mqttMulti282*/
@@ -13948,7 +13949,7 @@ function session45({role,id,send,now=()=>Date.now()}){ // gidSeq238合成对称g
    }else if(m.t==='rematch'){
     state.rematchOpp=true;api.checkRematch();
    }else if(m.t==='bye'){
-    if(state.phase==='playing'){if(now()-(state.startedAt226||0)>20000&&state.myScore>0)state.phase='won';else{state.phase='draw';state.cancelled264=true}} /*mergeByeGate226 mergeBye264秒退取消不发奖防循环刷*/
+    if(state.phase==='playing'){if(now()-(state.startedAt226||0)>20000&&state.myScore>0){state.phase='won';state.final244=role} /*mergeLeave305bye终局标记hello可带*/else{state.phase='draw';state.cancelled264=true;state.final244='draw'}} /*mergeByeGate226 mergeBye264秒退取消不发奖防循环刷*/
    }},
   checkRematch(){
    if(state.rematchMe&&state.rematchOpp&&role==='host')hostBegin238()},
@@ -14023,6 +14024,7 @@ function suikaBattle45(role,code,client95){
  let activePtr=null,aiming=false,rewarded=false,staleWarned=false;
  let propFly57=[],propCd57=0,propSel60=null; // v57:互动道具 v60:选中态
  const session=session45({role,id:myId,send:m=>client.send(m)});
+ try{if(role==='host'&&code)session.state.hostSeq238=Math.max(session.state.hostSeq238||0,parseInt(sessionStorage.getItem('merge-hostseq305-'+code))||0)}catch(e){} /*mergeHostSeq305刷新hostSeq不回退*/
  let hostResume297=null;try{if(role==='host'&&code){const sv297=JSON.parse(sessionStorage.getItem('merge-host297-'+code)||'null');if(sv297&&Date.now()-sv297.at<200000&&sv297.gid){hostResume297=sv297;Object.assign(session.state,{phase:'playing',seed:sv297.seed,gid238:sv297.gid,hostSeq238:sv297.hostSeq||1,peer238:sv297.peer,myScore:sv297.myScore||0,oppScore:sv297.oppScore||0,oppBodies:bodiesClamp238(sv297.oppBodies),oppSeq285:sv297.oppSeq||0,startedAt226:sv297.startedAt,lastSeen:Date.now(),resumeBodies279:bodiesClamp238(sv297.ownBodies),resumeSeq285:sv297.seqIdx||0})}}}catch(e){} /*mergeHost297房主刷新恢复对局不把客人当新局清盘*/
  let lastGid238=null;
  const onMsg95=m=>{
@@ -14044,7 +14046,7 @@ function suikaBattle45(role,code,client95){
  }
  if(hostResume297){lastGid238=session.state.gid238;beginRound();banner=['↩️ 已恢复对局,等朋友重连…',2.5]} /*mergeHost297*/
  function finish(result){
-  if(rewarded)return;rewarded=true;try{sessionStorage.removeItem('merge-host297-'+code)}catch(e){} /*mergeFinalClear302终局清房主快照不复活*/ if(session.state.gid238&&!settleOnce241('merge',session.state.gid238,role)){banner=['这局已经结算过啦',2];return} // suikaFinish207 mergeFinalClear302持久幂等
+  if(rewarded)return;rewarded=true;try{sessionStorage.removeItem('merge-host297-'+code);if(role==='host')sessionStorage.setItem('merge-hostseq305-'+code,String(session.state.hostSeq238||0))}catch(e){} /*mergeHostSeq305*/ /*mergeFinalClear302终局清房主快照不复活*/ if(session.state.gid238&&!settleOnce241('merge',session.state.gid238,role)){banner=['这局已经结算过啦',2];return} // suikaFinish207 mergeFinalClear302持久幂等
   const gold=session.state.cancelled264?0:arcadeGold32(result==='won'?60:result==='draw'?30:15);save(); /*mergeBye264*/
   banner=[session.state.cancelled264?'对方离开了,这局不算':result==='won'?'🏆 你赢啦 +'+gold+'金':result==='draw'?'🤝 平局 +'+gold+'金':'💪 输了 +'+gold+'金',3];
  }
@@ -14200,7 +14202,7 @@ function suikaBattle45(role,code,client95){
    txt(banner[0],192,48,11,sun,'center',152); /*banner257不压标题*/
   }
  }
- function leave45(){
+ function leave45(){try{sessionStorage.removeItem('merge-host297-'+code)}catch(e){} /*mergeLeave305主动离开清快照不复活*/
   try{session.bye()}catch(e){}
   client.close();exitScene();arcadeMenu100()} /*exitBack257*/
  wake();enterScene(paint,()=>{},false);registerCleanup243(()=>{try{session.bye()}catch(e){}try{client.close()}catch(e){}}); /*cleanup267合成异常退出清连接*/
@@ -15725,6 +15727,7 @@ function ddzHostLobby48(code,client95){
   ctrl.tick();
   ddzScene47(ctrl)}
  setPanelLeave216('🏠 斗地主房间',ddzLobbyCleanup216);
+ const lobbyTick305=setInterval(()=>{if(entered||left216||host.state.started){clearInterval(lobbyTick305);return}host.tick()},2000); /*lobbyExpire305大厅周期清理静默断线*/
  render()}
 function ddzGuestLobby48(code,client95){
  let id=null;try{id=sessionStorage.getItem('ddz-id233-'+code)}catch(e){} // ddzSeatPersist233刷新后同id夺回原座
@@ -19205,12 +19208,13 @@ function balloon95({seed,role='host',send=()=>{}}){
    if(m.t==='balloonHit'&&id287!=null&&(m.by==='host'||m.by==='guest')){state.hit[id287]=m.by;delete state.pending210[id287]}
    if(m.t==='balloonReject'&&id287!=null){delete state.pending210[id287];if(m.why282==='hit')state.hit[id287]='host'} /*rejectReason282*/ /*balloonReject276*/}}} 
 let balloonLive95=null;const balloonQueue291=new Set(); /*balloonQueue291排队按gid去重*/
-let balloonLate285=null; /*balloonLate285关后迟到裁定补差*/
+let balloonLate285=null;const balloonCancel305=new Set(); /*balloonCancel305排队start可被终局取消*/
 function balloonNet95(m,role){
  if(!m)return;
+ if((m.t==='balloonEnd'||m.t==='balloonFinal')&&m.gid&&balloonQueue291.has(m.gid)){balloonCancel305.add(m.gid);return} /*balloonCancel305*/
  if(balloonLate285&&Date.now()<balloonLate285.until&&(m.t==='balloonFinal'||m.t==='balloonEnd')&&m.gid===balloonLate285.live.gid){const lv285=balloonLate285.live;balloonLate285=null;lv285.game.applyRemote(m);const mine285=lv285.game.state.scores.guest;const diff285=Math.max(0,Math.min(70,Math.round(mine285/8))-Math.min(70,Math.round((lv285.paidMine270||0)/8)));if(diff285>0){const g285=arcadeGold32(diff285);lv285.paidMine270=mine285;save();say('🎈 最后一镖裁定到了，补发奖金 +'+g285+'金')}return} /*balloonLate285*/
  if(m.t==='balloonBusy257'&&role==='guest'){say('🎈 朋友正忙，稍后再喊他打气球');return} /*balloonBusy257*/
- if(m.t==='balloonStart'&&role==='guest'){if(m.gid&&Array.isArray(G.settle241)&&G.settle241.includes('balloon|'+m.gid+'|guest')){say('🎈 那局气球已经结算啦');return} /*balloonSettle291已结算gid不重开*/ if(m.sentAt276&&Date.now()-m.sentAt276>25000){say('🎈 那局气球已经结束啦');return} /*balloonQueue276过期不假开局*/ if((scene||open)&&!balloonLive95){say('🎈 朋友开了气球局，你先玩完当前这一局');const m270=m;if(balloonQueue291.has(m270.gid))return;balloonQueue291.add(m270.gid);let n270=0;const iv277=setInterval(()=>{if(++n270>35||balloonLive95){clearInterval(iv277);balloonQueue291.delete(m270.gid);return}if(!scene&&!open){clearInterval(iv277);balloonQueue291.delete(m270.gid);if(m270.sentAt276&&Date.now()-m270.sentAt276>20000)say('🎈 那局气球已经结束啦');else if(coopLive95)balloonNet95(m270,role);else say('🎈 同游已结束，气球局取消')} /*balloonQueue279 balloonQueue291排队去重+剩余不足作废*/},800);return} /*balloonGuard248 balloonInvite270忙碌排队重试不丢start*/ // balloonGid228旧start不覆盖进行中局
+ if(m.t==='balloonStart'&&role==='guest'){if(m.gid&&Array.isArray(G.settle241)&&G.settle241.includes('balloon|'+m.gid+'|guest')){say('🎈 那局气球已经结算啦');return} /*balloonSettle291已结算gid不重开*/ if(m.sentAt276&&Date.now()-m.sentAt276>25000){say('🎈 那局气球已经结束啦');return} /*balloonQueue276过期不假开局*/ if((scene||open)&&!balloonLive95){say('🎈 朋友开了气球局，你先玩完当前这一局');const m270=m;if(balloonQueue291.has(m270.gid))return;balloonQueue291.add(m270.gid);let n270=0;const iv277=setInterval(()=>{if(balloonCancel305.has(m270.gid)){balloonCancel305.delete(m270.gid);clearInterval(iv277);balloonQueue291.delete(m270.gid);say('🎈 那局气球已经结束啦');return} /*balloonCancel305*/ if(++n270>35||balloonLive95){clearInterval(iv277);balloonQueue291.delete(m270.gid);return}if(!scene&&!open){clearInterval(iv277);balloonQueue291.delete(m270.gid);if(m270.sentAt276&&Date.now()-m270.sentAt276>20000)say('🎈 那局气球已经结束啦');else if(coopLive95)balloonNet95(m270,role);else say('🎈 同游已结束，气球局取消')} /*balloonQueue279 balloonQueue291排队去重+剩余不足作废*/},800);return} /*balloonGuard248 balloonInvite270忙碌排队重试不丢start*/ // balloonGid228旧start不覆盖进行中局
   if(balloonLive95&&!balloonLive95.over&&balloonLive95.gid!==m.gid)return;
   balloonScene95({seed:m.seed,role:'guest',gid:m.gid,t0:Math.max(0,Math.min(29,(+m.t0||0)+(m.sentAt276?Math.max(0,(Date.now()-m.sentAt276)/1000):0)))}) /*balloonT0282排队时钟同步*/}
  else if(m.t==='balloonReq'&&role==='host'&&coopLive95){if((scene||open)&&!balloonLive95){say('🎈 朋友想打气球，你先玩完当前这一局');coopLive95.adapter.send({t:'balloonBusy257'});return} /*balloonBusy257忙碌回包不静默丢*/
@@ -19220,7 +19224,7 @@ function balloonNet95(m,role){
   balloonScene95({seed,role:'host',gid})}
  else if(balloonLive95){
   if(balloonLive95.gid&&m.gid!==balloonLive95.gid)return; // balloonGid228串局包全丢
-  if(m.t==='balloonEnd'&&balloonLive95.role==='host'){balloonLive95.end210=true;return}
+  if(m.t==='balloonEnd'&&balloonLive95.role==='host'){balloonLive95.end210=true;if(balloonLive95.over&&coopLive95)coopLive95.adapter.send({t:'balloonFinal',gid:balloonLive95.gid,scores:balloonLive95.game.state.scores,seq:balloonLive95.game.state.seq210});return} /*balloonFinalResend305已终局收到end重发final*/
   if(m.t==='balloonShoot'&&balloonLive95.role==='host'){
    const r=balloonLive95.game.shoot(m.id,'guest',balloonLive95.t);
    coopLive95.adapter.send({t:r.ok?'balloonHit':'balloonReject',why282:r.ok?'hit':(balloonLive95.game.state.hit[m.id]?'hit':'retry'),id:m.id,by:'guest',gid:balloonLive95.gid, /*rejectReason282*/
@@ -20152,7 +20156,7 @@ function ninja100({seed=1}={}){
     else if(f.special==='double')state.doubleT=sp.dur;
     else{state.frenzyT=sp.dur;state.spawnT=0;
      // 狂欢期间没有炸弹:场上已有炸弹立刻变成普通水果
-     for(const b of state.fruits)if(b.bomb){b.bomb=false;b.tier=1;
+     for(const b of state.fruits)if(b.bomb){b.bomb=false;b.tier=1;b.r=NINJA_SIZE112[1]; /*ninjaRadius305视觉判定一致*/
       juice(b.x,b.y,'#ff5f9e',8)}}
     state.flash=Math.max(state.flash,.18);
     state.pops.push([192,66,sp.icon+' '+sp.name+'! '+
@@ -21809,6 +21813,7 @@ function snowSession116({role,id,send,now=()=>Date.now()}){
    if(!m||m.from===id)return;
    if(role==='host'){
     if(m.t==='hello'){
+     if(state.phase==='lobby')state.seats.forEach((s,i)=>{if(i!==state.mySeat&&s.kind==='human'&&state.lastSeen[i]&&now()-state.lastSeen[i]>10000){s.kind='ai';s.id=null}}); /*lobbyExpire305大厅静默断线释放座位*/
      const exist=state.seats.findIndex(s=>s.id===m.from);
      if(exist>=0){state.lastSeen[exist]=now();
       send({t:'welcome',from:id,gid:state.gid238,to:m.from,seat:exist,mode:state.mode,seats:roster()});
@@ -30093,5 +30098,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v304')){sessionStorage.setItem('pf-reload-v304','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v304').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v305')){sessionStorage.setItem('pf-reload-v305','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v305').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
