@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v277">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v278">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -633,7 +633,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v277 · 2026-12-31';
+const VERSION='v278 · 2026-12-31';
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -4165,7 +4165,7 @@ function layer(n){
 function reveal(m,r){for(let i=0;i<77;i++)if(adj(i,m.pos)<=r&&!m.seen[i])m.seen[i]=1}
 function clue(m){
  const k=m.lamps===2?'gate':'lamp';
- let i=m.cells.map((_,i)=>i).filter(i=>m.cells[i]===k).sort((a,b)=>adj(a,m.pos)-adj(b,m.pos))[0];
+ let i=m.cells.map((_,i)=>i).filter(i=>m.cells[i]===k&&(k!=='lamp'||m.seen[i]!==2)) /*lampClue278已亮灯不指*/.sort((a,b)=>adj(a,m.pos)-adj(b,m.pos))[0];
  const dx=i%11-m.pos%11,dy=(i/11|0)-(m.pos/11|0);
  return (k==='gate'?'升降机':'灯塔')+' '+(dx?(dx>0?'东':'西')+Math.abs(dx):'')+(dy?(dy>0?'南':'北')+Math.abs(dy):'')
 }
@@ -5402,8 +5402,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v277'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v277'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v278'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v278'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -5467,8 +5467,8 @@ function normalizeFree171(r){if(!r)return r;r.items=r.items||{};
  const rooms=['living','bedroom','kitchen','bathroom'];
  r.free171=(Array.isArray(r.free171)?r.free171:[]).filter(f=>f&&Number.isInteger(f.id)&&f.id>=0&&f.id<furniture.length&&rooms.includes(f.room)&&
   Number.isFinite(f.x)&&Number.isFinite(f.y)&&f.x>=PLACE_RANGE171.x0&&f.x<=PLACE_RANGE171.x1&&f.y>=PLACE_RANGE171.y0&&f.y<=PLACE_RANGE171.y1&&
-  !(f.id===2&&f.room!=='bedroom')).slice(0,60).map((f,i)=>({id:f.id,room:f.room,
-   x:Math.round(f.x/6)*6,y:Math.round(f.y/6)*6,rot:rotate171(f.rot||0,0),u:f.u||('f171-'+i)}));
+  !(f.id===2&&f.room!=='bedroom')).slice(0,240).map((f,i)=>({id:f.id,room:f.room, /*freeKeep278不静默删家具*/
+   x:Math.round(f.x/2)*2,y:Math.round(f.y/2)*2,rot:rotate171(f.rot||0,0),u:f.u||('f171-'+i)}));
  return r}
 function placeFreeValid171(room,id,x,y,r,ignore=-1){ // v171:整间地板自由摆放,只禁真冲突
  if(x<PLACE_RANGE171.x0||x>PLACE_RANGE171.x1||y<PLACE_RANGE171.y0||y>PLACE_RANGE171.y1)return '摆在房间地板范围内';
@@ -6026,7 +6026,8 @@ function room(host=-1,startRoom126,startPos147,visit237){
   // placeFine205:整间地板自由摆放,2px细吸附
   const sx=Math.round(x/2)*2,sy=Math.round(y/2)*2;
   if(Math.hypot(sx-px,sy-py)<20){note='先走开一点，别把家具压在自己身上';return false}
-  if(mode==='place'){
+  if(mode==='place'){ /*freeKeep278上限明示*/
+   if(free171().length>=240){note='自由摆放已达240件，先收起一件再摆';return false}
    if(chosen>=8&&!G.bag[furniture[chosen]]){note='背包里没有这件装饰';return false}
    const bad=placeFreeValid171(curRoom126,chosen,sx,sy,r);if(bad){note=bad;return false}
    if(chosen>=8)G.bag[furniture[chosen]]--;
@@ -6788,7 +6789,7 @@ const seasonal15=[['胡萝卜','草莓','野花','蜂蜜'],['玉米','番茄','�
 const pool=[...seasonal15,...seasonal15,...crop,'木材','小鱼','蜂蜜','野花','蘑菇'].filter(it=>PRICE[it]!=null&&(typeof wishObtainable65!=='function'||wishObtainable65(it))); // vqObtain219当天拿不到的不进全村委托
 if(!pool.length)pool.push('木材');
 const item=pool[(G.day*3+1+s*7)%pool.length];
-G.vq={item,qty:Math.min(PRICE[item]>50?2:item==='木材'?8:3,Math.max(1,(G.bag[item]||0)+(item==='蜂蜜'?Object.values(deco()).filter(d=>d.t===6&&d.ready).length:item==='鸡蛋'?animals().filter(a=>a.t===0).length:CROPS.some(c=>c[0]===item)?(G.bag[item]||0):99) /*vqQty275作物数量不超背包当天可得*/)),day:G.day, /*wishGrow261数量不超过当天可得*/done:false,season:s,tag:SEASON_TAG15[s]}; // v15:全村委托按生成当天季节,已生成的不因换季改动
+G.vq={item,qty:Math.min(PRICE[item]>50?2:item==='木材'?8:3,Math.max(1,(G.bag[item]||0)+(item==='蜂蜜'?Object.values(deco()).filter(d=>d.t===6&&d.ready).length:item==='鸡蛋'?animals().filter(a=>a.t===0).length:CROPS.some(c=>c[0]===item)?Object.values(G.soil||{}).filter(v=>v&&CROPS[v.c]&&CROPS[v.c][0]===item&&v.g>=CROPS[v.c][3]).length:99) /*vqQty278成熟作物才算当天可得 vqQty275作物数量不超背包当天可得*/)),day:G.day, /*wishGrow261数量不超过当天可得*/done:false,season:s,tag:SEASON_TAG15[s]}; // v15:全村委托按生成当天季节,已生成的不因换季改动
   save()
  }
  return G.vq
@@ -7249,6 +7250,7 @@ function buildValid(h,x,y){
   const other=built(tx,ty);
   if(other&&!(buildPlace&&buildPlace.move&&other===h))return '这里已经有建筑了';
   if(doorFronts.some(([dx,dy])=>dx===tx&&dy===ty))return '别挡住人家门口';
+  if(typeof aquaPos159==='function'){const d=aquaPos159().door;if(d[0]===tx&&d[1]===ty)return '别堵水族馆门口'} /*aquaDoor278*/
   if(Math.floor(G.x/16)===tx&&Math.floor(G.y/16)===ty)return '你正站在这里，退开一点';
   if(NPC.some((_,i)=>!npcHome(i)&&Math.floor((where(i)[0]*16+8)/16)===tx&&Math.floor((where(i)[1]*16+8)/16)===ty))return '有村民站在这里';
   if(animals().some(a=>a.x&&Math.floor(a.x/16)===tx&&Math.floor(a.y/16)===ty))return '有小动物在这里';
@@ -7908,7 +7910,7 @@ nextDay=function(){
    if(!p.fed)score=0;
    a.q=score>=4?2:score>=2?1:0;
   }
-  if(season()===3&&ranchLv()>=2&&AN[a.t][4]&&a.age>=AN[a.t][3]&&p.fed&&!a.ready&&(a.t==4?++a.cd:a.cd)>=AN[a.t][6]){a.ready=true; /*warmLamp252*/a.qRolled225=0} // warmLamp225保温灯只解冬季停产,仍走产物间隔
+  if(season()===3&&ranchLv()>=2&&AN[a.t][4]&&a.age>=AN[a.t][3]&&p.fed&&!a.ready&&(a.t==4?++a.cd:a.cd)>=AN[a.t][6]){a.ready=true; /*warmLamp252 warmQuality278当天判品质*/a.qRolled225=1;{let score=(p.love>=70?2:p.love>=40?1:0)+(p.treat?1:0)+(p.clean>=70?1:0)+(ranchLv()>=2&&Math.random()<.3?1:0);if(!p.fed)score=0;a.q=score>=4?2:score>=2?1:0}} // warmLamp225保温灯只解冬季停产,仍走产物间隔
  });
  if(G.hatch){G.hatch.days--;if(G.hatch.days<=0){
    if(animals().filter(a=>AN[a.t][2]===AN[G.hatch.t][2]).length>=(typeof cap37==='function'?cap37(AN[G.hatch.t][2]):ranchCap(AN[G.hatch.t][2]))){ /*hatchCap266含建筑等级容量*/
@@ -12359,7 +12361,8 @@ function pickB36(i){
 pickB=function(i){pickB36(i)};
 const bar36base=bar.onclick;
 bar.onclick=function(){moving36=null;bar36base()};
-function decoValid36(x,y,t,ignoreKey){
+function decoValid36(x,y,t,ignoreKey){ /*aquaDoor278水族馆门前不堵*/
+ if(typeof aquaPos159==='function'){const d=aquaPos159().door;if(d[0]===x&&d[1]===y)return '别堵水族馆门口'}
  if(x>=53&&x<=61&&y>=2&&y<=13)return '矿区不能放装饰'; // mineRefund275迁移区禁放
  if(npcField166(x,y))return '这是阿梅的田，不能放东西'; // v166:玩家不能耕种NPC田
  const k=x+','+y,D=deco();
@@ -12689,6 +12692,7 @@ function buildValid37(h,x,y,ignoreSelf){
   if(deco()[k])return '这里有你布置的装饰';
   if(built(tx,ty))return '这里已经有鸡舍/畜棚了';
   if(!ignoreSelf&&farmhouseAt27(tx,ty))return '小屋已经在这里了';
+  if(typeof aquaPos159==='function'){const d=aquaPos159().door;if(d[0]===tx&&d[1]===ty)return '别堵水族馆门口'} /*aquaDoor278*/
   if(Math.floor(G.x/16)===tx&&Math.floor(G.y/16)===ty)return '你正站在这里，退开一点';
   if(animals().some(a=>a.x&&Math.floor(a.x/16)===tx&&Math.floor(a.y/16)===ty))return '有小动物在这里';
  }
@@ -13492,11 +13496,12 @@ const FEED44=[
  {id:'buyfeed2',cat:'购买',name:'买高级饲料×3',icon:()=>'feed2',g:90,mat:{},
   fx:()=>'高级饲料有 '+(G.feed2||0)+' 份 · 提好感品质',verb:'买',unit:'份',
   make:n=>{G.feed2=(G.feed2||0)+3*n;return '✨ 高级饲料 +'+3*n+'（有 '+G.feed2+' 份）'}}];
-function feedCraft44(tab,from){
+function feedCraft44(tab,from){ /*guestFeed278客人只能制作不能购买*/
  injectStyle41();
+ const guestFeed278=typeof guest110==='function'&&guest110(); if(guestFeed278&&tab==='购买')tab='制作';
  if(tab)feedTab44=tab;tab=feedTab44;
  if(from)feedFrom44=from;
- const cats=['全部','制作','购买'];
+ const cats=guestFeed278?['制作']:['全部','制作','购买'];
  const icons={'全部':'🌾','制作':'🧪','购买':'🛒'};
  const tabs=cats.map(t=>[(t===tab?'● ':'')+icons[t]+t+' '+
   FEED44.filter(f=>t==='全部'||f.cat===t).length,()=>feedCraft44(t)]);
@@ -13504,12 +13509,13 @@ function feedCraft44(tab,from){
   '<br>饲料有 '+(G.feed||0)+' 份 · 高级饲料 '+(G.feed2||0)+' 份。金边=现在能做/能买，点卡片看详情。',
   [...tabs,['↩ 返回',feedFrom44==='bag'?bagPanel15:feedFrom44==='feeder'?feederPanel92:feedFrom44==='ranch120'?ranchOne120:hutPanel37]]); // v92:从喂食机来就回喂食机
  head42();
- grid44(FEED44.filter(f=>tab==='全部'||f.cat===tab).map(f=>{
+ grid44(FEED44.filter(f=>(!guestFeed278||f.cat==='制作')&&(tab==='全部'||f.cat===tab)).map(f=>{
   const can=has(f.g,f.mat);
   return card44({icon:icon44(f.icon()),name:f.name,can,ing:matHtml44(f.g,f.mat),
    fx:f.fx()+(can?' · 可'+f.verb:' · 还差'+missing44(f.g,f.mat).join('、')),
    onTap:()=>feedDetail44(f)})}))}
-function feedDetail44(f){
+function feedDetail44(f){ /*guestFeed278*/
+ if(f.cat==='购买'&&typeof guest110==='function'&&guest110())return say('👀 参观中不能购买，先离开朋友的村子');
  injectStyle41();
  const can=has(f.g,f.mat);
  const mat3=Object.fromEntries(Object.entries(f.mat).map(([k,v])=>[k,v*3]));
@@ -16209,9 +16215,9 @@ function wishObtainable65(item){
  if(item==='肥料')return true; // 木3石2可制作,材料商店有
  if(item==='水草')return true; // 钓鱼可捞
  if(item==='鱼饵')return !(G.helpDay&&G.helpDay[1]===G.day); // 每天第一次帮老周忙送鱼饵
- if(item==='鸡蛋')return !!(G.coop&&animals().some(a=>a.t===0));
+ if(item==='鸡蛋')return !!(G.coop&&animals().some(a=>a.t===0&&a.age>=AN[a.t][3]&&a.ready)); /*wishObtain278成年且有蛋*/
  if(item==='蜂蜜')return Object.values(deco()).some(d=>d.t===6&&d.ready);
- if(item==='草莓酱')return (G.bag&&G.bag['草莓']>0)||season()===0;
+ if(item==='草莓酱')return (G.bag&&G.bag['草莓']>0)||Object.values(G.soil||{}).some(v=>v&&CROPS[v.c]&&CROPS[v.c][0]==='草莓'&&v.g>=CROPS[v.c][3]); /*wishObtain278无草莓不生成草莓酱*/
  return true;
 }
 const todaysWish65base=todaysWish;
@@ -18336,7 +18342,8 @@ globalThis.__PF84={rodChat84};
 // 上下船过渡/召回取消、公园骑乘/秋千/坐姿/自动走路清除、钓鱼小按钮
 // 隐藏复位;船上也能快速旅行。再加hud安全网:人已在远离船的陆地上还
 // 残留骑船/船钓(任何遗漏的传送路径),刷新即自愈,不把页面带回家。
-function clearTransient87(keepBoat){
+function clearTransient87(keepBoat){ /*boatBait278清理退饵*/
+ if(boatFish78&&boatFish78.bait&&(boatFish78.phase==='cast'||boatFish78.phase==='wait'))G.bait=(G.bait||0)+1;
  boatFish78=null;boatFishCombo78=0;
  if(G.boat&&!keepBoat)G.boat.riding=false; // 船留在原水面,点船/召回再上
  boatVX29=boatVY29=0;sail29=null;sailMarker31=null;
@@ -29989,5 +29996,5 @@ globalThis.__PF237={homeSnap237,homeClamp237,applyHome237,applyNpc237,npcInterp2
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v277')){sessionStorage.setItem('pf-reload-v277','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v277').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v278')){sessionStorage.setItem('pf-reload-v278','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v278').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
