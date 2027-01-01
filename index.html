@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v326">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v327">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -650,7 +650,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v326 · 2027-01-01'; /*badge294版本号与发布同步*/
+const VERSION='v327 · 2027-01-01'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -3553,6 +3553,13 @@ function suikaStep(bodies,dt,events){
  // v26:睡果不再是无限质量墙——位置修正时以 30% 柔顺度让位,重压下果堆能慢慢
  // 压缩/挤开;被挤动超过 3px 自动醒来(见睡眠段)。速度求解仍跳过睡果,不弹射。
  const invM=b=>(b.sleep?.12:1)/mass(b); // steady326睡果近乎冻结不被顶抖
+ const clampBounds327=()=>{for(const b of bodies){if(b.dead)continue; // suikaBounds327硬边界:楔挤/旋转重排/恢复存档后也绝不穿墙沉底
+  if(!Number.isFinite(b.x)||!Number.isFinite(b.y)){b.x=(X0+X1)/2;b.y=FLOOR-b.r-40;b.vx=b.vy=0}
+  if(!Number.isFinite(b.vx))b.vx=0;if(!Number.isFinite(b.vy))b.vy=0;
+  if(b.x<X0+b.r){b.x=X0+b.r;if(b.vx<0)b.vx=0}if(b.x>X1-b.r){b.x=X1-b.r;if(b.vx>0)b.vx=0}
+  if(b.y>FLOOR-b.r){b.y=FLOOR-b.r;if(b.vy>0)b.vy=0}
+  if(b.px!==undefined)b.px=Math.max(X0+b.r,Math.min(X1-b.r,b.px));
+  if(b.py!==undefined)b.py=Math.min(FLOOR-b.r,b.py)}};
  let acc=Math.min(dt,.05),guard=0;
  while(acc>1e-9&&guard++<16){
   const h=Math.min(H,acc);acc-=h;
@@ -3824,6 +3831,7 @@ function suikaStep(bodies,dt,events){
     if(Math.hypot(b.vx,b.vy)<9){b.vx=0;b.vy=0;b.av=0}
    }
   }
+  clampBounds327();
   // 6) 睡眠:真静止+有支撑持续 .8s 才睡(v26 延后更严,给重力挤压留时间);
   // 位置锚点:被楔住速度不归零但位置 1.6s 内移动不到 2.5px,也睡,防压力永动抖动
   for(const b of bodies){
@@ -3850,6 +3858,7 @@ function suikaStep(bodies,dt,events){
    if(b.support&&b.anchorT>1.0&&sp<40){b.sleep=true;b.vx=b.vy=b.av=0;b.anchorX=b.x;b.anchorY=b.y}
   }
  }
+ clampBounds327(); // suikaBounds327 dt=0帧也钳回箱内再绘制
  if(bodies.length>80){const top221=bodies.reduce((a,b)=>b.y-b.r<a.y-a.r?b:a,bodies[0]);top221.over=Math.max(top221.over||0,2.1)} // mergeCap221超量判堆满,不静默删最旧果绕红线
 }
 globalThis.__suikaTest={SUIKA,SUIKA_GEOM,SUIKA_COOL,suikaScore,suikaReward,suikaClampX,suikaPaintFruit,suikaStep};
@@ -3886,7 +3895,7 @@ function suika(){
  let {X0,X1,TOP,FLOOR}=SUIKA_GEOM; // portrait326容器随方向重排
  function syncGeom326(){const g=sceneGeom326(),t=g.p?{X0:14,X1:202,TOP:148,FLOOR:g.h-98}:{X0:106,X1:278,TOP:36,FLOOR:184};
   if(t.X0===X0&&t.FLOOR===FLOOR)return;
-  for(const b of bodies){b.x=t.X0+(b.x-X0)/(X1-X0)*(t.X1-t.X0);b.y=t.TOP+(b.y-TOP)/(FLOOR-TOP)*(t.FLOOR-t.TOP);b.px=b.x;b.py=b.y;b.anchorX=b.x;b.anchorY=b.y}
+  for(const b of bodies){b.x=t.X0+(b.x-X0)/(X1-X0)*(t.X1-t.X0);b.y=t.TOP+(b.y-TOP)/(FLOOR-TOP)*(t.FLOOR-t.TOP);b.x=Math.max(t.X0+b.r,Math.min(t.X1-b.r,b.x));b.y=Math.min(t.FLOOR-b.r,b.y);b.px=b.x;b.py=b.y;b.anchorX=b.x;b.anchorY=b.y} // suikaBounds327旋转重排钳回新容器
   aimX=t.X0+(aimX-X0)/(X1-X0)*(t.X1-t.X0);({X0,X1,TOP,FLOOR}=t);Object.assign(SUIKA_GEOM,t)}
  let bodies=[],score=0,shownScore=0,combo=0,comboPop=0,lastMerge=-9,cool=0,aimX=192,over=false,rewarded=false,paidRaw216=0,paidActual216=0; // paidRaw216切后台已结算的原始奖励,回前台继续玩只补差
  let cur=rollTier(),next=rollTier(),curExpr=randomExpr46(),nextExpr=randomExpr46(),particles=[],rings=[],floats=[],shake=0,beat=0,nextNote=0,bounceT=0;
@@ -3896,7 +3905,8 @@ function suika(){
    score=shownScore=sv326.score;cur=sv326.cur;next=sv326.next;maxTier=sv326.maxTier||0;
    paidRaw216=sv326.paidRaw216||0;paidActual216=sv326.paidActual216||0;
    const [gx0,gx1,gt,gf]=sv326.geom||[106,278,36,184];
-   bodies=sv326.bodies.map(b=>({x:X0+(b.x-gx0)/(gx1-gx0)*(X1-X0),y:TOP+(b.y-gt)/(gf-gt)*(FLOOR-TOP),vx:0,vy:0,r:SUIKA[b.tier][1],tier:b.tier,age:2,over:0,dead:false,ang:b.ang||0,av:0,sq:0,pop:0,expr:0,blinkSeed:Math.random(),sleep:true,still:9}));
+   bodies=sv326.bodies.map(b=>({x:Math.max(X0+SUIKA[b.tier][1],Math.min(X1-SUIKA[b.tier][1],X0+(b.x-gx0)/(gx1-gx0)*(X1-X0))),y:Math.min(FLOOR-SUIKA[b.tier][1],TOP+(b.y-gt)/(gf-gt)*(FLOOR-TOP)), // suikaBounds327恢复存档钳回箱内
+   vx:0,vy:0,r:SUIKA[b.tier][1],tier:b.tier,age:2,over:0,dead:false,ang:b.ang||0,av:0,sq:0,pop:0,expr:0,blinkSeed:Math.random(),sleep:true,still:9}));
    setTimeout(()=>say('🍉 已恢复上局合成，继续！'),300);
   }}catch(e){} // dropBuf217冷却中松手先缓冲,冷却好自动落不吞
  function rollTier(){const r=Math.random();return r<.34?0:r<.63?1:r<.83?2:r<.94?3:4}
@@ -3996,7 +4006,8 @@ function suika(){
  let saveT326=0;
  function paint(dt){
   syncGeom326();music16();
-  if(!over&&(saveT326-=dt)<=0){saveT326=1;try{localStorage.setItem('suika-resume326',JSON.stringify({score,cur,next,maxTier,paidRaw216,paidActual216,geom:[X0,X1,TOP,FLOOR],bodies:bodies.map(b=>({x:b.x,y:b.y,tier:b.tier,r:b.r,ang:b.ang||0}))}))}catch(e){}} // crash326合成自动存档可续局cool=Math.max(0,cool-dt);
+  if(!over&&(saveT326-=dt)<=0){saveT326=1;try{localStorage.setItem('suika-resume326',JSON.stringify({score,cur,next,maxTier,paidRaw216,paidActual216,geom:[X0,X1,TOP,FLOOR],bodies:bodies.map(b=>({x:b.x,y:b.y,tier:b.tier,r:b.r,ang:b.ang||0}))}))}catch(e){}} // crash326合成自动存档可续局
+  cool=Math.max(0,cool-dt); // suikaCool327冷却必须递减,否则第一颗落下后第二颗永远落不下
   if(dropBuf217&&cool<=0&&!over){if(performance.now()<=dropBuf217)drop();dropBuf217=0}bounceT=Math.max(0,bounceT-dt);
   comboPop=Math.max(0,comboPop-dt*3.4);dropAnim=Math.max(0,dropAnim-dt*2.8);
   if(banner&&(banner[1]-=dt)<=0)banner=null;
@@ -4039,13 +4050,9 @@ function suika(){
    const slide=cool>0?cool/SUIKA_COOL:0; // 下一颗从上方滑入,不消失
    const pop=1+.16*Math.sin(Math.min(1,dropAnim)*Math.PI);
    suikaDrawFruit(cur,ax,aimY-slide*16,r*(1-slide*.25)*pop,Math.sin(clock*2.2)*.06,1,1,1-slide*.35,curExpr);
-   if(aiming){ // 夹墙软反馈:贴边时墙面发光
-    if(aimX<X0+r)rect(X0,TOP-8,3,FLOOR-TOP+8,'rgba(255,224,130,.8)');
-    if(aimX>X1-r)rect(X1-3,TOP-8,3,FLOOR-TOP+8,'rgba(255,224,130,.8)');
-   }
   }
   // 果堆(带旋转/挤压/合成弹出/落地影)
-  ink.save();ink.beginPath();ink.rect(X0-4,TOP-30,X1-X0+8,FLOOR-TOP+34);ink.clip();
+  ink.save();ink.beginPath();ink.rect(X0,TOP-30,X1-X0,FLOOR-TOP+30);ink.clip(); // suikaClip327叶子王冠装饰不溢出箱壁地面
   for(const b of bodies){
    if(b.y<FLOOR-8)disk(b.x,FLOOR-2,b.r*.8,'rgba(24,16,44,.20)',b.r*.2);
    const popS=b.pop>0?1+.05*Math.sin((1-b.pop)*Math.PI)*(b.pop):1; // steady326合成不跳 // 弹出纯视觉,不影响物理半径
@@ -4152,7 +4159,9 @@ function suika(){
   if(e.isPrimary===false)return; // v22:新主手指接管瞄准,残留 activePtr 不锁死;多指仍只认主指
   wake();
   const [x,y]=toLocal(e);
-  if(!over&&x>=X0-22&&x<=X1+22&&y<FLOOR+16&&!(x>=286&&y>=152)){ /*mergeTray273重开结算钮不被瞄准吞*/
+  const co327=scene&&scene.coord?scene.coord:{w:384,h:192};
+  const btn327=(x>=286&&y>=152)||(co327.w<co327.h&&y>=co327.h-46); // suikaTouch327只有重开/结算按钮区不瞄准,其余全屏可瞄准松手掉落
+  if(!over&&!btn327){ /*mergeTray273重开结算钮不被瞄准吞*/
    activePtr=e.pointerId;aiming=true;aimX=x; // 1:1 跟随,无平滑延迟
    try{cv.setPointerCapture(e.pointerId)}catch(err){}
    e.preventDefault();
@@ -5597,8 +5606,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v326'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v326'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v327'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v327'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -14324,7 +14333,7 @@ function suikaBattle45(role,code,client95){
    const r=SUIKA[cur][1],ax=suikaClampX(aimX,r);
    if(session.state.phase==='playing'&&countdown<=0)
     suikaDrawFruit(cur,mx326(ax),my326(TOP)-13,r,Math.sin(clock*2.2)*.06,1,1,1,curExpr);
-   ink.save();ink.beginPath();ink.rect(mx326(X0)-4,my326(TOP)-30,X1-X0+8,(g326.p?g326.h-286:FLOOR-TOP)+34);ink.clip();
+   ink.save();ink.beginPath();ink.rect(mx326(X0),my326(TOP)-30,X1-X0,my326(FLOOR)-my326(TOP)+30);ink.clip(); // suikaClip327对战同样裁剪到箱内
    for(const b of bodies)suikaDrawFruit(b.tier,mx326(b.x),my326(b.y),b.r,b.ang||0,1,1,1,exprOf46(b));
    ink.restore();
   }
@@ -31468,5 +31477,5 @@ resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 let interacted326=false;addEventListener('pointerdown',()=>interacted326=true,{once:true});const bootAt326=Date.now();
 navigator.serviceWorker.addEventListener('controllerchange',()=>{ // v144:每版本自动刷新 crash326发版不打断游戏中:仅刚打开未操作时自动刷新,玩到一半绝不重载回标题
- if(had131&&!interacted326&&Date.now()-bootAt326<8000&&!sessionStorage.getItem('pf-reload-v326')){sessionStorage.setItem('pf-reload-v326','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v326').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+ if(had131&&!interacted326&&Date.now()-bootAt326<8000&&!sessionStorage.getItem('pf-reload-v327')){sessionStorage.setItem('pf-reload-v327','1');location.reload()}});
+navigator.serviceWorker.register('sw.js?v=v327').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
