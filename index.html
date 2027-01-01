@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v321">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v322">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -102,10 +102,10 @@ html,body{font-size:clamp(14px,3.6vw,17px);line-height:1.6;letter-spacing:.01em;
 #P.hudPop .seasonGrid button.cur{background:#7a4a1e;border-color:#ffd166;box-shadow:0 0 0 2px #ffd16688}
 #P.hudPop .seasonGrid small{display:block;color:#f3e2c2;font-size:.86em}
 /* v25:街机小游戏打开时隐藏世界顶栏,不再盖住小游戏标题/进化链 */
-body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #MAP,body.arcadeOpen #QR97,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.arcadeOpen #L,body.arcadeOpen #R,body.arcadeOpen #M,body.arcadeOpen #MAP,body.arcadeOpen #QR97,body.arcadeOpen #Q,body.arcadeOpen #HB,body.arcadeOpen #buildMode,body.arcadeOpen #undoPlace315,body.arcadeOpen #invite176,body.arcadeOpen #install110{visibility:hidden!important;pointer-events:none!important} /*v322层级审计:浮条不压游戏面板*/
 /* v32:面板/场景打开时 HUD 不再露残条误触;触摸目标抬到44px */
-body.panelOpen #M,body.panelOpen #MAP,body.panelOpen #QR97,body.panelOpen #L,body.panelOpen #R,body.panelOpen #Q,body.panelOpen #HB,body.panelOpen #T,body.panelOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
-body.sceneOpen #M,body.sceneOpen #MAP,body.sceneOpen #QR97,body.sceneOpen #Q,body.sceneOpen #HB,body.sceneOpen #T,body.sceneOpen #buildMode{visibility:hidden!important;pointer-events:none!important}
+body.panelOpen #M,body.panelOpen #MAP,body.panelOpen #QR97,body.panelOpen #L,body.panelOpen #R,body.panelOpen #Q,body.panelOpen #HB,body.panelOpen #T,body.panelOpen #buildMode,body.panelOpen #undoPlace315,body.panelOpen #invite176,body.panelOpen #install110{visibility:hidden!important;pointer-events:none!important} /*v322*/
+body.sceneOpen #M,body.sceneOpen #MAP,body.sceneOpen #QR97,body.sceneOpen #Q,body.sceneOpen #HB,body.sceneOpen #T,body.sceneOpen #buildMode,body.sceneOpen #undoPlace315,body.sceneOpen #invite176,body.sceneOpen #install110{visibility:hidden!important;pointer-events:none!important} /*v322*/
 body.sceneOpen:not(.roomOpen) #L,body.sceneOpen:not(.roomOpen) #R{visibility:hidden!important;pointer-events:none!important}
 body.roomOpen #L,body.roomOpen #R{pointer-events:none!important}
 body.roomOpen #R{visibility:hidden!important} /* v43:室内右上标题不被体力框盖住 */
@@ -639,7 +639,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v321 · 2027-01-01'; /*badge294版本号与发布同步*/
+const VERSION='v322 · 2027-01-01'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -1251,11 +1251,12 @@ function themeMusic320(){const th=THEMES320[theme320];if(!th||theme320==='world'
 function portraitGeom320(w,h){ // v320竖屏画布吃满:逻辑216宽按屏幕比例拉高,横屏保持384x192
  if(h>w)return{w,h,logW:216,logH:Math.min(500,Math.round(216*h/w)),portrait:true};
  return{w:384,h:192,logW:384,logH:192,portrait:false}}
-function sceneGeomSync321(){ // v321进场景后旋转:画布/逻辑坐标/热区跟随方向,不再横屏布局塞竖屏
- if(!scene||!scene.portraitCapable321)return;
- const g=portraitGeom320(innerWidth||800,innerHeight||400);
- if(scene.coord&&scene.coord.w===g.logW&&scene.coord.h===g.logH&&scene.portrait320===g.portrait)return;
- const dispW=g.portrait?(innerWidth||800):Math.min(innerWidth||800,(innerHeight||400)*2);
+function viewportSize322(){const v=window.visualViewport;return{w:Math.round(v&&v.width||innerWidth||800),h:Math.round(v&&v.height||innerHeight||400)}} // v322以visualViewport为准,inner与实际方向不一致也不误判横屏
+function sceneGeomSync322(){ // v322每帧核方向:resize事件漏掉/进场方向误判也立刻真竖屏,不再横屏挤中间
+ if(!scene||!scene.portraitCapable321)return false;
+ const vs=viewportSize322(),g=portraitGeom320(vs.w,vs.h);
+ if(scene.coord&&scene.coord.w===g.logW&&scene.coord.h===g.logH&&scene.portrait320===g.portrait)return false;
+ const dispW=g.portrait?vs.w:Math.min(vs.w,vs.h*2);
  const res=Math.max(1.6,Math.min(6,dispW*hdEff(dispW,dispW*g.logH/g.logW,devicePixelRatio||1)/g.logW));
  scene.coord={w:g.logW,h:g.logH,ox:0,oy:0};scene.portrait320=g.portrait;scene.res=res;scene.dispW=dispW;
  scene.cv.width=Math.round(g.logW*res);scene.cv.height=Math.round(g.logH*res);
@@ -1263,7 +1264,8 @@ function sceneGeomSync321(){ // v321进场景后旋转:画布/逻辑坐标/热�
  scene.node.style.padding=g.portrait?'0':'';
  scene.hotRect=null;scene.hotKey='';scene.sig='';
  try{fitHUD()}catch(e){}
- paintScene(0)}
+ return true}
+function sceneGeomSync321(){if(sceneGeomSync322())paintScene(0)}
 function modelShadow320(x,y,rx){disk(x,y,rx,'rgba(10,14,24,.30)',Math.max(2,rx*.32));disk(x-rx*.25,y-1,rx*.55,'rgba(10,14,24,.18)',Math.max(1.4,rx*.2))} // v320立体体积阴影:双层椭圆投影
 function depthSort320(arr){return arr.sort((a,b)=>(a.y+(a.r||0))-(b.y+(b.r||0)))} // v320遮挡按脚底深度排序
 function note(n,t,len,type,vol){const o=au.createOscillator(),g=au.createGain();o.type=type;o.frequency.value=261.63*Math.pow(2,n/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(bgmBus);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};o.start(t);o.stop(t+len)}
@@ -1491,7 +1493,7 @@ function purgeSceneDom(){try{document.querySelectorAll('.hotLayer,.stage').forEa
 function registerCleanup243(fn){if(scene&&fn)(scene.cleanups243=scene.cleanups243||[]).push(fn)} // registerCleanup243场景cleanup注册表
 function runCleanups243(sc){if(!sc||!sc.cleanups243)return;const list=sc.cleanups243;sc.cleanups243=[];
  for(const fn of list)try{fn()}catch(e){}}
-function enterScene(paint,tap,autoClose=true,opts320){const geom320=opts320&&opts320.portrait320?portraitGeom320(innerWidth||800,innerHeight||400):{logW:384,logH:192,portrait:false};const LOGW320=geom320.logW,LOGH320=geom320.logH;if(typeof inviteEl176!=='undefined'&&inviteEl176)inviteEl176.style.display='none'; /*inviteHide246进场景同理*/
+function enterScene(paint,tap,autoClose=true,opts320){const vs322=viewportSize322(),geom320=opts320&&opts320.portrait320?portraitGeom320(vs322.w,vs322.h):{logW:384,logH:192,portrait:false};const LOGW320=geom320.logW,LOGH320=geom320.logH;if(typeof inviteEl176!=='undefined'&&inviteEl176)inviteEl176.style.display='none'; /*inviteHide246进场景同理*/
  if(scene)runCleanups243(scene); // v243替换场景先统一清理旧场景(监听/MQTT/BGM/checkpoint)
  if(!scene){if(panelFrame)panelSceneOrigin105={stack:panelStack.slice(),frame:panelFrame,expires:Infinity};else if(panelSceneOrigin105)panelSceneOrigin105.expires=Infinity} // v105:记来源,close会清栈
  close();document.body.classList.add('sceneOpen'); // v32:场景里顶栏不再盖关闭键
@@ -1499,7 +1501,7 @@ function enterScene(paint,tap,autoClose=true,opts320){const geom320=opts320&&opt
  if(scene){scene.node.remove();if(scene.layer)scene.layer.remove()}purgeSceneDom();
  const node=document.createElement('div'),cv=document.createElement('canvas');
  node.className='stage';
- const dispW=geom320.portrait?(innerWidth||800):Math.min(innerWidth||800,(innerHeight||400)*2);
+ const dispW=geom320.portrait?vs322.w:Math.min(vs322.w,vs322.h*2); // v322
  const res=Math.max(1.6, // perfDraw252流畅档真降填充
   Math.min(6,dispW*hdEff(dispW,dispW*LOGH320/LOGW320,devicePixelRatio||1)/LOGW320)); // 场景后备像素随画质档/动态降档
  cv.width=Math.round(LOGW320*res);cv.height=Math.round(LOGH320*res);node.appendChild(cv);document.body.appendChild(node);
@@ -1592,7 +1594,7 @@ function syncHot(){
  })
 }
 function paintScene(dt,force294){ /*hostBg294后台强制tick*/
- if((document.hidden&&!force294)||!scene)return;clock+=dt;hot=[];
+ if((document.hidden&&!force294)||!scene)return;sceneGeomSync322();clock+=dt;hot=[]; // v322方向每帧同步
  ink.setTransform(1,0,0,1,0,0);ink.globalAlpha=1;ink.shadowBlur=0;ink.shadowOffsetY=0;
  ink.clearRect(0,0,scene.cv.width,scene.cv.height);
  const rs=scene.res||3;ink.setTransform(rs,0,0,rs,0,0);ink.imageSmoothingEnabled=false;
@@ -5462,8 +5464,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v321'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v321'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v322'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v322'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -20086,19 +20088,26 @@ function arcadeArt154(id){ // v154:每游戏 distinctive 插画,canvas手绘不�
   C(112,66,6,'#ffd166');C(176,66,6,'#ffd166')}
  return cv}
 
-function seaPanel320(){setTheme320('sea'); // v320海上漂流进街机:同站sea.html,独立存档sea-drift-save
+function seaPanel320(){setTheme320('sea'); // v322海上独立存档sea-drift-save:退出在独立顶栏,背包/建造面板打开时顶栏完全隐藏只留面板关闭
  panel('🌊 海上漂流<br>木筏生存:钩物资、净水做饭、扩建木筏,小心鲨鱼。进度独立保存。',
  [['🌊 进入海上漂流',()=>{
    close();
    const wrap=document.createElement('div');wrap.id='seaWrap320';
-   wrap.style.cssText='position:fixed;inset:0;z-index:30;background:#04263c';
-   const fr=document.createElement('iframe');fr.src='sea.html';
-   fr.style.cssText='width:100%;height:100%;border:0;display:block';
-   fr.setAttribute('title','海上漂流');
+   wrap.style.cssText='position:fixed;inset:0;z-index:30;background:#04263c;display:flex;flex-direction:column';
+   const bar=document.createElement('div');bar.id='seaTopBar322';
+   bar.style.cssText='flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(14px + env(safe-area-inset-left));background:rgba(4,32,50,.96);color:#ffe9b8;font-weight:700';
+   const lab=document.createElement('span');lab.textContent='🌊 海上漂流';
    const btn=document.createElement('button');btn.textContent='✕ 回街机';
-   btn.style.cssText='position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #ffd166;background:rgba(10,40,60,.85);color:#ffe9b8;font-weight:700';
-   btn.onclick=()=>{wrap.remove();arcadeMenu100()};
-   wrap.appendChild(fr);wrap.appendChild(btn);document.body.appendChild(wrap)}],
+   btn.style.cssText='min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #ffd166;background:rgba(10,40,60,.9);color:#ffe9b8;font-weight:700';
+   const fr=document.createElement('iframe');fr.src='sea.html';
+   fr.style.cssText='flex:1;min-height:0;width:100%;border:0;display:block';
+   fr.setAttribute('title','海上漂流');
+   const onMsg322=e=>{if(e.source!==fr.contentWindow||!e.data||e.data.type!=='seaPanel322')return;
+    const open=!!e.data.open;bar.style.display=open?'none':'flex'}; // v322面板开:回街机完全隐藏
+   addEventListener('message',onMsg322);
+   btn.onclick=()=>{removeEventListener('message',onMsg322);wrap.remove();arcadeMenu100()};
+   bar.appendChild(lab);bar.appendChild(btn);
+   wrap.appendChild(bar);wrap.appendChild(fr);document.body.appendChild(wrap)}],
   ['↩ 返回街机',arcadeMenu100]])}
 function arcadeMenu100(){setTheme320('arcade');if(typeof knightBgmStop194==='function')knightBgmStop194(); // v194回街机停骑士乐
  const fns={match:orchard,merge:suikaMenu45,ddz:ddzMenu47,
@@ -22537,13 +22546,19 @@ function royalSfx320(kind){if(typeof live!=='function'||!live())return;
  else if(kind==='king')[392,523,659,784,1046].forEach((f,i)=>toneSoft(f,f*1.02,.3,.06,i*.09,'triangle'));
  else if(kind==='select')toneSoft(700,760,.06,.03,0,'sine');
  else if(kind==='bad')toneSoft(240,180,.12,.04,0,'triangle')}
-function royalLayout321(KW,KH){ // v321竖屏真布局:标题完整居中/棋盘居中放大/信息下方/退出小角落远离棋盘
- if(KH>KW){const bw=Math.min(KW-16,KH-210);return{KW,KH,portrait:true,bw,cell:bw/6,
-  x:(KW-bw)/2,y:56,titleX:KW/2,titleY:18,turnY:38,infoX:KW/2,infoY:56+bw+24,
-  exit:{x:KW-27,y:5,w:22,h:22}}}
+function royalLayout322(KW,KH){ // v322真竖屏全屏:标题顶/棋盘居中放大/信息卡铺到近底部,不挤中间不留大片空白
+ if(KH>KW){const bw=Math.min(KW-16,Math.max(180,KH-250));
+  const y=62+Math.max(0,Math.min(34,(KH-468)/4)); // v322棋盘紧跟回合行,下半信息卡铺满
+  const infoCardY=y+bw+14,infoCardH=Math.max(96,KH-infoCardY-14);
+  return{KW,KH,portrait:true,bw,cell:bw/6,x:(KW-bw)/2,y,
+   titleX:KW/2,titleY:24,turnY:46,infoX:KW/2,infoY:infoCardY+24,
+   infoCardX:8,infoCardY,infoCardW:KW-16,infoCardH,againY:KH-48,
+   exit:{x:KW-27,y:5,w:22,h:22}}}
  const bw=164;return{KW,KH,portrait:false,bw,cell:bw/6,x:10,y:14,
   titleX:10+bw+52,titleY:20,turnY:38,infoX:10+bw+52,infoY:62,
+  infoCardX:0,infoCardY:0,infoCardW:0,infoCardH:0,againY:154,
   exit:{x:KW-27,y:5,w:22,h:22}}}
+function royalLayout321(KW,KH){return royalLayout322(KW,KH)}
 function royalSave321(game){ // v321单机进度保存:退出/切后台回来继续
  try{if(!game||game.state.over){if(G.royal321)delete G.royal321}
   else G.royal321=JSON.parse(JSON.stringify(game.state));save()}catch(e){}}
@@ -22658,7 +22673,7 @@ function royalScene320({mode='solo',code='',back=arcadeMenu100,resume321=false}=
    if(mode==='host')sendSnap();if(mode==='solo')royalSave321(game);finish()}}
  function geom(){const KW=scene&&scene.coord?scene.coord.w:384,
    KH=scene&&scene.coord?scene.coord.h:192;
-  return royalLayout321(KW,KH)}
+  return royalLayout322(KW,KH)}
  function paint(dt){
   const st=game.state,G320=geom(),{KW,KH}=G320;
   if(mode==='solo'&&!st.over&&st.turn===1){aiT+=dt;
@@ -22694,16 +22709,18 @@ function royalScene320({mode='solo',code='',back=arcadeMenu100,resume321=false}=
    const c=st.board[i];
    if(c)drawRoyalPiece320(c,cx+G320.cell/2,cy+G320.cell/2-1,
     G320.cell*.4,i===sel,anim&&anim.i===i?anim.t:undefined)}
-  const infoY=G320.infoY,infoX=G320.infoX; // v321信息在棋盘下方/右侧,不压棋盘
+  const infoY=G320.infoY,infoX=G320.infoX; // v322信息在棋盘下方/右侧,不压棋盘
+  if(G320.portrait)rect(G320.infoCardX,G320.infoCardY,G320.infoCardW,G320.infoCardH,'rgba(255,243,214,.08)'); // v322信息卡铺满下半
+  const dy322=G320.portrait?1.9:1; // v322竖屏信息行距拉开铺满信息卡
   if(mySide!==null)txt('你是'+(mySide===0?'🔴红方':'🔵蓝方'),infoX,infoY,11,cream);
-  txt('高吃低 · 同级互吃',infoX,infoY+18,9.5,'#cbb8e8');
-  txt('刺客专吃国王',infoX,infoY+33,9.5,'#ffd98a');
+  txt('高吃低 · 同级互吃',infoX,infoY+18*dy322,9.5,'#cbb8e8');
+  txt('刺客专吃国王',infoX,infoY+33*dy322,9.5,'#ffd98a');
   const cap=st.captured[myPlayer].map(r=>ROYAL320.names[r]).join(' ');
-  txt('吃掉:'+(cap||'—'),infoX,infoY+52,9,mint,'center',G320.portrait?KW-24:104);
-  if(mode!=='solo')txt('房间 '+code,infoX,infoY+70,10,'#ffd98a');
-  if(status&&mode!=='solo')txt(status,infoX,infoY+86,8.5,'#9a8ab8','center',110);
+  txt('吃掉:'+(cap||'—'),infoX,infoY+52*dy322,9,mint,'center',G320.portrait?KW-24:104);
+  if(mode!=='solo')txt('房间 '+code,infoX,infoY+70*dy322,10,'#ffd98a');
+  if(status&&mode!=='solo')txt(status,infoX,infoY+86*dy322,8.5,'#9a8ab8','center',110);
   keycap(G320.exit.x,G320.exit.y,G320.exit.w,G320.exit.h,'✕',leave,cream); // v321退出小角落远离棋盘防误触,进度已保存
-  if(st.over&&mode==='solo')keycap(KW/2-52,infoY+92,104,24,'↻ 再来一局',()=>{
+  if(st.over&&mode==='solo')keycap(KW/2-52,G320.againY,104,24,'↻ 再来一局',()=>{
    game=royal320({seed:1+Math.floor(Math.random()*1e9)});
    sel=-1;rewarded=false;anim=null;royalSave321(game)},cream)}
  function leave(){if(closed)return;closed=true;if(mode==='solo')royalSave321(game); // v321退出保存进度
@@ -22730,7 +22747,7 @@ function royalScene320({mode='solo',code='',back=arcadeMenu100,resume321=false}=
  if(scene){scene.node.style.zIndex='14';if(scene.layer)scene.layer.style.zIndex='15'}
  return{game:()=>game,leave}}
 globalThis.__PF320={royal320,royalCan320,royalAi320,royalMenu320,royalScene320,
- portraitGeom320,THEMES320,setTheme320,modelShadow320,depthSort320,royalLayout321,royalSave321,royalSaved321,sceneGeomSync321};
+ portraitGeom320,THEMES320,setTheme320,modelShadow320,depthSort320,royalLayout321,royalLayout322,royalSave321,royalSaved321,sceneGeomSync321};
 
 // v320僵尸简化:自动瞄准开火,玩家只走位/冲刺/救援
 // 玩法:左摇杆移动、右摇杆瞄准射击,冲刺/切武器/换弹/手雷,守10波尸潮;
@@ -31213,5 +31230,5 @@ knightCamp183=function(){knightBgmSet194('camp');
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v321')){sessionStorage.setItem('pf-reload-v321','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v321').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v322')){sessionStorage.setItem('pf-reload-v322','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v322').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>

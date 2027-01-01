@@ -522,8 +522,9 @@ lamp:'<path d="M32 6v8M22 14h20" stroke="#7a4a21" stroke-width="5" stroke-lineca
 function iconSVG(k){return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>'+(ICONS[k]||ICONS.plank)+'</svg>'}
 function costIcons(c){return '<div class="costRow">'+Object.entries(c).map(([k,v])=>'<span>'+iconSVG(k)+'×'+v+'</span>').join('')+'</div>'}
 // ---- panels ----
-function openPanel(html){$('panelCard').innerHTML=html;$('panel').style.display='flex';paused=true}
-function closePanel(){$('panel').style.display='none';paused=false}
+function notifyPanel322(open){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'seaPanel322',open:!!open},'*')}catch(e){}} // v322面板开时父页回街机完全隐藏
+function openPanel(html){$('panelCard').innerHTML=html;$('panel').style.display='flex';paused=true;notifyPanel322(true)}
+function closePanel(){$('panel').style.display='none';paused=false;notifyPanel322(false)}
 $('panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePanel()});
 function openBuild(){const hasBench=Object.values(S.structs).some(s=>s.type==='bench');
  const card=(k,name,cost,desc)=>'<button class="item buildCard" '+(canPay(cost)?'':'disabled')+' onclick="startPlace(\''+k+'\')">'+iconSVG(k)+'<span><b>'+name+'</b>'+costIcons(cost)+'<small>'+desc+'</small></span></button>';
