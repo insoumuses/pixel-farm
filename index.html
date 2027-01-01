@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v324">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v325">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -639,7 +639,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v324 · 2027-01-01'; /*badge294版本号与发布同步*/
+const VERSION='v325 · 2027-01-01'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -5467,8 +5467,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v324'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v324'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v325'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v325'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -27241,6 +27241,7 @@ function knightMarkClear319(prof,stage,diff){prof.cleared=prof.cleared||{};prof.
 function applyChoice179(prof,id,stage,diff){ // v184:只记通关进度;技能提升单局不进永久档案
  if(stage)knightMarkClear319(prof,stage,diff||'easy');
  return prof}
+function knightOpenChest325(prof){if(!prof||!prof.chest315)return null;const v=prof.chest315;delete prof.chest315;return knightReward179(v,prof)} // bossChest325开箱入账+解锁,只开一次
 function knightSwordPose179(angle){ // 朝左镜像翻转,握把永远朝下不倒置
  const flip=Math.cos(angle)<0;
  return{angle,flip,gripDown:true}}
@@ -29749,6 +29750,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    (r.lootGear?' · 🎁'+(r.lootGear.bag259?'备选栏满,重复装备换材料+2':r.lootGear.dup184?'重复装备已存入备选栏' /*dupText254*/:'掉落'+
     r.lootGear.slotName+' '+r.lootGear.name+'(已装备)'):'')+
    ' · 局内技能已清空'+(r.leveled?' · 升级到 Lv'+prof.level+'!':''))}
+ function openChest315(){if(!chest315||chest315.opened)return;chest315.opened=true;chestOpen315=now214||0;chest315.r=knightOpenChest325(prof);save();knightSfx179('win')} /*bossChest325结算画面开箱回调*/
  function leave(){
   if(closed)return;closed=true;knightBgmStop194(); // v194退出停战斗乐
   if(mode==='solo'&&sim&&!sim.state.over){knightCheckpoint183(prof,sim.state);save()} else if(mode!=='solo'){try{finish(view(),true)}catch(e){}} /*knightMid306*/
@@ -30500,7 +30502,7 @@ globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightSession179,knightMenu179,knightScene179,knightEquip179,upgradeWeapon179,
  applyChoice179,knightReward179,knightWeapon179,knightSwordPose179,drawKnightSword179,
  knightWeaponDps182,knightRoute182,knightVisibleWeapons182,knightSelectJob316,knightJob316,knightAbandonRun316,knightLockedJob316,knightBestWeapon316,
- knightStagePlan183,knightDiffUnlock319,knightMarkClear319,knightEasyCleared319,knightCheckpoint183,knightResume183,knightCamp183,
+ knightStagePlan183,knightOpenChest325,knightDiffUnlock319,knightMarkClear319,knightEasyCleared319,knightCheckpoint183,knightResume183,knightCamp183,
  knightAddPoint183,knightPointCost183,knightUpgradeWeaponLv183,knightWeaponLvCost183,
  drawKnightHero183,KNIGHT_POINTS183,ARCADE_GAMES154,KNIGHT_GEAR184,KNIGHT_SETS184,
  knightSetBonus184,knightGearItem184,knightUpgradeGear184,knightGearCost184,knightSwapGear185,
@@ -31234,7 +31236,7 @@ drawPlatform138=function(cx,cy){
    ctx.fillText('🛒 '+near,px,py+2.5,52)}}};
 // campFit315:营地独立选项(含装备),出发独立选项,营地页无出发按钮挤底部
 function openChestCamp315(){const prof=knightProfile179();if(!prof.chest315)return knightCamp183();
- const v=prof.chest315;delete prof.chest315;const r=knightReward179(v,prof);save();
+ const r=knightOpenChest325(prof);save();
  say('🎁 宝箱开了！🪙+'+r.gold+(r.loot?' · '+r.loot.name:'')+(r.lootGear?' · '+r.lootGear.name:'')+' · 🔩材料已入账');
  knightCamp183()}
 function knightMenu315(){const prof=knightProfile179();
@@ -31300,5 +31302,5 @@ knightCamp183=function(){knightBgmSet194('camp');
 
 resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor(G.y/16))){const f218=nearestFree218(Math.floor(G.x/16),Math.floor(G.y/16));if(f218){G.x=f218[0]*16+8;G.y=f218[1]*16+8}}requestAnimationFrame(frame);
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v324')){sessionStorage.setItem('pf-reload-v324','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
-navigator.serviceWorker.register('sw.js?v=v324').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had131&&!sessionStorage.getItem('pf-reload-v325')){sessionStorage.setItem('pf-reload-v325','1');location.reload()}}); // v144:每版本自动刷新,连续发版同会话也换新页
+navigator.serviceWorker.register('sw.js?v=v325').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
