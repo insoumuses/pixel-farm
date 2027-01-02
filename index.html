@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v330">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="version" content="v331">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="像素小田园"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>像素小田园</title>
 <meta name="claude:search" content="手机像素风农场游戏《像素小田园》。可开垦、播种、浇水、收获、砍树、挖矿、钓鱼和买卖，进度保存在本机浏览器。">
@@ -247,7 +247,16 @@ body.moveTap177 #J{visibility:hidden!important;pointer-events:none!important}
 #P .knightSilhouette182 .q182{font-size:42px;line-height:64px;color:#8f7fc0}
 #P .knightOwned182{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px auto 0;max-width:720px}
 #P .knightOwned182 button{margin:0;padding:7px 12px;border-radius:999px}
-@media (orientation:portrait){#P .knightGrid179{grid-template-columns:1fr}}
+/*job331职业卡紧凑两列小卡,顶部不截断*/
+#P .knightGrid179{gap:10px}
+#P button.knightCard179{position:relative;padding:6px 6px 8px;overflow:hidden}
+#P .knightCard179 canvas{width:100%;height:auto;border-radius:10px}
+#P .knightCard179 b{font-size:15px;line-height:1.3}
+#P .knightCard179 small{font-size:11.5px;line-height:1.35}
+#P .jobLock331{position:absolute;top:6px;right:6px;z-index:2;background:#fff8ec;border:2px solid #c98a4a;border-radius:999px;padding:0 7px;font-size:11px;line-height:20px}
+@media (orientation:portrait){#P .knightGrid179{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:430px}}
+.stage.portrait331{inset:0!important;left:0!important;top:0!important;width:100dvw!important;height:100dvh!important;padding:0!important;box-shadow:none}
+.stage.portrait331 canvas{width:100dvw!important;height:100dvh!important;flex:none} /*portrait331真竖屏全屏无黑边*/
 #P.shortPanel210{height:auto!important;max-height:calc(100dvh - 24px)}
 /* v213营地横屏一屏/竖屏画布不压扁/套装条不溢出 */
 #P .setPill213{max-width:100%;box-sizing:border-box;white-space:normal;word-break:break-word;text-align:center}
@@ -659,7 +668,7 @@ function menu(){const bag=Object.entries(G.bag).filter(a=>a[1]).map(a=>a.join('�
 const COL={sand:'#e6cf96',dock:'#9a6a3c',bridge:'#3f86c9',ranch:'#8fce62',fence:'#a8763f',water:'#3f86c9',path:'#cdb079',field:'#9c7b4a',plaza:'#b9b2a4',cave:'#5d5660',wall:'#b5653b',home:'#4a2c1a',shop:'#e8c77a',house:'#4a2c1a',tree:'#1f5c2e',rock:'#8d8d8d',ore:'#c47a3d'};
 let ctx=c.getContext('2d');let S_=3,RS=2,RSY=2; // RS=逻辑坐标→设备像素倍率(DPR适配)
 const FONT_STACK='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif';
-const VERSION='v330 · 2027-01-01'; /*badge294版本号与发布同步*/
+const VERSION='v331 · 2027-01-02'; /*badge294版本号与发布同步*/
 function compact262(arr,keep){let w=0;for(let r=0;r<arr.length;r++)if(keep(arr[r]))arr[w++]=arr[r];arr.length=w;return arr} /*perfFilter262*/
 const PERF14={frames:0,ovalFast:0,ovalRows:0,staticHits:0,staticMisses:0,staticTilesSaved:0,culled:0,hudSkips:0,hudRuns:0,forageHits:0,glowBlits:0}; // v14 性能计数(菜单/测试可读)
 let quality='auto';try{const q=localStorage.getItem('pixelfarmQuality');if(['auto','smooth','hd'].includes(q))quality=q}catch(e){}
@@ -755,7 +764,7 @@ function fitHUD(){
   place(P,px,h/2,w-2*px,0);P.style.height='auto';
   P.style.maxHeight='calc(100dvh - 24px)';P.style.transform='translateY(-50%)';
  }else{P.style.transform='';place(P,px,py,w-2*px,h-2*py)}
- const port320=typeof scene!=='undefined'&&scene&&scene.portraitCapable321&&h>w; /*portrait326*/const sw=port320?w:Math.min(w,h*2),sh=port320?h:sw/2; // v321旋转后stage跟随方向
+ const vs331=viewportSize322();const port320=typeof scene!=='undefined'&&scene&&scene.portraitCapable321&&vs331.h>vs331.w; /*portrait331多信号*/const sw=port320?vs331.w:Math.min(w,h*2),sh=port320?vs331.h:sw/2;
  root.style.setProperty('--stage-width',sw+'px');root.style.setProperty('--stage-height',sh+'px');
  root.style.setProperty('--stage-x',ox+'px');root.style.setProperty('--stage-y',oy+'px');
  root.style.setProperty('--play-w',w+'px');root.style.setProperty('--play-h',h+'px');
@@ -1280,7 +1289,16 @@ const LINK_LEVELS326=Array.from({length:12},(_,i)=>{const pairs=Math.min(20,8+i)
 function linkStars326(cfg,left){if(left<0)return 0;const r=left/cfg.steps;return r>=.3?3:r>=.15?2:1}
 function linkProgress326(a){a.link326=a.link326||{unlocked:1,stars:{},bestLeft:{}};return a.link326}
 globalThis.__PF326={sceneGeom326,map326,LINK_LEVELS326,linkStars326,linkProgress326};
-function viewportSize322(){const v=window.visualViewport;return{w:Math.round(v&&v.width||innerWidth||800),h:Math.round(v&&v.height||innerHeight||400)}} // v322以visualViewport为准,inner与实际方向不一致也不误判横屏
+function viewportSize322(){const v=window.visualViewport;let w=Math.round(v&&v.width||innerWidth||800),h=Math.round(v&&v.height||innerHeight||400);
+ // portrait331多信号判方向:visualViewport/inner/client/matchMedia/screen.orientation任一竖屏且其余不强横屏就按竖屏,防iOS独立应用横屏锁把竖屏挤中间
+ const sig331=[];try{sig331.push([innerWidth,innerHeight])}catch(e){}
+ try{const de=document.documentElement;if(de&&de.clientWidth)sig331.push([de.clientWidth,de.clientHeight])}catch(e){}
+ let mq331=false;try{mq331=!!(window.matchMedia&&matchMedia('(orientation: portrait)').matches)}catch(e){}
+ let so331='';try{so331=(screen.orientation&&screen.orientation.type)||''}catch(e){}
+ const port331=mq331||/portrait/.test(so331)||sig331.some(a=>a[1]>a[0]);
+ const land331=/landscape/.test(so331)&&sig331.every(a=>a[0]>=a[1])&&!mq331;
+ if(port331&&!land331&&w>=h){const t=w;w=Math.min(w,h);h=Math.max(t,h)}
+ return{w,h}} // v322 portrait331多信号
 function sceneGeomSync322(){ // v322每帧核方向:resize事件漏掉/进场方向误判也立刻真竖屏,不再横屏挤中间
  if(!scene||!scene.portraitCapable321||scene.customGeom326)return false; // portrait326消消乐自管几何
  const vs=viewportSize322(),g=portraitGeom320(vs.w,vs.h);
@@ -1289,7 +1307,7 @@ function sceneGeomSync322(){ // v322每帧核方向:resize事件漏掉/进场方
  const res=Math.max(1.6,Math.min(6,dispW*hdEff(dispW,dispW*g.logH/g.logW,devicePixelRatio||1)/g.logW));
  scene.coord={w:g.logW,h:g.logH,ox:0,oy:0};scene.portrait320=g.portrait;scene.res=res;scene.dispW=dispW;
  scene.cv.width=Math.round(g.logW*res);scene.cv.height=Math.round(g.logH*res);
- scene.cv.style.width=g.portrait?'100dvw':'';scene.cv.style.height=g.portrait?'100dvh':'';
+ scene.cv.style.width=g.portrait?'100dvw':'';scene.cv.style.height=g.portrait?'100dvh':'';if(scene.node.classList)scene.node.classList.toggle('portrait331',!!g.portrait); /*portrait331*/
  scene.node.style.padding=g.portrait?'0':'';
  scene.hotRect=null;scene.hotKey='';scene.sig='';
  try{fitHUD()}catch(e){}
@@ -1534,7 +1552,7 @@ function enterScene(paint,tap,autoClose=true,opts320){const vs322=viewportSize32
  const res=Math.max(1.6, // perfDraw252流畅档真降填充
   Math.min(6,dispW*hdEff(dispW,dispW*LOGH320/LOGW320,devicePixelRatio||1)/LOGW320)); // 场景后备像素随画质档/动态降档
  cv.width=Math.round(LOGW320*res);cv.height=Math.round(LOGH320*res);node.appendChild(cv);document.body.appendChild(node);
- if(geom320.portrait){cv.style.width='100dvw';cv.style.height='100dvh';node.style.padding='0'} // v320竖屏画布吃满不小画布
+ if(geom320.portrait){cv.style.width='100dvw';cv.style.height='100dvh';node.style.padding='0';node.classList.add('portrait331')} // v320 portrait331
  const layer=document.createElement('div');layer.className='hotLayer';document.body.appendChild(layer);
  ink=cv.getContext('2d');ink.setTransform(res,0,0,res,0,0);ink.imageSmoothingEnabled=false;try{ink.textRendering='optimizeLegibility'}catch(e){}
  clock=0;scene={paint,tap,node,cv,autoClose,layer,sig:'',res,dispW,cap88:1/60,acc88:0,err239:0,coord:{w:LOGW320,h:LOGH320,ox:0,oy:0},portrait320:geom320.portrait,portraitCapable321:!!(opts320&&opts320.portrait320)}; // v321可竖屏场景旋转重算 // v239默认60fps封顶(钓鱼/图鉴/矿洞等不再120Hz全速),需120的场景显式scene.cap88=0 opt-out,已有显式cap赋值照常覆盖
@@ -5615,8 +5633,8 @@ function drawLandmark135(d){drawLandmark143(d)}
 globalThis.__PF135={KITCHEN135,landmark135,drawLandmark135};
 globalThis.__PF136={landmark136,drawLandmark136};
 globalThis.__PF143={landmark143,drawLandmark143,frontDoor143,landmarkClear143,clearLandmarkFurniture143};
-globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v330'};
-globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v330'};
+globalThis.__PF144={landmark144,drawLandmark144,RELOAD_KEY144:'pf-reload-v331'};
+globalThis.__PF145={landmark145,drawLandmark145,RELOAD_KEY145:'pf-reload-v331'};
 
 // v162:卫浴设施可收起换位——位置存档驱动,镜子/洗手台/淋浴/马桶/浴缸都能收起再放回
 const BATH162={kinds:['mirror','sinkB','shower','toilet','tub'],
@@ -13848,7 +13866,7 @@ function inputClamp238(inp){ // inputClamp238 finite[-1,1]+choose整数,NaN不�
  const o=inp&&typeof inp==='object'?inp:{};
  const out={mx:num238(o.mx,-1,1),my:num238(o.my,-1,1),
   aimX:num238(o.aimX,-1,1),aimY:num238(o.aimY,-1,1)};
- for(const k of['fire','throw','dodge','dash','switch','reload','grenade','atk','skill','autoAim','roll'])
+ for(const k of['fire','throw','dodge','dash','switch','reload','grenade','atk','skill','sig331','autoAim','roll'])
   if(o[k])out[k]=true;
  if(Number.isInteger(o.choose)&&o.choose>=0&&o.choose<=2)out.choose=o.choose;
  if(Number.isInteger(o.seq217)&&o.seq217>=0&&o.seq217<2000000000)out.seq217=o.seq217; /*seqBase313上界防毒化*/
@@ -27007,7 +27025,7 @@ const KNIGHT_CHOICES179=[
  {id:'quake',cls:'axe',icon:'💥',name:'震地裂',desc:'重击砸出地面裂波'},
  {id:'armorbreak',cls:'axe',icon:'🪓',name:'破甲',desc:'命中碎甲,怪更脆'},
  {id:'pierce',cls:'spear',icon:'🔱',name:'贯穿',desc:'突刺穿透一整排'},
- {id:'backthrust',cls:'spear',icon:'↩️',name:'回马枪',desc:'闪避后立刻反刺'},
+ {id:'backthrust',cls:'spear',icon:'↩️',name:'回马枪',desc:'拉开距离后下一刺大涨'},
  {id:'split',cls:'bow',icon:'🏹',name:'分裂箭',desc:'一箭分三箭'},
  {id:'explodearrow',cls:'bow',icon:'💣',name:'爆炸箭',desc:'箭命中就爆炸'},
  {id:'chain',cls:'staff',icon:'⚡',name:'连锁闪电',desc:'命中跳电到附近怪'},
@@ -27016,7 +27034,7 @@ const KNIGHT_CHOICES179=[
  {id:'backstab',cls:'dagger',icon:'🗡️',name:'背刺',desc:'背后攻击必暴击'},
  {id:'leech',cls:'axe',icon:'🩸',name:'吸血',desc:'打中怪回血'},
  {id:'shieldring',cls:'sword',icon:'🛡️',name:'护盾环',desc:'周期生成护盾挡伤害'},
- {id:'dodgecd',cls:'dagger',icon:'💨',name:'影闪冷却',desc:'闪避冷却大幅缩短'},
+ {id:'dodgecd',cls:'dagger',icon:'💨',name:'影步疾行',desc:'移速提升,受击无敌更久'},
  {id:'killexplode',cls:'axe',icon:'🎆',name:'击杀爆炸',desc:'怪死了会爆炸伤同伴'},
  {id:'freeze',cls:'staff',icon:'❄️',name:'冰冻',desc:'攻击有概率冻住怪'},
  {id:'burn',cls:'staff',icon:'🔥',name:'燃烧',desc:'攻击点燃怪持续掉血'},
@@ -27074,7 +27092,7 @@ const KNIGHT_SKILL_SPECIAL186={ // v186超级进化:技能满级(3级)+对应通
  backstab:[{id:'spx_backstab_deadly',icon:'🗡️',name:'致命背刺',desc:'背刺伤害大涨'}],
  leech:[{id:'spx_leech_double',icon:'🩸',name:'吸血大涨',desc:'吸血大幅提升' /*evoText277*/}],
  shieldring:[{id:'spx_shieldring_fast',icon:'🛡️',name:'护盾环加速',desc:'护盾生成更快'}],
- dodgecd:[{id:'spx_dodgecd_long',icon:'💨',name:'无敌闪避',desc:'闪避无敌更久冷却更短'}],
+ dodgecd:[{id:'spx_dodgecd_long',icon:'💨',name:'影幕',desc:'受击无敌大幅延长'}],
  killexplode:[{id:'spx_killexplode_big',icon:'🎆',name:'爆炸扩圈',desc:'击杀爆炸范围大涨'}],
  freeze:[{id:'spx_freeze_deep',icon:'❄️',name:'深度冰冻',desc:'冰冻概率与时长大涨'}],
  burn:[{id:'spx_burn_hot',icon:'🔥',name:'烈焰燃烧',desc:'燃烧伤害大涨'}],
@@ -27112,7 +27130,7 @@ const KNIGHT179={weapons:KNIGHT_WEAPONS179,classes:KNIGHT_CLASSES179,
  special186:KNIGHT_SPECIAL186,skillSpecial186:KNIGHT_SKILL_SPECIAL186,
  maxEnemies:56, /*tide315同屏上限提高*/maxParticles:110,maxDrops:90,maxProjectiles:64, // v190怪潮一打一片,粒子收紧防发热
  view184:{w:600,h:300,zoom:.64}, // v184无限地图:视角拉远看怪群预警,人物缩小但清晰
- buttons:[{id:'dodge',x:354,y:162,r:19,label:'闪避'}]}; // v184闪避钮适中
+ buttons:[{id:'sig331',x:354,y:160,r:20,label:'技能'}]}; // sig331职业专属技能钮,无闪避
 function knightCamZoom197(alive,waveIdx,waves,arena){ // cam315刚开始怪少视野近,数量增加平滑拉高有上限
  if(arena)return .50; /*cam315 Boss竞技场直径320屏上160px完整可见*/
  const d=Math.max(0,Math.min(1,(alive-6)/34));
@@ -27141,6 +27159,17 @@ function knightSwingPose330(p,w){
   ext=phase===0?1-.42*easeOut(u/wu):phase===1?.58+.95*Math.pow((u-wu)/.30,1.6):1.53-.53*easeIO(Math.min(1,(u-wu-.30)/Math.max(.1,1-wu-.30)))}
  if(w.cls==='bow')ext=phase===0?1-.3*easeOut(u/wu):phase===1?.7+.42*Math.pow((u-wu)/.30,1.6):1.12-.12*easeIO(Math.min(1,(u-wu-.30)/Math.max(.1,1-wu-.30)));
  return{u,ang,twist,lean,ext,phase,dir,wind,hit,dur}}
+function knightHudRect331(kw){ // hud331顶栏几何单源:经验/关卡/击杀/暂停/关闭互不重叠
+ if(kw<300)return{xp:{x:4,y:3,w:74,h:20},stage:{x:82,y:3,w:68,h:20},
+  pause:{x:154,y:3,w:27,h:27},close:{x:185,y:3,w:27,h:27},
+  kill:{x:4,y:34,w:64,h:18},boss:{x:72,y:34,w:72,h:18},diff:{x:148,y:34,w:64,h:18}};
+ return{xp:{x:4,y:3,w:120,h:20},stage:{x:128,y:3,w:128,h:20},
+  kill:{x:260,y:3,w:62,h:20},pause:{x:326,y:3,w:26,h:26},close:{x:354,y:3,w:26,h:26},
+  boss:{x:260,y:27,w:62,h:18},diff:{x:128,y:27,w:128,h:18}}}
+const KNIGHT_SIG331={sword:{name:'圣盾爆发',short:'圣盾',icon:'🛡️',cd:9}, // sig331职业专属强化技能,不夺走位
+ axe:{name:'怒气',short:'怒气',icon:'🔥',cd:10},spear:{name:'横扫',short:'横扫',icon:'🌪️',cd:8},
+ bow:{name:'箭雨',short:'箭雨',icon:'🏹',cd:9},staff:{name:'新星',short:'新星',icon:'✨',cd:9},
+ dagger:{name:'影袭',short:'影袭',icon:'🗡️',cd:8}};
 function knightChoiceRect330(n,i,kw,kh){ // card330技能卡缩小留间距,绘制与触控单源
  if(kw<300){const w=Math.min(176,kw-40),h=62,gap=12,tot=n*h+(n-1)*gap;
   return{x:(kw-w)/2,y:Math.max(58,(kh-tot)/2+14)+i*(h+gap),w,h}}
@@ -27420,7 +27449,6 @@ function knightStats179(prof){
   crit:w.crit+gear.crit+Math.min(10,pts.crit|0)*.008+(sets.active.star>=2?.04:0)+(grade189>=4?.02:0),
   leech:(mech.leech?0.45+0.45*mech.leech:0), // v190吸血随等级
   rangeMul:1+(grade189>=2?.04:0)+(grade189>=5?.04:0),element:0,
-  dodgeCd:[1.5,.95,.78,.62][mechLv242(prof,'dodgecd')]*(sets.active.star>=4?.8:1), // v242疾风闪随等级缩冷却
   speed:96*(w.move||1)*(1+Math.min(10,pts.speed|0)*.015+gear.speed/100+(sets.active.snow>=2?.05:0))}}
 const KNIGHT_POINTS183=[ // 营地加点:小幅递增有上限,不数值膨胀
  {id:'hp',icon:'❤️',name:'基础生命',desc:'每点生命上限+6'},
@@ -27733,8 +27761,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
  const players=profiles.map((prof,i)=>{
   const st=knightStats179(prof);
   return{seat:i,prof:{...prof,mech:{...(prof.mech||{})}},stats:st,x:64,y:i?138:96,vx:0,vy:0,face:0,hp:carry&&carry.hp220?Math.max(1,Math.min(st.maxHp,carry.hp220)):st.maxHp,maxHp:st.maxHp,
-   atkCd:0,dodgeCd:0,skillCd:0,iframes:0,swingT:0,swingDir:1,combo:0,shieldT:0,shieldCd:4,
-   atkBuffer:0,dodgeBuffer:0,skillBuffer:0,atkPhase:0,atkWindup:0,dodgeT:0,dodgeVx:0,dodgeVy:0,
+   atkCd:0,sigCd331:0,sigT331:0,backCd331:0,skillCd:0,iframes:0,swingT:0,swingDir:1,combo:0,shieldT:0,shieldCd:4,
+   atkBuffer:0,skillBuffer:0,atkPhase:0,atkWindup:0,
    cloneT:0,cloneX:0,cloneY:0,backthrust:0,dead:false,step:0,slowT:0,reviveLeft:carry&&carry.revive220!==undefined?carry.revive220:1,reviveT:0}}); // waveStart220续局复活次数不重置
  const plan183=knightStagePlan183(stage,diff319);
  const waveIdx0=Math.max(0,Math.min(plan183.waves.length-1,startWave|0));
@@ -27978,7 +28006,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     damageEnemy(o,p.stats.dmg*(0.5+0.3*p.prof.mech.thorn190),p,
      {chained:true,angle:Math.atan2(o.y-p.y,o.x-p.x),knock:13})}
   const real=amt*(1-p.stats.block)*(1-(p.guard186||0)); // v186减伤特殊强化
-  p.hp-=real;p.iframes=.42; /*stand271受击无敌缩短,被围真掉血*/burst(p.x,p.y-8,6,'#ff8fa3',52);
+  p.hp-=real;p.iframes=.42+.12*mechLv242(p,'dodgecd')+((p.special186||{}).spx_dodgecd_long?.3:0); /*sig331影步受击无敌*/burst(p.x,p.y-8,6,'#ff8fa3',52);
   state.events.push({type:'hurt179',x:p.x,y:p.y-20,amt:Math.round(real),seat:p.seat});
   if(p.hp<=0){p.hp=0;p.dead=true;
    if(players.length>1&&players.every(q=>q.dead||q.ghost223)){state.over=true;state.won=false;state.phase='over';state.events.push({type:'over179',won:false});return} /*deadDuo292双人全倒直接结束*/
@@ -28070,13 +28098,34 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   const pre330=p.swingPre330&&p.swingT>0;p.swingPre330=false;
   if(!pre330){p.swingFrom330=p.swingT>0?knightSwingPose330(p,w).ang:.35; // swing330连招从当前姿势起手不跳帧
    p.swingDir=(p.swingDir||1)*-1;p.swingDur330=knightSwingDur330(w);p.swingT=p.swingDur330;p.swingFace330=p.face}
-  p.atkCd=w.rate;p.atkPhase=1;p.atkWindup=pre330?(w.windup||.04):p.swingDur330*.52;p.atkBuffer=0; // swing330命中=武器扫过正面,预起手不拖慢攻速
+  p.atkCd=w.rate*(p.sigT331>0&&w.cls==='axe'?.62:1);p.atkPhase=1; // sig331怒气攻速p.atkWindup=pre330?(w.windup||.04):p.swingDur330*.52;p.atkBuffer=0; // swing330命中=武器扫过正面,预起手不拖慢攻速
   state.events.push({type:'windup182',seat:p.seat,cls:w.cls,x:p.x,y:p.y,angle:p.face})}
  function whirlTick195(p){const wh=p.whirl195;if(!wh)return;
   for(const e of state.enemies)
    if(e.hp>0&&ellipseHit214(e.x-p.x,e.y-p.y,wh.r+e.r,.62)) // v214判定=绘制椭圆(ry=.62r)
     damageEnemy(e,wh.sd*.45,p,{angle:Math.atan2(e.y-p.y,e.x-p.x),skill:true,knock:wh.t>=wh.dur-.24?17:5,noHitstop:true}); // v200中间tick小击退不把怪推出圈
   burst(p.x,p.y-8,14,p.stats.weapon.trail,92)}
+ function sigSkill331(p){ // sig331职业专属强化技能:手动放,不位移不夺走位
+  const cls=p.stats.weapon.cls,def=KNIGHT_SIG331[cls];if(!def||p.sigCd331>0)return false;
+  p.sigCd331=def.cd;const sd=p.stats.skillDmg;
+  state.events.push({type:'skill179',seat:p.seat,skill:'sig331',name:def.name,x:p.x,y:p.y-24});
+  const around=(r,dmg,knock,slow)=>{for(const e of state.enemies)
+   if(e.hp>0&&ellipseHit214(e.x-p.x,e.y-p.y,r,.68)){
+    if(slow)e.slowT=Math.max(e.slowT||0,slow);
+    damageEnemy(e,dmg,p,{angle:Math.atan2(e.y-p.y,e.x-p.x),skill:true,knock})}};
+  if(cls==='sword'){p.shieldT=Math.max(p.shieldT===99?99:0,3);p.iframes=Math.max(p.iframes,.5);
+   around(96,sd*1.1,20);burst(p.x,p.y-8,34,'#ffd23f',120)} // 圣盾爆发:护盾+震退
+  else if(cls==='axe'){p.sigT331=4;around(72,sd*.7,14);burst(p.x,p.y-8,30,'#ff8a3a',110)} // 怒气:4秒伤害攻速
+  else if(cls==='spear'){around(104,sd*1.15,16);burst(p.x,p.y-8,30,'#b8ffd8',116)} // 横扫
+  else if(cls==='bow'){const near=nearest213(p.x,p.y);
+   const cx=near?near.x:p.x+Math.cos(p.face)*90,cy=near?near.y:p.y+Math.sin(p.face)*60;
+   for(let i=0;i<16;i++)fireProjectile(p,'arrow',Math.PI/2+(rng()-.5)*.14,sd*.45,
+    {x:cx+(rng()-.5)*150,y:cy+(rng()-.5)*70-170,life:.63,splash:20*p.stats.rangeMul});
+   burst(cx,cy-20,18,'#ffe9a0',80)} // 箭雨落点怪群
+  else if(cls==='staff'){around(98,sd*1.2,13,1.6);burst(p.x,p.y-8,36,'#d8b8ff',122)} // 新星+减速
+  else{p.cloneT=Math.max(p.cloneT,5);p.cloneX=p.x-Math.cos(p.face)*26;p.cloneY=p.y+14;
+   p.iframes=Math.max(p.iframes,.45);around(78,sd*1.05,8);burst(p.x,p.y-8,28,'#ff9ecb',108)} // 影袭:分身+影刃,本体不位移
+  return true}
  function playerSkill(p){
   const w=p.stats.weapon,mech=p.prof.mech||{};
   p.skillCd=p.skillCdMax195=4.6*(p.stats.sets&&p.stats.sets.active.star>=4?.8:1); // v197无读条,到时自动释放
@@ -28333,13 +28382,11 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   else if(id==='sp_hp'){const add316=Math.round(p.maxHp*.25);p.maxHp+=add316;p.hp+=add316} /*fusion316血量融合*/
   else if(id==='sp_magnet')p.magnet188=Math.min(135,(p.magnet188||0)+45);
   else if(id==='spx_leech_double')p.stats.leech+=.7;
-  else if(id==='spx_dodgecd_long')p.stats.dodgeCd*=.75}
+  else if(id==='spx_dodgecd_long')p.shadow331=true}
  function refreshMechStats213(p){ // v213:mech等级变化后重算派生stats
   const mech=p.prof.mech||{};
   p.stats.leech=(mech.leech?0.45+0.45*mech.leech:0)+((p.special186||{}).spx_leech_double?.7:0)+(p.leechBuild220||0)*.7; // leechBuild220刷新不覆盖构筑吸血
-  const baseDodge=[1.5,.95,.78,.62][mechLv242(p,'dodgecd')]*
-   (p.stats.sets&&p.stats.sets.active.star>=4?.8:1);
-  p.stats.dodgeCd=baseDodge*((p.special186||{}).spx_dodgecd_long?.75:1)}
+  p.shadow331=!!(p.special186||{}).spx_dodgecd_long} // sig331影步无闪避冷却
  function applyRunChoice183(id){ // 局内升级学技能:只在本局生效,局外永久成长另算
   const mech=KNIGHT_CHOICES179.find(c=>c.id===id);
   const special=KNIGHT_ALL_SPECIAL286 /*hotAlloc286预计算不每tick重建*/
@@ -28487,7 +28534,7 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
   players.forEach((p,i)=>{
    if(p.dead||p.ghost223)return; // ghost252离开化身不参战
    const inp=inputs[i]||{},mech=p.prof.mech||{};
-   p.atkCd-=dt;p.dodgeCd-=dt;p.skillCd-=dt;p.iframes-=dt;p.swingT-=dt;p.cloneT-=dt;
+   p.atkCd-=dt;p.sigCd331=Math.max(0,(p.sigCd331||0)-dt);p.sigT331=Math.max(0,(p.sigT331||0)-dt);p.backCd331=Math.max(0,(p.backCd331||0)-dt);p.skillCd-=dt;p.iframes-=dt;p.swingT-=dt;p.cloneT-=dt;
    if(p.regen186)p.hp=Math.min(p.maxHp,p.hp+p.regen186*dt); // v186生命涌泉每秒恢复
    updateSkills190(p,dt); // v190新技能自动释放,只靠走位
    if(p.skillFx195){p.skillFx195.t+=dt;
@@ -28507,9 +28554,8 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
       for(const o of state.enemies)if(o.hp>0&&Math.hypot(o.x-p.x,o.y-p.y)<72)
        damageEnemy(o,p.stats.dmg*.8,p,{chained:true,angle:Math.atan2(o.y-p.y,o.x-p.x),knock:7})}}}
    p.atkBuffer=Math.max(0,(p.atkBuffer||0)-dt);
-   p.dodgeBuffer=Math.max(0,(p.dodgeBuffer||0)-dt);
    p.skillBuffer=Math.max(0,(p.skillBuffer||0)-dt);
-   if(inp.dodge)p.dodgeBuffer=.16; // v183只靠走位+闪避,攻击技能自动
+   if(inp.sig331)sigSkill331(p); // sig331手动职业技能,走位靠玩家
    if(mech.shieldring){p.shieldCd-=dt;
     if(p.shieldCd<=0){p.shieldCd=((p.special186||{}).spx_shieldring_fast?4:7)-1.1*(mechLv242(p,'shieldring')-1);p.shieldT=99; // v242护盾环冷却随等级
      state.events.push({type:'mech179',kind:'shieldring',x:p.x,y:p.y-18})}}
@@ -28522,29 +28568,16 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
       tick192:0,dmg:(8+stage*3)*(1+Math.min(3,(p.still271-3)*.35)),hostile:true,poison:true}); /*acidScale280站越久酸液越痛回血抵不掉*/
      state.events.push({type:'still271',seat:i,x:p.x,y:p.y-26})}}
    p.slowT=Math.max(0,(p.slowT||0)-dt);
-   const spd=p.stats.speed*state.buffs183.speed*(p.slowT>0?.55:1);
-   // 闪避:速度爆发而非瞬移,可取消攻击前摇/后摇
-   if(p.dodgeBuffer>0&&p.dodgeCd<=0){
-    p.dodgeBuffer=0;p.dodgeCd=p.stats.dodgeCd;p.dodgeT=.19;
-    p.iframes=Math.max(p.iframes,(p.special186||{}).spx_dodgecd_long?.65:.40);
-    const da=ml>.12?Math.atan2(my,mx):p.face;
-    p.dodgeVx=Math.cos(da)*255;p.dodgeVy=Math.sin(da)*185;p.face=da;
-    if(p.atkPhase){p.atkPhase=0;p.atkCd=Math.min(p.atkCd,.06)}
-    if(mech.backthrust&&p.stats.weapon.cls==='spear')p.backthrust=1;
-    burst(p.x,p.y,8,'rgba(255,255,255,.8)',46);
-    state.events.push({type:'dodge179',seat:i,x:p.x,y:p.y})}
-   p.dodgeT=Math.max(0,(p.dodgeT||0)-dt);
+   const spd=p.stats.speed*state.buffs183.speed*(p.slowT>0?.55:1)*(1+.05*mechLv242(p,'dodgecd')); // sig331影步移速
    // 移动加速/制动:起步快但不飘,松手短滑停,反向立刻响应
    const recovering=p.atkPhase===2&&p.atkCd>p.stats.weapon.rate*.45;
-   const moveMul=p.dodgeT>0?0:recovering?.72:1;
+   const moveMul=recovering?.72:1;
    const tx=mx*spd*moveMul,ty=my*spd*moveMul;
    const reversing=(tx*p.vx+ty*p.vy)<0;
    const accel=ml>.12?(reversing?26:17):23;
    const k=1-Math.exp(-accel*dt);
    p.vx+=(tx-p.vx)*k;p.vy+=(ty-p.vy)*k;
-   if(p.dodgeT>0){p.x+=p.dodgeVx*dt;p.y+=p.dodgeVy*dt;
-    p.dodgeVx*=Math.exp(-7*dt);p.dodgeVy*=Math.exp(-7*dt)}
-   else{p.x+=p.vx*dt;p.y+=p.vy*dt}
+   p.x+=p.vx*dt;p.y+=p.vy*dt; // sig331无闪避位移,纯走位
    if(ml>.12&&p.atkPhase!==1)p.face=Math.atan2(my,mx);
    if(Math.hypot(p.vx,p.vy)>8)p.step+=dt*Math.hypot(p.vx,p.vy)*.11;
    /* v184无限地图无边界墙 */;
@@ -28575,12 +28608,14 @@ function knightSim179({stage=1,seed=1,profiles=[knightFresh179()],startWave=0,ca
     if(p.atkPhase===2){p.atkPhase=0;p.atkCd=Math.min(p.atkCd,.05)}
     p.face=Math.atan2(nearE.y-p.y,nearE.x-p.x); // skillFace200:震地/突刺对准怪不砸空
     playerSkill(p)} // 技能充能好且时机合适自动释放
+   if(mech.backthrust&&p.stats.weapon.cls==='spear'&&ml>.5&&nearE&&nearD<130&&!p.backthrust&&p.backCd331<=0&&
+    (mx*(nearE.x-p.x)+my*(nearE.y-p.y))/(nearD||1)<-.35){p.backthrust=1;p.backCd331=3} // sig331拉开距离蓄回马枪
    if(p.atkCd>0&&!p.atkPhase&&nearE&&nearD<=Math.max(42,p.stats.weapon.range*p.stats.rangeMul*1.12)&&
     p.atkCd<=knightSwingDur330(p.stats.weapon)*.52-(p.stats.weapon.windup||.04)&&!p.swingPre330){
     const w330=p.stats.weapon;p.swingFrom330=p.swingT>0?knightSwingPose330(p,w330).ang:.35;
     p.swingDir=(p.swingDir||1)*-1;p.swingDur330=knightSwingDur330(w330);p.swingT=p.swingDur330;
     p.swingFace330=Math.atan2(nearE.y-p.y,nearE.x-p.x);p.swingPre330=true} // swing330冷却末预起手蓄力
-   else if(p.atkCd<=0&&p.dodgeT<=0&&nearE&&
+   else if(p.atkCd<=0&&nearE&&
     nearD<=Math.max(42,p.stats.weapon.range*p.stats.rangeMul*1.12*
      (p.stats.weapon.cls==='spear'?1+.18*mechLv242(p,'pierce'):1)))playerAttack(p)}); // v242贯穿触发半径同步加长
   // 敌人
@@ -28848,15 +28883,15 @@ function knightSession179({role,id,send}){
     const helm=knightGearItem184(prof,'helmet'),neck=knightGearItem184(prof,'necklace'),
      boot=knightGearItem184(prof,'boots');
     return{x:R(p.x),y:R(p.y),hp:R(p.hp),maxHp:R(p.maxHp),face:R2(p.face),
-    dead:p.dead,ghost223:!!p.ghost223,kills280:p.kills280||0, /*ghostAnchor309*/spectate271:Math.ceil(p.spectate271||0),still271:Math.ceil(p.still271||0),atkCd:R2(p.atkCd), /*spectate271观战倒计时同步客人*/dodgeCd:R2(p.dodgeCd),skillCd:R2(p.skillCd),
-    skillCdMax195:p.skillCdMax195||4.6,dodgeCdMax214:p.stats?p.stats.dodgeCd:1.5,
+    dead:p.dead,ghost223:!!p.ghost223,kills280:p.kills280||0, /*ghostAnchor309*/spectate271:Math.ceil(p.spectate271||0),still271:Math.ceil(p.still271||0),atkCd:R2(p.atkCd),sigCd331:R2(p.sigCd331||0),skillCd:R2(p.skillCd),
+    skillCdMax195:p.skillCdMax195||4.6,sigCdMax331:KNIGHT_SIG331[knightJob316(prof)].cd,
     rangeMul214:p.stats?p.stats.rangeMul:1,vortexR214:R(p.vortexR214||0),
     skillFx195:p.skillFx195?{kind:p.skillFx195.kind,t:R2(p.skillFx195.t),
      dur:p.skillFx195.dur,r:R(p.skillFx195.r),ox306:p.skillFx195.ox306!=null?R(p.skillFx195.ox306):undefined,oy306:p.skillFx195.oy306!=null?R(p.skillFx195.oy306):undefined,face306:p.skillFx195.face306!=null?R2(p.skillFx195.face306):undefined,drops280: /*skillSnapGuest309客人特效钉施法点*/p.skillFx195.drops280?p.skillFx195.drops280.map(d=>[R(d[0]),R(d[1])]):null}:null, /*arcDraw286箭雨落点同步*/ pierce286:(p.prof&&p.prof.mech&&p.prof.mech.pierce)||0,pierceLong286:!!(p.special186&&p.special186.spx_pierce_long),
     swingT:R2(p.swingT),swingDur330:R2(p.swingDur330||0),swingFace330:R2(p.swingFace330||0),swingFrom330:R2(p.swingFrom330||0),fxMul186:p.fxMul186||1,
     swingDir:p.swingDir,cloneT:R2(p.cloneT),cloneX:R(p.cloneX),cloneY:R(p.cloneY),
     shieldT:R2(p.shieldT),vortex190T:R2(p.vortex190T||0),step:R2(p.step),
-    dodgeT:R2(p.dodgeT),vx:R(p.vx),vy:R(p.vy),weapon:prof.weapon,job316:knightJob316(prof),level:prof.level,
+    vx:R(p.vx),vy:R(p.vy),weapon:prof.weapon,job316:knightJob316(prof),level:prof.level,
     domSet:knightDominantSet184(prof), // v213客人同画面:主套装/装备色/武器品级
     gearCols213:{helmet:KNIGHT_SETS184[helm.set].col,
      necklace:KNIGHT_SETS184[neck.set].col,boots:boot.col},
@@ -28924,7 +28959,7 @@ function knightSession179({role,id,send}){
        if(!wasHuman213){gp262.prof={...state.seats[1].prof,mech:{}};gp262.stats=knightStats179(gp262.prof);
         gp262.maxHp=gp262.stats.maxHp;gp262.hp=gp262.maxHp;gp262.dead=false;gp262.reviveLeft=1;
         gp262.special186={};gp262.guard186=0;gp262.regen186=0;gp262.xpMul186=1;gp262.fxMul186=1;
-        gp262.magnet188=0;gp262.leechBuild220=0;gp262.shieldT=0;gp262.iframes=2;gp262.cloneT=0;gp262.whirl195=null;gp262.skillFx195=null;gp262.vortex190T=0;gp262.skillBuild277=0;gp262.kills280=0;gp262.applied280={build:{},special:{}};gp262.t190=null;gp262.fly190=[];gp262.orbit190=null;gp262.skillCd=0;gp262.dodgeCd=0;gp262.slowT=0;gp262.shieldCd=0;gp262.atkPhase=0;gp262.atkWindup=0;gp262.combo=0;gp262.still271=0;gp262._stillX283=null;gp262.stillZone271=null;gp262.spectate271=0;gp262.catchVer289=-1;if(state.game.state.phase==='deadchoice'&&state.game.state.deadSeat===1){state.game.state.phase='fight';gp262.dead=false;gp262.hp=Math.max(gp262.hp,gp262.maxHp*.5)}} /*takeoverReset280 takeover289接管清冷却/站桩/观战/死亡弹窗不继承前任*/} /*takeover271/ghostReset262接管按新客人档案重建数值,不继承前任伤害/血量/构筑*/
+        gp262.magnet188=0;gp262.leechBuild220=0;gp262.shieldT=0;gp262.iframes=2;gp262.cloneT=0;gp262.whirl195=null;gp262.skillFx195=null;gp262.vortex190T=0;gp262.skillBuild277=0;gp262.kills280=0;gp262.applied280={build:{},special:{}};gp262.t190=null;gp262.fly190=[];gp262.orbit190=null;gp262.skillCd=0;gp262.sigCd331=0;gp262.slowT=0;gp262.shieldCd=0;gp262.atkPhase=0;gp262.atkWindup=0;gp262.combo=0;gp262.still271=0;gp262._stillX283=null;gp262.stillZone271=null;gp262.spectate271=0;gp262.catchVer289=-1;if(state.game.state.phase==='deadchoice'&&state.game.state.deadSeat===1){state.game.state.phase='fight';gp262.dead=false;gp262.hp=Math.max(gp262.hp,gp262.maxHp*.5)}} /*takeoverReset280 takeover289接管清冷却/站桩/观战/死亡弹窗不继承前任*/} /*takeover271/ghostReset262接管按新客人档案重建数值,不继承前任伤害/血量/构筑*/
       if(!wasHuman213&&state.game&&state.game.state.players.length>=2){
        send(startMsg238())} // 中途接管同gid,不重置
       else if(!wasHuman213||!state.game||state.game.state.players.length<2){
@@ -29050,21 +29085,27 @@ function knightEquip179(back){ // job316职业页:选职业定武器,不再单�
  for(const cls in KNIGHT_CLASSES179){const job=KNIGHT_CLASSES179[cls];
   const bw=knightBestWeapon316(prof,cls),cur=knightJob316(prof)===cls;
   const b=document.createElement('button');
-  b.className='knightCard179'+(cur?' cur179':'');
-  if(locked316&&locked316!==cls)b.style.opacity='.55';
-  const cv=document.createElement('canvas');cv.width=150;cv.height=88;
-  const g=cv.getContext('2d');const grd=g.createLinearGradient(0,0,0,88);
-  grd.addColorStop(0,job.dark);grd.addColorStop(1,'#241c3a');
-  g.fillStyle=grd;g.fillRect(0,0,150,88);
-  drawKnightHero183(g,{...prof,job316:cls,weapon:bw.id},66,50,.62); // jobLook316职业形象
+  b.className='knightCard179 jobCard331'+(cur?' cur179':''); // job331锁定不整卡发灰
+  b.style.borderColor=job.col;b.style.background='linear-gradient(180deg,#fffdf4,#fff0d2)';
+  const cv=document.createElement('canvas');cv.width=168;cv.height=104;
+  const g=cv.getContext('2d');const grd=g.createLinearGradient(0,0,0,104); // D331蓝天白云鲜绿草地
+  grd.addColorStop(0,'#2fa8f2');grd.addColorStop(.55,'#9fe0ff');grd.addColorStop(.78,'#cdeec8');grd.addColorStop(1,'#79c95e');
+  g.fillStyle=grd;g.fillRect(0,0,168,104);
+  g.fillStyle='rgba(255,255,255,.95)';
+  for(const[cx331,cy331,r331]of[[26,18,11],[40,14,14],[54,19,10],[126,24,9],[140,20,12],[152,25,8]]){g.beginPath();g.arc(cx331,cy331,r331,0,6.29);g.fill()}
+  g.fillStyle='#8fd45e';g.beginPath();g.ellipse(20,112,90,26,0,0,6.29);g.fill();
+  g.fillStyle='#6fbf4e';g.beginPath();g.ellipse(150,114,86,28,0,0,6.29);g.fill();
+  for(let i331=0;i331<16;i331++){g.fillStyle=['#fff','#ffd7e8','#ffe98a'][i331%3];g.beginPath();g.arc(8+(i331*37)%152,88+(i331*13)%14,1.8,0,6.29);g.fill()}
+  drawKnightHero183(g,{...prof,job316:cls,weapon:bw.id},84,58,.66); // D331职业重绘
   b.appendChild(cv);
-  const t=document.createElement('b');t.textContent=job.icon+' '+job.name+(cur?' ✓':'')+(locked316&&locked316!==cls?' 🔒':'');b.appendChild(t);
+  if(locked316&&locked316!==cls){const lk=document.createElement('span');lk.className='jobLock331';lk.textContent='🔒 续玩中';b.appendChild(lk)} // job331锁只小标
+  const t=document.createElement('b');t.textContent=job.icon+' '+job.name+(cur?' ✓ 当前':'');b.appendChild(t);
   const d=document.createElement('small');
   d.textContent=job.desc+' · '+bw.name.replace(/^\S+\s/,'');b.appendChild(d);
   b.onclick=()=>{if(knightSelectJob316(prof,cls)){save();say('职业：'+job.name+' · '+knightWeapon179(prof.weapon).name)}
    else say('🔒 本局未打完，续玩或放弃本局后才能换职业');knightEquip179(back)};
   grid.appendChild(b)}
- P.appendChild(grid);
+ P.appendChild(grid);P.scrollTop=0; // job331顶部不截断
  if(locked316){const ab=document.createElement('button');ab.className='modeRow178';
   ab.style.cssText='display:block;margin:12px auto 0;min-width:min(320px,84vw);min-height:52px;font-size:16px';
   ab.textContent='放弃本局（解锁职业）';
@@ -29267,60 +29308,139 @@ function drawJobBattle318(cls,p,bob,fx){const L=JOB_LOOK318[cls]||JOB_LOOK318.sw
   ink.strokeStyle='#dfe8f2';ink.lineWidth=2.6;ink.beginPath();ink.moveTo(p.x-14,p.y+4);ink.lineTo(p.x-22,p.y-4);ink.stroke()} // 双匕第二把
  if(cls==='sword'){ink.strokeStyle='#ff5f6e';ink.lineWidth=3;ink.beginPath();ink.moveTo(p.x,p.y-25+bob*.3);ink.quadraticCurveTo(p.x+10,p.y-31+bob*.3,p.x+15,p.y-23+bob*.3);ink.stroke()}
 }
-function drawKnightHero183(g,prof,cx,cy,sc){ // 营地英雄本体:职业形象 jobLook316
- const st=knightStats179(prof),w=st.weapon,job316=KNIGHT_CLASSES179[knightJob316(prof)];
- g.save();g.translate(cx,cy);g.scale(sc*JOB_LOOK318[knightJob316(prof)].sx,sc*JOB_LOOK318[knightJob316(prof)].sy);drawJobSilhouette318(g,knightJob316(prof)); /*jobLook318营地卡剪影*/
- g.fillStyle='rgba(40,70,30,.3)';g.beginPath();g.ellipse(0,52,44,10,0,0,6.29);g.fill();
- g.fillStyle='rgba(255,236,170,.45)';g.beginPath();g.arc(0,0,58,0,6.29);g.fill();
- // 盾牌:盾等级决定颜色/宝石
- const shieldCol=['#8a94a2','#3a7bd5','#2f6fd0','#7a4ad6','#e8a13a'][Math.min(4,prof.shield|0)];
- if(knightJob316(prof)==='sword'){g.fillStyle=shieldCol;g.beginPath();g.moveTo(-52,-8);g.lineTo(-26,-8);g.lineTo(-26,24);
- g.quadraticCurveTo(-26,44,-39,54);g.quadraticCurveTo(-52,44,-52,24);g.closePath();g.fill();
- g.strokeStyle='#ffd166';g.lineWidth=3.4;g.stroke();
- g.fillStyle='#e0452f';g.beginPath();g.arc(-39,14,8,0,6.29);g.fill();
- if((prof.shield|0)>=2){g.fillStyle='#5ad6ff';g.beginPath();g.arc(-39,-1,4,0,6.29);g.fill()}}
- // heroRemodel202:骑士外衣+腰带+披肩领,不是土豆;手臂伸出持剑离脸
- g.fillStyle=job316.col;g.beginPath();g.moveTo(-30,16); // jobLook316职业外衣色g.quadraticCurveTo(0,28,30,16);
- g.lineTo(36,52);g.quadraticCurveTo(0,62,-36,52);g.closePath();g.fill();
- g.strokeStyle='rgba(30,40,70,.8)';g.lineWidth=2.6;g.stroke();
- g.fillStyle='#ffd166';g.fillRect(-34,44,68,7);
- g.fillStyle='#8a5a2e';g.fillRect(-8,43,16,9);
- {const sk328=(JOB_LOOK318[knightJob316(prof)]||{}).skin||'#f2604a',bg316=g.createRadialGradient(-13,-15,4,0,2,42);bg316.addColorStop(0,'#fff0e0');bg316.addColorStop(.38,sk328);bg316.addColorStop(1,knightJob316(prof)==='sword'?'#d93c2e':'#d9a878');g.fillStyle=bg316} /*D328_KNIGHT_HERO 脸色随职业不再全染红*/ /*model316现代手游渐变本体*/ g.beginPath();g.arc(0,0,36,0,6.29);g.fill();g.strokeStyle='rgba(110,28,20,.55)';g.lineWidth=2.4;g.stroke();
- g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(-15,-17,10,6,-.6,0,6.29);g.fill();
- if(knightJob316(prof)==='sword'){g.fillStyle='#3a7bd5';g.beginPath();g.moveTo(-30,18);g.quadraticCurveTo(-52,44,-44,62);g.lineTo(-18,52);g.closePath();g.fill();g.fillStyle='#43a047';for(const dx328 of[-9,0,9]){g.beginPath();g.ellipse(dx328,-33,7,3.6,dx328*.05,0,6.29);g.fill()}} /*D328_KNIGHT_HERO 蓝披风番茄叶*/
- if(knightJob316(prof)==='sword'){g.fillStyle='#ffd166';g.beginPath();g.moveTo(-26,-24);g.lineTo(-20,-54);g.lineTo(-7,-38);
- g.lineTo(3,-58);g.lineTo(13,-38);g.lineTo(24,-54);g.lineTo(27,-24);g.closePath();g.fill();
- g.strokeStyle='#e8a13a';g.lineWidth=2.6;g.stroke();g.fillStyle='#f2b83a';g.fillRect(-28,-26,56,8);
- g.fillStyle='#ff5f6e';g.beginPath();g.arc(-14,-22,3.6,0,6.29);g.fill();
- g.fillStyle='#5ad6ff';g.beginPath();g.arc(0,-22,3.6,0,6.29);g.fill();
- g.fillStyle='#7be495';g.beginPath();g.arc(14,-22,3.6,0,6.29);g.fill()}drawJobFace318(g,knightJob316(prof));
- {const hat316=job316.hat;g.strokeStyle=job316.dark;g.fillStyle=job316.col;g.lineWidth=5;g.lineCap='round'; // jobLook316职业帽饰
-  if(hat316==='plume'){g.strokeStyle='#ff5f6e';g.beginPath();g.moveTo(0,-56);g.quadraticCurveTo(18,-66,30,-52);g.stroke()}
-  else if(hat316==='horns'){g.strokeStyle='#e8dcc2';for(const dx of[-1,1]){g.beginPath();g.moveTo(dx*24,-28);g.quadraticCurveTo(dx*44,-42,dx*40,-58);g.stroke()}}
-  else if(hat316==='ribbon'){g.fillStyle='#ff8fa3';for(const dx of[-1,1]){g.beginPath();g.ellipse(dx*30,-34,13,7,dx*.6,0,6.29);g.fill()}}
-  else if(hat316==='hood'){g.strokeStyle=job316.dark;g.lineWidth=10;g.beginPath();g.arc(0,-2,38,3.5,5.9);g.stroke()}
-  else if(hat316==='wizard'){g.fillStyle=job316.dark;g.beginPath();g.moveTo(-30,-30);g.lineTo(8,-78);g.lineTo(30,-30);g.closePath();g.fill();
-   g.fillStyle='#ffe36b';g.beginPath();g.arc(2,-52,4,0,6.29);g.fill()}
-  else if(hat316==='mask'){g.fillStyle='rgba(30,30,42,.88)';g.fillRect(-24,-9,48,13)}}
- g.fillStyle='#26202a';g.beginPath();g.ellipse(-11,0,4.6,5.8,0,0,6.29);g.ellipse(13,0,4.6,5.8,0,0,6.29);g.fill(); /*D328_KNIGHT_HERO 大眼*/
- g.fillStyle='#fff';g.beginPath();g.arc(-9.6,-2,1.8,0,6.29);g.arc(14.4,-2,1.8,0,6.29);g.fill();
- g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(-12.4,2.2,1,0,6.29);g.arc(11.6,2.2,1,0,6.29);g.fill();
- g.fillStyle='rgba(255,150,150,.75)';
- g.beginPath();g.ellipse(-21,11,6.4,3.6,0,0,6.29);g.ellipse(23,11,6.4,3.6,0,0,6.29);g.fill();
- g.strokeStyle='#7a241c';g.lineWidth=3.4;g.lineCap='round';
- g.beginPath();g.arc(1,9,10,.3,2.85);g.stroke();
- drawKnightGearOnBody185(g,prof); // 六件装备真穿身上,逐件可辨
- // heroRemodel202右臂伸到身侧握剑,剑不插脸
- g.strokeStyle='#e0452f';g.lineWidth=13;g.lineCap='round';
- g.beginPath();g.moveTo(26,24);g.quadraticCurveTo(42,30,50,22);g.stroke();
- g.strokeStyle='rgba(122,36,28,.55)';g.lineWidth=2.4;
- g.beginPath();g.moveTo(26,30);g.quadraticCurveTo(42,36,50,28);g.stroke();
- g.fillStyle='#ff8a6c';g.beginPath();g.arc(51,21,8.5,0,6.29);g.fill();
- g.strokeStyle='rgba(122,36,28,.7)';g.lineWidth=2;g.stroke();
- // 当前武器(与战斗同一绘制)+强化星级光晕
- if(st.weaponLv>0){g.strokeStyle='rgba(255,210,63,.85)';g.lineWidth=3;
-  g.beginPath();g.arc(62,8,30+st.weaponLv*3,-1.1,.7);g.stroke()}
- drawKnightSword179(g,52,20,-.42,w,1.8); // heroRemodel202持剑在身侧
+function drawKnightHero183(g,prof,cx,cy,sc){ // D331对照阵容图重绘:粗棕描边/赛璐璐阴影/各职业体型服装发型全不同
+ const st=knightStats179(prof),w=st.weapon,cls=knightJob316(prof);
+ g.save();g.translate(cx,cy);g.scale(sc,sc);g.lineCap='round';g.lineJoin='round';
+ const OL='#4a2c1a'; // D331粗描边
+ const P=(pts,fill,lw=3)=>{g.fillStyle=fill;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill();
+  g.strokeStyle=OL;g.lineWidth=lw;g.stroke()};
+ const E=(x,y,rx,ry,fill,lw=3)=>{g.fillStyle=fill;g.beginPath();g.ellipse(x,y,rx,ry,0,0,6.29);g.fill();
+  if(lw){g.strokeStyle=OL;g.lineWidth=lw;g.stroke()}};
+ const C=(x,y,r,fill,lw=3)=>E(x,y,r,r,fill,lw);
+ const L=(pts,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)g.quadraticCurveTo(pts[i][0],pts[i][1],pts[i][2]??pts[i][0],pts[i][3]??pts[i][1]);g.stroke()};
+ const shade=(x,y,rx,ry)=>{g.fillStyle='rgba(90,40,20,.18)';g.beginPath();
+  g.ellipse(x,y,rx,ry,.5,.4,2.6);g.fill()}; // D331赛璐璐暗面
+ const eyes=(y=0,dx=11,col='#2a1c14')=>{for(const d of[-1,1]){E(d*dx,y,3.6,5,col,0);
+  C(d*dx+1.2,y-1.8,1.3,'#fff',0)}
+  g.fillStyle='rgba(255,150,150,.7)';
+  g.beginPath();g.ellipse(-dx-9,y+9,5.6,3.2,0,0,6.29);g.ellipse(dx+9,y+9,5.6,3.2,0,0,6.29);g.fill()};
+ const smile=(y=10)=>{g.strokeStyle='#7a341c';g.lineWidth=3;g.beginPath();g.arc(0,y-3,7,.35,2.8);g.stroke()};
+ const boots=(dx=16,col='#6b4423')=>{for(const d of[-1,1]){P([[d*dx-8,44],[d*dx+8,44],[d*dx+9,58],[d*dx-9,58]],col);
+  g.fillStyle='rgba(255,230,190,.35)';g.fillRect(d*dx-8,44,16,4)}};
+ E(0,60,42,8,'rgba(40,80,30,.30)',0);
+ if(cls==='sword'){ // 番茄骑士:红圆身金冠蓝披风红袍番茄盾
+  P([[-24,6],[-56,44],[-40,58],[-14,34]],'#2f6fd0');P([[24,6],[48,40],[34,54],[14,32]],'#2f6fd0');
+  boots(17);P([[-22,26],[22,26],[28,48],[-28,48]],'#c93a2e'); // 红袍
+  g.fillStyle='#ffd166';g.fillRect(-24,38,48,6);C(0,41,6,'#e8a13a');
+  const grd=g.createRadialGradient(-13,-18,6,0,-2,40);
+  grd.addColorStop(0,'#ff9a6c');grd.addColorStop(.45,'#f2604a');grd.addColorStop(1,'#d93c2e');
+  g.fillStyle=grd;g.beginPath();g.arc(0,-4,34,0,6.29);g.fill();
+  g.strokeStyle=OL;g.lineWidth=3.4;g.stroke();shade(14,8,20,24);
+  E(-15,-20,9,5,'rgba(255,255,255,.55)',0);
+  for(const dx of[-10,0,10])E(dx,-36,7,3.6,'#43a047',2); // 番茄叶
+  P([[-24,-34],[-20,-56],[-8,-42],[0,-60],[8,-42],[20,-56],[24,-34]],'#ffd166'); // 金冠
+  g.fillStyle='#f2b83a';g.fillRect(-24,-36,48,7);g.strokeStyle=OL;g.lineWidth=2.6;g.strokeRect(-24,-36,48,7);
+  P([[0,-48],[5,-40],[0,-33],[-5,-40]],'#e0452f',2);
+  eyes(-4,11);smile(8);
+  P([[-52,-6],[-28,-6],[-28,22],[-40,36],[-52,22]],'#e0452f'); // 番茄盾银边
+  g.strokeStyle='#dfe8f2';g.lineWidth=4;g.beginPath();
+  g.moveTo(-52,-6);g.lineTo(-28,-6);g.lineTo(-28,22);g.lineTo(-40,36);g.lineTo(-52,22);g.closePath();g.stroke();
+  C(-40,12,8,'#ff6a4a',2);E(-40,2,4,2,'#43a047',0);
+  L([[24,18],[40,24,46,16]],'#e0452f',12);C(47,15,7,'#ff8a6c');
+  drawKnightSword179(g,48,14,-.7,w,1.9);
+ }else if(cls==='axe'){ // 狂战:壮硕裸胸毛皮披肩红发牛角胡子
+  P([[-34,-8],[-52,50],[-30,58],[-20,20]],'#7a3a2e');P([[34,-8],[52,50],[30,58],[20,20]],'#7a3a2e');
+  boots(19,'#5a3a1e');
+  P([[-24,24],[24,24],[28,48],[-28,48]],'#6b4a2e'); // 毛皮裙
+  g.fillStyle='#e8dcc2';for(let i=0;i<6;i++){g.beginPath();g.arc(-22+i*9,47,4.4,0,3.14);g.fill()}
+  E(0,8,30,26,'#e8a06a');shade(14,16,16,18); // 裸胸
+  L([[-26,-2],[0,20,26,2]],'#5a3a1e',7);C(0,10,6,'#9aa4ae'); // 皮带斜挎
+  for(const d of[-1,1]){L([[d*28,2],[d*44,14,d*42,32]],'#e8a06a',17);C(d*42,34,9,'#e8a06a');
+   g.fillStyle='#e8dcc2';g.fillRect(d*42-9,22,18,7)} // 粗臂毛腕
+  E(0,-24,25,23,'#f0aa72'); // 头
+  for(const d of[-1,1]){g.strokeStyle='#f2e6cc';g.lineWidth=8;g.beginPath(); // 牛角
+   g.moveTo(d*20,-38);g.quadraticCurveTo(d*42,-46,d*40,-64);g.stroke();
+   g.strokeStyle=OL;g.lineWidth=2;g.beginPath();
+   g.moveTo(d*20,-42);g.quadraticCurveTo(d*44,-50,d*42,-64);g.stroke()}
+  g.fillStyle='#a83c22';g.beginPath(); // 红色刺发
+  g.moveTo(-25,-34);for(let i=0;i<6;i++)g.lineTo(-25+i*10,-52-((i*13)%12));
+  g.lineTo(25,-34);g.quadraticCurveTo(0,-44,-25,-34);g.fill();
+  g.strokeStyle=OL;g.lineWidth=2.6;g.stroke();
+  E(0,-8,19,13,'#a83c22',0); // 胡子
+  eyes(-26,10);g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,-16,8,.3,2.85);g.stroke(); // 咧嘴笑
+  drawKnightSword179(g,44,34,.5,w,2.0);
+ }else if(cls==='spear'){ // 枪兵:金发精灵白绿长裙红缎带长枪
+  L([[38,58],[38,-20,38,-58]],'#8a5a34',5); // 枪杆
+  P([[38,-86],[48,-52],[38,-60],[28,-52]],'#dfe8f2'); // 枪头
+  g.strokeStyle='#e0452f';g.lineWidth=6;g.beginPath(); // 红缎带
+  g.moveTo(38,-52);g.quadraticCurveTo(62,-58,74,-44);g.stroke();
+  g.beginPath();g.moveTo(38,-48);g.quadraticCurveTo(58,-38,66,-26);g.stroke();
+  boots(13,'#7a4a28');
+  P([[-16,2],[16,2],[30,54],[-30,54]],'#fff8ec'); // 白裙
+  P([[-16,2],[-4,2],[-14,54],[-30,54]],'#2e7a44');P([[16,2],[4,2],[14,54],[30,54]],'#2e7a44');
+  g.fillStyle='#ffd166';g.fillRect(-15,16,30,5);C(0,18,5,'#43a85a');
+  for(const d of[-1,1]){E(d*24,-6,9,30,'#f2d492');} // 长金发
+  E(0,-26,21,22,'#ffe3c2');
+  for(const d of[-1,1])P([[d*18,-30],[d*38,-38],[d*20,-18]],'#ffe3c2',2.4); // 精灵耳
+  g.fillStyle='#f7dc9a';g.beginPath();g.arc(0,-32,22,3.3,6.1);g.fill();
+  g.strokeStyle=OL;g.lineWidth=2.4;g.beginPath();g.arc(0,-32,22,3.3,6.1);g.stroke();
+  P([[14,-48],[30,-58],[24,-40]],'#ff8fa3',2);P([[14,-48],[4,-60],[8,-42]],'#fff',2); // 发饰
+  eyes(-24,9);smile(-12);
+  L([[14,8],[30,0,38,-8]],'#ffe3c2',9);C(38,-9,6,'#ffe3c2');
+ }else if(cls==='bow'){ // 游侠:绿兜帽斗篷棕发箭壶弓
+  P([[-26,-30],[26,-30],[40,54],[-40,54]],'#2e7a44'); // 斗篷
+  shade(16,20,18,30);
+  boots(15,'#6b4423');
+  P([[-17,4],[17,4],[20,42],[-20,42]],'#f2e2c8'); // 米色上衣
+  g.fillStyle='#8a5a34';g.fillRect(-18,26,36,7);C(0,29,5,'#ffd166');
+  for(let i=0;i<3;i++)L([[-30+i*6,-16],[-34+i*6,-34,-32+i*6,-40]],'#c9a26b',3); // 箭壶箭羽
+  E(0,-26,21,22,'#ffd9b0');
+  g.fillStyle='#7a4a26';g.beginPath();g.arc(0,-32,21,3.2,6.2);g.fill(); // 棕发刘海
+  g.strokeStyle='#2e7a44';g.lineWidth=11;g.beginPath();g.arc(0,-24,25,3.4,6.0);g.stroke(); // 兜帽
+  g.strokeStyle=OL;g.lineWidth=2.2;g.beginPath();g.arc(0,-24,30,3.4,6.0);g.stroke();
+  eyes(-24,9);smile(-12);
+  g.strokeStyle='#8a5a34';g.lineWidth=5;g.beginPath();g.arc(42,6,30,-1.25,1.25);g.stroke(); // 弓
+  g.strokeStyle='#fff8ec';g.lineWidth=1.8;g.beginPath();
+  g.moveTo(42+30*Math.cos(-1.25),6+30*Math.sin(-1.25));
+  g.lineTo(42+30*Math.cos(1.25),6+30*Math.sin(1.25));g.stroke();
+  L([[16,12],[32,16,40,10]],'#ffd9b0',9);C(41,9,6,'#ffd9b0');
+ }else if(cls==='staff'){ // 法师:蓝星袍尖帽白胡水晶杖
+  L([[40,58],[40,-6,40,-44]],'#8a5a34',6);
+  g.strokeStyle='#e8a13a';g.lineWidth=6;g.beginPath();g.arc(40,-52,13,0,6.29);g.stroke();
+  P([[40,-64],[48,-50],[40,-38],[32,-50]],'#5ad6ff',2.4); // 蓝水晶
+  P([[-20,0],[20,0],[38,56],[-38,56]],'#2f5fd0'); // 蓝袍
+  shade(16,26,16,26);
+  g.strokeStyle='#ffd166';g.lineWidth=4;g.beginPath();
+  g.moveTo(-34,52);g.quadraticCurveTo(0,60,34,52);g.stroke();
+  g.fillStyle='#ffe36b';for(const[sx,sy]of[[-18,34],[14,42],[0,24],[-8,48]]){
+   g.beginPath();g.arc(sx,sy,3,0,6.29);g.fill()}
+  g.fillStyle='#c93a2e';g.fillRect(-17,-2,34,8); // 红围巾
+  E(0,-24,20,21,'#ffd9b0');
+  E(0,-2,15,24,'#ffffff'); // 白胡子
+  g.fillStyle='#fff';g.beginPath();g.ellipse(0,-14,16,6,0,0,6.29);g.fill(); // 白眉须
+  P([[-26,-38],[6,-84],[30,-38]],'#2f5fd0'); // 尖帽弯折
+  P([[6,-84],[22,-78],[12,-66]],'#2f5fd0');
+  g.fillStyle='#ffd166';g.fillRect(-26,-40,56,7);C(2,-36,5,'#ffe36b');
+  eyes(-26,9);smile(-16);
+  L([[18,14],[32,8,40,2]],'#2f5fd0',11);C(40,1,6,'#ffd9b0');
+ }else{ // 刺客:小个黑兜帽紫发面罩红眼双匕红穗
+  P([[-22,-28],[22,-28],[30,50],[-30,50]],'#2a2438');
+  boots(13,'#3a2a4a');
+  P([[-16,2],[16,2],[19,40],[-19,40]],'#3a3348');
+  g.strokeStyle='#7a4ad6';g.lineWidth=4;g.beginPath();g.moveTo(-17,24);g.lineTo(17,24);g.stroke();
+  L([[10,28],[16,40,14,50]],'#e0452f',4);C(14,52,4,'#e0452f',0); // 红穗
+  E(0,-24,20,21,'#ffd9b0');
+  g.fillStyle='#4a2a6b';g.beginPath();g.arc(0,-31,20,3.1,6.3);g.fill(); // 紫发
+  for(let i=0;i<5;i++)P([[-16+i*8,-38],[-12+i*8,-24],[-8+i*8,-38]],'#4a2a6b',1.6);
+  g.strokeStyle='#241e38';g.lineWidth=12;g.beginPath();g.arc(0,-22,24,3.3,6.1);g.stroke(); // 兜帽
+  g.fillStyle='#1e1e2a';g.fillRect(-17,-16,34,15); // 面罩
+  g.strokeStyle=OL;g.lineWidth=2.4;g.strokeRect(-17,-16,34,15);
+  for(const d of[-1,1]){E(d*9,-24,3.8,5,'#ff3b4e',0);C(d*9+1.2,-26,1.2,'#fff',0)} // 红眼
+  for(const d of[-1,1]){L([[d*16,10],[d*30,20,d*38,14]],'#3a3348',10);C(d*39,13,6,'#ffd9b0');
+   drawKnightSword179(g,d*40,12,d>0?.5:2.6,w,1.25)} // 双匕
+ }
  g.restore();
  if(st.weaponLv>0){g.font='bold 15px sans-serif';g.textAlign='center';
   g.fillStyle='#e8a13a';g.fillText('★'.repeat(st.weaponLv),cx,cy+72*sc)}}
@@ -29659,9 +29779,9 @@ function knightGround184(g,camX,camY,viewW,viewH,stage){
  if(!pat){const cv=document.createElement('canvas');cv.width=S;cv.height=S;
   const c=cv.getContext('2d');let seed=stage*7919+13;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
-  const base=[['#79b657','#6aa84e'],['#5d8a52','#4f7a46'],['#e3b959','#d9ac47'],
+  const base=[['#7cc95e','#5cae52'],['#66bb6a','#43a85a'],['#e8c95a','#d9ac47'], /*D331饱和草地*/
    ['#5f8a72','#527d66'],['#8d8a94','#7e7b88'],['#d7e6f2','#c8dcee'],
-   ['#5a4038','#4c352e'],['#453d63','#3a3355'],['#c9a95e','#bb9a52'],['#7a5a3e','#6e5136']][stage-1];
+   ['#5a4038','#4c352e'],['#453d63','#3a3355'],['#c9a95e','#bb9a52'],['#8fd45e','#6fbf4e']][stage-1];
   const grad186=c.createLinearGradient(0,0,S,S); // knightGround186现代渐变地表
   grad186.addColorStop(0,base[0]);grad186.addColorStop(.55,base[1]);
   grad186.addColorStop(1,base[0]);c.fillStyle=grad186;c.fillRect(0,0,S,S);
@@ -29697,6 +29817,13 @@ function knightGround184(g,camX,camY,viewW,viewH,stage){
    c.fillStyle=['rgba(216,168,78,.5)','rgba(192,120,60,.45)','rgba(160,90,50,.4)'][i%3];
    c.beginPath();c.ellipse(x,y,3.6,1.9,rnd()*3.14,0,6.29);c.fill()}
   const dot=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.29);c.fill()};
+  if([1,2,10].includes(stage)){for(let i=0;i<130;i++){const x=rnd()*S,y=rnd()*S; // D331三叶草+小花+草簇
+    c.fillStyle=['#3e9a4a','#54b84e','#2e8a3e'][i%3];
+    for(const[dx,dy]of[[-3,0],[3,0],[0,-3]]){c.beginPath();c.arc(x+dx,y+dy,3,0,6.29);c.fill()}
+    if(i%4===0){dot(x+7,y-4,2.4,['#fff','#ffd7e8','#ffe98a'][i%3]);dot(x+7,y-4,1,'#f2b83a')}
+    c.strokeStyle='rgba(46,130,52,.65)';c.lineWidth=1.7;c.beginPath();
+    c.moveTo(x-8,y+6);c.quadraticCurveTo(x-10,y-2,x-13,y-7);
+    c.moveTo(x-8,y+6);c.quadraticCurveTo(x-7,y-3,x-6,y-9);c.stroke()}}
   const ell=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,6.29);c.fill()};
   if(stage===3){ // 稻草人麦田:金黄麦浪行+麦穗+草垛+篱笆
    for(let y=0;y<S;y+=30){c.fillStyle=y%60?'rgba(255,220,120,.35)':'rgba(160,110,30,.18)';
@@ -29804,34 +29931,34 @@ function knightAmbient186(stage){return['rgba(255,240,180,','rgba(190,255,200,',
  'rgba(255,170,90,','rgba(190,170,255,','rgba(255,240,190,',
  'rgba(255,190,150,'][stage-1]||'rgba(255,240,180,'}
 const knightOverlayCache197={};
-function knightOverlay197(stage){ // v197静态光影预渲染缓存,每帧只贴一张图不算渐变
- let cv=knightOverlayCache197[stage];if(cv)return cv;
- cv=document.createElement('canvas');cv.width=384;cv.height=192;
+function knightOverlay197(stage,W331=384,H331=192){ // D331光影按画布尺寸,竖屏全覆盖暖阳光
+ const key331=stage+'x'+W331+'x'+H331;let cv=knightOverlayCache197[key331];if(cv)return cv;
+ cv=document.createElement('canvas');cv.width=W331;cv.height=H331;
  const g=cv.getContext('2d');
- const light=g.createRadialGradient(192,104,30,192,104,250);
- light.addColorStop(0,'rgba(255,244,200,.20)');light.addColorStop(.6,'rgba(255,244,200,0)');
- light.addColorStop(1,'rgba(30,50,30,.18)'); /*D328_KNIGHT_BATTLE 阳光不压暗*/g.fillStyle=light;g.fillRect(0,0,384,192);
- const dir=g.createLinearGradient(0,0,384,192);
- dir.addColorStop(0,'rgba(255,246,210,.13)');dir.addColorStop(.5,'rgba(255,246,210,0)');
- dir.addColorStop(1,'rgba(40,70,40,.10)');g.fillStyle=dir;g.fillRect(0,0,384,192);
- g.globalAlpha=.06;g.fillStyle='#fff6d8';
- for(let i=0;i<3;i++){g.beginPath();const x=40+i*130;
-  g.moveTo(x,0);g.lineTo(x+44,0);g.lineTo(x-30,192);g.lineTo(x-86,192);
+ const light=g.createRadialGradient(W331*.78,H331*.12,20,W331*.78,H331*.12,Math.max(W331,H331)*.95);
+ light.addColorStop(0,'rgba(255,214,140,.34)');light.addColorStop(.45,'rgba(255,240,200,.12)');
+ light.addColorStop(1,'rgba(30,60,30,.14)');g.fillStyle=light;g.fillRect(0,0,W331,H331);
+ const dir=g.createLinearGradient(0,0,W331,H331);
+ dir.addColorStop(0,'rgba(255,246,210,.14)');dir.addColorStop(.5,'rgba(255,246,210,0)');
+ dir.addColorStop(1,'rgba(40,70,40,.10)');g.fillStyle=dir;g.fillRect(0,0,W331,H331);
+ g.globalAlpha=.07;g.fillStyle='#fff6d8';
+ for(let i=0;i<3;i++){g.beginPath();const x=W331*.12+i*W331*.34;
+  g.moveTo(x,0);g.lineTo(x+44,0);g.lineTo(x-30,H331);g.lineTo(x-86,H331);
   g.closePath();g.fill()}
- g.globalAlpha=1;g.fillStyle='rgba(24,44,28,.42)';
- for(const[bx,by,flip]of[[0,192,1],[384,192,-1]])
+ g.globalAlpha=1;g.fillStyle='rgba(24,44,28,.40)';
+ for(const[bx,by,flip]of[[0,H331,1],[W331,H331,-1]])
   for(let i=0;i<9;i++){const h=20+((i*23)%26);
    g.beginPath();g.moveTo(bx+flip*i*7,by);
    g.quadraticCurveTo(bx+flip*(i*7+5),by-h*.7,bx+flip*(i*7+13),by-h);
    g.quadraticCurveTo(bx+flip*(i*7+7),by-h*.55,bx+flip*(i*7+9),by);
    g.closePath();g.fill()}
- knightOverlayCache197[stage]=cv;return cv}
-function knightBackdrop186(g,stage,t){ // v197贴缓存光影+少量氛围粒子(动态画质时减半)
- g.drawImage(knightOverlay197(stage),0,0);
+ knightOverlayCache197[key331]=cv;return cv}
+function knightBackdrop186(g,stage,t,W331=384,H331=192){ // D331竖屏光影全覆盖
+ g.drawImage(knightOverlay197(stage,W331,H331),0,0);
  const col=knightAmbient186(stage),n=globalThis.__knightLite197?8:18;
  for(let i=0;i<n;i++){const seed=i*137.5+stage*61;
-  const x=((seed+t*(6+i%5*2))%400+400)%400-8;
-  const y=((seed*1.7+t*(4+i%4*2))%210+210)%210-8;
+  const x=((seed+t*(6+i%5*2))%(W331+16)+(W331+16))%(W331+16)-8;
+  const y=((seed*1.7+t*(4+i%4*2))%(H331+16)+(H331+16))%(H331+16)-8;
   g.fillStyle=col+(.25+.35*Math.abs(Math.sin(t*.9+i)))+')';
   g.beginPath();g.arc(x,y,1.1+(i%3)*.7,0,6.29);g.fill()}}
 function knightLight190(g,stage,t){/* v197光影已并入knightOverlay197缓存 */}
@@ -29946,7 +30073,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
  function pushPop184(a){pops.push(a);if(pops.length>8)pops.splice(0,pops.length-8)} // pop191飘字上限8不遮主角
  let sim=null,session=null,client=null,snapDisp=null;
  let lastStartSeq213=0,overSnap213=0,pendingChoose238=null,chooseResendT238=0; // v213+pendingChoose238客人choose补重发到快照确认
- const queued={atk:false,dodge:false,skill:false,choose:undefined,dodgeSeq277:Date.now()%1000000000}; /*seqBase313*/
+ const queued={atk:false,sig331:false,skill:false,choose:undefined}; // sig331职业技能
  if(mode==='solo'){const run183=knightResume183(prof,stage);
   if(run183&&KNIGHT_CLASSES179[run183.job316]){prof.job316=run183.job316; // jobLock316续玩保留职业技能进度
    prof.weapon=prof.owned.includes(run183.weapon316)&&knightWeapon179(run183.weapon316).cls===run183.job316?run183.weapon316:knightBestWeapon316(prof,run183.job316).id}
@@ -30050,22 +30177,22 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   return[dx/l*mag,dy/l*mag]}
  const keys=new Set();
  const keyDown=e=>{const k=e.key.toLowerCase();keys.add(k); /*deadKey303自动攻击无假键*/
-  if(k===' '||k==='k'){queued.dodge=true;queued.dodgeSeq277=(queued.dodgeSeq277||0)+1}}; /*dodgeSeq280键盘只递增一次*/
+  if(k===' '||k==='k')queued.sig331=true}; // sig331空格放职业技能
  const keyUp=e=>keys.delete(e.key.toLowerCase());
  const blurClear221=()=>keys.clear(); // blurClear221切后台丢keyup不粘键
  function removeKeys(){try{removeEventListener('keydown',keyDown);
   removeEventListener('keyup',keyUp);removeEventListener('blur',blurClear221)}catch(e){}}
  try{addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);
   addEventListener('blur',blurClear221)}catch(e){}
- function readInput(){if(paused183){queued.atk=queued.dodge=queued.skill=false;queued.choose=undefined;joyVec=[0,0];return{mx:0,my:0}} /*pauseInput277暂停不预存输入*/
+ function readInput(){if(paused183){queued.atk=queued.sig331=queued.skill=false;queued.choose=undefined;joyVec=[0,0];return{mx:0,my:0}} /*pauseInput277暂停不预存输入*/
   let mx=joyVec[0],my=joyVec[1];
   if(keys.has('a')||keys.has('arrowleft'))mx-=1;
   if(keys.has('d')||keys.has('arrowright'))mx+=1;
   if(keys.has('w')||keys.has('arrowup'))my-=1;
   if(keys.has('s')||keys.has('arrowdown'))my+=1;
   const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
-  return{mx,my,dodge:queued.dodge,choose:queued.choose,dodgeSeq277:queued.dodgeSeq277||0,chooseLv277:queued.chooseLv277}} /*deadKey303 dodgeResend277 choiceSeq277*/
- function commitQueued(){queued.atk=queued.dodge=queued.skill=false;queued.choose=undefined}
+  return{mx,my,sig331:queued.sig331,choose:queued.choose,chooseLv277:queued.chooseLv277}} // sig331
+ function commitQueued(){queued.atk=queued.sig331=queued.skill=false;queued.choose=undefined}
  function drawKnight(p,i){modelShadow320(p.x,p.y+15,16); // v320英雄立体投影
   const w=knightWeapon179(p.weapon||(p.prof&&p.prof.weapon)||'wood');
   const _hk283=(p.domSet||'')+'|'+(p.weapon||'')+'|'+(p.grade189||0)+'|'+(p.gearCols213?(p.gearCols213.helmet+p.gearCols213.necklace+p.gearCols213.boots):'') /*hotAlloc286不每帧序列化*/;if(p._heroKey283!==_hk283){p._heroKey283=_hk283;p.heroCache214=null} /*heroCache283接管失效*/
@@ -30188,38 +30315,81 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
   if(pose330){ink.translate(p.x+Math.cos(face330)*pose330.lean*2.4,p.y+12);
    ink.rotate(pose330.twist*.11);ink.scale(1,pose330.phase===0?.95:pose330.phase===1?1.03:1);
    ink.translate(-p.x,-(p.y+12))}
-  // 番茄身体+金冠(无披风)
-  {const bg316=ink.createRadialGradient(p.x-5,p.y-12+bob*.3,2,p.x,p.y-6+bob*.3,16);bg316.addColorStop(0,'#fff0e0');bg316.addColorStop(.45,(JOB_LOOK318[w.cls]||{}).skin||'#f2604a');bg316.addColorStop(1,w.cls==='sword'?'#d93c2e':'#d9a878'); /*D328_KNIGHT_BATTLE*/ink.fillStyle=bg316;ink.beginPath();ink.arc(p.x,p.y-6+bob*.3,13.5,0,6.29);ink.fill();ink.strokeStyle='rgba(110,28,20,.6)';ink.lineWidth=1.6;ink.stroke();ink.fillStyle='rgba(255,255,255,.55)';ink.beginPath();ink.ellipse(p.x-6,p.y-13+bob*.3,4.6,2.8,-.6,0,6.29);ink.fill()} /*model316战斗渐变高光描边*/
-  ink.fillStyle=KNIGHT_CLASSES179[w.cls].col; // jobLook316战斗职业外衣ink.beginPath();
-  ink.ellipse(p.x,p.y+6+bob*.3,11.5,6.4,0,0,6.29);ink.fill();
-  rect(p.x-11,p.y+8+bob*.3,22,3,'#ffd166');
-  disk(p.x-4,p.y-11+bob*.3,4.5,'#ff8a6c');
-  if(w.cls==='sword'){ink.fillStyle='#ffd166';ink.beginPath();
-  ink.moveTo(p.x-9,p.y-17+bob*.3);ink.lineTo(p.x-6,p.y-26+bob*.3);
-  ink.lineTo(p.x,p.y-19+bob*.3);ink.lineTo(p.x+6,p.y-26+bob*.3);
-  ink.lineTo(p.x+9,p.y-17+bob*.3);ink.closePath();ink.fill();
-  rect(p.x-9,p.y-18+bob*.3,18,3,'#e8a13a')}drawJobBattle318(w.cls,p,bob,Math.cos(p.face)>=0?1:-1); /*jobLook318战斗联机同模型*/
-  {const gc213=heroCache214.gearCols; // v214预计算装备色
-   if(gc213){ink.strokeStyle=gc213.helmet;ink.lineWidth=3.4;
-    ink.beginPath();ink.arc(p.x,p.y-8+bob*.3,13.5,3.4,6.0);ink.stroke();
-    disk(p.x,p.y+7+bob*.3,3.2,gc213.necklace)}}
-  const fx=Math.cos(p.face)>=0?1:-1;
-  disk(p.x-4+fx*2,p.y-7+bob*.3,2,'#26202a',2.6);disk(p.x+4+fx*2,p.y-7+bob*.3,2,'#26202a',2.6);disk(p.x-3.3+fx*2,p.y-8+bob*.3,.75,'#fff');disk(p.x+4.7+fx*2,p.y-8+bob*.3,.75,'#fff');disk(p.x-8,p.y-3.4+bob*.3,2.6,'rgba(255,150,150,.65)',1.5);disk(p.x+8,p.y-3.4+bob*.3,2.6,'rgba(255,150,150,.65)',1.5); /*D328_KNIGHT_BATTLE 大眼腮红*/
-  ink.strokeStyle='#7a241c';ink.lineWidth=1.6;ink.beginPath();
-  ink.arc(p.x+fx*1.5,p.y-3+bob*.3,3.6,.3,2.8);ink.stroke();
-  // 小脚
-  const bootCol=(heroCache214.gearCols&&heroCache214.gearCols.boots)||'#5a3a1a';
-  rect(p.x-8+Math.sin(p.step||0)*3,p.y+8,7,4.4,bootCol);
-  rect(p.x+2-Math.sin(p.step||0)*3,p.y+8,7,4.4,bootCol);
+  // D331战斗英雄对照阵容图 heroRemodel202 model316 D328_KNIGHT_HERO:各职业体型服装发型,粗棕描边赛璐璐阴影,不再同圆头换色
+  {const cls331=w.cls,by=bob*.3,OL331='#4a2c1a';
+   const E331=(x,y,rx,ry,fill,lw=1.8)=>{ink.fillStyle=fill;ink.beginPath();ink.ellipse(x,y,rx,ry,0,0,6.29);ink.fill();
+    if(lw){ink.strokeStyle=OL331;ink.lineWidth=lw;ink.stroke()}};
+   const P331=(pts,fill)=>{ink.fillStyle=fill;ink.beginPath();ink.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)ink.lineTo(pts[i][0],pts[i][1]);ink.closePath();ink.fill();
+    ink.strokeStyle=OL331;ink.lineWidth=1.8;ink.stroke()};
+   if(cls331==='sword'){P331([[p.x-9,p.y-2+by],[p.x-20,p.y+14],[p.x-8,p.y+15]],'#2f6fd0'); // 蓝披风
+    const grd331=ink.createRadialGradient(p.x-5,p.y-13+by,2,p.x,p.y-6+by,16);
+    grd331.addColorStop(0,'#ff9a6c');grd331.addColorStop(.5,'#f2604a');grd331.addColorStop(1,'#d93c2e');
+    ink.fillStyle=grd331;ink.beginPath();ink.arc(p.x,p.y-6+by,13.5,0,6.29);ink.fill();
+    ink.strokeStyle=OL331;ink.lineWidth=2.2;ink.stroke();
+    E331(p.x-6,p.y-13+by,4.4,2.6,'rgba(255,255,255,.55)',0);
+    P331([[p.x-11,p.y+4+by],[p.x+11,p.y+4+by],[p.x+13,p.y+13],[p.x-13,p.y+13]],'#c93a2e');
+    ink.fillStyle='#ffd166';ink.fillRect(p.x-12,p.y+8+by,24,3);
+    for(const dx of[-4,0,4])E331(p.x+dx,p.y-19+by,3.4,1.8,'#43a047',1);
+    P331([[p.x-10,p.y-18+by],[p.x-7,p.y-27+by],[p.x-2,p.y-20+by],[p.x+2,p.y-28+by],[p.x+6,p.y-20+by],[p.x+10,p.y-26+by],[p.x+10,p.y-18+by]],'#ffd166');
+   }else if(cls331==='axe'){E331(p.x,p.y+2+by,14,11,'#e8a06a'); // 壮硕裸胸
+    P331([[p.x-13,p.y-6+by],[p.x+13,p.y-6+by],[p.x+15,p.y+4+by],[p.x-15,p.y+4+by]],'#6b4a2e'); // 毛皮披肩
+    P331([[p.x-11,p.y+8+by],[p.x+11,p.y+8+by],[p.x+12,p.y+14],[p.x-12,p.y+14]],'#6b4a2e');
+    E331(p.x,p.y-11+by,11,10,'#f0aa72');
+    for(const d of[-1,1]){ink.strokeStyle='#f2e6cc';ink.lineWidth=4;ink.beginPath();
+     ink.moveTo(p.x+d*9,p.y-17+by);ink.quadraticCurveTo(p.x+d*18,p.y-20+by,p.x+d*17,p.y-27+by);ink.stroke()}
+    ink.fillStyle='#a83c22';ink.beginPath();ink.moveTo(p.x-11,p.y-15+by);
+    for(let i=0;i<5;i++)ink.lineTo(p.x-11+i*5.5,p.y-24-((i*7)%5)+by);
+    ink.lineTo(p.x+11,p.y-15+by);ink.quadraticCurveTo(p.x,p.y-20+by,p.x-11,p.y-15+by);ink.fill();
+    E331(p.x,p.y-4+by,8,5.4,'#a83c22',0); // 胡子
+   }else if(cls331==='spear'){for(const d of[-1,1])E331(p.x+d*10,p.y-2+by,4.6,13,'#f2d492'); // 长金发
+    P331([[p.x-8,p.y-2+by],[p.x+8,p.y-2+by],[p.x+13,p.y+14],[p.x-13,p.y+14]],'#fff8ec');
+    P331([[p.x-8,p.y-2+by],[p.x-2,p.y-2+by],[p.x-6,p.y+14],[p.x-13,p.y+14]],'#2e7a44');
+    P331([[p.x+8,p.y-2+by],[p.x+2,p.y-2+by],[p.x+6,p.y+14],[p.x+13,p.y+14]],'#2e7a44');
+    E331(p.x,p.y-12+by,9.6,10,'#ffe3c2');
+    for(const d of[-1,1])P331([[p.x+d*8,p.y-14+by],[p.x+d*17,p.y-18+by],[p.x+d*9,p.y-8+by]],'#ffe3c2');
+    ink.fillStyle='#f7dc9a';ink.beginPath();ink.arc(p.x,p.y-15+by,10,3.3,6.1);ink.fill();
+    ink.strokeStyle='#e0452f';ink.lineWidth=3;ink.beginPath(); // 红缎带
+    ink.moveTo(p.x+8,p.y-20+by);ink.quadraticCurveTo(p.x+18,p.y-22+by,p.x+22,p.y-16+by);ink.stroke();
+   }else if(cls331==='bow'){P331([[p.x-11,p.y-14+by],[p.x+11,p.y-14+by],[p.x+16,p.y+14],[p.x-16,p.y+14]],'#2e7a44'); // 绿斗篷
+    P331([[p.x-8,p.y-1+by],[p.x+8,p.y-1+by],[p.x+9,p.y+13],[p.x-9,p.y+13]],'#f2e2c8');
+    ink.fillStyle='#8a5a34';ink.fillRect(p.x-8,p.y+6+by,16,3.4);
+    E331(p.x,p.y-12+by,9.6,10,'#ffd9b0');
+    ink.fillStyle='#7a4a26';ink.beginPath();ink.arc(p.x,p.y-15+by,9.6,3.2,6.2);ink.fill();
+    ink.strokeStyle='#2e7a44';ink.lineWidth=5.4;ink.beginPath();ink.arc(p.x,p.y-11+by,11.6,3.4,6.0);ink.stroke();
+   }else if(cls331==='staff'){P331([[p.x-9,p.y-2+by],[p.x+9,p.y-2+by],[p.x+16,p.y+14],[p.x-16,p.y+14]],'#2f5fd0'); // 蓝星袍
+    ink.fillStyle='#ffe36b';for(const[sx,sy]of[[-7,6],[6,10],[0,2]]){ink.beginPath();ink.arc(p.x+sx,p.y+sy+by,1.7,0,6.29);ink.fill()}
+    E331(p.x,p.y-12+by,9.4,10,'#ffd9b0');
+    E331(p.x,p.y-1+by,6.8,10,'#ffffff'); // 白胡
+    P331([[p.x-12,p.y-18+by],[p.x+3,p.y-38+by],[p.x+13,p.y-18+by]],'#2f5fd0'); // 尖帽
+    ink.fillStyle='#ffd166';ink.fillRect(p.x-12,p.y-19+by,25,3.4);
+   }else{P331([[p.x-10,p.y-13+by],[p.x+10,p.y-13+by],[p.x+13,p.y+14],[p.x-13,p.y+14]],'#2a2438'); // 黑斗篷
+    P331([[p.x-7,p.y-1+by],[p.x+7,p.y-1+by],[p.x+8,p.y+13],[p.x-8,p.y+13]],'#3a3348');
+    ink.strokeStyle='#7a4ad6';ink.lineWidth=2.4;ink.beginPath();ink.moveTo(p.x-8,p.y+7+by);ink.lineTo(p.x+8,p.y+7+by);ink.stroke();
+    E331(p.x,p.y-12+by,9.2,10,'#ffd9b0');
+    ink.fillStyle='#4a2a6b';ink.beginPath();ink.arc(p.x,p.y-15+by,9.4,3.1,6.3);ink.fill();
+    ink.strokeStyle='#241e38';ink.lineWidth=5.6;ink.beginPath();ink.arc(p.x,p.y-11+by,11,3.3,6.1);ink.stroke();
+    ink.fillStyle='#1e1e2a';ink.fillRect(p.x-8,p.y-8+by,16,7); // 面罩
+   }
+   const fx331=Math.cos(p.face)>=0?1:-1,eyeCol331=cls331==='dagger'?'#ff3b4e':'#2a1c14';
+   const eyeY331=p.y+(cls331==='sword'?-7:-12)+by;
+   for(const d of[-1,1]){E331(p.x+d*4+fx331*1.6,eyeY331,1.9,2.5,eyeCol331,0);
+    ink.fillStyle='#fff';ink.beginPath();ink.arc(p.x+d*4+fx331*1.6+.7,eyeY331-.9,.7,0,6.29);ink.fill()}
+   if(cls331!=='dagger'&&cls331!=='staff'){ink.strokeStyle='#7a341c';ink.lineWidth=1.7;
+    ink.beginPath();ink.arc(p.x+fx331,p.y+(cls331==='sword'?-3:-7)+by,3.4,.35,2.8);ink.stroke()}
+   const bootCol331=(heroCache214.gearCols&&heroCache214.gearCols.boots)||'#6b4423';
+   rect(p.x-8+Math.sin(p.step||0)*3,p.y+11,7,4.4,bootCol331);
+   rect(p.x+2-Math.sin(p.step||0)*3,p.y+11,7,4.4,bootCol331);
+  }
   ink.restore(); // swing330身体扭转结束,盾/武器在世界坐标
   // 盾牌(骑士专属,背向武器侧) jobLook316
   if(w.cls==='sword'){const shX=p.x-Math.cos(p.face)*13,shY=p.y-4-Math.sin(p.face)*6;
-  ink.fillStyle=i===0?'#3a7bd5':'#37a85c';ink.beginPath();
+  ink.fillStyle='#e0452f';ink.beginPath(); // D331番茄盾
   ink.moveTo(shX-7,shY-8);ink.lineTo(shX+7,shY-8);ink.lineTo(shX+7,shY+4);
   ink.quadraticCurveTo(shX+7,shY+11,shX,shY+14);
   ink.quadraticCurveTo(shX-7,shY+11,shX-7,shY+4);ink.closePath();ink.fill();
-  ink.strokeStyle='#ffd166';ink.lineWidth=1.8;ink.stroke();
-  disk(shX,shY,3.4,'#e0452f')}
+  ink.strokeStyle='#dfe8f2';ink.lineWidth=2.6;ink.stroke();
+  disk(shX,shY+1,3.6,'#ff6a4a');disk(shX,shY-3.4,1.8,'#43a047')}
   if(p.orbit190&&p.orbit190.activeT>0&&p.orbit190.count>0){ // v190环绕盾
    ink.strokeStyle='rgba(138,214,255,.35)';ink.lineWidth=2;
    ink.beginPath();ink.ellipse(p.x,p.y-4,p.orbit190.radius,p.orbit190.radius*.72,0,0,6.29);ink.stroke();
@@ -30302,22 +30472,38 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    eye(e.x-4+f*2,e.y-4);eye(e.x+4+f*2,e.y-4);
    ink.strokeStyle='#1d5a34';ink.lineWidth=1.5;ink.beginPath();
    ink.arc(e.x+f*1.5,e.y,3,.3,2.8);ink.stroke()}
-  else if(e.type==='shroom'){rect(e.x-6,e.y-4,12,11,'#f2e2c8');
-   rect(e.x-8,e.y+5,5,4,'#8a5a34');rect(e.x+3,e.y+5,5,4,'#8a5a34');
-   disk(e.x,e.y-7,e.r+2,col,(e.r+2)*.62);
-   disk(e.x-6,e.y-10,2.8,'#fff');disk(e.x+5,e.y-8,2.3,'#fff');disk(e.x+1,e.y-12,1.8,'#fff');
-   eye(e.x-3+f,e.y-1);eye(e.x+3+f,e.y-1)}
+  else if(e.type==='shroom'){ // D331红伞蘑菇怪:奶油脸怒眉撇嘴粗描边
+   ink.fillStyle='#f2e2c8';ink.beginPath();ink.ellipse(e.x,e.y+1,9,10,0,0,6.29);ink.fill();
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=2;ink.stroke();
+   rect(e.x-8,e.y+8,5,4,'#8a5a34');rect(e.x+3,e.y+8,5,4,'#8a5a34');
+   ink.fillStyle=e.flash>0?'#fff':'#d93c2e';ink.beginPath();
+   ink.ellipse(e.x,e.y-8,e.r+4,(e.r+4)*.66,0,3.14,6.29);ink.closePath();ink.fill();
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=2.2;ink.stroke();
+   ink.fillStyle='rgba(255,255,255,.9)';
+   for(const[dx,dy,r]of[[-7,-12,3],[5,-14,2.6],[1,-9,2],[-2,-16,1.8]]){
+    ink.beginPath();ink.arc(e.x+dx,e.y+dy,r,0,6.29);ink.fill()}
+   eye(e.x-3.4+f,e.y+1,1.9);eye(e.x+3.4+f,e.y+1,1.9);
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=1.9;ink.beginPath();
+   ink.moveTo(e.x-6,e.y-3);ink.lineTo(e.x-1.6,e.y-1.4);
+   ink.moveTo(e.x+6,e.y-3);ink.lineTo(e.x+1.6,e.y-1.4);ink.stroke(); // 怒眉
+   ink.beginPath();ink.arc(e.x+f,e.y+8,3.4,3.5,5.9);ink.stroke()} // 撇嘴
   else if(e.type==='scarecrow'){const sway=Math.sin(e.walk*1.25)*2;
    ink.strokeStyle='#7a4a24';ink.lineWidth=3.4;ink.lineCap='round';
    ink.beginPath();ink.moveTo(e.x,e.y-12);ink.lineTo(e.x,e.y+10);
    ink.moveTo(e.x-13,e.y-6+sway);ink.lineTo(e.x+13,e.y-6-sway);ink.stroke();
    rect(e.x-7,e.y-8,14,13,'#7a8a4a');rect(e.x-7,e.y-8,14,4,'#a85a3a');
    disk(e.x,e.y-14,7.5,'#e8c98a');
-   ink.fillStyle='#d8a84e';ink.beginPath();ink.ellipse(e.x,e.y-19,11,3.2,0,0,6.29);ink.fill();
-   rect(e.x-5,e.y-24,10,6,'#c2923e');
-   eye(e.x-3,e.y-14,1.5,'#3a2a14');eye(e.x+3,e.y-14,1.5,'#3a2a14');
-   ink.strokeStyle='#8a5a24';ink.lineWidth=1.4;ink.beginPath();
-   ink.moveTo(e.x-3,e.y-10);ink.lineTo(e.x+3,e.y-10);ink.stroke();
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=1.9;ink.beginPath();ink.arc(e.x,e.y-14,7.5,0,6.29);ink.stroke();
+   ink.fillStyle='#d8a84e';ink.beginPath();ink.ellipse(e.x,e.y-19,12,3.4,0,0,6.29);ink.fill();
+   ink.strokeStyle='#8a5a24';ink.lineWidth=1.6;ink.stroke();
+   rect(e.x-5,e.y-25,10,7,'#c2923e');
+   ink.strokeStyle='#3a2a14';ink.lineWidth=1.8; // D331稻草人X眼缝线嘴
+   for(const dx of[-3.4,3.4]){ink.beginPath();
+    ink.moveTo(e.x+dx-2,e.y-16);ink.lineTo(e.x+dx+2,e.y-12);
+    ink.moveTo(e.x+dx+2,e.y-16);ink.lineTo(e.x+dx-2,e.y-12);ink.stroke()}
+   ink.beginPath();ink.moveTo(e.x-4,e.y-9.4);
+   for(let i=0;i<4;i++)ink.lineTo(e.x-2+i*2,e.y-9.4+(i%2?1.8:-.6));ink.stroke();
+   rect(e.x-6,e.y-4,5,5,'#c25a3a');rect(e.x+2,e.y+1,5,5,'#5a7a8a'); // 补丁
    for(const dx of[-13,-9,9,13]){ink.strokeStyle='#e8c95a';ink.lineWidth=1.6;
     ink.beginPath();ink.moveTo(e.x+dx,e.y-6);ink.lineTo(e.x+dx+(dx<0?-3:3),e.y-1);ink.stroke()}}
   else if(e.type==='crow'){const flap=Math.sin(now214/70+(e.id||0))*7,fly=e.stateT>0?2:9;
@@ -30369,12 +30555,25 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    ink.closePath();ink.fill();
    disk(e.x+f*14,e.y-7,3.4,'#dfe8f2');eye(e.x+f*11,e.y-10,1.7,'#c22e2e');
    for(const dx of[-8,5])rect(e.x+dx,e.y+3,4,7,'#6b7f92')}
-  else if(e.type==='exploder'){disk(e.x,e.y-5,e.r,col,e.r*.86);
-   ink.strokeStyle='#c25a1e';ink.lineWidth=1.8;
-   for(const dx of[-6,0,6]){ink.beginPath();ink.arc(e.x+dx,e.y-5,7,-1.2,1.2);ink.stroke()}
-   rect(e.x-2,e.y-17,4,6,'#3e7a3a');
-   eye(e.x-4,e.y-7,2,'#3a1e10');eye(e.x+4,e.y-7,2,'#3a1e10');
-   if(e.fuse>.12)disk(e.x,e.y-19,3+Math.sin(now214/40)*1.2,'#ffd23f')}
+  else if(e.type==='exploder'){ // D331南瓜怪:棱纹怒眼张嘴藤蔓叶
+   ink.fillStyle=e.flash>0?'#fff':'#f08a24';ink.beginPath();
+   ink.ellipse(e.x,e.y-4,e.r+2,(e.r+2)*.88,0,0,6.29);ink.fill();
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=2.2;ink.stroke();
+   ink.strokeStyle='rgba(160,80,20,.75)';ink.lineWidth=1.9;
+   for(const dx of[-7,-3.4,3.4,7]){ink.beginPath();
+    ink.ellipse(e.x+dx,e.y-4,4.6,(e.r)*.8,0,0,6.29);ink.stroke()}
+   ink.fillStyle='rgba(255,220,150,.55)';ink.beginPath();
+   ink.ellipse(e.x-6,e.y-11,5,3,-.6,0,6.29);ink.fill();
+   ink.strokeStyle='#3e7a3a';ink.lineWidth=3.4;ink.beginPath();
+   ink.moveTo(e.x,e.y-15);ink.quadraticCurveTo(e.x+3,e.y-20,e.x+8,e.y-19);ink.stroke();
+   ink.fillStyle='#43a047';ink.beginPath();ink.ellipse(e.x+10,e.y-17,5,2.8,.5,0,6.29);ink.fill();
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=2;ink.beginPath(); // 怒眉
+   ink.moveTo(e.x-7,e.y-10);ink.lineTo(e.x-2,e.y-7.6);
+   ink.moveTo(e.x+7,e.y-10);ink.lineTo(e.x+2,e.y-7.6);ink.stroke();
+   eye(e.x-4.4,e.y-5,2.1,'#3a1e10');eye(e.x+4.4,e.y-5,2.1,'#3a1e10');
+   ink.fillStyle='#7a2e14';ink.beginPath();ink.ellipse(e.x,e.y+2.6,4,3.2,0,0,6.29);ink.fill();
+   ink.strokeStyle='#4a2c1a';ink.lineWidth=1.6;ink.stroke();
+   if(e.fuse>.12)disk(e.x,e.y-21,3+Math.sin(now214/40)*1.2,'#ffd23f')}
   else if(e.type==='assassin'){ink.fillStyle=col;ink.beginPath();
    ink.moveTo(e.x,e.y-19);ink.quadraticCurveTo(e.x+10,e.y-8,e.x+8,e.y+8);
    ink.lineTo(e.x-8,e.y+8);ink.quadraticCurveTo(e.x-10,e.y-8,e.x,e.y-19);ink.fill();
@@ -30403,7 +30602,7 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     ink.strokeStyle='#3e7a3a';ink.lineWidth=3;ink.beginPath();
     ink.moveTo(e.x,e.y-16*s);ink.quadraticCurveTo(e.x+5*s,e.y-21*s,e.x+9*s,e.y-20*s);ink.stroke()}}
   else{disk(e.x,e.y-6,e.r,col);eye(e.x-4,e.y-8,2,'#c22e2e');eye(e.x+4,e.y-8,2,'#c22e2e')}
-  {ink.fillStyle='rgba(255,255,255,.28)';ink.beginPath();ink.ellipse(e.x-e.r*.38,e.y-e.r*.72,e.r*.42,e.r*.22,-.6,0,6.29);ink.fill();ink.strokeStyle='rgba(30,26,40,.28)';ink.lineWidth=1.4;ink.beginPath();ink.arc(e.x,e.y-6,e.r+1.5,3.6,5.6);ink.stroke()} /*model316怪物高光轮廓光*/
+  {ink.fillStyle='rgba(255,255,255,.30)';ink.beginPath();ink.ellipse(e.x-e.r*.38,e.y-e.r*.72,e.r*.42,e.r*.22,-.6,0,6.29);ink.fill();ink.fillStyle='rgba(90,40,20,.16)';ink.beginPath();ink.ellipse(e.x+e.r*.4,e.y+e.r*.3,e.r*.5,e.r*.34,.5,0,6.29);ink.fill()} /*D331怪物高光+赛璐璐暗面*/
   if(e.freezeT>0)txt('❄️',e.x,e.y-e.r-15,11,cream);
   if(e.burnT>0)txt('🔥',e.x+10,e.y-e.r-13,10,cream);
   if(e.elite)txt(e.mini319?'👑 小Boss':'👑 精英',e.x,e.y-e.r-22,e.mini319?11:9.5,'#ffd23f'); // thickElite319
@@ -30654,41 +30853,47 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
    ink.restore()}
   for(const p of pops)txt(p[2],p[0],p[1],10.5,p[3]); // pop191小字号
   ink.restore();
-  knightBackdrop186(ink,stg,now214/1000); // 现代光影/氛围,主世界像素风不变
+  knightBackdrop186(ink,stg,now214/1000,KW320(),KH320()); // 现代光影/氛围,主世界像素风不变
   if(v){const boss=(v.enemies||[]).find(e=>e.boss); // Boss在屏外给边缘指示
    if(boss&&!inView184(boss.x,boss.y,0)){
     const bx=Math.max(18,Math.min(KW320()-18,KW320()/2+(boss.x-camX)*zoom184));
     const by=Math.max(38,Math.min(KH320()-16,KH320()/2+(boss.y-camY)*zoom184));
     disk(bx,by,11,'rgba(24,32,48,.75)');txt('👑',bx,by,11,cream)}}
-  // HUD精简一排:血/经验/关卡波次/剑击杀数/Boss倒计时,目标只在波次飘字出现
-  {const kw321=KW320();rr200(4,3,kw321<300?76:120,20,10,'rgba(24,32,48,.72)');rr200(kw321<300?84:132,3,kw321<300?72:128,20,10,'rgba(24,32,48,.72)');if(kw321>=300)rr200(264,3,62,20,10,'rgba(24,32,48,.72)')} // v321竖屏顶栏不溢出 v200分段小片
+  // hud331 knightHud200 pauseSolo242 knightCode292顶栏几何单源,竖屏两行不重叠
+  const hud331=knightHudRect331(KW320());
+  for(const k331 of['xp','stage','kill','boss','diff']){const r331=hud331[k331];
+   rr200(r331.x,r331.y,r331.w,r331.h,9,'rgba(24,32,48,.72)')}
   if(v){const def=v.def||KNIGHT_STAGES179[v.stage-1],me=v.players[mySeat()];
-   if(me){ // v197左上不显示血量/技能读条:血在头顶,技能到时自动放
-    rect(8,9,KW320()<300?42:78,7,'rgba(255,255,255,.16)');
-    rect(9,10,(KW320()<300?40:76)*Math.min(1,(v.runXp||0)/(v.xpNeed||42)),5,'#ffd23f');
-    txt('Lv'+(v.runLevel||1),KW320()<300?64:99,13,9,'#ffd23f'); // v321竖屏经验条收窄
-    if(mode!=='solo'&&code)txt('房间 '+code,8,32,9,'rgba(255,255,255,.75)','left')} /*knightCode292战斗中房间码常驻可见*/
+   if(me){
+    rect(hud331.xp.x+4,hud331.xp.y+6,hud331.xp.w-34,7,'rgba(255,255,255,.16)');
+    rect(hud331.xp.x+5,hud331.xp.y+7,(hud331.xp.w-36)*Math.min(1,(v.runXp||0)/(v.xpNeed||42)),5,'#ffd23f');
+    txt('Lv'+(v.runLevel||1),hud331.xp.x+hud331.xp.w-15,hud331.xp.y+10,9,'#ffd23f');
+    if(mode!=='solo'&&code)txt('房间 '+code,8,54,9,'rgba(255,255,255,.75)','left')}
    txt('第'+v.stage+'关 · '+((v.waveIdx||0)+1)+'/'+(v.waves||8)+'波',
-    KW320()<300?120:196,13,10,sun,'center',KW320()<300?70:118); // v321 // knightHud200顶栏只留关卡波次
-   {const k192=v.kills||0,now192=now214; // killHud192顶部剑+击杀数,删存活怪数
+    hud331.stage.x+hud331.stage.w/2,hud331.stage.y+10,10,sun,'center',hud331.stage.w-4);
+   {const k192=v.kills||0,now192=now214;
     if(k192!==killHud192){if(killHud192>=0&&Math.floor(k192/100)>Math.floor(killHud192/100)&&k192>=100){
       killMile192=now192;killMileN192=Math.floor(k192/100)*100}
      killHud192=k192;killPop192=now192}
     const pop192=Math.max(0,1-(now192-killPop192)/320);
-    txt('⚔️'+k192,KW320()-46,13-Math.sin(pop192*3.14)*2.5,10+2.6*pop192,pop192>.3?'#ffd23f':cream,'center',58); // knightHud200击杀独占小片
-    txt(v.bossSpawned?'👑 Boss':'👑 '+knightClock184((v.bossAt||360)-v.time),KW320()<300?KW320()-46:295,32,9,'#ffb3a0','center',62); // v321
-    txt(v.diff319==='normal'?'⚔️正常':'🌱简易',KW320()<300?120:196,32,8.5,'rgba(255,255,255,.8)','center',62); // v321 // diff319难度标记
-    if(v.trial319)txt('⏱️ '+v.trial319.got+'/'+v.trial319.need+' · '+v.trial319.t+'秒',KW320()<300?120:196,44,9.5,'#ffd23f'); // trial319限时挑战进度
-    else if((v.streak319||0)>=20)txt('🔥 '+v.streak319+'连杀',KW320()<300?120:196,44,9.5,'#ffb340'); // streak319
+    txt('⚔️'+k192,hud331.kill.x+hud331.kill.w/2,
+     hud331.kill.y+hud331.kill.h/2-Math.sin(pop192*3.14)*2,10+2.4*pop192,
+     pop192>.3?'#ffd23f':cream,'center',hud331.kill.w-4);
+    txt(v.bossSpawned?'👑 Boss':'👑 '+knightClock184((v.bossAt||360)-v.time),
+     hud331.boss.x+hud331.boss.w/2,hud331.boss.y+9,9,'#ffb3a0','center',hud331.boss.w-4);
+    txt(v.diff319==='normal'?'⚔️正常':'🌱简易',
+     hud331.diff.x+hud331.diff.w/2,hud331.diff.y+9,8.5,'rgba(255,255,255,.85)','center',hud331.diff.w-4);
+    if(v.trial319)txt('⏱️ '+v.trial319.got+'/'+v.trial319.need+' · '+v.trial319.t+'秒',KW320()/2,58,9.5,'#ffd23f');
+    else if((v.streak319||0)>=20)txt('🔥 '+v.streak319+'连杀',KW320()/2,58,9.5,'#ffb340');
     if(now192-killMile192<1400&&killMileN192)
-     txt('⚔️ '+killMileN192+'斩!',KW320()/2,42,15,'#ffd23f')}
-   } // v197双人血量各在头顶,顶部不再重复
+     txt('⚔️ '+killMileN192+'斩!',KW320()/2,74,15,'#ffd23f')}
+   }
   else txt('🍅 番茄骑士',KW320()/2,13,11,'#ffb3a0');
-  keycap(KW320()-54,3,22,22,paused183?'▶':'⏸' /*v321竖屏暂停在屏内*/,()=>{ // pauseSolo242暂停只单人,联机不假暂停
+  keycap(hud331.pause.x,hud331.pause.y,hud331.pause.w,hud331.pause.h,paused183?'▶':'⏸',()=>{
    if(mode!=='solo')return say('⏸ 联机不能暂停,战斗继续');
    paused183=!paused183;
    if(paused183&&sim){knightCheckpoint183(prof,sim.state);save()}},cream);
-  keycap(KW320()-28,3,22,22,'✕',leave,cream); // v321退出小角落
+  keycap(hud331.close.x,hud331.close.y,hud331.close.w,hud331.close.h,'✕',leave,cream);
   if(paused183&&v&&(v.phase==='choice'||v.phase==='levelup'||v.phase==='deadchoice'||v.over))paused183=false; /*pauseCover274选卡结算不被暂停盖*/
   if(paused183){const pw321=Math.min(200,KW320()-16);rect(KW320()/2-pw321/2,56,pw321,86,'rgba(24,32,48,.96)');
    txt('⏸ 已暂停 · 进度已保存',KW320()/2,76,13,sun);
@@ -30718,15 +30923,16 @@ function knightScene179({mode='solo',code='',stage=1,back=arcadeMenu100,client17
     ink.globalAlpha=1}
    if(joyBase){disk(joyBase[0],joyBase[1],24,'rgba(90,150,200,.25)');
     disk(joyBase[0]+joyVec[0]*17,joyBase[1]+joyVec[1]*17,11,'rgba(255,255,255,.85)')}
-   for(const b0 of KNIGHT179.buttons){const b=KW320()<300?{...b0,x:KW320()-34,y:KH320()-42}:b0; // v320竖屏闪避钮右下
-    let active=false;for(const pv302 of pointers.values())if(pv302===b.id){active=true;break} /*hotPath299不展开Map*/
-    const cd=b.id==='dodge'&&me?me.dodgeCd:b.id==='skill'&&me?me.skillCd:0;
-    disk(b.x,b.y,b.r,active?'rgba(255,180,90,.92)':'rgba(255,255,255,.80)');
-    ink.strokeStyle=b.id==='atk'?'#e0452f':b.id==='skill'?'#e8a13a':'#5ab8e8';
-    ink.lineWidth=2.2;ink.beginPath();ink.arc(b.x,b.y,b.r,0,6.29);ink.stroke();
-    txt(b.id==='atk'?'⚔️':b.id==='dodge'?'💨':'⭐',b.x,b.y-5,b.r>20?15:12,cream);
-    txt(b.label,b.x,b.y+10,8.5,'#33506e');
-    if(cd>0){const total=b.id==='dodge'?(me.dodgeCdMax214||(me.stats?me.stats.dodgeCd:1.5)):(me.skillCdMax195||4.6); // v214扫过按实际冷却
+   for(const b0 of KNIGHT179.buttons){const sig331=KNIGHT_SIG331[knightJob316(prof)];
+    const b=KW320()<300?{...b0,x:KW320()-36,y:KH320()-44,r:23}:b0; // sig331竖屏技能钮右下
+    let active=false;for(const pv302 of pointers.values())if(pv302===b.id){active=true;break}
+    const cd=me?(me.sigCd331||0):0;
+    disk(b.x,b.y,b.r,active?'rgba(255,180,90,.92)':cd>0?'rgba(255,255,255,.55)':'rgba(255,240,200,.95)');
+    ink.strokeStyle=cd>0?'#9aa4ae':'#e8a13a';
+    ink.lineWidth=2.6;ink.beginPath();ink.arc(b.x,b.y,b.r,0,6.29);ink.stroke();
+    txt(sig331.icon,b.x,b.y-5,15,cream);
+    txt(sig331.short,b.x,b.y+10,8.5,'#33506e'); // sig331职业技能名
+    if(cd>0){const total=me.sigCdMax331||sig331.cd; // sig331冷却扫过+秒数
      ink.fillStyle='rgba(70,80,95,.62)';ink.beginPath();
      ink.moveTo(b.x,b.y);ink.arc(b.x,b.y,b.r,-1.57,-1.57+6.29*Math.min(1,cd/total));
      ink.closePath();ink.fill();
@@ -30848,7 +31054,7 @@ globalThis.__PF179={KNIGHT179,knightProfile179,knightStats179,knightSim179,
  knightSession179,knightMenu179,knightScene179,knightEquip179,upgradeWeapon179,
  applyChoice179,knightReward179,knightWeapon179,knightSwordPose179,drawKnightSword179,
  knightWeaponDps182,knightRoute182,knightVisibleWeapons182,knightSelectJob316,knightJob316,knightAbandonRun316,knightLockedJob316,knightBestWeapon316,
- knightSwingPose330,knightSwingDur330,knightChoiceRect330,knightStagePlan183,knightOpenChest325,knightDiffUnlock319,knightMarkClear319,knightEasyCleared319,knightCheckpoint183,knightResume183,knightCamp183,
+ knightSwingPose330,knightSwingDur330,knightChoiceRect330,knightHudRect331,KNIGHT_SIG331,knightStagePlan183,knightOpenChest325,knightDiffUnlock319,knightMarkClear319,knightEasyCleared319,knightCheckpoint183,knightResume183,knightCamp183,
  knightAddPoint183,knightPointCost183,knightUpgradeWeaponLv183,knightWeaponLvCost183,
  drawKnightHero183,KNIGHT_POINTS183,ARCADE_GAMES154,KNIGHT_GEAR184,KNIGHT_SETS184,
  knightSetBonus184,knightGearItem184,knightUpgradeGear184,knightGearCost184,knightSwapGear185,
@@ -31651,5 +31857,5 @@ resize();load();if(!(G.boat&&G.boat.riding)&&solid(Math.floor(G.x/16),Math.floor
 </script><script>if('serviceWorker'in navigator){const had131=!!navigator.serviceWorker.controller; // v130:缓存刷新,新SW接管后自动重载一次
 let interacted326=false;addEventListener('pointerdown',()=>interacted326=true,{once:true});const bootAt326=Date.now();
 navigator.serviceWorker.addEventListener('controllerchange',()=>{ // v144:每版本自动刷新 crash326发版不打断游戏中:仅刚打开未操作时自动刷新,玩到一半绝不重载回标题
- if(had131&&!interacted326&&Date.now()-bootAt326<8000&&!sessionStorage.getItem('pf-reload-v330')){sessionStorage.setItem('pf-reload-v330','1');location.reload()}});
-navigator.serviceWorker.register('sw.js?v=v330').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
+ if(had131&&!interacted326&&Date.now()-bootAt326<8000&&!sessionStorage.getItem('pf-reload-v331')){sessionStorage.setItem('pf-reload-v331','1');location.reload()}});
+navigator.serviceWorker.register('sw.js?v=v331').then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}</script></body></html>
